@@ -1,0 +1,46 @@
+services:
+  mcp-server:
+    build:
+      context: ./apps/mcp-server
+    container_name: thesis-mcp-server
+    environment:
+      - PORT=${MCP_SERVER_PORT:-4000}
+      - CATALOG_API_URL=${CATALOG_API_URL}
+      - CATALOG_API_TOKEN=${CATALOG_API_TOKEN}
+    ports:
+      - "${MCP_SERVER_PORT:-4000}:4000"
+    networks:
+      - thesis
+
+  orchestrator:
+    build:
+      context: ./apps/orchestrator
+    container_name: thesis-orchestrator
+    environment:
+      - PORT=${ORCHESTRATOR_PORT:-8000}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - MCP_SERVER_URL=${MCP_SERVER_URL:-http://mcp-server:4000/mcp}
+    ports:
+      - "${ORCHESTRATOR_PORT:-8000}:8000"
+    depends_on:
+      - mcp-server
+    networks:
+      - thesis
+
+  web-ui:
+    build:
+      context: ./apps/web-ui
+    container_name: thesis-web-ui
+    environment:
+      - PORT=${WEB_UI_PORT:-3001}
+      - ORCHESTRATOR_URL=${ORCHESTRATOR_URL:-http://orchestrator:8000}
+    ports:
+      - "${WEB_UI_PORT:-3001}:3001"
+    depends_on:
+      - orchestrator
+    networks:
+      - thesis
+
+networks:
+  thesis:
+    driver: bridge

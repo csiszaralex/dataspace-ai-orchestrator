@@ -1,0 +1,28 @@
+{
+  "name": "thesis",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "install:ts": "pnpm install",
+    "install:py": "cd apps/orchestrator && uv sync",
+    "install:all": "pnpm run install:ts && pnpm run install:py",
+    "dev": "docker compose up --build",
+    "down": "docker compose down",
+    "build:ts": "pnpm -r build",
+    "build:py": "cd apps/orchestrator && uv build",
+    "build": "pnpm run build:ts && pnpm run build:py",
+    "lint:ts": "pnpm -r lint",
+    "lint:py": "cd apps/orchestrator && uv run ruff check .",
+    "lint": "pnpm run lint:ts && pnpm run lint:py",
+    "test:ts": "pnpm -r test",
+    "test:py": "cd apps/orchestrator && uv run pytest",
+    "test": "pnpm run test:ts && pnpm run test:py",
+    "dev:mcp": "pnpm --filter @thesis/mcp-server dev",
+    "dev:web": "pnpm --filter @thesis/web-ui dev",
+    "dev:orch": "cd apps/orchestrator && uv run uvicorn orchestrator.main:app --reload"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
