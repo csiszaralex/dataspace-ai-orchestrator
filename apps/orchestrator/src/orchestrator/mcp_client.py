@@ -4,13 +4,19 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
+from mcp.types import TextContent
+
+from .logging_config import get_logger
+
+log = get_logger("orchestrator.mcp")
 
 
 @asynccontextmanager
 async def mcp_session(server_url: str):
     """Open an MCP session against a Streamable HTTP server."""
-    async with streamablehttp_client(server_url) as (read, write, _):
+    log.debug("MCP session nyitása: %s", server_url)
+    async with streamable_http_client(server_url) as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
             yield session
@@ -32,10 +38,11 @@ async def list_tools(server_url: str) -> list[dict[str, Any]]:
 
 async def call_tool(server_url: str, name: str, arguments: dict[str, Any]) -> str:
     """Call a tool on the MCP server and return its text content."""
+    log.debug("MCP call_tool %s args=%s", name, arguments)
     async with mcp_session(server_url) as session:
         result = await session.call_tool(name, arguments)
         parts: list[str] = []
         for block in result.content:
-            if hasattr(block, "text"):
+            if isinstance(block, TextContent):
                 parts.append(block.text)
         return "\n".join(parts)

@@ -8,8 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .agent import run_agent
+from .logging_config import get_logger, setup_logging
 
 load_dotenv()
+setup_logging()
+
+log = get_logger("orchestrator.api")
 
 MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://localhost:4000/mcp")
 
