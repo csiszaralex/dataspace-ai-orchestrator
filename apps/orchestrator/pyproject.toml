@@ -6,18 +6,22 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=0.39.0",
-    "mcp>=1.0.0",
     "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.32.0",
+    "mcp>=1.0.0",
+    "pydantic>=2.0.0",
     "python-dotenv>=1.0.1",
-    "httpx>=0.27.0",
+    "uvicorn[standard]>=0.32.0",
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.7.0",
+    "deptry>=0.21.0",
+    "mypy>=1.13.0",
+    "poethepoet>=0.29.0",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "vulture>=2.13",
 ]
 
 [build-system]
@@ -33,6 +37,28 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.poe.tasks]
+format     = "ruff format ."
+lint       = "ruff check ."
+fix        = "ruff check --fix ."
+quality    = ["format", "fix"]
+# Dockerfile-ban: uvicorn orchestrator.main:app (src layout miatt)
+start      = "uvicorn orchestrator.main:app --reload"
+type-check = "mypy ."
+audit-deps = "deptry ."
+dead-code  = "vulture . --exclude .venv --min-confidence 70"
+ci         = ["quality", "type-check", "audit-deps", "dead-code"]
+
+[tool.deptry]
+# uvicorn is a runtime server dep — never imported in Python source
+per_rule_ignores = { DEP002 = ["uvicorn"] }
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path      = "src"
+exclude        = ["^\\.venv/", "^tests/"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
