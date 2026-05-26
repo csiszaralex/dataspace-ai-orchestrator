@@ -15,7 +15,7 @@ log = get_logger("orchestrator.mcp")
 @asynccontextmanager
 async def mcp_session(server_url: str):
     """Open an MCP session against a Streamable HTTP server."""
-    log.debug("MCP session nyitása: %s", server_url)
+    log.debug("Opening MCP session: %s", server_url)
     async with streamable_http_client(server_url) as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()

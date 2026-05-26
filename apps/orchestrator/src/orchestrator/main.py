@@ -1,4 +1,4 @@
-"""FastAPI HTTP belépő pont az orchestratorhoz."""
+"""FastAPI HTTP entry point for the orchestrator."""
 
 import os
 
