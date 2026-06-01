@@ -1,0 +1,15 @@
+FROM python:3.12-slim AS base
+WORKDIR /app
+
+RUN pip install --no-cache-dir uv
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+COPY ontology ./ontology
+
+RUN uv sync --no-dev
+
+ENV PORT=8100
+EXPOSE 8100
+
+CMD ["uv", "run", "uvicorn", "validator.main:app", "--host", "0.0.0.0", "--port", "8100"]

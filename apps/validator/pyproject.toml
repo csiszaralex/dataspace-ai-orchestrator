@@ -1,0 +1,64 @@
+[project]
+name = "validator"
+version = "0.0.0"
+description = "Semantic domain validator: structural + SHACL + AI assessment"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.1",
+    "uvicorn[standard]>=0.32.0",
+    "rdflib>=7.0.0",
+    "pyshacl>=0.26.0",
+    "pyld>=2.0.4",
+    "anthropic>=0.39.0",
+    "httpx>=0.27.0",
+]
+
+[dependency-groups]
+dev = [
+    "deptry>=0.21.0",
+    "mypy>=1.13.0",
+    "poethepoet>=0.29.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "httpx>=0.27.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/validator"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.poe.tasks]
+format     = "ruff format ."
+lint       = "ruff check ."
+fix        = "ruff check --fix ."
+quality    = ["format", "fix"]
+start      = "uvicorn validator.main:app --reload"
+type-check = "mypy ."
+test       = "pytest -v"
+
+[tool.deptry]
+per_rule_ignores = { DEP002 = ["uvicorn"] }
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path      = "src"
+exclude        = ["^\\.venv/", "^tests/"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
