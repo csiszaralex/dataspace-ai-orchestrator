@@ -7,8 +7,25 @@ services:
       - PORT=${MCP_SERVER_PORT:-4000}
       - CATALOG_API_URL=${CATALOG_API_URL}
       - CATALOG_API_TOKEN=${CATALOG_API_TOKEN}
+      - VALIDATOR_URL=${VALIDATOR_URL:-http://validator:8100}
     ports:
       - "${MCP_SERVER_PORT:-4000}:4000"
+    depends_on:
+      - validator
+    networks:
+      - thesis
+
+  validator:
+    build:
+      context: ./apps/validator
+    container_name: thesis-validator
+    environment:
+      - PORT=${VALIDATOR_PORT:-8100}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - VALIDATOR_AI_ENABLED=${VALIDATOR_AI_ENABLED:-false}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    ports:
+      - "${VALIDATOR_PORT:-8100}:8100"
     networks:
       - thesis
 
@@ -22,10 +39,12 @@ services:
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-4-7}
       - MCP_SERVER_URL=${MCP_SERVER_URL:-http://mcp-server:4000/mcp}
       - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
+      - VALIDATOR_URL=${VALIDATOR_URL:-http://validator:8100}
     ports:
       - "${ORCHESTRATOR_PORT:-8000}:8000"
     depends_on:
       - mcp-server
+      - validator
     networks:
       - thesis
 

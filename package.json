@@ -6,7 +6,8 @@
   "scripts": {
     "install:ts": "pnpm install",
     "install:py": "cd apps/orchestrator && uv sync",
-    "install:all": "pnpm run install:ts && pnpm run install:py",
+    "install:val": "cd apps/validator && uv sync",
+    "install:all": "pnpm run install:ts && pnpm run install:py && pnpm run install:val",
     "dev": "docker compose up --build",
     "down": "docker compose down",
     "build:ts": "pnpm -r build",
@@ -14,13 +15,16 @@
     "build": "pnpm run build:ts && pnpm run build:py",
     "lint:ts": "pnpm -r lint",
     "lint:py": "cd apps/orchestrator && uv run ruff check .",
-    "lint": "pnpm run lint:ts && pnpm run lint:py",
+    "lint:val": "cd apps/validator && uv run ruff check .",
+    "lint": "pnpm run lint:ts && pnpm run lint:py && pnpm run lint:val",
     "test:ts": "pnpm -r test",
     "test:py": "cd apps/orchestrator && uv run pytest",
-    "test": "pnpm run test:ts && pnpm run test:py",
+    "test:val": "cd apps/validator && uv run pytest -v",
+    "test": "pnpm run test:ts && pnpm run test:py && pnpm run test:val",
     "dev:mcp": "pnpm --filter @thesis/mcp-server dev",
     "dev:web": "pnpm --filter @thesis/web-ui dev",
-    "dev:orch": "cd apps/orchestrator && uv run uvicorn orchestrator.main:app --reload"
+    "dev:orch": "cd apps/orchestrator && uv run uvicorn orchestrator.main:app --reload",
+    "dev:val": "cd apps/validator && uv run uvicorn validator.main:app --reload --port 8100"
   },
   "engines": {
     "node": ">=20"

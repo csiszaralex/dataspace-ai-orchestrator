@@ -1,18 +1,23 @@
-.PHONY: help install dev down build lint test clean
+.PHONY: help install install-val dev dev-val down build lint lint-val test test-val clean
 
 help:
 	@echo "Targets:"
-	@echo "  install  - Telepíti a TS és Python függőségeket"
-	@echo "  dev      - Indítja az egész stack-et docker-compose-zal"
-	@echo "  down     - Megállítja a stack-et"
-	@echo "  build    - Buildeli az összes app-ot"
-	@echo "  lint     - Lintel mindent (TS + Python)"
-	@echo "  test     - Tesztek futtatása"
-	@echo "  clean    - Build artifaktok törlése"
+	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator)"
+	@echo "  install-val - Csak a validator Python függőségeit telepíti"
+	@echo "  dev         - Indítja az egész stack-et docker-compose-zal"
+	@echo "  dev-val     - Validator service indítása lokálisan (uvicorn, 8100)"
+	@echo "  down        - Megállítja a stack-et"
+	@echo "  build       - Buildeli az összes app-ot"
+	@echo "  lint        - Lintel mindent (TS + Python + validator)"
+	@echo "  lint-val    - Csak a validator lintelése"
+	@echo "  test        - Tesztek futtatása (TS + Python + validator)"
+	@echo "  test-val    - Csak a validator tesztek futtatása"
+	@echo "  clean       - Build artifaktok törlése"
 
 install:
 	pnpm install
 	cd apps/orchestrator && uv sync
+	cd apps/validator && uv sync
 
 dev:
 	docker compose up --build
@@ -27,10 +32,24 @@ build:
 lint:
 	pnpm -r lint
 	cd apps/orchestrator && uv run ruff check .
+	cd apps/validator && uv run ruff check .
 
 test:
 	pnpm -r test
 	cd apps/orchestrator && uv run pytest
+	cd apps/validator && uv run pytest -v
+
+install-val:
+	cd apps/validator && uv sync
+
+dev-val:
+	cd apps/validator && uv run uvicorn validator.main:app --reload --port 8100
+
+test-val:
+	cd apps/validator && uv run pytest -v
+
+lint-val:
+	cd apps/validator && uv run ruff check .
 
 clean:
 	pnpm -r exec rm -rf dist .next node_modules/.cache
