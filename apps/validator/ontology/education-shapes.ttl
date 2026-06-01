@@ -1,0 +1,44 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix edu: <https://thesis.example.org/edu#> .
+
+edu:CourseGradeShape a sh:NodeShape ;
+    sh:targetClass edu:CourseGradeRecord ;
+
+    sh:property [
+        sh:path edu:courseCode ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Tanulási adatnak tartalmaznia kell tárgykódot (courseCode)." ;
+    ] ;
+
+    sh:property [
+        sh:path edu:courseName ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Hiányzik a tárgynév (courseName)." ;
+    ] ;
+
+    sh:property [
+        sh:path edu:credits ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 30 ;
+        sh:message "A kreditszám (credits) kötelező és 1–30 között kell legyen." ;
+    ] ;
+
+    sh:property [
+        sh:path edu:term ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Hiányzik a félév (term)." ;
+    ] ;
+
+    sh:property [
+        sh:path edu:finalGrade ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 5 ;
+        sh:message "A finalGrade értéke 1–5 között kell legyen, ha jelen van." ;
+    ] .

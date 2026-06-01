@@ -1,0 +1,17 @@
+{
+  "@context": {
+    "edu": "https://thesis.example.org/edu#",
+    "CourseGradeRecord": "edu:CourseGradeRecord",
+    "courseCode": "edu:courseCode",
+    "courseName": "edu:courseName",
+    "credits": {
+      "@id": "edu:credits",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "term": "edu:term",
+    "finalGrade": {
+      "@id": "edu:finalGrade",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    }
+  }
+}

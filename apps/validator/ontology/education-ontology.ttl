@@ -1,0 +1,40 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix edu:  <https://thesis.example.org/edu#> .
+@prefix ptx:  <https://prometheus-x.org/vocab#> .
+
+edu: a owl:Ontology ;
+    rdfs:label "Education domain ontology for the thesis validator" .
+
+edu:LearningResource a owl:Class ;
+    rdfs:label "Learning resource" .
+
+edu:CourseGradeRecord a owl:Class ;
+    rdfs:subClassOf edu:LearningResource ;
+    rdfs:label "Course grade record" ;
+    rdfs:comment "Egy hallgató egy tárgyhoz tartozó eredménye." .
+
+edu:LearningDataProvider a owl:Class ;
+    rdfs:label "Learning data provider" .
+
+edu:courseCode a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:range xsd:string .
+
+edu:courseName a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:range xsd:string .
+
+edu:credits a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:range xsd:integer .
+
+edu:term a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:range xsd:string .
+
+edu:finalGrade a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:range xsd:integer .
