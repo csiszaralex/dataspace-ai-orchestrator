@@ -1,6 +1,6 @@
 """Pydantic schemas for the validator REST API and internal use."""
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,7 +19,7 @@ class _Base(BaseModel):
     )
 
 
-class OverallStatus(str, Enum):
+class OverallStatus(StrEnum):
     VALID = "VALID"
     INVALID_MISSING_REQUIRED = "INVALID_MISSING_REQUIRED"
     INVALID_SEMANTIC_MISMATCH = "INVALID_SEMANTIC_MISMATCH"
