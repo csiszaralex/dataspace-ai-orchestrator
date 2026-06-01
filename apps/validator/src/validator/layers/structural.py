@@ -1,0 +1,53 @@
+"""Layer 1: turn a JSON payload into an RDF graph using a JSON-LD context.
+
+If the payload does not declare `@context`, we inline the ontology-side context
+that corresponds to the requested domain profile. If the payload does not
+declare `@type`, we inject the profile IRI as the type. This means a plain JSON
+shape coming from the catalog can be validated against SHACL shapes without
+the provider having to know JSON-LD.
+"""
+
+from copy import deepcopy
+from typing import Any
+
+from rdflib import Graph
+
+from ..ontology_loader import OntologyLoader
+
+
+class StructuralError(Exception):
+    """Raised when the payload cannot be lifted to an RDF graph."""
+
+
+def to_rdf_graph(
+    payload: dict[str, Any],
+    profile: str,
+    loader: OntologyLoader,
+) -> tuple[Graph, bool]:
+    """Convert ``payload`` to an rdflib Graph.
+
+    Returns (graph, was_inlined). ``was_inlined`` is True when this function
+    injected the context (i.e. the payload did not bring its own).
+    """
+    try:
+        context = loader.context_for(profile)
+    except KeyError as exc:
+        raise StructuralError(f"unknown profile: {profile}") from exc
+
+    enriched = deepcopy(payload)
+    inlined = False
+    if "@context" not in enriched:
+        enriched["@context"] = context["@context"]
+        inlined = True
+    if "@type" not in enriched:
+        # use the local term from the context (e.g. "CourseGradeRecord")
+        local = profile.split(":", 1)[1] if ":" in profile else profile
+        enriched["@type"] = local
+
+    graph = Graph()
+    try:
+        graph.parse(data=enriched, format="json-ld")
+    except Exception as exc:  # rdflib raises a wide variety
+        raise StructuralError(f"JSON-LD parse failed: {exc}") from exc
+
+    return graph, inlined
