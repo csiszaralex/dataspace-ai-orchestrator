@@ -1,0 +1,139 @@
+% \chapter{Módszertan, eredmények és tanulságok}
+% \label{sec:results}
+
+% \section{Fejlesztési módszertan és a féléves munka menete}
+% \label{sec:methodology}
+
+% A féléves munkát szándékosan fegyelmezett, dokumentált munkamenettel végeztem, mert egy diplomatervnél
+% a \emph{reprodukálhatóság} és a döntések visszakövethetősége legalább annyira fontos, mint maga a kód.
+% A munka menetét a \ref{fig:timeline}.\ ábra foglalja össze.
+
+% \begin{figure}[ht]
+% \centering
+% \begin{tikzpicture}
+%   \draw[thick,-{Stealth[length=2.6mm]}] (-0.2,0) -- (14.6,0);
+%   \foreach \x/\y/\lab in {%
+%     0.6/0.75/{2026.03\\téma kiadva}, 3.4/-0.85/{2026.05\\orkesztrátor-alap}, 6.1/0.75/{2026.06\\validátor Phase 1}, 8.7/-0.95/{2026.06\\\textbf{Dipl.1 zárás}}, 11.2/0.75/{2026 ősz\\Dipl.2 (4-lépcsős + Phase 2)}, 13.8/-0.85/{2026.11\\végső leadás}} {
+%     \filldraw (\x,0) circle (2pt);
+%     \draw[gray] (\x,0) -- (\x,\y*0.5);
+%     \node[font=\scriptsize, align=center] at (\x,\y) {\lab};
+%   }
+% \end{tikzpicture}
+% \caption{A diplomaterv idővonala és mérföldkövei. A jelen beszámoló a Diplomatervezés~1 lezárásához
+% készül; a négylépcsős ágens és a validátor Phase~2-je a Diplomatervezés~2 feladata.}
+% \label{fig:timeline}
+% \end{figure}
+
+% \paragraph{A munkamenet.} Minden nagyobb funkciónál ugyanazt a három lépést követtem. Először a
+% problémát \emph{tervezési fázisban} jártam körül (cél, alternatívák, lehatárolás), és csak jóváhagyott
+% terv után kezdtem implementálni. Másodszor a megvalósítást \emph{lépésekre bontott, írott terv}
+% vezette: a szemantikus validátorhoz például egy 14 feladatból álló terv készült, amelyből a Phase~1 az
+% első kilenc feladatot fedi. Harmadszor a kódot \emph{teszt-vezérelt} (TDD) módon, feladatonként külön,
+% kétlépcsős ellenőrzéssel (előbb a specifikációnak való megfelelés, majd a kódminőség) írtam. Ennek
+% eredménye a validátor 21 automatizált tesztje és a teljes fejlesztést kísérő terv- és
+% állapotdokumentáció.
+
+% \paragraph{A félév főbb állomásai.} A téma kiadása után (2026.\ március) a háttérkutatással kezdtem:
+% az adattér-szabványok, a Prometheus-X és a környező repók (a \code{dataspace-interoperability}
+% könyvtár, a \code{catalog-api}) megértésével. A VisionsTrust Catalog API hiányos dokumentációja miatt
+% a valós végpontokat böngészőből rögzített hálózati forgalom (HAR-fájlok) alapján fejtettem vissza, és
+% ebből építettem a tíz MCP-eszközt. Ezután állt össze az orkesztrátor-stack (web-ui + orchestrator +
+% mcp-server) működő alapja, majd 2026.\ május végén--június elején a szemantikus validátor Phase~1-e. A
+% félév második felében dolgoztam ki a mediátor ágens négylépcsős architektúráját, és állítottam össze a
+% projekt teljes állapot- és roadmap-dokumentációját, amelyet a konzulenssel egyeztettem.
+
+% A háttérmunka egyik időigényes, de tanulságos része a Catalog API visszafejtése volt. Mivel a publikus
+% dokumentáció hiányos, a böngészőből a katalógus felületét használva rögzítettem a hálózati forgalmat
+% (HAR-fájlokba), és ezekből azonosítottam a tényleges végpontokat, a query-paramétereket és a válaszok
+% szerkezetét. Innen derült ki például a \code{/catalog/search} rubric-alapú szűrése és a \code{populated}
+% paraméter szerepe. Ez a megközelítés lassabb, mint egy kész OpenAPI-leírás, de cserébe a rendszer
+% \emph{valódi}, éles katalógus-adatokon működik --- ami a 4.\ kötelező feladat (példa implementáció)
+% szempontjából lényeges előny.
+
+% \paragraph{A konzulensi visszajelzések beépítése.} A munka iteratív volt. A konzulens több ponton
+% pontosította az irányt; ezek közül a legfontosabbak: a ,,validátor validálása'' a SHACL \emph{formális}
+% verifikációját jelenti, nem egy ,,gold'' adathalmazon mért pontosságot (\ref{sec:verify}.\ szakasz); a
+% végleges dolgozatba érdemes a folyamatot BPMN-ben (Modelio) is modellezni; és érdemes kitekinteni a
+% Prometheus-X szerződés- és adat-megbízhatósági komponenseire (\ref{sec:vision}.\ szakasz). Ezeket a
+% visszajelzéseket a tervekbe és e dokumentumba is beépítettem.
+
+% \section{A környező repók szerepe}
+
+% A diplomaterv nem egyetlen repóból áll; a \code{thesis/} monorepo mellett több külső repo adott
+% hátteret vagy inspirációt. A \code{dataspace-interoperability} (a Visions által fejlesztett,
+% PTX $\leftrightarrow$ DCAT/Gaia-X/SIMPL/EDC konverter könyvtár) az interoperabilitási fejezet forrása,
+% és mintát ad a szabványos önleírásokra. A \code{catalog-api} a Prometheus-X/VisionsTrust katalógus
+% szolgáltatása, amelyet a \code{mcp-server} valódi REST-hívásokkal ér el; a fejlesztés alatt egy
+% lokálisan klónozott példány is rendelkezésre állt. Az \code{ase-labs} a BME ASE tárgy Langium-alapú
+% adattér-DSL-je, amely a \code{@PII} validátor-mintát és a domain-fogalmakat (tanulási adatok,
+% \code{students.dataspace}) adta a szemantikus validátorhoz --- ezt kizárólag inspirációként
+% használtam, nem módosítottam. E repók megértése a háttérkutatás (1.\ kötelező feladat) jelentős részét
+% tette ki.
+
+% \section{A témakiírás teljesítése és a mérföldkövek}
+% \label{sec:fulfillment}
+
+% Az elvégzett munka az alábbiak szerint feleltethető meg a kötelező feladatoknak
+% (\ref{tab:tasks}.\ táblázat). A jelölés: \checkmark{} működő alap, $\circ$ folyamatban.
+
+% \begin{table}[ht]
+% \centering
+% \small
+% \begin{tabularx}{\textwidth}{@{}c X l@{}}
+% \toprule
+% \textbf{\#} & \textbf{Kötelező feladat} & \textbf{Állapot} \\
+% \midrule
+% 1 & Adattér-együttműködések szereplői, szabványai, feltételrendszere & $\circ$ kutatás kész, írás folyamatban \\
+% 2 & Illesztés MI-szolgáltatásokhoz (ágens-kollaborációs minták) & $\circ$ alap kész, 4-lépcsős terv \\
+% 3 & Javaslat a résztvevők MI-alapú viselkedéstámogatására & $\circ$ validátor 1.\ fázisa kész \\
+% 4 & Példa implementáció Prometheus-X komponensekhez & \checkmark{} működő alap (monorepo) \\
+% \bottomrule
+% \end{tabularx}
+% \caption{Az elvégzett munka megfeleltetése a kiírás négy kötelező feladatának.}
+% \label{tab:tasks}
+% \end{table}
+
+% A munkát négy párhuzamos munkafolyamatra bontva érdemes nézni (\ref{fig:workstreams}.\ ábra):
+% \textbf{A} (elmélet/kutatás), \textbf{B} (mediátor ágens), \textbf{C} (validátor) és \textbf{D}
+% (dolgozatírás). A két fejlesztési irány (B és C) a folyamat végén összeér, és mindkettő a dolgozatot
+% tölti meg tartalommal.
+
+% \begin{figure}[ht]
+% \centering
+% \begin{tikzpicture}[node distance=14mm and 22mm]
+%   \node[iobox] (A) {A --- Survey / elmélet};
+%   \node[aibox, right=of A] (B) {B --- Mediátor ágens};
+%   \node[planbox, right=of B] (D) {D --- Dolgozat};
+%   \node[toolbox, below=12mm of B] (C) {C --- Szemantikus validátor};
+%   \draw[arr] (A) -- (B);
+%   \draw[arr] (A.south) |- (C.west);
+%   \draw[arr] (C) -- node[right,font=\scriptsize]{Stage 3} (B);
+%   \draw[arr] (B) -- (D);
+%   \draw[arr] (C.east) -| (D.south);
+% \end{tikzpicture}
+% \caption{A diplomaterv négy munkafolyamata és kapcsolatuk. A háttérkutatás (A) megalapozza a két
+% fejlesztési irányt; a validátor (C) a mediátor ágens (B) Stage~3 lépcsőjében kapcsolódik be; mindkettő
+% a dolgozatot (D) tölti meg tartalommal.}
+% \label{fig:workstreams}
+% \end{figure}
+
+% A munkát négy párhuzamos munkafolyamatra bontva érdemes nézni: \textbf{A} (elmélet/kutatás),
+% \textbf{B} (mediátor ágens), \textbf{C} (validátor) és \textbf{D} (dolgozatírás). A júniusi
+% ellenőrzőpont (a Diplomatervezés~1 lezárása) a kutatási háttér, a működő orkesztrátor-alap és a
+% validátor első fázisának bemutatása. A Diplomatervezés~2 (2026 ősz) hozza a mediátor ágens érett,
+% négylépcsős architektúráját, a validátor AI-rétegét és bekötését (Phase~2), valamint a két új irányt
+% (több-minta validáció, a validátor validálása); a végső leadás 2026 novemberére tervezett.
+
+% \section{Tanulságok és kihívások}
+% \label{sec:lessons}
+
+% A félév néhány tanulsága a dolgozat szempontjából is említésre méltó. A \emph{terület mérete és
+% konvergenciája}: az adattér-ökoszisztéma annyira szerteágazó, hogy a legnagyobb kockázat a
+% szétaprózódás --- ezt egy konkrét adattér (Prometheus-X) fölé pozicionálással és világos
+% munkafolyamat-tagolással kezeltem. A \emph{valós, dokumentálatlan API}: a Catalog API végpontjait
+% HAR-alapú visszafejtéssel kellett feltárni, ami időigényes volt, de cserébe a rendszer valódi adatokon
+% működik. A \emph{JSON és RDF közötti híd}: a providertől nem várható el a JSON-LD ismerete, ezért a
+% struktúra-réteg a context-et automatikusan illeszti be --- ez a döntés tette a validátort gyakorlatban
+% használhatóvá. Végül a \emph{determinisztikus vs.\ valószínűségi határ}: tudatosan szétválasztottam a
+% formális, auditálható magot (SHACL) és az opcionális, magyarázó MI-réteget, hogy a rendszer
+% döntései visszakövethetők maradjanak.

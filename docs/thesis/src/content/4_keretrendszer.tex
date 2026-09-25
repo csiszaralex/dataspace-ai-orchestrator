@@ -1,0 +1,94 @@
+\chapter{Felhasznált keretrendszerek}
+\label{sec:frameworks}
+
+Mielőtt rátérnék az egyes komponensekre, érdemes összefoglalni, \emph{miért} pont a választott
+technológiákat használom. A döntéseket három szempont vezette: (a) \emph{illeszkedés} a problémához és
+az adattér-ökoszisztémához, (b) \emph{érettség és szabványosság} (lehetőleg de facto szabványok), és
+(c) \emph{reprodukálhatóság}. A főbb döntéseket az alábbi táblázat foglalja össze, majd a
+fontosabbakat ki is fejtem.
+\begin{table}[ht]
+\centering
+\small
+
+% Egyéni oszloptípus definiálása az automatikus tördeléshez és a relatív szélesség beállításhoz
+% A megadott együtthatók összege pontosan meg kell egyezzen az X-alapú oszlopok számával (jelenleg: 0.7 + 0.6 + 1.7 = 3)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+
+\begin{tabularx}{\textwidth}{@{} l L{0.7} L{0.6} L{1.7} @{}}
+\toprule
+\textbf{Terület} & \textbf{Választás} & \textbf{Alternatíva} & \textbf{Miért ez} \\
+\midrule
+Monorepo & pnpm + uv & Nx & JS-centrikus Nx helyett könnyű, polyglot (TS+Python) felépítés \\
+Orkesztrátor & Python + Claude tool use & TanStack AI (TS) & érett \code{anthropic} SDK, hivatalos MCP Python SDK; közös nyelv a validátor RDF-stackjével \\
+Ágens--katalógus határ & MCP (Streamable HTTP) & ad hoc REST-kliens & szabványos eszköz-séma, csereszabatos, ma de facto standard \\
+LLM & Anthropic Claude (tool use) & --- & erős agentic / eszközhasználati viselkedés \\
+Web backend & FastAPI & Flask / Express & async, Pydantic-modellek, automatikus OpenAPI \\
+Web frontend & Next.js (App Router) & Vite SPA & API route mint vékony proxy az orkesztrátorhoz \\
+Validátor mag & rdflib + pySHACL + pyld & JSON Schema / saját ellenőrző & RDF-natív, W3C szabvány, formális elemezhetőség \\
+Szemantika & SHACL + opcionális LLM & embedding / vektoros & determinisztikus, auditálható mag; LLM csak a ,,szürke zónára'' \\
+\bottomrule
+\end{tabularx}
+\caption{A főbb keretrendszer- és eszközválasztások, a megfontolt alternatívákkal és az indoklással.}
+\label{tab:frameworks}
+\end{table}
+
+\paragraph{Monorepo és nyelvek.} A projekt szándékosan polyglot: a katalógus-illesztés és a webes
+felület a TypeScript/Node ökoszisztémában a legtermészetesebb, az MI- és a szemantikai logika viszont
+Pythonban. Egy nehézsúlyú, JavaScript-centrikus monorepo-eszköz (pl.\ Nx) helyett egy könnyű
+kombinációt választottam: \code{pnpm} workspace-ek a TypeScript-csomagokhoz, \code{uv} a gyors,
+reprodukálható Python-környezetekhez, és egy vékony \code{Makefile}~+~\code{pnpm} script-réteg, amely a
+két világot egységes parancsok alá vonja (\code{install:all}, \code{dev}, \code{test}, \code{lint}). Ez
+a felépítés egyszerűbb, mint egy teljes monorepo-keretrendszer, és nem kényszeríti a Python-oldalt egy
+JS-orientált eszközláncba.
+
+\paragraph{Az ágens oldala: Python + Claude + MCP.} Az orkesztrátor nyelvének megválasztásakor egy
+TypeScript-alapú ágens-keretrendszert (TanStack AI) is megfontoltam, végül a \emph{Python + Claude API
+tool use} mellett döntöttem. Három ok szólt emellett: az \code{anthropic} SDK és a \emph{hivatalos MCP
+Python SDK} érettsége, az, hogy az eszközhasználati hurok így néhány tucat sorban, átláthatóan
+megírható, és hogy a szemantikai stack (rdflib, pySHACL)
+amúgy is Python, így az MI-oldal és a validátor \emph{közös nyelven} beszél. Az ágens és a katalógus
+közötti határt nem ad hoc kóddal, hanem MCP-eszközökként húztam meg. Ennek gyakorlati hozadéka, hogy az MCP-szerver által közölt
+eszköz-sémák \emph{automatikusan} átfordíthatók a Claude eszköz-formátumára,
+így új katalógus-eszköz hozzáadásához nem kell az ágenshez nyúlni.
+
+\begin{lstlisting}[language=Python,caption={Az MCP-szerver eszköz-leírásainak automatikus átfordítása a Claude eszköz-formátumára},label={lst:mcptools}]
+async def list_tools(server_url: str) -> list[dict[str, Any]]:
+    async with mcp_session(server_url) as session:
+        result = await session.list_tools()
+        return [
+            {
+                "name": tool.name,
+                "description": tool.description or "",
+                "input_schema": tool.inputSchema,
+            }
+            for tool in result.tools
+        ]
+\end{lstlisting}
+
+\paragraph{A validátor oldala: RDF és SHACL.} A szemantikus validátor magját nem JSON Schemára
+vagy kézzel írt ellenőrzésekre, hanem az \emph{RDF + SHACL} párosra építettem. Ennek több oka van.
+A legfontosabb, hogy az adattér-önleírások eleve RDF-közeli, gráf-szemléletű leírások, így a
+JSON $\to$ RDF emelés természetes illeszkedést ad. Másodszor pedig a SHACL
+W3C ajánlás, gépileg, megismételhetően dönti el a megfelelőséget, és magát a mintát is lehet \emph{formálisan} elemezni, ami megnyitja az utat a "validátor validálása" irány felé.
+Ezek mellett a determinisztikus mag mellé az LLM csak \emph{kiegészítésként}, a "szürke zóna"
+értékelésére kerül be, ezért nem embedding-alapú, nehezen magyarázható megoldást választottam,
+hanem egy formális magot, amelynek a döntései auditálhatók. Az eszközök konkrétan: \code{rdflib} (RDF
+gráfkezelés), \code{pyshacl} (a Python referencia-szintű SHACL-motorja) és \code{pyld} (JSON-LD).
+
+\paragraph{Web és futtatás.} A webes backendhez a \code{FastAPI}-t választottam. Erre a legnagyobb okom az volt, hogy aszinkron és a
+Pydantic-modellek révén típusos be- és kimenetet és automatikus OpenAPI-dokumentációt ad, valamint minimális
+boilerplate-tel illeszkedik a Claude/MCP aszinkron hívásaihoz. A frontend \code{Next.js},
+ahol az API route egy vékony proxy. A
+Python-környezeteket az \code{uv} kezeli, mert lényegesen
+gyorsabb, és reprodukálható lockfile-t ad. Az MCP-szerver
+\code{StreamableHTTPServerTransport}-ot használ, amely HTTP fölött, állapotmentesen működik, így a
+szolgáltatás jól konténerizálható.
+
+% \paragraph{Monorepo-szerkezet.} A kód egy \code{apps/} (futó szolgáltatások) és egy \code{packages/}
+% (közös csomagok) felosztású monorepóban él. A Python-szolgáltatások \emph{src-layout}-ot használnak
+% (\code{src/orchestrator}, \code{src/validator}) és \code{hatchling} build-backendet, ami tisztán
+% elválasztja a csomag forrását a tesztektől és a konfigurációtól. A TypeScript-oldalt
+% \code{pnpm}-workspace-ek fogják össze (\code{@thesis/mcp-server}, \code{@thesis/web-ui}), a
+% Python-oldalt pedig \code{uv}-projektek; a kettőt a gyökér \code{package.json} scriptjei és a
+% \code{Makefile} kötik egységes parancsokká. Így minden szolgáltatás külön build-elhető és tesztelhető,
+% mégis egyetlen repóban, közös konfigurációval él.

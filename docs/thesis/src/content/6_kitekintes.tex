@@ -1,0 +1,222 @@
+\chapter{Továbbfejlesztési lehetőségek}
+\label{sec:outlook}
+
+A következőkben a következő félév során megépítendő irányokat részletezem: a mediátor ágens
+érett architektúráját, a validátor második fázisát és két új kutatási irányát, valamint a hosszú távú
+illeszkedést a Prometheus-X ökoszisztémához.
+
+\section{A mediátor ágens négylépcsős architektúrája}
+\label{sec:agent}
+
+A jelenlegi egylépéses ágens működik, de kifelé átláthatatlan, ezért kidolgoztam egy érettebb
+irányt. Egy \textbf{négylépcsős workflow-ágenst}, ahol minden lépcső szigorúan típusos (Pydantic) be-
+és kimenettel rendelkezik. A kulcsgondolat, hogy a mediátor \emph{nem egyszer}, hanem \emph{több, jól
+elkülönített körben} hívja az MI-t, lépcsőnként más felelősséggel. Három
+lépcső tiszta LLM-reasoning (eszköz nélkül), egy pedig agentic keresés (LLM + MCP, több turn).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=8mm and 30mm]
+  \node[aibox] (s1) {Stage 1 --- Decompose\\(AI, eszköz nélkül)};
+  \node[toolbox, below=of s1] (s2) {Stage 2 --- Search\\(agentic, MCP, több turn)};
+  \node[aibox, below=of s2] (s3) {Stage 3 --- Policy / validáció\\(AI + validate\_offering)};
+  \node[aibox, below=of s3] (s4) {Stage 4 --- Compose\\(AI, eszköz nélkül)};
+  \node[iobox, below=of s4] (out) {ChainProposal + StageTrace};
+  \node[aibox, right=of s2] (claude) {Claude\\(3 reasoning-kör)};
+  \node[toolbox, below=14mm of claude] (val) {validator\\/validate};
+
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (out);
+  \draw[darr] (s1.east) -- (claude.west);
+  \draw[darr] (s3.east) -- (claude.west);
+  \draw[darr] (s4.east) -- (claude.west);
+  \draw[darr] (s3.east) -- (val.west);
+\end{tikzpicture}
+\caption{A tervezett négylépcsős mediátor ágens}
+\label{fig:stages}
+\end{figure}
+
+A lépcsők között szigorúan típusos objektumok áramlanak, így a szabad szöveg előbb \code{ChainSchema}-vá
+(réteg-igények + globális policy), majd \code{CandidatePool}-lá (layerenkénti jelöltek),
+\code{ScoredCandidates}-szé (policy-verdikt + pontszám) és végül \code{ChainProposal}-lá (a végső lánc
++ indoklás + szimulált negotiation) alakul. Ettől lesz minden köztes állapot külön tesztelhető, és
+ebből rendereli a felület a ,,mit csinált az ágens'' idővonalat. A négylépcsős
+felbontás fő előnye az \emph{átláthatóság}. Az adattér-kontextusban, ahol szerződések és érzékeny
+adatok forognak kockán, a döntés megindokolhatósága önmagában is érték. A már bevezetett forgatókönyv (karrier-ajánló modell tanulási adatokból)
+pontosan végigvezet a négy lépcsőn: a Decompose kibontja az adatforrás-, anonimizáló- és
+modellező-réteg igényét, a Search megkeresi a jelölteket, a Policy ellenőrzi a házirendeket és a
+domain-helyességet a validátort hívva, a Compose pedig összeállítja a javasolt láncot.
+
+A két megközelítés különbségét az alábbi táblázat foglalja össze. A lényeg, hogy a
+négylépcsős változat ugyanazt a feladatot oldja meg, de \emph{auditálható, reprodukálható} módon.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Szempont} & \textbf{Egylépéses (jelenlegi)} & \textbf{Négylépcsős (tervezett)} \\
+\midrule
+Felépítés & egy szabad agentic hurok & 4 explicit, típusos lépcső \\
+AI-használat & egyetlen munkamenet & 3 reasoning-kör + 1 agentic keresés \\
+Auditálhatóság & gyenge (kifelé egy prompt) & erős (StageTrace, köztes állapotok) \\
+Tesztelhetőség & nehéz (egyben) & lépcsőnként külön \\
+Validátor-bekötés & nincs külön pont & a Stage~3-ban, tisztán \\
+\bottomrule
+\end{tabularx}
+\caption{Az egylépéses és a tervezett négylépcsős mediátor ágens összevetése.}
+\label{tab:agent}
+\end{table}
+
+\subsection{A négy lépcső és a típusos adatfolyam}
+
+Az egyes lépcsők felelőssége élesen elválik. A \textbf{Decompose} a szabad
+szöveget \code{ChainSchema}-vá alakítja, azaz megállapítja, milyen rétegek kellenek (adatforrás, feldolgozó
+lépés, consumer) és milyen globális policy mellett. A \textbf{Search} rétegenként keres
+jelölteket, és \code{CandidatePool}-t ad. Itt az LLM \emph{csak keres}, nem dönt. A \textbf{Policy /
+validáció} a jelölteket determinisztikus szabályokkal (régió, PII, kereskedelmi használat) és
+a szemantikus validátorral pontozza, \code{ScoredCandidates}-szé. A \textbf{Compose} ebből választ egyetlen \code{ChainProposal}-t, indoklással és szimulált negotiationnel. Mivel
+minden átmenet szigorúan típusos, minden köztes állapot külön egységtesztelhető, és a hibák egy-egy
+lépcsőre lokalizálhatók. 
+
+\section{A validátor fejlesztése}
+\label{sec:phase2}
+
+A validátor jelenleg a determinisztikus magot adta. A továbbfejlesztés köti be
+a validátort a teljes rendszerbe, öt jól körülhatárolt lépésben: (1) az \emph{AI-réteg} bekapcsolása
+(a ,,szürke zóna'' értékelése Claude-dal); (2) egy \emph{katalógus-kliens} és egy \code{/validate/\{id\}}
+végpont, amely közvetlenül a katalógusból kér le és validál egy ajánlatot; (3) a \emph{provider-feedback}
+formázó, amely a SHACL-sértésekből emberi nyelvű javaslatokat készít; (4) egy \code{validate\_offering}
+MCP-eszköz a \code{mcp-server}-ben, amely a validátort az ágens számára elérhetővé teszi; és (5) a
+\emph{végponttól végpontig} futó eset az orkesztrátoron át. A bekötés szekvenciáját az alábbi ábra mutatja.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=10mm and 16mm]
+  \node[aibox] (ag) {orchestrator};
+  \node[toolbox, right=of ag] (mcp) {mcp-server\\validate\_offering};
+  \node[toolbox, right=of mcp] (val) {validator\\/validate};
+  \node[extbox, below=12mm of val] (cat) {Catalog\\qualityScore};
+
+  \draw[arr] (ag) -- node[above,font=\scriptsize]{tool} (mcp);
+  \draw[arr] (mcp) -- node[above,font=\scriptsize]{HTTP} (val);
+  \draw[darr] (val) -- node[right,font=\scriptsize]{PATCH (opc.)} (cat);
+  \draw[arr] (val.south west) to[out=210,in=330] node[below,font=\scriptsize]{ValidationResult} (ag.south east);
+\end{tikzpicture}
+\caption{A validátor fejlesztése}
+\label{fig:phase2}
+\end{figure}
+
+\section{Validáció több minta alapján}
+\label{sec:multi}
+
+A jelenlegi \code{POST /validate} egyetlen \code{domainProfile}-t fogad. Az első új kutatási irány,
+hogy a validátor \emph{egyszerre több mintát} (domain-profilt) is figyelembe tudjon venni, két
+üzemmódban: a "legjobb illeszkedés" (best-match / OR) megmondja, melyik
+mintára illik az adat a leginkább, ez a profil \emph{automatikus felismerését} adja, ha a provider
+nem deklarál profilt. Az "együttes megfelelés" (AND) pedig azt ellenőrzi, hogy az adat egyszerre
+több mintának is megfelel-e (pl.\ tartalmilag oktatási \emph{és} GDPR szempontból is helyes).
+
+A megvalósítás kis változtatás a meglévőre, mert a három réteg már most is \emph{profil-paraméteres}
+(\code{shapes\_for(profile)}, \code{context\_for(profile)}). A több-minta mód lényegében a pipeline
+profilonkénti futtatása plusz egy összesítő lépés, egy új \code{POST /validate/multi} végponttal és
+egy \code{MultiValidationResult} modellel. Az alábbi kód a tervezett eredmény vázát mutatja, profilonkénti részeredmények, a legjobb illeszkedés és az üzemmód.
+
+\begin{lstlisting}[language=Java,caption={A tervezett \code{MultiValidationResult} váza },label={lst:multi}]
+{ "mode": "best-match",
+  "results": [
+    { "domainProfile": "edu:CourseGradeRecord",
+      "overallStatus": "VALID", "violations": 0 },
+    { "domainProfile": "edu:EnrollmentRecord",
+      "overallStatus": "INVALID_MISSING_REQUIRED", "violations": 2 } ],
+  "bestMatch": "edu:CourseGradeRecord" }
+\end{lstlisting}
+
+\section{A validátor validálása}
+\label{sec:verify}
+
+A validátor egy másik új iránya egy mélyebb kérdést tesz fel. Honnan tudjuk, hogy maga a validátor \emph{helyes}, azaz hogy a benne lévő SHACL-alakzatok és ontológia mint formális modell jól formált, konzisztens és
+lefedi a domaint?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=8mm and 16mm]
+  \node[iobox] (sh) {SHACL Shapes\\(a minták)};
+  \node[iobox, left=22mm of sh] (ont) {Ontológia\\(OWL/SKOS)};
+  \node[toolbox, below=10mm of sh] (v1) {1. Meta-SHACL\\Shapes $\models$ SHACL-of-SHACL};
+  \node[toolbox, below=of v1] (v2) {2. Konzisztencia\\nincs kielégíthetetlen kötöttség};
+  \node[toolbox, below=of v2] (v3) {3. Illeszkedés + lefedettség\\targetClass/path $\in$ ontológia};
+  \node[iobox, below=of v3] (ok) {Verdikt: jól formált · konzisztens · illeszkedő};
+
+  \draw[arr] (sh) -- (v1); \draw[arr] (v1) -- (v2); \draw[arr] (v2) -- (v3); \draw[arr] (v3) -- (ok);
+  \draw[arr] (ont.south) |- (v3.west);
+\end{tikzpicture}
+\caption{A "validátor validálása" három formális szinten}
+\label{fig:verify}
+\end{figure}
+
+Az első szint a \emph{meta-SHACL}: a Shapes gráfot a SHACL saját meta-sémája ellen validáljuk
+(pySHACL \code{meta\_shacl=True}), így garantálva, hogy a minta szintaktikailag és szerkezetileg
+érvényes. A második a \emph{konzisztencia / kielégíthetőség}: kiszűrjük a gépiesíthető
+ellentmondásokat (pl.\ egy property egyszerre \code{minInclusive 5} és \code{maxInclusive 3}, vagy
+\code{minCount 1} és \code{maxCount 0}), mivel ilyen mintának \emph{semmilyen} adat nem felelhet meg. A
+harmadik az \emph{ontológia-illeszkedés és lefedettség}, azaz minden \code{sh:targetClass} és \code{sh:path}
+IRI létezzen az ontológiában, és a domain minden releváns fogalmához tartozzon alakzat. Ez
+determinisztikus, CI-ben futtatható verifikáció, amely a minták
+minden módosításakor automatikusan garantálja a formális mag épségét. Az alábbi kód egy
+szándékosan kielégíthetetlen alakzatot mutat, amelyet a második szint automatikusan kiszűr.
+
+\begin{lstlisting}[language=Java,caption={Kielégíthetetlen alakzat},label={lst:unsat}]
+[ sh:path edu:credits ; sh:datatype xsd:integer ;
+  sh:minInclusive 5 ; sh:maxInclusive 3 ]   # nincs ilyen ertek -> hibas minta
+\end{lstlisting}
+
+A harmadik szint, a lefedettség, fordított irányban is hasznos. Nemcsak azt nézi, hogy a SHACL nem
+hivatkozik-e nem létező fogalomra, hanem azt is, hogy az ontológia minden lényeges osztályához
+tartozik-e alakzat, különben a validátor "vakfoltot" hagyna a domainen. A három szint együtt
+zárt, gépiesíthető ellenőrzést ad arról, hogy a formális modell maga is helyes.
+
+% \section{Illeszkedés a Prometheus-X-hez és hosszú távú vízió}
+% \label{sec:vision}
+
+% A  körön túlmutató, de a dolgozat ,,továbbfejlesztési lehetőségek'' fejezetéhez tartozó
+% irány a Prometheus-X kész építőelemeihez való szorosabb illesztés (\ref{tab:ptxintegration}.\ táblázat).
+% Ma a \code{mcp-server} csak \emph{olvasó} katalógus-eszközöket kínál; a természetes folytatás a
+% \emph{write} műveletek (ajánlat-regisztráció, \code{qualityScore} PATCH a validátorból, negotiation
+% indítás) --- alapból kikapcsolt, biztonságos módon, hogy a read-only demó kockázatmentes maradjon.
+
+% \begin{table}[ht]
+% \centering
+% \small
+% \begin{tabularx}{\textwidth}{@{}l X X@{}}
+% \toprule
+% \textbf{PTX komponens} & \textbf{Mire való} & \textbf{Hogyan illeszthető} \\
+% \midrule
+% Contract Manager & szerződések életciklusa, identitás, consent & a Stage~4 \emph{szimulált} negotiation helyett valódi szerződéskötés a javasolt láncra \\
+% Data Value Chain Tracker & ki milyen adattal járult hozzá, és hogyan használták & a javasolt lánc végrehajtásának követése / auditja \\
+% Data Veracity & az adat valódiságának / megbízhatóságának igazolása & a validátor \code{overallStatus}/\code{qualityScore} eredménye veracity-jelzésként \\
+% Catalog (write) & ajánlat-regisztráció, minőségjelzés visszaírása & a validátor minőség-pontszámának visszacsatolása a katalógusba \\
+% \bottomrule
+% \end{tabularx}
+% \caption{A Prometheus-X építőelemek és a diplomaterv jövőbeli illesztési pontjai.}
+% \label{tab:ptxintegration}
+% \end{table}
+
+% Külön kiemelendő a \emph{Data Veracity}: mivel a szemantikus validátor lényegében a beküldött adat
+% domain-helyességét állapítja meg, a két megközelítés összevethető, sőt integrálható --- ez a dolgozat
+% egyik legizgalmasabb ,,related work'' és továbbfejlesztési iránya \cite{ptxveracity}. A hosszú távú
+% vízió, hogy a mediátor ágens és a validátor együtt egy újrahasznosítható ,,intelligens orkesztráció +
+% adat-megbízhatóság'' réteggé álljon össze a DASES oktatási adattér fölött, amely a
+% \ref{sec:relatedwork}.\ szakaszban ismertetett neuro-szimbolikus irányt (LLM + ontológia/SHACL) egy
+% valós, működő ökoszisztémában demonstrálja. A konzulens javaslatára a végleges dolgozatba a folyamat
+% szereplő-orientált, BPMN-alapú modellje is bekerül (Modelio eszközzel), a komponensek adatfolyam-ábrái
+% mellé.
+
+% Hosszabb távon a cél, hogy a megoldás ne egyetlen demó legyen, hanem egy újrahasznosítható réteg: egy
+% provider a validátortól azonnali, javító visszajelzést kapjon a katalógusba való feltöltéskor, egy
+% consumer pedig a mediátortól kész, ellenőrzött szolgáltatás-láncot. Ez a Prometheus-X DASES
+% ökoszisztéma számára kézzelfogható hozzáadott érték: jobb minőségű katalógus és gyorsabb, megbízhatóbb
+% adattér-együttműködés --- pontosan az a fajta ,,intelligens orkesztráció + adat-megbízhatóság'' réteg,
+% amelynek a hiányát a \ref{sec:gap}.\ szakaszban azonosítottam.

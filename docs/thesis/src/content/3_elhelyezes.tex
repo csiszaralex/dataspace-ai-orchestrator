@@ -1,0 +1,232 @@
+\chapter{A projekt elhelyezése az adattér-ökoszisztémában}
+\label{sec:positioning}
+
+\section{Az európai adattér-ökoszisztéma}
+\label{sec:ecosystem}
+
+Ahhoz, hogy a projekt helyét pontosan lássuk, érdemes felvázolni azt a tágabb technológiai tájképet,
+amelybe illeszkedik. Az európai adatterek az elmúlt években egy meglehetősen sűrű, de fokozatosan
+konvergáló szabvány- és implementáció-halmazzá fejlődtek. Ezt igyekeztem kifejteni az alábbi ábrán rétegekre bontva mutatja.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm,
+  % A meglévő 'lay' stílus kiegészítése a sortöréshez és az egységes dobozmérethez
+  lay/.append style={
+    text width=14.5cm, 
+    align=center, 
+    inner sep=2mm
+  }
+]
+  \node[lay, fill=blue!8] (l1) {\textbf{Szabványok / leírónyelvek:} RDF, DCAT, ODRL, Gaia-X self-description};
+  \node[lay, fill=blue!10, above=of l1] (l2) {\textbf{Architektúrák / elvek:} IDSA referencia-architektúra $\cdot$ Gaia-X $\cdot$ DSBA (IDSA\,+\,Gaia-X\,+\,FIWARE)};
+  \node[lay, fill=green!12, above=of l2] (l3) {\textbf{Implementációk:} Eclipse Dataspace Components + Dataspace Protocol $\cdot$ SIMPL};
+  \node[lay, fill=gray!12, above=of l3] (l4) {\textbf{Koordináció:} Data Spaces Support Centre (DSSC) blueprintek $\cdot$ EU adatstratégia};
+  \node[lay, fill=yellow!22, above=of l4] (l5) {\textbf{Konkrét adattér:} \emph{Prometheus-X / DASES} $\cdot$ VisionsTrust katalógus};
+  
+  % Dinamikus vonalvezetés: az alsó doboz aljától a felső doboz tetejéig, 5mm-rel balra eltolva
+  \draw[densely dotted, thick, ->] ([xshift=-5mm]l1.south west) -- ([xshift=-5mm]l1.south west |- l5.north);
+\end{tikzpicture}
+\caption{Az európai adattér-tájkép rétegei. A diplomaterv a legfelső, konkrét adattér szintjén
+(Prometheus-X / oktatási adattér) dolgozik, de a felfedezés és az interoperabilitás kérdéseiben az
+alatta lévő szabvány- és architektúra-rétegekre támaszkodik.}
+\label{fig:landscape}
+\end{figure}
+
+\paragraph{Architektúrák és elvek.} Az \textbf{IDSA} egy referencia-architektúrát és egy
+\emph{connector} fogalmat definiál, amely a házirendeket betartatva, szuverén módon közvetíti az
+adatcserét a szervezetek között, míg a \textbf{Gaia-X} a föderált, biztonságos
+adat-infrastruktúrára és a géppel ellenőrizhető \emph{önleírásokra} helyezi a hangsúlyt. A
+két irány nem versengő, hanem közeledő: a Data Spaces Business Alliance (DSBA) éppen a Gaia-X, az IDSA
+és a FIWARE technikai konvergenciáját célozza, közös referencia-keretet adva az interoperabilitáshoz.
+
+\paragraph{Implementációk.} A legérettebb nyílt forráskódú megvalósítás az \textbf{Eclipse Dataspace
+Components} (EDC), amely connectort, föderált katalógust, identity hubot, regisztrációs szolgáltatást
+és egy data dashboardot kínál. A komponensek közötti kommunikációt a \textbf{Dataspace
+Protocol} (DSP) szabványosítja, amely 2025 folyamán az Eclipse specifikációs folyamatában, egy
+kompatibilitási teszt-készlettel (TCK) együtt érte el az érettséget. Az Európai Bizottság
+megrendelésére készülő \textbf{SIMPL} egy nyílt köztesréteg-platform, amely három termékből áll:
+SIMPL-Open (a nyílt szoftver), SIMPL-Lab (interoperabilitás-tesztelő játszótér) és SIMPL-Live (éles
+adattér-példányok).
+
+\paragraph{Koordináció.} A \textbf{Data Spaces Support Centre} (DSSC) nem új technológiát fejleszt,
+hanem \emph{blueprinteket} ad: elemzi a meglévő megoldásokat, és ajánlásokkal segíti az
+adattér-tervezőket a technikai konvergencia felé \cite{dssc}. Az egész ökoszisztéma az EU
+adatstratégiájába illeszkedik, amely a szektorális adatterek (egészségügy, mobilitás, oktatás stb.)
+hálózatát célozza.
+
+\subsection{Az érettebb implementációk közelebbről}
+
+A fő kezdeményezéseket az alábbi táblázatban vetettem össze. Külön kiemelendő az Eclipse
+Dataspace Components, amely öt jól elkülönülő komponensből áll: a \emph{Connector} (a tényleges,
+házirend-vezérelt adatcsere), a \emph{Federated Catalog} (elosztott felfedezés), az \emph{Identity Hub}
+(decentralizált identitás), a \emph{Registration Service} (résztvevő-regiszter) és a \emph{Data
+Dashboard} (felügyelet). Ezek mintát adnak arra, milyen rétegekből áll egy teljes
+adattér-implementáció, és megmutatják, hol illeszkedik a diplomaterv, így nem connectort vagy identity
+hubot építek, hanem a katalógus fölötti intelligens, döntéstámogató réteget.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Kezdeményezés} & \textbf{Szerep} & \textbf{Kulcselem} \\
+\midrule
+IDSA & referencia-architektúra, szuverén adatcsere & Connector \\
+Gaia-X & föderált infrastruktúra, géppel ellenőrizhető önleírások & self-description / trust \\
+DSBA & Gaia-X + IDSA + FIWARE technikai konvergencia & közös referencia-keret \\
+EDC & nyílt forráskódú implementáció & Connector, Catalog, Identity Hub \\
+Dataspace Protocol & a csere protokoll-szabványa (+ TCK) & DSP \\
+SIMPL & európai köztesréteg-platform & Open / Lab / Live \\
+DSSC & koordináció, ajánlások & blueprintek \\
+\bottomrule
+\end{tabularx}
+\caption{A főbb európai adattér-kezdeményezések szerepe és kulcseleme.}
+\label{tab:initiatives}
+\end{table}
+
+A protokoll-szabványosodás külön is fontos: a \textbf{Dataspace Protocol} (DSP) egységesíti, hogyan
+hirdetnek meg a felek katalógus-ajánlatokat, hogyan tárgyalnak szerződésről és hogyan zajlik a tényleges
+adatátadás. A \emph{bizalmi keretrendszerek} (identitás, tanúsítványok,
+verifikálható hitelesítő adatok) adják azt az alapot, amely nélkül a decentralizált csere nem
+működhetne. A diplomaterv ezekre a rétegekre nem versenytársként, hanem fogyasztóként tekint:
+feltételezi a meglévő protokollokat és bizalmi mechanizmusokat, és a fölöttük lévő intelligens réteget
+építi.
+
+A feladatom szempontjából két tanulság fontos. Először az adattér nem egyetlen szabvány, hanem egy
+\emph{réteges, konvergáló} ökoszisztéma, a munkámnak nem kell az egészet megvalósítania, elég egy
+konkrét adattér (a Prometheus-X) fölé pozicionálódnia. Másodszor a felfedezés és a
+domain-helyesség (önleírások minősége) éppen az a pont, ahol az MI-támogatás a leginkább értéket ad,
+ezt a rést tölti be a mediátor ágens és a szemantikus validátor.
+
+\section{Prometheus-X}
+\label{sec:ptx}
+
+A kiírás konkrétan a \textbf{Prometheus-X} (PTX) ökoszisztémához köti a munkát, ezért ezt külön is
+érdemes bemutatni. A Prometheus-X egy európai egyesület, amely \emph{digitális közjavakat} épít.
+Célja, hogy az egyének és szervezetek ellenőrizni tudják és szabadon megoszthassák az adataikat. Az EU adatstratégiájával és a Gaia-X-szel összhangban a Prometheus-X finanszírozza azokat
+az építőelemeket (building blocks), amelyek az \textbf{első európai oktatási és készség-adattér}
+(Data Space of Education and Skills, DASES) felépítéséhez kellenek. Két vezető
+koncepciója a DAAV (Data Alignment, Aggregation and Vectorization) és az elosztott tanulási analitika,
+amelyek a tanulási adatok kezelését és a személyre szabott tanulás demokratizálását célozzák. A
+kapcsolódó EDGE-Skills kezdeményezés nyolc EU-tagállam 36 szervezetét fogja össze, és 2026 végéig több
+mint 5 millió tanulóra kíván hatást gyakorolni.
+
+A Prometheus-X tehát nem általános adattér, hanem célzottan az oktatás és a készségek köré szervezett
+ökoszisztéma, amely a Gaia-X és az IDSA elveit követi, de saját, könnyebben adoptálható  is rendelkezik.
+Ez a fókusz a feladatom számára kettős előny: egyrészt konkrét, valós domaint ad (tanulási adatok),
+másrészt egy aktív, finanszírozott ökoszisztémát, amelyhez a munka illeszkedhet.
+
+Ez a kontextus magyarázza meg a diplomaterv egyik konkrét döntését is: a szemantikus validátor első
+domain-profilja egy \emph{oktatási adatrekord} (\code{edu:CourseGradeRecord}, tárgykóddal, kredittel,
+érdemjeggyel), vagyis pontosan az a fajta tanulási adat, amely a DASES középpontjában áll.
+
+A Prometheus-X két technológiai zászlóshajója a DAAV (Data Alignment, Aggregation and Vectorization)
+és az elosztott tanulási analitika. Mindkettő a tanulási adatok interoperábilis, mégis
+szuverenitás-megőrző felhasználását célozza. Az általam tervezett validátor ehhez a vízióhoz a
+\emph{bemeneti adatminőség} oldaláról járul hozzá: mielőtt egy tanulási adatot aggregálnánk vagy
+vektorizálnánk, érdemes megbizonyosodni a domain-helyességéről, különben a hiba végigterjed az
+értékláncon.
+
+% \subsection{A katalógus adatmodellje}
+
+% A munka során a VisionsTrust Catalog API adatmodelljét is feltérképeztem a kódelemzés és a HAR-alapú
+% visszafejtés révén. Ezek az entitások egyúttal az \code{mcp-server} eszközeinek céljai is. A központi
+% fogalmak: a \emph{résztvevők} (participants) a szervezeti önleírások; az \emph{adatforrások}
+% (data resources) és a \emph{szolgáltatás-ajánlatok} (service offerings) az elérhető adatot, illetve
+% feldolgozó lépéseket írják le, policy-kkal és feltételekkel; az \emph{infrastruktúra-szolgáltatások}
+% (pl.\ aggregálás, anonimizálás) a feldolgozó láncszemek; az \emph{ökoszisztémák} (ecosystems) a
+% résztvevőket, az orkesztrátort és a szerződés-státuszt fogják össze; a \emph{globális referencia-adatok}
+% (adattípusok, felhasználási célok, use case-ek) pedig közös szótárat adnak. Egy ajánlat tehát ezekre a
+% közös fogalmakra hivatkozik --- és éppen ez a hivatkozási szerkezet teszi lehetővé, hogy a mediátor
+% ágens értelmesen keressen és párosítson, a validátor pedig a deklarált fogalmakat a domain-elvárásokhoz
+% mérje.
+
+\subsection{A Prometheus-X építőelemei}
+
+A Prometheus-X több kész vagy fejlesztés alatt álló építőelemet kínál. Ezek adják azt a keretet,
+amelyhez a diplomaterv illeszkedik. A munkám szempontjából legfontosabbak:
+
+\begin{itemize}
+  \item \textbf{Connector}: a connector végzi a control-plane ellenőrzéseket az
+        adatközvetítőkkel, a személyes adatok consent-kezelését és a több résztvevős, szerződés-alapú
+        adatcserét.
+  \item \textbf{Catalog} (VisionsTrust): a felfedezhetőséget biztosító katalógus, amelynek REST
+        végpontjait a diplomaterv \code{mcp-server}-e valódi eszközökként kínálja.
+  \item \textbf{Consent / Contract negotiating agent:} egy ágens, amely a consent-beállításokat
+        egyszerűsíti, a consent-kéréseket automatizálja, és az egyének és szervezetek közötti
+        szerződéseket kezeli.
+  \item \textbf{Contract Manager:} az identitásrendszerrel együttműködve igazolja a felek
+        identitását, és a consent-rendszerrel összhangban hoz létre szerződés-megfelelő consentet.
+  \item \textbf{Data Value Chain Tracker:} nyomon követi, ki milyen adattal járult hozzá az
+        értéklánchoz, és azt hogyan használták fel.
+  \item \textbf{Data Veracity:} az adat valódiságát / megbízhatóságát igazoló komponens, amely
+        közvetlen rokona a szemantikus validátornak.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+  \node[toolbox] (cat) {Catalog\\(VisionsTrust)};
+  \node[extbox, right=of cat] (conn) {Connector};
+  \node[extbox, right=of conn] (consent) {Consent /\\Contract agent};
+  \node[planbox, below=10mm of cat] (contract) {Contract\\Manager};
+  \node[planbox, right=of contract] (dvct) {Data Value\\Chain Tracker};
+  \node[planbox, right=of dvct] (verac) {Data\\Veracity};
+
+  \begin{scope}[on background layer]
+    \node[draw, dashed, rounded corners, fit=(cat)(conn)(consent)(contract)(dvct)(verac),
+          inner sep=6mm, label=above:{\small Prometheus-X / DASES építőelemek}] (ptxbox) {};
+  \end{scope}
+
+  \node[aibox, below=12mm of dvct] (thesis) {Diplomaterv:\\mediátor ágens + szemantikus validátor};
+  \draw[arr] (thesis) -- node[right,font=\scriptsize]{használja} (cat);
+  \draw[darr] (thesis) -- node[left,font=\scriptsize,align=center]{rokon /\\jövőbeli illesztés} (verac);
+  \draw[darr] (thesis) -- (contract);
+\end{tikzpicture}
+\caption{A Prometheus-X főbb építőelemei és a diplomaterv kapcsolódása. A munka ma a \emph{katalógust}
+használja (zöld), és természetes jövőbeli illesztési pontjai a szerződés- és adat-megbízhatósági
+komponensek (sárga); a \emph{Data Veracity} közvetlen rokona a szemantikus validátornak.}
+\label{fig:ptxbb}
+\end{figure}
+
+\section{Projekt elhelyezkedése}
+\label{sec:gap}
+
+A fenti tájképből kirajzolódik, hogy az adattér-ökoszisztéma \emph{infrastruktúra-} és
+\emph{felfedezés}rétege viszonylag érett. Vannak connectorok, katalógusok, szerződés- és
+consent-komponensek. Ami vékonyabb, az két, egymást kiegészítő réteg: (1) az \emph{intelligens
+koordináció}, azaz valaki, aki a felhasználó szabad szövegű igényéből konkrét, feltételeknek megfelelő
+szolgáltatás-láncot állít össze a katalógusból, és (2) a \emph{domain-szintű adatminőség}, annak
+gépi eldöntése, hogy egy önleírás tartalmilag helyes-e a saját szakterületéhez képest. A projektem
+pontosan ezt a két rést célozza.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=3.5mm]
+  \node[lay, fill=blue!8, minimum width=92mm] (infra) {\textbf{Infrastruktúra:} connector · identitás · szerződés · consent \hfill\textit{(érett)}};
+  \node[lay, fill=green!12, minimum width=92mm, above=of infra] (disc) {\textbf{Felfedezés:} katalógus / self-description-ök \hfill\textit{(érett)}};
+  \node[lay, fill=yellow!22, minimum width=92mm, above=of disc] (gap) {\textbf{Intelligens koordináció + domain-validáció} \hfill$\leftarrow$ \textbf{a projekt}};
+  \node[lay, fill=gray!10, minimum width=92mm, above=of gap] (app) {\textbf{Alkalmazások:} pl.\ karrier-ajánló, tanulási analitika};
+  \draw[arr] (app) -- (gap);
+  \draw[arr] (gap) -- (disc);
+  \draw[arr] (disc) -- (infra);
+\end{tikzpicture}
+\caption{A projekt elhelyezése}
+\label{fig:gap}
+\end{figure}
+
+Fontos kiemelni, mit \emph{nem} csinál a projekt. Nem helyettesíti a connectort, az
+identitás-kezelést vagy a szerződéskötést. Ezek a feladatok a meglévő építőelemek dolga. A mediátor
+ágens \emph{e fölött} dolgozik, így a felfedezés és a feltétel-ellenőrzés eredményeit használja egy
+döntéstámogató, javaslattevő rétegként. A validátor pedig a felfedezés \emph{minőségét} javítja, és
+hosszú távon a Prometheus-X \emph{Data Veracity} irányába mutat.
+
+Miért éppen egy LLM-ágens való erre a rétegre? Mert a felhasználói igény jellemzően szabad szöveg
+(,,kell egy anonimizáló lépés, EU-n belül''), a katalógus pedig félig strukturált önleírások halmaza;
+a kettő összepárosítása rugalmas, nyelvi értelmezést kíván, amit a determinisztikus szabályok önmagukban
+nehezen adnak. Ugyanakkor a nyelvi modell önmagában megbízhatatlan a \emph{kemény} feltételeknél
+(régió, PII), ezért a tervezett architektúra a nyelvi értelmezést determinisztikus ellenőrzéssel és a
+szemantikus validátorral egészíti ki. Ez a munkamegosztás (rugalmas keresés vs.\ szigorú
+ellenőrzés) a projekt egyik központi gondolata.
