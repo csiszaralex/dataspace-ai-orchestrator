@@ -1,0 +1,124 @@
+"""Unit tests for the single-shot agentic loop with a fake Claude client and fake MCP."""
+
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from orchestrator import agent
+
+
+class _Block(SimpleNamespace):
+    pass
+
+
+def _text(text: str) -> _Block:
+    return _Block(type="text", text=text)
+
+
+def _tool_use(name: str, input: dict[str, Any], id: str = "tu_1") -> _Block:
+    return _Block(type="tool_use", name=name, input=input, id=id)
+
+
+def _response(*blocks: _Block, stop_reason: str) -> SimpleNamespace:
+    return SimpleNamespace(
+        content=list(blocks),
+        stop_reason=stop_reason,
+        usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+    )
+
+
+class _FakeMessages:
+    def __init__(self, responses: list[SimpleNamespace]) -> None:
+        self._responses = responses
+        self.calls: list[dict[str, Any]] = []
+
+    def create(self, **kwargs: Any) -> SimpleNamespace:
+        # `messages` is the same list object `run_agent` keeps mutating with
+        # .append() across turns, so snapshot it now or every recorded call
+        # would end up showing the final (post-loop) state.
+        self.calls.append({**kwargs, "messages": list(kwargs["messages"])})
+        return self._responses.pop(0)
+
+
+class _FakeAnthropic:
+    instance: "_FakeAnthropic"
+
+    def __init__(self, responses: list[SimpleNamespace]) -> None:
+        self.messages = _FakeMessages(responses)
+
+
+@pytest.fixture
+def fake_mcp(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    calls: dict[str, Any] = {"tool_calls": []}
+
+    async def list_tools(url: str) -> list[dict[str, Any]]:
+        return [
+            {"name": "validate_offering", "description": "", "input_schema": {"type": "object"}}
+        ]
+
+    async def call_tool(url: str, name: str, arguments: dict[str, Any]) -> str:
+        calls["tool_calls"].append((name, arguments))
+        return '{"overallStatus": "INVALID_MISSING_REQUIRED"}'
+
+    monkeypatch.setattr(agent, "list_tools", list_tools)
+    monkeypatch.setattr(agent, "call_tool", call_tool)
+    return calls
+
+
+def _install_claude(
+    monkeypatch: pytest.MonkeyPatch, responses: list[SimpleNamespace]
+) -> _FakeAnthropic:
+    fake = _FakeAnthropic(responses)
+    monkeypatch.setattr(agent, "Anthropic", lambda: fake)
+    return fake
+
+
+async def test_agent_calls_validate_offering_then_answers(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    fake = _install_claude(
+        monkeypatch,
+        [
+            _response(
+                _tool_use("validate_offering", {"dataResource": {"courseName": "X"}}),
+                stop_reason="tool_use",
+            ),
+            _response(_text("Hiányzik a tárgykód."), stop_reason="end_turn"),
+        ],
+    )
+
+    reply = await agent.run_agent("Helyes ez tanulási adatként? {courseName: X}", "http://mcp")
+
+    assert reply == "Hiányzik a tárgykód."
+    assert fake_mcp["tool_calls"] == [("validate_offering", {"dataResource": {"courseName": "X"}})]
+    second_call_messages = fake.messages.calls[1]["messages"]
+    assert second_call_messages[-1]["role"] == "user"
+    assert second_call_messages[-1]["content"][0]["type"] == "tool_result"
+    assert second_call_messages[-1]["content"][0]["tool_use_id"] == "tu_1"
+
+
+async def test_agent_passes_model_and_adaptive_thinking(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    fake = _install_claude(monkeypatch, [_response(_text("ok"), stop_reason="end_turn")])
+    await agent.run_agent("hello", "http://mcp")
+    kwargs = fake.messages.calls[0]
+    assert kwargs["model"] == agent.MODEL
+    assert kwargs["thinking"] == {"type": "adaptive"}
+    assert kwargs["max_tokens"] == agent.MAX_TOKENS
+
+
+async def test_agent_stops_at_max_turns(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    monkeypatch.setattr(agent, "MAX_TURNS", 2)
+    _install_claude(
+        monkeypatch,
+        [
+            _response(_tool_use("validate_offering", {}), stop_reason="tool_use"),
+            _response(_tool_use("validate_offering", {}, id="tu_2"), stop_reason="tool_use"),
+        ],
+    )
+    reply = await agent.run_agent("loop", "http://mcp")
+    assert reply.startswith("[error] Reached maximum number of turns")
