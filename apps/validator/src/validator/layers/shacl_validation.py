@@ -27,7 +27,7 @@ def run_shacl(
         data_graph,
         shacl_graph=shapes_graph,
         inference="none",
-        meta_shacl=False,
+        meta_shacl=True,
         advanced=False,
         debug=False,
     )

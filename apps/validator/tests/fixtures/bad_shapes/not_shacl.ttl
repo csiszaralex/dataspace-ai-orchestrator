@@ -1,0 +1,6 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix edu: <https://thesis.example.org/edu#> .
+
+edu:BrokenShape a sh:NodeShape ;
+    sh:targetClass edu:CourseGradeRecord ;
+    sh:property [ sh:path edu:credits ; sh:minCount "one" ] .
