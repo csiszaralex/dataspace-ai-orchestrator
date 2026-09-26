@@ -75,6 +75,7 @@ Ezután:
 ## Mit tud most a scaffold
 
 - A web UI elküld egy szöveges üzenetet az orchestratornak
+- Modell: ANTHROPIC_MODEL (alap claude-opus-5), fordulólimit MAX_TURNS
 - Az orchestrator Claude-tól kér választ, közben elérhető neki a `ping` MCP eszköz
 - A `ping` visszaad egy timestamp-et + visszhangoz
 - Tesztkérdés: *"Hívd meg a ping eszközt 'helló' üzenettel"* — ez végigfut a teljes stack-en

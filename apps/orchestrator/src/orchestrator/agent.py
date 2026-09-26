@@ -11,8 +11,9 @@ from .mcp_client import call_tool, list_tools
 
 log = get_logger("orchestrator.agent")
 
-MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-4-7")
-MAX_TURNS = 10
+MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-5")
+MAX_TURNS = int(os.getenv("MAX_TURNS", "10"))
+MAX_TOKENS = int(os.getenv("MAX_TOKENS", "16000"))
 SYSTEM_PROMPT = (
     "You are a data space orchestration agent. Use the available MCP tools to "
     "fulfill the user's request. Explain step by step what you are doing."
@@ -36,7 +37,8 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
         started = time.monotonic()
         response = client.messages.create(
             model=MODEL,
-            max_tokens=2048,
+            max_tokens=MAX_TOKENS,
+            thinking={"type": "adaptive"},
             system=SYSTEM_PROMPT,
             tools=tools,  # type: ignore[arg-type]
             messages=messages,

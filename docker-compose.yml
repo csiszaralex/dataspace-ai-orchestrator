@@ -36,7 +36,9 @@ services:
     environment:
       - PORT=${ORCHESTRATOR_PORT:-8000}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-4-7}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-5}
+      - MAX_TURNS=${MAX_TURNS:-10}
+      - MAX_TOKENS=${MAX_TOKENS:-16000}
       - MCP_SERVER_URL=${MCP_SERVER_URL:-http://mcp-server:4000/mcp}
       - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
       - VALIDATOR_URL=${VALIDATOR_URL:-http://validator:8100}
