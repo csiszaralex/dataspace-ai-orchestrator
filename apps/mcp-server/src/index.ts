@@ -8,6 +8,7 @@ import { registerOfferingTools } from "./tools/offerings.js";
 import { registerEcosystemTools } from "./tools/ecosystems.js";
 import { registerInfrastructureTools } from "./tools/infrastructure.js";
 import { registerReferenceTools } from "./tools/reference.js";
+import { registerValidateTool } from "./tools/validate.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
@@ -23,6 +24,7 @@ registerOfferingTools(server);
 registerEcosystemTools(server);
 registerInfrastructureTools(server);
 registerReferenceTools(server);
+registerValidateTool(server);
 
 const app = express();
 app.use(express.json());
