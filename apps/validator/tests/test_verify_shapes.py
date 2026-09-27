@@ -3,10 +3,16 @@ from pathlib import Path
 from rdflib import Graph
 
 from validator.ontology_loader import OntologyLoader
-from validator.verify_shapes import check_meta_shacl, check_satisfiability, verify_profile
+from validator.verify_shapes import (
+    check_alignment,
+    check_meta_shacl,
+    check_satisfiability,
+    verify_profile,
+)
 
 BAD = Path(__file__).parent / "fixtures" / "bad_shapes"
 PROFILE = "edu:CourseGradeRecord"
+EDU = "https://thesis.example.org/edu#"
 
 
 def _graph(name: str) -> Graph:
@@ -54,3 +60,41 @@ def test_satisfiability_detects_all_four_contradictions() -> None:
 def test_verify_profile_has_satisfiability_level() -> None:
     report = verify_profile(PROFILE, OntologyLoader())
     assert [lv.name for lv in report.levels][:2] == ["meta-shacl", "satisfiability"]
+
+
+def test_ontology_loader_exposes_union_ontology() -> None:
+    ont = OntologyLoader().ontology()
+    assert (None, None, None) in ont
+    assert any(str(s) == EDU + "CourseGradeRecord" for s in ont.subjects())
+
+
+def test_alignment_passes_for_education_shapes() -> None:
+    loader = OntologyLoader()
+    result = check_alignment(
+        loader.shapes_for(PROFILE), loader.ontology(), covered_roots=(EDU + "LearningResource",)
+    )
+    assert result.ok is True, result.findings
+
+
+def test_alignment_reports_dangling_iris() -> None:
+    loader = OntologyLoader()
+    result = check_alignment(_graph("dangling.ttl"), loader.ontology(), covered_roots=())
+    assert result.ok is False
+    joined = "\n".join(result.findings)
+    assert "NoSuchRecord" in joined and "noSuchProperty" in joined
+
+
+def test_alignment_reports_uncovered_class() -> None:
+    loader = OntologyLoader()
+    empty_shapes = Graph()
+    result = check_alignment(
+        empty_shapes, loader.ontology(), covered_roots=(EDU + "LearningResource",)
+    )
+    assert result.ok is False
+    assert any("CourseGradeRecord" in f and "no shape" in f for f in result.findings)
+
+
+def test_verify_profile_has_three_levels_all_ok() -> None:
+    report = verify_profile(PROFILE, OntologyLoader())
+    assert [lv.name for lv in report.levels] == ["meta-shacl", "satisfiability", "alignment"]
+    assert report.ok is True, report.to_dict()

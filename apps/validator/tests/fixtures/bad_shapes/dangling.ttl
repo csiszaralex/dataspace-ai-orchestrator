@@ -1,0 +1,7 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix edu: <https://thesis.example.org/edu#> .
+
+edu:DanglingShape a sh:NodeShape ;
+    sh:targetClass edu:NoSuchRecord ;
+    sh:property [ sh:path edu:noSuchProperty ; sh:datatype xsd:string ] .

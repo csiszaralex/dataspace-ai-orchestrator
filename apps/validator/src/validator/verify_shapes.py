@@ -15,12 +15,16 @@ from dataclasses import dataclass, field
 
 from pyshacl.entrypoints import meta_validate
 from rdflib import Graph, Namespace
-from rdflib.namespace import RDF
+from rdflib.namespace import OWL, RDF, RDFS
 from rdflib.term import Literal
 
 from .ontology_loader import OntologyLoader
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
+
+COVERED_ROOTS: dict[str, tuple[str, ...]] = {
+    "edu:CourseGradeRecord": ("https://thesis.example.org/edu#LearningResource",),
+}
 
 
 @dataclass
@@ -109,11 +113,62 @@ def _check_range(
             findings.append(f"{path}: non-comparable {_local(lo_pred)}/{_local(hi_pred)}")
 
 
+def check_alignment(
+    shapes: Graph, ontology: Graph, covered_roots: tuple[str, ...]
+) -> LevelResult:
+    """Level 3: every targetClass/path IRI exists in the ontology; every class under a
+    covered root has a NodeShape targeting it."""
+    findings: list[str] = []
+    classes = set(ontology.subjects(RDF.type, OWL.Class)) | set(
+        ontology.subjects(RDF.type, RDFS.Class)
+    )
+    properties = (
+        set(ontology.subjects(RDF.type, OWL.DatatypeProperty))
+        | set(ontology.subjects(RDF.type, OWL.ObjectProperty))
+        | set(ontology.subjects(RDF.type, RDF.Property))
+    )
+    targeted: set[object] = set()
+    for node_shape in shapes.subjects(RDF.type, SH.NodeShape):
+        for target in shapes.objects(node_shape, SH.targetClass):
+            targeted.add(target)
+            if target not in classes:
+                findings.append(f"{_local(target)}: targetClass not in ontology")
+        for pshape in shapes.objects(node_shape, SH.property):
+            path = shapes.value(pshape, SH.path)
+            if path is not None and path not in properties:
+                findings.append(f"{_local(path)}: path not in ontology")
+
+    for root in covered_roots:
+        root_ref = next((c for c in classes if str(c) == root), None)
+        if root_ref is None:
+            findings.append(f"{_local(root)}: covered root missing from ontology")
+            continue
+        for cls in _subclasses(ontology, root_ref):
+            if cls not in targeted:
+                findings.append(f"{_local(cls)}: no shape targets this class")
+    return LevelResult(name="alignment", ok=not findings, findings=findings)
+
+
+def _subclasses(ontology: Graph, root: object) -> set[object]:
+    found: set[object] = set()
+    frontier = [root]
+    while frontier:
+        current = frontier.pop()
+        for sub in ontology.subjects(RDFS.subClassOf, current):
+            if sub not in found:
+                found.add(sub)
+                frontier.append(sub)
+    return found
+
+
 def verify_profile(profile: str, loader: OntologyLoader) -> VerificationReport:
     shapes = loader.shapes_for(profile)
     report = VerificationReport(profile=profile)
     report.levels.append(check_meta_shacl(shapes))
     report.levels.append(check_satisfiability(shapes))
+    report.levels.append(
+        check_alignment(shapes, loader.ontology(), COVERED_ROOTS.get(profile, ()))
+    )
     return report
 
 

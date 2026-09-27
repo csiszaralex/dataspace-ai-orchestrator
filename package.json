@@ -24,7 +24,8 @@
     "dev:mcp": "pnpm --filter @thesis/mcp-server dev",
     "dev:web": "pnpm --filter @thesis/web-ui dev",
     "dev:orch": "cd apps/orchestrator && uv run uvicorn orchestrator.main:app --reload",
-    "dev:val": "cd apps/validator && uv run uvicorn validator.main:app --reload --port 8100"
+    "dev:val": "cd apps/validator && uv run uvicorn validator.main:app --reload --port 8100",
+    "verify:shapes": "cd apps/validator && uv run verify-shapes"
   },
   "engines": {
     "node": ">=20"

@@ -39,3 +39,11 @@ class OntologyLoader:
             raise KeyError(f"Unknown domain profile: {profile}")
         with open(ONTOLOGY_DIR / entry["context"], encoding="utf-8") as fh:
             return json.load(fh)
+
+    @lru_cache(maxsize=1)
+    def ontology(self) -> Graph:
+        """Union of every ``*-ontology.ttl`` under the ontology directory."""
+        graph = Graph()
+        for path in sorted(ONTOLOGY_DIR.glob("*-ontology.ttl")):
+            graph.parse(path, format="turtle")
+        return graph

@@ -1,4 +1,4 @@
-.PHONY: help install install-val dev dev-val down build lint lint-val test test-val clean
+.PHONY: help install install-val dev dev-val down build lint lint-val test test-val verify-shapes clean
 
 help:
 	@echo "Targets:"
@@ -12,6 +12,7 @@ help:
 	@echo "  lint-val    - Csak a validator lintelése"
 	@echo "  test        - Tesztek futtatása (TS + Python + validator)"
 	@echo "  test-val    - Csak a validator tesztek futtatása"
+	@echo "  verify-shapes - Validator SHACL shapes + ontológia ellenőrzése (CLI)"
 	@echo "  clean       - Build artifaktok törlése"
 
 install:
@@ -50,6 +51,9 @@ test-val:
 
 lint-val:
 	cd apps/validator && uv run ruff check .
+
+verify-shapes:
+	cd apps/validator && uv run verify-shapes
 
 clean:
 	pnpm -r exec rm -rf dist .next node_modules/.cache
