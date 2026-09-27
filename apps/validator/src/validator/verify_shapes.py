@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pyshacl.entrypoints import meta_validate
 from rdflib import Graph, Namespace
 from rdflib.namespace import RDF
+from rdflib.term import Literal
 
 from .ontology_loader import OntologyLoader
 
@@ -72,10 +73,47 @@ def check_meta_shacl(shapes: Graph) -> LevelResult:
     return LevelResult(name="meta-shacl", ok=conforms and not findings, findings=findings)
 
 
+def check_satisfiability(shapes: Graph) -> LevelResult:
+    """Level 2: no property shape may carry constraints that no value can satisfy."""
+    findings: list[str] = []
+    for node_shape in shapes.subjects(RDF.type, SH.NodeShape):
+        by_path: dict[str, list[object]] = {}
+        for pshape in shapes.objects(node_shape, SH.property):
+            path = _local(shapes.value(pshape, SH.path))
+            by_path.setdefault(path, []).append(pshape)
+            _check_range(shapes, pshape, path, SH.minInclusive, SH.maxInclusive, findings)
+            _check_range(shapes, pshape, path, SH.minExclusive, SH.maxExclusive, findings)
+            _check_range(shapes, pshape, path, SH.minCount, SH.maxCount, findings)
+            _check_range(shapes, pshape, path, SH.minLength, SH.maxLength, findings)
+        for path, pshapes in by_path.items():
+            datatypes = {shapes.value(p, SH.datatype) for p in pshapes}
+            datatypes.discard(None)
+            if len(datatypes) > 1:
+                names = ", ".join(sorted(_local(d) for d in datatypes))
+                findings.append(f"{path}: conflicting datatype constraints ({names})")
+    return LevelResult(name="satisfiability", ok=not findings, findings=findings)
+
+
+def _check_range(
+    shapes: Graph, pshape: object, path: str, lo_pred, hi_pred, findings: list[str]
+) -> None:
+    lo = shapes.value(pshape, lo_pred)
+    hi = shapes.value(pshape, hi_pred)
+    if isinstance(lo, Literal) and isinstance(hi, Literal):
+        try:
+            if lo.toPython() > hi.toPython():
+                findings.append(
+                    f"{path}: {_local(lo_pred)} {lo} > {_local(hi_pred)} {hi} (unsatisfiable)"
+                )
+        except TypeError:
+            findings.append(f"{path}: non-comparable {_local(lo_pred)}/{_local(hi_pred)}")
+
+
 def verify_profile(profile: str, loader: OntologyLoader) -> VerificationReport:
     shapes = loader.shapes_for(profile)
     report = VerificationReport(profile=profile)
     report.levels.append(check_meta_shacl(shapes))
+    report.levels.append(check_satisfiability(shapes))
     return report
 
 

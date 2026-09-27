@@ -3,7 +3,7 @@ from pathlib import Path
 from rdflib import Graph
 
 from validator.ontology_loader import OntologyLoader
-from validator.verify_shapes import check_meta_shacl, verify_profile
+from validator.verify_shapes import check_meta_shacl, check_satisfiability, verify_profile
 
 BAD = Path(__file__).parent / "fixtures" / "bad_shapes"
 PROFILE = "edu:CourseGradeRecord"
@@ -33,3 +33,24 @@ def test_verify_profile_reports_meta_level() -> None:
     assert report.profile == PROFILE
     assert report.levels[0].name == "meta-shacl"
     assert report.levels[0].ok is True
+
+
+def test_satisfiability_passes_for_education_shapes() -> None:
+    result = check_satisfiability(OntologyLoader().shapes_for(PROFILE))
+    assert result.ok is True
+
+
+def test_satisfiability_detects_all_four_contradictions() -> None:
+    result = check_satisfiability(_graph("unsatisfiable.ttl"))
+    assert result.ok is False
+    joined = "\n".join(result.findings)
+    assert "credits" in joined and "minInclusive" in joined
+    assert "term" in joined and "minCount" in joined
+    assert "courseCode" in joined and "minLength" in joined
+    assert "finalGrade" in joined and "datatype" in joined
+    assert len(result.findings) == 4
+
+
+def test_verify_profile_has_satisfiability_level() -> None:
+    report = verify_profile(PROFILE, OntologyLoader())
+    assert [lv.name for lv in report.levels][:2] == ["meta-shacl", "satisfiability"]
