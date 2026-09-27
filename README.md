@@ -12,6 +12,8 @@ Diplomaterv scaffold: AI alapú adattér-orkesztrátor a Prometheus-X Catalog AP
    :3001              :8000                 :4000          .env-ből
 ```
 
+validator (:8100) ← mcp-server validate_offering ← orchestrator
+
 A `web-ui` egy Next.js API route-on keresztül hívja az `orchestrator` `/chat` végpontját.
 Az orchestrator Claude API + MCP klienst használ; az MCP szerver Streamable HTTP-n
 fut és a Catalog API REST végpontjait fogja eszközökként kínálni (jelenleg csak egy
@@ -72,13 +74,11 @@ Ezután:
 - orchestrator: http://localhost:8000/health
 - mcp-server: http://localhost:4000/health
 
-## Mit tud most a scaffold
+## Mit tud most
 
-- A web UI elküld egy szöveges üzenetet az orchestratornak
-- Modell: ANTHROPIC_MODEL (alap claude-opus-5), fordulólimit MAX_TURNS
-- Az orchestrator Claude-tól kér választ, közben elérhető neki a `ping` MCP eszköz
-- A `ping` visszaad egy timestamp-et + visszhangoz
-- Tesztkérdés: *"Hívd meg a ping eszközt 'helló' üzenettel"* — ez végigfut a teljes stack-en
+- 10 valós Catalog API olvasó eszköz + `validate_offering` (validátor-proxy)
+- Validátor: struktúra + SHACL réteg, `uv run verify-shapes` formális önellenőrzés
+- Tesztek: `pnpm test` (mcp-server vitest, orchestrator + validator pytest); E2E: `E2E=1 uv run pytest -m e2e` az orchestratorban futó stack mellett
 
 ## Következő lépések
 
