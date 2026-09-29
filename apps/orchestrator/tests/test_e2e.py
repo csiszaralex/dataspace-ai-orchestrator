@@ -1,6 +1,9 @@
 """End-to-end: web-ui-t megkerülve az orchestrator /chat végpontját hívjuk, a valódi
 mcp-server + validator + Claude API mögött. Futtatás: docker compose up, majd
-E2E=1 uv run pytest -m e2e -v"""
+E2E=1 uv run pytest -m e2e -v
+A célzott orchestrator URL az E2E_ORCHESTRATOR_URL-lel írható felül (alap:
+http://localhost:8000, host-oldali cím — nem a compose-hálózaton belüli
+"orchestrator" hostname, amit a gyökér .env ORCHESTRATOR_URL-je tartalmaz)."""
 
 import os
 
@@ -9,7 +12,7 @@ import pytest
 
 pytestmark = pytest.mark.e2e
 
-ORCH = os.getenv("ORCHESTRATOR_URL", "http://localhost:8000")
+ORCH = os.getenv("E2E_ORCHESTRATOR_URL", "http://localhost:8000")
 
 PROMPT = (
     "Ellenőrizd a validate_offering eszközzel, hogy ez helyes tanulási adat-e az "

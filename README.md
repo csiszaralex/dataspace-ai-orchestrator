@@ -78,7 +78,7 @@ Ezután:
 
 - 10 valós Catalog API olvasó eszköz + `validate_offering` (validátor-proxy)
 - Validátor: struktúra + SHACL réteg, `uv run verify-shapes` formális önellenőrzés
-- Tesztek: `pnpm test` (mcp-server vitest, orchestrator + validator pytest); E2E: `E2E=1 uv run pytest -m e2e` az orchestratorban futó stack mellett
+- Tesztek: `pnpm test` (mcp-server vitest, orchestrator + validator pytest); E2E: `E2E=1 uv run pytest -m e2e` az orchestratorban futó stack mellett (a cél URL `E2E_ORCHESTRATOR_URL`-lel írható felül, alap `http://localhost:8000`)
 - Modell: ANTHROPIC_MODEL (alap claude-opus-5), fordulólimit MAX_TURNS, tokenlimit MAX_TOKENS — a gyökér .env-ből
 - E2E PowerShellből: `$env:E2E='1'; uv run pytest -m e2e -v` (Git Bash: `E2E=1 uv run pytest -m e2e -v`)
 
