@@ -14,7 +14,9 @@ export function registerValidateTool(server: McpServer) {
         "Szemantikus domain-validáció: eldönti, hogy egy adatleírás (JSON) tartalmilag helyes-e " +
         "a megadott domain-profilhoz képest (struktúra + SHACL). Adj meg VAGY egy dataResource " +
         "JSON-t, VAGY egy offeringId-t (ekkor a service offering önleírását validálja). " +
-        "Visszaadja az overallStatus-t és a megsértett kötöttségeket (shaclViolations).",
+        "Visszaadja az overallStatus-t és a megsértett kötöttségeket (shaclViolations). " +
+        "Megjegyzés: offeringId esetén ideiglenesen magát a service offering dokumentumot " +
+        "validálja (nem a mögöttes DataResource-t); az eredmény ilyenkor tájékoztató jellegű.",
       inputSchema: {
         dataResource: z.record(z.unknown()).optional().describe("A validálandó JSON rekord."),
         offeringId: z.string().optional().describe("ServiceOffering Mongo ObjectId a katalógusból."),
@@ -27,8 +29,11 @@ export function registerValidateTool(server: McpServer) {
         return jsonResult(await validateResource(dataResource, p, offeringId));
       }
       if (offeringId) {
+        // Interim: validates the ServiceOffering document itself as the payload.
+        // To be replaced with resourceId + validator /validate/{id}; a Policy stage
+        // must treat this proxy verdict as not-applicable, not as INVALID.
         const offering = await catalogFetch<Record<string, unknown>>(
-          `/serviceofferings/${offeringId}`, { populated: true },
+          `/serviceofferings/${encodeURIComponent(offeringId)}`, { populated: true },
         );
         return jsonResult(await validateResource(offering, p, offeringId));
       }

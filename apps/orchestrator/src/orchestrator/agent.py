@@ -63,6 +63,10 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
         messages.append({"role": "assistant", "content": response.content})
 
         if response.stop_reason != "tool_use":
+            if response.stop_reason not in ("end_turn", "tool_use"):
+                log.warning(
+                    "Unexpected stop_reason=%s — returning partial text", response.stop_reason
+                )
             text_parts = [b.text for b in response.content if b.type == "text"]
             final = "\n".join(text_parts)
             log.info("=== DONE (%d turns) ===", turn)

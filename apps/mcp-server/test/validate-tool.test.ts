@@ -17,13 +17,16 @@ function captureTool(): ToolHandler {
 }
 
 describe("validate_offering", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
 
   it("posts inline dataResource to the validator and returns its JSON", async () => {
     const result = { overallStatus: "INVALID_MISSING_REQUIRED", shaclViolations: [{ path: "edu:courseCode" }] };
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(result), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    process.env.VALIDATOR_URL = "http://validator:8100";
+    vi.stubEnv("VALIDATOR_URL", "http://validator:8100");
 
     const out = await captureTool()({ dataResource: { courseName: "Adatbazisok" } });
 

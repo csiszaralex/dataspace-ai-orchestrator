@@ -12,6 +12,10 @@ from .logging_config import get_logger
 log = get_logger("orchestrator.mcp")
 
 
+class ToolError(RuntimeError):
+    """Raised when the MCP server reports a tool execution error (isError=True)."""
+
+
 @asynccontextmanager
 async def mcp_session(server_url: str):
     """Open an MCP session against a Streamable HTTP server."""
@@ -45,4 +49,6 @@ async def call_tool(server_url: str, name: str, arguments: dict[str, Any]) -> st
         for block in result.content:
             if isinstance(block, TextContent):
                 parts.append(block.text)
+        if getattr(result, "isError", False):
+            raise ToolError("\n".join(parts) or f"tool {name} failed")
         return "\n".join(parts)

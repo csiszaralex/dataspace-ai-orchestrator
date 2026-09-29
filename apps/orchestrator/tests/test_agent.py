@@ -1,11 +1,13 @@
 """Unit tests for the single-shot agentic loop with a fake Claude client and fake MCP."""
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from orchestrator import agent
+from orchestrator.mcp_client import ToolError
 
 
 class _Block(SimpleNamespace):
@@ -122,3 +124,40 @@ async def test_agent_stops_at_max_turns(
     )
     reply = await agent.run_agent("loop", "http://mcp")
     assert reply.startswith("[error] Reached maximum number of turns")
+
+
+def test_env_is_loaded_before_agent_import() -> None:
+    assert (
+        "load_dotenv"
+        in open(
+            Path(__file__).parents[1] / "src/orchestrator/__init__.py", encoding="utf-8"
+        ).read()
+    )
+
+
+async def test_tool_error_is_surfaced_as_is_error(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    async def call_tool(url: str, name: str, arguments: dict[str, Any]) -> str:
+        raise ToolError("validator unavailable")
+
+    monkeypatch.setattr(agent, "call_tool", call_tool)
+
+    fake = _install_claude(
+        monkeypatch,
+        [
+            _response(
+                _tool_use("validate_offering", {"dataResource": {"courseName": "X"}}),
+                stop_reason="tool_use",
+            ),
+            _response(_text("ok"), stop_reason="end_turn"),
+        ],
+    )
+
+    await agent.run_agent("hello", "http://mcp")
+
+    second_call_messages = fake.messages.calls[1]["messages"]
+    tool_result = second_call_messages[-1]["content"][0]
+    assert tool_result["type"] == "tool_result"
+    assert tool_result["is_error"] is True
+    assert tool_result["content"] == "[error] validator unavailable"

@@ -16,8 +16,8 @@ validator (:8100) ← mcp-server validate_offering ← orchestrator
 
 A `web-ui` egy Next.js API route-on keresztül hívja az `orchestrator` `/chat` végpontját.
 Az orchestrator Claude API + MCP klienst használ; az MCP szerver Streamable HTTP-n
-fut és a Catalog API REST végpontjait fogja eszközökként kínálni (jelenleg csak egy
-`ping` eszköz a wiring-ellenőrzéshez).
+fut és a Catalog API REST végpontjait fogja eszközökként kínálni (jelenleg 10 olvasó
+katalógus-eszközt és a `validate_offering` eszközt kínálja).
 
 ## Mappák
 
@@ -79,10 +79,11 @@ Ezután:
 - 10 valós Catalog API olvasó eszköz + `validate_offering` (validátor-proxy)
 - Validátor: struktúra + SHACL réteg, `uv run verify-shapes` formális önellenőrzés
 - Tesztek: `pnpm test` (mcp-server vitest, orchestrator + validator pytest); E2E: `E2E=1 uv run pytest -m e2e` az orchestratorban futó stack mellett
+- Modell: ANTHROPIC_MODEL (alap claude-opus-5), fordulólimit MAX_TURNS, tokenlimit MAX_TOKENS — a gyökér .env-ből
+- E2E PowerShellből: `$env:E2E='1'; uv run pytest -m e2e -v` (Git Bash: `E2E=1 uv run pytest -m e2e -v`)
 
 ## Következő lépések
 
-- `mcp-server`: valódi Catalog API eszközök (`search_offerings`, `get_participant`, `start_negotiation`, ...)
-- `orchestrator`: streaming válasz, conversation history, többfordulós tool use
-- `web-ui`: TanStack AI integráció (streaming chat, message state hook-okkal)
-- Szemantikus réteg külön szolgáltatásként (embedding + vektoros keresés)
+- 4-lépcsős mediátor ágens
+- Validátor AI-réteg, `/validate/{id}`, több-minta
+- catalog-stub, write-eszközök, web-ui idővonal
