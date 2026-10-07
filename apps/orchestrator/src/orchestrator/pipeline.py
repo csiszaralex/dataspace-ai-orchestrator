@@ -1,0 +1,86 @@
+"""Runs the four stages in order, collecting a StageTrace."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+
+from pydantic import BaseModel
+
+from .logging_config import get_logger
+from .models import ChainProposal, PipelineResponse, StageRecord, StageTrace
+from .stages import LlmLike, McpLike
+from .stages.compose import run_compose
+from .stages.decompose import run_decompose
+from .stages.policy import run_policy
+from .stages.search import run_search
+
+log = get_logger("orchestrator.pipeline")
+
+
+class PipelineError(RuntimeError):
+    """A stage failed; `response` carries the partial trace (HTTP 502 in main.py)."""
+
+    def __init__(self, response: PipelineResponse) -> None:
+        super().__init__(response.reply)
+        self.response = response
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+async def _run_stage[T: BaseModel](
+    name: str, trace: StageTrace, fn: Callable[[StageRecord], Awaitable[T]],
+) -> T:
+    record = StageRecord(name=name, started_at=_now())
+    trace.stages.append(record)
+    started = time.monotonic()
+    log.info("=== stage %s ===", name)
+    try:
+        output = await fn(record)
+    except Exception as exc:
+        record.status, record.error = "error", f"{type(exc).__name__}: {exc}"
+        record.duration_ms = int((time.monotonic() - started) * 1000)
+        log.exception("stage %s failed", name)
+        raise PipelineError(PipelineResponse(
+            proposal=None, trace=trace, mode="4stage", executed=False,
+            reply=f"[error] {name}: {record.error}",
+        )) from exc
+    record.status, record.output = "ok", output.model_dump(mode="json")
+    record.duration_ms = int((time.monotonic() - started) * 1000)
+    return output
+
+
+def render_reply(proposal: ChainProposal) -> str:
+    lines = ["Javasolt lánc / Proposed chain:"]
+    lines += [f"  {i}. [{link.layer_role}] {link.name} ({link.candidate_id}) — {link.why}"
+              for i, link in enumerate(proposal.chain, 1)]
+    lines += ["", proposal.justification]
+    if proposal.negotiation_plan:
+        lines += ["", "Tervezett lépések / Planned steps (not executed):"]
+        lines += [f"  - {w.tool} {w.arguments}" for w in proposal.negotiation_plan]
+    if proposal.rejected:
+        lines += ["", "Elutasítva / Rejected:"]
+        lines += [f"  - {r.name} ({r.candidate_id}): {r.reason}" for r in proposal.rejected]
+    return "\n".join(lines)
+
+
+async def run_pipeline(
+    user_message: str, *, llm: LlmLike, mcp: McpLike, execute: bool = False,
+) -> PipelineResponse:
+    trace = StageTrace()
+    schema = await _run_stage("decompose", trace, lambda r: run_decompose(user_message, llm, r))
+    pool = await _run_stage("search", trace, lambda r: run_search(schema, llm, mcp, r))
+    scored = await _run_stage(
+        "policy", trace, lambda r: run_policy(pool, schema.policy, llm, mcp, r)
+    )
+    proposal = await _run_stage("compose", trace, lambda r: run_compose(schema, scored, llm, r))
+    if execute:
+        trace.stages.append(StageRecord(
+            name="execute", status="ok", started_at=_now(),
+            input_summary="execution not implemented (skipped)",
+        ))
+    return PipelineResponse(proposal=proposal, trace=trace, mode="4stage", executed=False,
+                            reply=render_reply(proposal))
