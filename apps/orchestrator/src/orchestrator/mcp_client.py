@@ -16,6 +16,15 @@ class ToolError(RuntimeError):
     """Raised when the MCP server reports a tool execution error (isError=True)."""
 
 
+def _unwrap(exc: BaseException) -> BaseException:
+    """Descend into single-leaf BaseExceptionGroups (anyio TaskGroup.__aexit__ wraps any
+    exception leaving a task group — mcp_session nests two of them), returning the leaf
+    exception. A group with several leaves is returned unchanged."""
+    while isinstance(exc, BaseExceptionGroup) and len(exc.exceptions) == 1:
+        exc = exc.exceptions[0]
+    return exc
+
+
 @asynccontextmanager
 async def mcp_session(server_url: str):
     """Open an MCP session against a Streamable HTTP server."""
@@ -28,27 +37,52 @@ async def mcp_session(server_url: str):
 
 async def list_tools(server_url: str) -> list[dict[str, Any]]:
     """List tools exposed by the MCP server, in Anthropic tool-use format."""
-    async with mcp_session(server_url) as session:
-        result = await session.list_tools()
-        return [
-            {
-                "name": tool.name,
-                "description": tool.description or "",
-                "input_schema": tool.inputSchema,
-            }
-            for tool in result.tools
-        ]
+    try:
+        async with mcp_session(server_url) as session:
+            result = await session.list_tools()
+            tools = result.tools
+    except Exception as exc:  # transport / protocol failures: unwrap single-leaf groups
+        raise _unwrap(exc) from exc
+    return [
+        {
+            "name": tool.name,
+            "description": tool.description or "",
+            "input_schema": tool.inputSchema,
+        }
+        for tool in tools
+    ]
 
 
 async def call_tool(server_url: str, name: str, arguments: dict[str, Any]) -> str:
     """Call a tool on the MCP server and return its text content."""
     log.debug("MCP call_tool %s args=%s", name, arguments)
-    async with mcp_session(server_url) as session:
-        result = await session.call_tool(name, arguments)
-        parts: list[str] = []
-        for block in result.content:
-            if isinstance(block, TextContent):
-                parts.append(block.text)
-        if getattr(result, "isError", False):
-            raise ToolError("\n".join(parts) or f"tool {name} failed")
-        return "\n".join(parts)
+    try:
+        async with mcp_session(server_url) as session:
+            result = await session.call_tool(name, arguments)
+    except Exception as exc:  # transport / protocol failures: unwrap single-leaf groups
+        raise _unwrap(exc) from exc
+    text = "\n".join(b.text for b in result.content if isinstance(b, TextContent))
+    if getattr(result, "isError", False):
+        raise ToolError(text or f"tool {name} failed")
+    return text
+
+
+class HttpMcpTools:
+    """McpLike over the Streamable HTTP MCP server; caches the tool list per instance."""
+
+    def __init__(self, server_url: str) -> None:
+        self.server_url = server_url
+        self._tools: list[dict[str, Any]] | None = None
+
+    async def list_tools(self) -> list[dict[str, Any]]:
+        if self._tools is None:
+            self._tools = await list_tools(self.server_url)
+            log.info(
+                "MCP tools cached (%d): %s",
+                len(self._tools),
+                ", ".join(t["name"] for t in self._tools),
+            )
+        return self._tools
+
+    async def call_tool(self, name: str, arguments: dict[str, Any]) -> str:
+        return await call_tool(self.server_url, name, arguments)
