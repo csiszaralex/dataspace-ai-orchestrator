@@ -76,14 +76,16 @@ Ezután:
 
 ## Mit tud most
 
+- `POST /chat`: 4-lépcsős mediátor pipeline (Decompose → Search → Policy → Compose), típusos `ChainProposal` + lépcsőnkénti `StageTrace` (LLM-hívások, tool-hívások, fallback-jelzés); a Policy lépcső a `validate_offering` eszközön át kérdezi a validátort. A régi egyfordulós ágens: `POST /chat/single-shot`.
+- Modellek lépcsőnként: `ANTHROPIC_MODEL_DECOMPOSE|_SEARCH|_POLICY|_COMPOSE` (alap Fable 5.1 / Opus 5), refusal-fallback `LLM_SERVER_FALLBACK`
 - 10 valós Catalog API olvasó eszköz + `validate_offering` (validátor-proxy)
 - Validátor: struktúra + SHACL réteg, `uv run verify-shapes` formális önellenőrzés
 - Tesztek: `pnpm test` (mcp-server vitest, orchestrator + validator pytest); E2E: `E2E=1 uv run pytest -m e2e` az orchestratorban futó stack mellett (a cél URL `E2E_ORCHESTRATOR_URL`-lel írható felül, alap `http://localhost:8000`)
-- Modell: ANTHROPIC_MODEL (alap claude-opus-5), fordulólimit MAX_TURNS, tokenlimit MAX_TOKENS — a gyökér .env-ből
+- Single-shot ágens modellje: `ANTHROPIC_MODEL` (alap claude-opus-5); a pipeline lépcsői külön kulcsokból olvasnak. `MAX_TURNS` (Search-hurok rétegenként + single-shot), `MAX_TOKENS` — a gyökér .env-ből
 - E2E PowerShellből: `$env:E2E='1'; uv run pytest -m e2e -v` (Git Bash: `E2E=1 uv run pytest -m e2e -v`)
+- Ismert korlát: a web-ui a 4-lépcsős választ `reply`-ként mutatja; 502 esetén a hibaszöveg elvész (`{error}`), és a Next.js proxy 300 s-os fetch-időkorlátja hosszú futásnál lejárhat.
 
 ## Következő lépések
 
-- 4-lépcsős mediátor ágens
 - Validátor AI-réteg, `/validate/{id}`, több-minta
 - catalog-stub, write-eszközök, web-ui idővonal

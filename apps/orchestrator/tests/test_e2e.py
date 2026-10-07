@@ -23,7 +23,48 @@ PROMPT = (
 
 @pytest.mark.skipif(os.getenv("E2E") != "1", reason="set E2E=1 with the stack running")
 def test_agent_uses_validator_end_to_end() -> None:
-    r = httpx.post(f"{ORCH}/chat", json={"message": PROMPT}, timeout=180.0)
+    r = httpx.post(f"{ORCH}/chat/single-shot", json={"message": PROMPT}, timeout=180.0)
     assert r.status_code == 200
     reply = r.json()["reply"].lower()
     assert "coursecode" in reply or "tárgykód" in reply
+
+
+PIPELINE_PROMPT = (
+    "Egy vállalati képzési (L&D) csapat anonimizált tanulási/skills rekordokat keres "
+    "EU-s oktatási adatszolgáltatótól, hogy belső upskilling irányítópultot építsen belőle, "
+    "kereskedelmi felhasználás nélkül. Javasolj szolgáltatási láncot az adatforrástól a "
+    "felhasználóig."
+)
+
+
+@pytest.mark.skipif(os.getenv("E2E") != "1", reason="set E2E=1 with the stack running")
+def test_pipeline_end_to_end() -> None:
+    r = httpx.post(f"{ORCH}/chat", json={"message": PIPELINE_PROMPT}, timeout=900.0)
+    assert r.status_code == 200, r.text[:2000]
+    body = r.json()
+    stages = {s["name"]: s for s in body["trace"]["stages"]}
+    assert body["mode"] == "4stage" and body["executed"] is False
+    assert [s["name"] for s in body["trace"]["stages"]] == [
+        "decompose", "search", "policy", "compose"
+    ]
+    assert all(s["status"] == "ok" for s in stages.values())
+    assert body["proposal"] is not None and len(body["proposal"]["chain"]) >= 1
+    assert any(t["name"] == "search_catalog" for t in stages["search"]["tool_calls"])
+    # the validator is only guaranteed to be consulted when a data_source *offering* that
+    # isn't excluded by a hard rule survives into policy's output (F5: live-catalog dependent)
+    policy_items = stages["policy"]["output"]["items"]
+    expects_validation = any(
+        item["layer_role"] == "data_source"
+        and item["candidate"]["kind"] == "offering"
+        and (item["excluded"] is False or item["validation"] is not None)
+        for item in policy_items
+    )
+    if expects_validation:
+        assert any(t["name"] == "validate_offering" for t in stages["policy"]["tool_calls"])
+    assert all(c["stage"] for s in stages.values() for c in s["llm_calls"])
+    assert body["reply"]
+
+    single = httpx.post(
+        f"{ORCH}/chat/single-shot", json={"message": "Válaszolj egy szóval: ok"}, timeout=180.0
+    )
+    assert single.status_code == 200 and single.json()["reply"]
