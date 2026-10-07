@@ -1,0 +1,205 @@
+"""Typed contracts of the 4-stage pipeline.
+
+Two families live here:
+- the pipeline models (ChainSchema, CandidatePool, ScoredCandidates, ChainProposal,
+  StageTrace, PipelineResponse) — what the stages exchange and what the API returns;
+- the LLM-facing *Draft models — what we ask Claude to emit via structured outputs.
+  Drafts deliberately avoid dict fields and numeric constraints (JSON-schema limits of
+  structured outputs); stage code converts them into the pipeline models.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+LayerRole = Literal["data_source", "processing", "consumer"]
+CandidateKind = Literal["offering", "infrastructure", "participant"]
+WriteTool = Literal["register_offering", "patch_quality_score", "start_negotiation"]
+
+
+# --- Stage 1: Decompose ---------------------------------------------------------------
+
+
+class LayerRequirement(BaseModel):
+    role: LayerRole
+    description: str
+    required_capabilities: list[str] = Field(default_factory=list)
+
+
+class GlobalPolicy(BaseModel):
+    region: str | None = None
+    commercial_use: bool | None = None
+    pii_handling: Literal["raw", "pseudonymized", "anonymized"] | None = None
+    other: list[str] = Field(default_factory=list)
+
+
+class ChainSchema(BaseModel):
+    layers: list[LayerRequirement]
+    policy: GlobalPolicy = Field(default_factory=GlobalPolicy)
+
+
+# --- Stage 2: Search ------------------------------------------------------------------
+
+
+class Candidate(BaseModel):
+    id: str
+    kind: CandidateKind
+    name: str
+    summary: str
+    source_tool: str
+    raw: dict[str, Any] = Field(default_factory=dict)
+
+
+class CandidatePool(BaseModel):
+    by_layer: dict[str, list[Candidate]] = Field(default_factory=dict)
+
+
+class CandidateDraft(BaseModel):
+    """LLM-facing: one candidate as the Search model names it."""
+
+    id: str = Field(description="The catalog _id exactly as returned by a tool.")
+    name: str
+    summary: str = Field(description="1-2 sentences: why it fits this layer.")
+
+
+class LayerCandidates(BaseModel):
+    """LLM-facing: Search output for one layer."""
+
+    candidates: list[CandidateDraft]
+
+
+# --- Stage 3: Policy ------------------------------------------------------------------
+
+
+class RuleResult(BaseModel):
+    rule: str
+    passed: bool
+    detail: str
+    severity: Literal["hard", "soft"] = "hard"
+
+
+class ValidationSummary(BaseModel):
+    overall_status: str
+    feedback_summary: str
+    applicable: bool = False
+
+
+class ScoredCandidate(BaseModel):
+    candidate: Candidate
+    layer_role: str
+    rule_results: list[RuleResult] = Field(default_factory=list)
+    validation: ValidationSummary | None = None
+    excluded: bool = False
+    score: float = Field(ge=0.0, le=1.0)
+    rationale: str
+
+
+class ScoredCandidates(BaseModel):
+    items: list[ScoredCandidate] = Field(default_factory=list)
+
+
+class RankedItem(BaseModel):
+    """LLM-facing: Policy ranking of one non-excluded candidate."""
+
+    candidate_id: str
+    score: float = Field(description="0.0-1.0, higher is better.")
+    rationale: str
+
+
+class PolicyRanking(BaseModel):
+    items: list[RankedItem]
+
+
+# --- Stage 4: Compose -----------------------------------------------------------------
+
+
+class ChainLink(BaseModel):
+    layer_role: str
+    candidate_id: str
+    name: str
+    why: str
+
+
+class PlannedWrite(BaseModel):
+    tool: WriteTool
+    arguments: dict[str, str] = Field(default_factory=dict)
+
+
+class RejectedCandidate(BaseModel):
+    candidate_id: str
+    name: str
+    reason: str
+
+
+class ChainProposal(BaseModel):
+    chain: list[ChainLink]
+    justification: str
+    negotiation_plan: list[PlannedWrite] = Field(default_factory=list)
+    rejected: list[RejectedCandidate] = Field(default_factory=list)
+
+
+class PlannedArgument(BaseModel):
+    key: str
+    value: str
+
+
+class PlannedWriteDraft(BaseModel):
+    tool: WriteTool
+    arguments: list[PlannedArgument]
+
+
+class ChainProposalDraft(BaseModel):
+    """LLM-facing: Compose output; converted to ChainProposal by the stage."""
+
+    chain: list[ChainLink]
+    justification: str
+    negotiation_plan: list[PlannedWriteDraft]
+    rejected: list[RejectedCandidate]
+
+
+# --- Trace ----------------------------------------------------------------------------
+
+
+class LlmCall(BaseModel):
+    stage: str
+    requested_model: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+    duration_ms: int
+    fallback_used: bool
+    stop_reason: str
+
+
+class ToolCall(BaseModel):
+    name: str
+    arguments: dict[str, Any]
+    result_preview: str
+    duration_ms: int
+    is_error: bool
+
+
+class StageRecord(BaseModel):
+    name: str
+    status: Literal["ok", "error", "running"] = "running"
+    started_at: str
+    duration_ms: int = 0
+    input_summary: str = ""
+    output: dict[str, Any] | None = None
+    llm_calls: list[LlmCall] = Field(default_factory=list)
+    tool_calls: list[ToolCall] = Field(default_factory=list)
+    error: str | None = None
+
+
+class StageTrace(BaseModel):
+    stages: list[StageRecord] = Field(default_factory=list)
+
+
+class PipelineResponse(BaseModel):
+    proposal: ChainProposal | None
+    trace: StageTrace
+    mode: Literal["4stage", "single-shot"]
+    executed: bool
+    reply: str
