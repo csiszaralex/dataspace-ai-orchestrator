@@ -35,7 +35,7 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
     for turn in range(1, MAX_TURNS + 1):
         log.info("--- Turn %d: calling Claude (model=%s) ---", turn, MODEL)
         started = time.monotonic()
-        response = client.messages.create(
+        response = client.messages.create(  # type: ignore[call-overload]
             model=MODEL,
             max_tokens=MAX_TOKENS,
             thinking={"type": "adaptive"},
