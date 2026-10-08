@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from validator.main import app
@@ -55,3 +56,20 @@ def test_validate_missing_field_returns_violations() -> None:
     assert body["overallStatus"] == "INVALID_MISSING_REQUIRED"
     paths = [v["path"] for v in body["shaclViolations"]]
     assert any("courseCode" in p for p in paths)
+
+
+def test_validate_returns_500_when_shapes_are_broken(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pyshacl.errors import ReportableRuntimeError
+
+    from validator.layers import shacl_validation
+
+    def boom(*_: object, **__: object) -> None:
+        raise ReportableRuntimeError("meta-SHACL failed")
+
+    monkeypatch.setattr(shacl_validation, "validate", boom)
+    response = client.post(
+        "/validate",
+        json={"dataResource": {"courseName": "X"}, "domainProfile": "edu:CourseGradeRecord"},
+    )
+    assert response.status_code == 500
+    assert response.json() == {"error": "shapes-error", "message": "meta-SHACL failed"}

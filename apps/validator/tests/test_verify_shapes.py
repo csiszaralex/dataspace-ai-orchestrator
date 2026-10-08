@@ -98,3 +98,35 @@ def test_verify_profile_has_three_levels_all_ok() -> None:
     report = verify_profile(PROFILE, OntologyLoader())
     assert [lv.name for lv in report.levels] == ["meta-shacl", "satisfiability", "alignment"]
     assert report.ok is True, report.to_dict()
+
+
+PII = "https://thesis.example.org/pii#"
+
+
+def test_satisfiability_flags_equal_exclusive_bounds_and_groups_paths_by_full_iri() -> None:
+    result = check_satisfiability(_graph("exclusive_equal.ttl"))
+    assert result.ok is False
+    joined = "\n".join(result.findings)
+    assert "credits" in joined and "minExclusive" in joined
+    assert "datatype" not in joined, result.findings   # edu:status vs pii:status are distinct paths
+    assert len(result.findings) == 1
+
+
+def test_alignment_covers_namespace() -> None:
+    loader = OntologyLoader()
+    ok = check_alignment(
+        loader.shapes_for("pii:PersonalDataRecord"), loader.ontology(),
+        covered_roots=(), covered_namespaces=(PII,),
+    )
+    assert ok.ok is True, ok.findings
+    missing = check_alignment(
+        Graph(), loader.ontology(), covered_roots=(), covered_namespaces=(PII,)
+    )
+    assert any("PersonalDataRecord" in f and "no shape" in f for f in missing.findings)
+
+
+def test_verify_profile_uses_registry_coverage_for_every_profile() -> None:
+    loader = OntologyLoader()
+    for profile in loader.profiles():
+        report = verify_profile(profile, loader)
+        assert report.ok is True, (profile, report.to_dict())

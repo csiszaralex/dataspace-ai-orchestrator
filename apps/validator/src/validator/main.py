@@ -3,10 +3,12 @@
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .aggregator import Aggregator
+from .layers.shacl_validation import ShapesError
 from .logging_config import get_logger, setup_logging
 from .models import ValidationRequest, ValidationResult
 from .ontology_loader import OntologyLoader
@@ -52,3 +54,9 @@ async def validate(req: ValidationRequest) -> ValidationResult:
     log.info("validate: status=%s violations=%d", result.overall_status.value,
              len(result.shacl_violations))
     return result
+
+
+@app.exception_handler(ShapesError)
+async def _shapes_error(_: Request, exc: ShapesError) -> JSONResponse:
+    log.error("shapes error: %s", exc)
+    return JSONResponse(status_code=500, content={"error": "shapes-error", "message": str(exc)})

@@ -3,12 +3,17 @@
 from typing import Any
 
 from pyshacl import validate
+from pyshacl.errors import ReportableRuntimeError
 from rdflib import Graph, Namespace
 from rdflib.namespace import RDF
 
 from ..ontology_loader import OntologyLoader
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
+
+
+class ShapesError(RuntimeError):
+    """The shapes graph itself is broken (pySHACL meta-validation failed at runtime)."""
 
 
 def run_shacl(
@@ -24,14 +29,13 @@ def run_shacl(
     ``MinCountConstraintComponent``) and optionally ``value``.
     """
     shapes_graph = loader.shapes_for(profile)
-    conforms, report_graph, _ = validate(
-        data_graph,
-        shacl_graph=shapes_graph,
-        inference="none",
-        meta_shacl=True,
-        advanced=False,
-        debug=False,
-    )
+    try:
+        conforms, report_graph, _ = validate(
+            data_graph, shacl_graph=shapes_graph, inference="none",
+            meta_shacl=True, advanced=False, debug=False,
+        )
+    except ReportableRuntimeError as exc:
+        raise ShapesError(str(exc)) from exc
     if conforms:
         return True, []
     return False, _parse_violations(report_graph, loader)

@@ -7,6 +7,7 @@ This means a plain JSON shape coming from the catalog can be validated against S
 without the provider having to know JSON-LD.
 """
 
+import json
 from copy import deepcopy
 from typing import Any
 
@@ -45,7 +46,7 @@ def to_rdf_graph(
 
     graph = Graph()
     try:
-        graph.parse(data=enriched, format="json-ld")
+        graph.parse(data=json.dumps(enriched), format="json-ld")
     except Exception as exc:  # rdflib raises a wide variety
         raise StructuralError(f"JSON-LD parse failed: {exc}") from exc
 

@@ -1,0 +1,12 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix edu: <https://thesis.example.org/edu#> .
+@prefix pii: <https://thesis.example.org/pii#> .
+
+edu:ExclusiveEqualShape a sh:NodeShape ;
+    sh:targetClass edu:CourseGradeRecord ;
+    sh:property [ sh:path edu:credits ; sh:datatype xsd:integer ;
+                  sh:minExclusive 3 ; sh:maxExclusive 3 ] ;
+    # same local name "status" in two namespaces: must NOT be reported as a datatype conflict
+    sh:property [ sh:path edu:status ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path pii:status ; sh:datatype xsd:integer ] .

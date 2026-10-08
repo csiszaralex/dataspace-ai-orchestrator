@@ -16,15 +16,11 @@ from dataclasses import dataclass, field
 from pyshacl.entrypoints import meta_validate
 from rdflib import Graph, Namespace
 from rdflib.namespace import OWL, RDF, RDFS
-from rdflib.term import Literal
+from rdflib.term import Literal, Node
 
 from .ontology_loader import OntologyLoader
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
-
-COVERED_ROOTS: dict[str, tuple[str, ...]] = {
-    "edu:CourseGradeRecord": ("https://thesis.example.org/edu#LearningResource",),
-}
 
 
 @dataclass
@@ -81,43 +77,53 @@ def check_satisfiability(shapes: Graph) -> LevelResult:
     """Level 2: no property shape may carry constraints that no value can satisfy."""
     findings: list[str] = []
     for node_shape in shapes.subjects(RDF.type, SH.NodeShape):
-        by_path: dict[str, list[object]] = {}
+        by_path: dict[str, list[Node]] = {}  # keyed by FULL path IRI
         for pshape in shapes.objects(node_shape, SH.property):
-            path = _local(shapes.value(pshape, SH.path))
-            by_path.setdefault(path, []).append(pshape)
+            path_ref = shapes.value(pshape, SH.path)
+            path = _local(path_ref)
+            by_path.setdefault(str(path_ref), []).append(pshape)
             _check_range(shapes, pshape, path, SH.minInclusive, SH.maxInclusive, findings)
-            _check_range(shapes, pshape, path, SH.minExclusive, SH.maxExclusive, findings)
+            _check_range(shapes, pshape, path, SH.minExclusive, SH.maxExclusive, findings,
+                         strict=True)
             _check_range(shapes, pshape, path, SH.minCount, SH.maxCount, findings)
             _check_range(shapes, pshape, path, SH.minLength, SH.maxLength, findings)
-        for path, pshapes in by_path.items():
-            datatypes = {shapes.value(p, SH.datatype) for p in pshapes}
-            datatypes.discard(None)
+        for path_iri, pshapes in by_path.items():
+            datatypes = {str(shapes.value(p, SH.datatype)) for p in pshapes
+                         if shapes.value(p, SH.datatype) is not None}
             if len(datatypes) > 1:
                 names = ", ".join(sorted(_local(d) for d in datatypes))
-                findings.append(f"{path}: conflicting datatype constraints ({names})")
+                findings.append(f"{_local(path_iri)}: conflicting datatype constraints ({names})")
     return LevelResult(name="satisfiability", ok=not findings, findings=findings)
 
 
 def _check_range(
-    shapes: Graph, pshape: object, path: str, lo_pred, hi_pred, findings: list[str]
+    shapes: Graph, pshape: Node, path: str, lo_pred: Node, hi_pred: Node, findings: list[str],
+    *, strict: bool = False,
 ) -> None:
+    """``strict`` = exclusive bounds: minExclusive == maxExclusive leaves no admissible value."""
     lo = shapes.value(pshape, lo_pred)
     hi = shapes.value(pshape, hi_pred)
     if isinstance(lo, Literal) and isinstance(hi, Literal):
         try:
-            if lo.toPython() > hi.toPython():
+            lo_v, hi_v = lo.toPython(), hi.toPython()
+            bad = lo_v >= hi_v if strict else lo_v > hi_v
+            if bad:
+                op = ">=" if strict else ">"
                 findings.append(
-                    f"{path}: {_local(lo_pred)} {lo} > {_local(hi_pred)} {hi} (unsatisfiable)"
+                    f"{path}: {_local(lo_pred)} {lo} {op} {_local(hi_pred)} {hi} (unsatisfiable)"
                 )
         except TypeError:
             findings.append(f"{path}: non-comparable {_local(lo_pred)}/{_local(hi_pred)}")
 
 
 def check_alignment(
-    shapes: Graph, ontology: Graph, covered_roots: tuple[str, ...]
+    shapes: Graph,
+    ontology: Graph,
+    covered_roots: tuple[str, ...],
+    covered_namespaces: tuple[str, ...] = (),
 ) -> LevelResult:
     """Level 3: every targetClass/path IRI exists in the ontology; every class under a
-    covered root has a NodeShape targeting it."""
+    covered root, and every class in a covered namespace, has a NodeShape targeting it."""
     findings: list[str] = []
     classes = set(ontology.subjects(RDF.type, OWL.Class)) | set(
         ontology.subjects(RDF.type, RDFS.Class)
@@ -127,7 +133,7 @@ def check_alignment(
         | set(ontology.subjects(RDF.type, OWL.ObjectProperty))
         | set(ontology.subjects(RDF.type, RDF.Property))
     )
-    targeted: set[object] = set()
+    targeted: set[Node] = set()
     for node_shape in shapes.subjects(RDF.type, SH.NodeShape):
         for target in shapes.objects(node_shape, SH.targetClass):
             targeted.add(target)
@@ -146,12 +152,16 @@ def check_alignment(
         for cls in _subclasses(ontology, root_ref):
             if cls not in targeted:
                 findings.append(f"{_local(cls)}: no shape targets this class")
+    for ns in covered_namespaces:
+        for cls in sorted(classes, key=str):
+            if str(cls).startswith(ns) and cls not in targeted:
+                findings.append(f"{_local(cls)}: no shape targets this class")
     return LevelResult(name="alignment", ok=not findings, findings=findings)
 
 
-def _subclasses(ontology: Graph, root: object) -> set[object]:
-    found: set[object] = set()
-    frontier = [root]
+def _subclasses(ontology: Graph, root: Node) -> set[Node]:
+    found: set[Node] = set()
+    frontier: list[Node] = [root]
     while frontier:
         current = frontier.pop()
         for sub in ontology.subjects(RDFS.subClassOf, current):
@@ -163,11 +173,12 @@ def _subclasses(ontology: Graph, root: object) -> set[object]:
 
 def verify_profile(profile: str, loader: OntologyLoader) -> VerificationReport:
     shapes = loader.shapes_for(profile)
+    entry = loader.entry(profile)
     report = VerificationReport(profile=profile)
     report.levels.append(check_meta_shacl(shapes))
     report.levels.append(check_satisfiability(shapes))
     report.levels.append(
-        check_alignment(shapes, loader.ontology(), COVERED_ROOTS.get(profile, ()))
+        check_alignment(shapes, loader.ontology(), entry.covered_roots, entry.covered_namespaces)
     )
     return report
 
