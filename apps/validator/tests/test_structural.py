@@ -1,4 +1,5 @@
 import pytest
+from rdflib.namespace import RDF
 
 from validator.layers.structural import StructuralError, to_rdf_graph
 from validator.ontology_loader import OntologyLoader
@@ -38,3 +39,13 @@ def test_to_rdf_graph_uses_existing_context_when_present(loader: OntologyLoader)
 def test_to_rdf_graph_raises_for_unknown_profile(loader: OntologyLoader) -> None:
     with pytest.raises(StructuralError):
         to_rdf_graph({"foo": "bar"}, profile="edu:Unknown", loader=loader)
+
+
+def test_to_rdf_graph_forces_profile_type_even_when_payload_has_foreign_type(
+    loader: OntologyLoader,
+) -> None:
+    payload = {"@type": "https://example.org/other#Thing", "courseName": "X"}
+    graph, _ = to_rdf_graph(payload, profile="edu:CourseGradeRecord", loader=loader)
+    types = {str(o) for _, _, o in graph.triples((None, RDF.type, None))}
+    assert "https://thesis.example.org/edu#CourseGradeRecord" in types
+    assert "https://example.org/other#Thing" not in types

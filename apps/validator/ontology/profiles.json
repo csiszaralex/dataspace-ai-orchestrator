@@ -1,0 +1,29 @@
+{
+  "prefixes": {
+    "edu": "https://thesis.example.org/edu#",
+    "pii": "https://thesis.example.org/pii#"
+  },
+  "profiles": {
+    "edu:CourseGradeRecord": {
+      "iri": "https://thesis.example.org/edu#CourseGradeRecord",
+      "shapes": "education-shapes.ttl",
+      "context": "contexts/course-grade.jsonld",
+      "covered_roots": ["https://thesis.example.org/edu#LearningResource"],
+      "covered_namespaces": []
+    },
+    "edu:EnrollmentRecord": {
+      "iri": "https://thesis.example.org/edu#EnrollmentRecord",
+      "shapes": "education-shapes.ttl",
+      "context": "contexts/enrollment.jsonld",
+      "covered_roots": ["https://thesis.example.org/edu#LearningResource"],
+      "covered_namespaces": []
+    },
+    "pii:PersonalDataRecord": {
+      "iri": "https://thesis.example.org/pii#PersonalDataRecord",
+      "shapes": "pii-shapes.ttl",
+      "context": "contexts/personal-data.jsonld",
+      "covered_roots": [],
+      "covered_namespaces": ["https://thesis.example.org/pii#"]
+    }
+  }
+}

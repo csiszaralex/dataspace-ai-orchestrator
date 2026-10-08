@@ -1,0 +1,6 @@
+{
+  "resourceId": "pii-rec-002",
+  "subjectId": "kovacs.anna@example.org",
+  "containsDirectIdentifiers": true,
+  "legalBasis": "marketing"
+}

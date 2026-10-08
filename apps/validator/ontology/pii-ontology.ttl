@@ -1,0 +1,31 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix pii:  <https://thesis.example.org/pii#> .
+
+pii: a owl:Ontology ;
+    rdfs:label "Personal-data handling profile for the thesis validator" .
+
+pii:PersonalDataRecord a owl:Class ;
+    rdfs:label "Personal data record" ;
+    rdfs:comment "Személyes adatot tartalmazó rekord adattéri megosztáshoz: pszeudonim alany-azonosító, közvetlen azonosító nélkül, megnevezett jogalappal." .
+
+pii:subjectId a owl:DatatypeProperty ;
+    rdfs:domain pii:PersonalDataRecord ;
+    rdfs:range xsd:string .
+
+pii:containsDirectIdentifiers a owl:DatatypeProperty ;
+    rdfs:domain pii:PersonalDataRecord ;
+    rdfs:range xsd:boolean .
+
+pii:legalBasis a owl:DatatypeProperty ;
+    rdfs:domain pii:PersonalDataRecord ;
+    rdfs:range xsd:string .
+
+pii:dataCategories a owl:DatatypeProperty ;
+    rdfs:domain pii:PersonalDataRecord ;
+    rdfs:range xsd:string .
+
+pii:retentionDays a owl:DatatypeProperty ;
+    rdfs:domain pii:PersonalDataRecord ;
+    rdfs:range xsd:integer .

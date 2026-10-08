@@ -1,0 +1,10 @@
+{
+  "@context": {
+    "edu": "https://thesis.example.org/edu#",
+    "EnrollmentRecord": "edu:EnrollmentRecord",
+    "studentPseudonym": "edu:studentPseudonym",
+    "courseCode": "edu:courseCode",
+    "term": "edu:term",
+    "status": "edu:status"
+  }
+}

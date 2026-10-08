@@ -1,0 +1,8 @@
+{
+  "resourceId": "pii-rec-001",
+  "subjectId": "3f9a0c1e7b2d4a6f9c8e1b2d3f4a5c6e",
+  "containsDirectIdentifiers": false,
+  "legalBasis": "consent",
+  "dataCategories": "learning-history",
+  "retentionDays": 365
+}

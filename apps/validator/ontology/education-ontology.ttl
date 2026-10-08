@@ -38,3 +38,16 @@ edu:term a owl:DatatypeProperty ;
 edu:finalGrade a owl:DatatypeProperty ;
     rdfs:domain edu:CourseGradeRecord ;
     rdfs:range xsd:integer .
+
+edu:EnrollmentRecord a owl:Class ;
+    rdfs:subClassOf edu:LearningResource ;
+    rdfs:label "Enrollment record" ;
+    rdfs:comment "Egy hallgató (pszeudonim) beiratkozása egy tárgyra egy adott félévben, státusszal." .
+
+edu:studentPseudonym a owl:DatatypeProperty ;
+    rdfs:domain edu:EnrollmentRecord ;
+    rdfs:range xsd:string .
+
+edu:status a owl:DatatypeProperty ;
+    rdfs:domain edu:EnrollmentRecord ;
+    rdfs:range xsd:string .

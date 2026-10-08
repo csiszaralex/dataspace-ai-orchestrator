@@ -25,3 +25,23 @@ def missing_course_code() -> dict[str, Any]:
 @pytest.fixture
 def not_education_data() -> dict[str, Any]:
     return _load("not_education_data.json")
+
+
+@pytest.fixture
+def valid_enrollment() -> dict[str, Any]:
+    return _load("valid_enrollment.json")
+
+
+@pytest.fixture
+def enrollment_missing_term() -> dict[str, Any]:
+    return _load("enrollment_missing_term.json")
+
+
+@pytest.fixture
+def valid_personal_data() -> dict[str, Any]:
+    return _load("valid_personal_data.json")
+
+
+@pytest.fixture
+def personal_data_direct_identifiers() -> dict[str, Any]:
+    return _load("personal_data_direct_identifiers.json")

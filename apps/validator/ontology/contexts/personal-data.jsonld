@@ -1,0 +1,17 @@
+{
+  "@context": {
+    "pii": "https://thesis.example.org/pii#",
+    "PersonalDataRecord": "pii:PersonalDataRecord",
+    "subjectId": "pii:subjectId",
+    "containsDirectIdentifiers": {
+      "@id": "pii:containsDirectIdentifiers",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "legalBasis": "pii:legalBasis",
+    "dataCategories": "pii:dataCategories",
+    "retentionDays": {
+      "@id": "pii:retentionDays",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    }
+  }
+}

@@ -1,10 +1,10 @@
 """Layer 1: turn a JSON payload into an RDF graph using a JSON-LD context.
 
 If the payload does not declare `@context`, we inline the ontology-side context
-that corresponds to the requested domain profile. If the payload does not
-declare `@type`, we inject the profile IRI as the type. This means a plain JSON
-shape coming from the catalog can be validated against SHACL shapes without
-the provider having to know JSON-LD.
+that corresponds to the requested domain profile.
+The `@type` is always set to the profile IRI (the profile is the hypothesis being tested).
+This means a plain JSON shape coming from the catalog can be validated against SHACL shapes
+without the provider having to know JSON-LD.
 """
 
 from copy import deepcopy
@@ -39,10 +39,9 @@ def to_rdf_graph(
     if "@context" not in enriched:
         enriched["@context"] = context["@context"]
         inlined = True
-    if "@type" not in enriched:
-        # use the local term from the context (e.g. "CourseGradeRecord")
-        local = profile.split(":", 1)[1] if ":" in profile else profile
-        enriched["@type"] = local
+    # The profile is the hypothesis under test: always type the node with the profile IRI so
+    # the profile's NodeShape has a focus node (a foreign @type would yield a false VALID).
+    enriched["@type"] = loader.iri_for(profile)
 
     graph = Graph()
     try:

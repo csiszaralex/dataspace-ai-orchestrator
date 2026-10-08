@@ -1,0 +1,37 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix pii: <https://thesis.example.org/pii#> .
+
+pii:PersonalDataShape a sh:NodeShape ;
+    sh:targetClass pii:PersonalDataRecord ;
+    sh:property [
+        sh:path pii:subjectId ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[a-f0-9]{16,64}$" ;
+        sh:message "A subjectId kötelező és pszeudonim (16–64 hexadecimális karakter, pl. hash) kell legyen." ;
+    ] ;
+    sh:property [
+        sh:path pii:containsDirectIdentifiers ;
+        sh:minCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:hasValue false ;
+        sh:message "A rekord nem tartalmazhat közvetlen azonosítót (containsDirectIdentifiers=false kötelező)." ;
+    ] ;
+    sh:property [
+        sh:path pii:legalBasis ;
+        sh:minCount 1 ;
+        sh:in ( "consent" "contract" "legal_obligation" "vital_interest" "public_task" "legitimate_interest" ) ;
+        sh:message "A legalBasis kötelező, GDPR 6. cikk szerinti értékkel (consent, contract, legal_obligation, vital_interest, public_task, legitimate_interest)." ;
+    ] ;
+    sh:property [
+        sh:path pii:dataCategories ;
+        sh:datatype xsd:string ;
+        sh:message "A dataCategories szöveges kategórianevek listája." ;
+    ] ;
+    sh:property [
+        sh:path pii:retentionDays ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "A retentionDays pozitív egész (nap)." ;
+    ] .

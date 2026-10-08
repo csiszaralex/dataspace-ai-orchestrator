@@ -42,3 +42,31 @@ edu:CourseGradeShape a sh:NodeShape ;
         sh:maxInclusive 5 ;
         sh:message "A finalGrade értéke 1–5 között kell legyen, ha jelen van." ;
     ] .
+
+edu:EnrollmentShape a sh:NodeShape ;
+    sh:targetClass edu:EnrollmentRecord ;
+    sh:property [
+        sh:path edu:studentPseudonym ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z0-9_-]{8,}$" ;
+        sh:message "Hiányzik vagy nem pszeudonim a hallgató-azonosító (studentPseudonym, legalább 8 karakter, nincs név/e-mail)." ;
+    ] ;
+    sh:property [
+        sh:path edu:courseCode ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Beiratkozási adatnak tartalmaznia kell tárgykódot (courseCode)." ;
+    ] ;
+    sh:property [
+        sh:path edu:term ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Hiányzik a félév (term)." ;
+    ] ;
+    sh:property [
+        sh:path edu:status ;
+        sh:minCount 1 ;
+        sh:in ( "enrolled" "completed" "dropped" "failed" ) ;
+        sh:message "A status értéke enrolled | completed | dropped | failed lehet." ;
+    ] .
