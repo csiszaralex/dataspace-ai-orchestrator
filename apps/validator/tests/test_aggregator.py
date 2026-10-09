@@ -59,3 +59,19 @@ def test_unknown_profile_yields_invalid_unknown_profile(
     )
     assert result.overall_status == OverallStatus.INVALID_UNKNOWN_PROFILE
     assert result.structurally_valid is False
+
+
+def test_aggregator_attaches_feedback(missing_course_code: dict[str, Any]) -> None:
+    result = _aggregator().validate(
+        data_resource=missing_course_code, profile="edu:CourseGradeRecord", resource_id="r5"
+    )
+    assert result.feedback is not None
+    assert any(i.path == "edu:courseCode" for i in result.feedback.items)
+    assert result.shacl_violations[0].constraint == "MinCountConstraintComponent"
+
+
+def test_aggregator_feedback_for_unknown_profile(valid_course_grade: dict[str, Any]) -> None:
+    result = _aggregator().validate(
+        data_resource=valid_course_grade, profile="edu:NotARealProfile", resource_id="r6"
+    )
+    assert result.feedback is not None and "edu:NotARealProfile" in result.feedback.summary

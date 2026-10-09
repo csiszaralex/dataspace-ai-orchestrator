@@ -1,7 +1,7 @@
 """Pydantic schemas for the validator REST API and internal use."""
 
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,10 +21,12 @@ class _Base(BaseModel):
 
 class OverallStatus(StrEnum):
     VALID = "VALID"
+    VALID_WITH_WARNING = "VALID_WITH_WARNING"
     INVALID_MISSING_REQUIRED = "INVALID_MISSING_REQUIRED"
     INVALID_SEMANTIC_MISMATCH = "INVALID_SEMANTIC_MISMATCH"
     INVALID_UNKNOWN_PROFILE = "INVALID_UNKNOWN_PROFILE"
     INVALID_STRUCTURE = "INVALID_STRUCTURE"
+    NO_SAMPLE = "NO_SAMPLE"
 
 
 class ValidationRequest(_Base):
@@ -38,6 +40,7 @@ class ShaclViolation(_Base):
     message: str
     severity: str
     value: str | None = None
+    constraint: str | None = None
 
 
 class AiAssessment(_Base):
@@ -45,6 +48,18 @@ class AiAssessment(_Base):
     confidence: float = Field(..., ge=0.0, le=1.0)
     rationale: str
     suggestions: list[str] = Field(default_factory=list)
+
+
+class FeedbackItem(_Base):
+    path: str
+    problem: str
+    how_to_fix: str
+
+
+class ProviderFeedback(_Base):
+    summary: str
+    items: list[FeedbackItem] = Field(default_factory=list)
+    ai_suggestions: list[str] = Field(default_factory=list)
 
 
 class ValidationResult(_Base):
@@ -55,3 +70,8 @@ class ValidationResult(_Base):
     shacl_violations: list[ShaclViolation] = Field(default_factory=list)
     ai_assessment: AiAssessment | None = None
     overall_status: OverallStatus
+    feedback: ProviderFeedback | None = None
+    payload_source: Literal["inline", "anonymized_extract", "none"] = "inline"
+    ai_error: str | None = None
+    quality_score: float | None = None
+    catalog_updated: bool = False

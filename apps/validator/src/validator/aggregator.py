@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .feedback import build_feedback
 from .layers.shacl_validation import run_shacl
 from .layers.structural import StructuralError, to_rdf_graph
 from .models import OverallStatus, ShaclViolation, ValidationResult
@@ -28,6 +29,7 @@ class Aggregator:
         try:
             graph, _ = to_rdf_graph(data_resource, profile=profile, loader=self._loader)
         except StructuralError:
+            status = _classify_structural_failure(profile, self._loader)
             return ValidationResult(
                 resource_id=resource_id,
                 domain_profile=profile,
@@ -35,7 +37,8 @@ class Aggregator:
                 shacl_conforms=False,
                 shacl_violations=[],
                 ai_assessment=None,
-                overall_status=_classify_structural_failure(profile, self._loader),
+                overall_status=status,
+                feedback=build_feedback(profile, status, []),
             )
 
         # Layer 2: SHACL
@@ -45,6 +48,7 @@ class Aggregator:
         # Layer 3: AI (off in Phase 1 by default)
         ai_assessment = None  # populated later
 
+        status = _classify(conforms, violations)
         return ValidationResult(
             resource_id=resource_id,
             domain_profile=profile,
@@ -52,7 +56,8 @@ class Aggregator:
             shacl_conforms=conforms,
             shacl_violations=violations,
             ai_assessment=ai_assessment,
-            overall_status=_classify(conforms, violations),
+            overall_status=status,
+            feedback=build_feedback(profile, status, violations),
         )
 
 

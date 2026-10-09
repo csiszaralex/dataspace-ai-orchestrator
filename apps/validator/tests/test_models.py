@@ -43,3 +43,15 @@ def test_ai_assessment_optional() -> None:
         suggestions=["add courseCode"],
     )
     assert 0.0 <= ai.confidence <= 1.0
+
+
+def test_validation_result_new_fields_default_and_serialize_camel() -> None:
+    from validator.models import OverallStatus, ValidationResult
+
+    r = ValidationResult(resource_id=None, domain_profile="edu:CourseGradeRecord",
+                         structurally_valid=True, shacl_conforms=True,
+                         overall_status=OverallStatus.VALID)
+    d = r.model_dump(by_alias=True)
+    assert d["feedback"] is None and d["payloadSource"] == "inline"
+    assert d["aiError"] is None and d["qualityScore"] is None and d["catalogUpdated"] is False
+    assert OverallStatus("VALID_WITH_WARNING") and OverallStatus("NO_SAMPLE")
