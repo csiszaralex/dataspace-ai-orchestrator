@@ -4,6 +4,8 @@ from typing import Any
 
 import pytest
 
+from validator.models import AiAssessment
+
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
@@ -45,3 +47,24 @@ def valid_personal_data() -> dict[str, Any]:
 @pytest.fixture
 def personal_data_direct_identifiers() -> dict[str, Any]:
     return _load("personal_data_direct_identifiers.json")
+
+
+class FakeAi:
+    """Queue-driven stand-in for AiLayer.assess: returns (assessment, error) tuples."""
+
+    def __init__(self) -> None:
+        self.queue: list[tuple[AiAssessment | None, str | None]] = []
+        self.calls: list[dict[str, Any]] = []
+
+    async def assess(
+        self, payload: dict[str, Any], profile: str, profile_comment: str,
+        violations: list[Any],
+    ) -> tuple[AiAssessment | None, str | None]:
+        self.calls.append({"payload": payload, "profile": profile,
+                           "comment": profile_comment, "violations": violations})
+        return self.queue.pop(0)
+
+
+@pytest.fixture
+def fake_ai() -> FakeAi:
+    return FakeAi()

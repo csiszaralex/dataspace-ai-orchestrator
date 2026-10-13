@@ -3,23 +3,25 @@
 from typing import Any
 
 from .feedback import build_feedback
+from .layers.ai_assessment import AiLike
 from .layers.shacl_validation import run_shacl
 from .layers.structural import StructuralError, to_rdf_graph
-from .models import OverallStatus, ShaclViolation, ValidationResult
+from .models import AiAssessment, OverallStatus, ShaclViolation, ValidationResult
 from .ontology_loader import OntologyLoader
 
 # Threshold above which "many missing required fields" is treated as a semantic
 # mismatch (the payload is probably not of this domain at all) rather than just
 # a missing-field issue.
 _SEMANTIC_MISMATCH_THRESHOLD = 3
+WARNING_CONFIDENCE = 0.8  # VALID + (no semantic match, confidence >= 0.8) -> warning
 
 
 class Aggregator:
-    def __init__(self, loader: OntologyLoader, ai_enabled: bool = False) -> None:
+    def __init__(self, loader: OntologyLoader, ai: AiLike | None = None) -> None:
         self._loader = loader
-        self._ai_enabled = ai_enabled
+        self._ai = ai
 
-    def validate(
+    async def validate(
         self,
         data_resource: dict[str, Any],
         profile: str,
@@ -45,10 +47,24 @@ class Aggregator:
         conforms, raw_violations = run_shacl(graph, profile=profile, loader=self._loader)
         violations = [ShaclViolation(**v) for v in raw_violations]
 
-        # Layer 3: AI (off in Phase 1 by default)
-        ai_assessment = None  # populated later
-
         status = _classify(conforms, violations)
+
+        # Layer 3: AI (optional; never overrides the SHACL verdict, only VALID -> warning)
+        ai_assessment: AiAssessment | None = None
+        ai_error: str | None = None
+        if self._ai is not None:
+            ai_assessment, ai_error = await self._ai.assess(
+                data_resource, profile, self._loader.comment_for(profile), violations
+            )
+            if (
+                status == OverallStatus.VALID
+                and ai_assessment is not None
+                and not ai_assessment.is_semantic_match
+                and ai_assessment.confidence >= WARNING_CONFIDENCE
+            ):
+                status = OverallStatus.VALID_WITH_WARNING
+
+        suggestions = ai_assessment.suggestions if ai_assessment is not None else []
         return ValidationResult(
             resource_id=resource_id,
             domain_profile=profile,
@@ -56,8 +72,9 @@ class Aggregator:
             shacl_conforms=conforms,
             shacl_violations=violations,
             ai_assessment=ai_assessment,
+            ai_error=ai_error,
             overall_status=status,
-            feedback=build_feedback(profile, status, violations),
+            feedback=build_feedback(profile, status, violations, suggestions),
         )
 
 

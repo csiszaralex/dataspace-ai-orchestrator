@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .aggregator import Aggregator
+from .layers.ai_assessment import AiLayer
 from .layers.shacl_validation import ShapesError
 from .logging_config import get_logger, setup_logging
 from .models import ValidationRequest, ValidationResult
@@ -30,12 +31,12 @@ app.add_middleware(
 )
 
 _loader = OntologyLoader()
-_aggregator = Aggregator(loader=_loader, ai_enabled=AI_ENABLED)
+_aggregator = Aggregator(loader=_loader, ai=AiLayer() if AI_ENABLED else None)
 
 
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health() -> dict[str, object]:
+    return {"status": "ok", "ai_enabled": AI_ENABLED}
 
 
 @app.get("/profiles")
@@ -46,7 +47,7 @@ async def profiles() -> dict[str, list[str]]:
 @app.post("/validate", response_model=ValidationResult)
 async def validate(req: ValidationRequest) -> ValidationResult:
     log.info("validate: profile=%s resource_id=%s", req.domain_profile, req.resource_id)
-    result = _aggregator.validate(
+    result = await _aggregator.validate(
         data_resource=req.data_resource,
         profile=req.domain_profile,
         resource_id=req.resource_id,
