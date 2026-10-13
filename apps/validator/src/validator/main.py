@@ -3,7 +3,7 @@
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -11,7 +11,13 @@ from .aggregator import Aggregator
 from .layers.ai_assessment import AiLayer
 from .layers.shacl_validation import ShapesError
 from .logging_config import get_logger, setup_logging
-from .models import ValidationRequest, ValidationResult
+from .models import (
+    MultiValidationRequest,
+    MultiValidationResult,
+    ValidationRequest,
+    ValidationResult,
+)
+from .multi import validate_multi
 from .ontology_loader import OntologyLoader
 
 load_dotenv()
@@ -55,6 +61,16 @@ async def validate(req: ValidationRequest) -> ValidationResult:
     log.info("validate: status=%s violations=%d", result.overall_status.value,
              len(result.shacl_violations))
     return result
+
+
+# NOTE: POST /validate/{resource_id} must be registered AFTER /validate/multi.
+@app.post("/validate/multi", response_model=MultiValidationResult)
+async def validate_multi_endpoint(req: MultiValidationRequest) -> MultiValidationResult:
+    if req.profiles != "all" and not req.profiles:
+        raise HTTPException(status_code=422, detail="profiles must not be empty")
+    log.info("validate/multi: profiles=%s mode=%s", req.profiles, req.mode)
+    return await validate_multi(_aggregator, _loader, req.data_resource, req.profiles,
+                                req.mode, req.resource_id)
 
 
 @app.exception_handler(ShapesError)

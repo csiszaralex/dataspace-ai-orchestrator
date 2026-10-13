@@ -73,3 +73,17 @@ def test_validate_returns_500_when_shapes_are_broken(monkeypatch: pytest.MonkeyP
     )
     assert response.status_code == 500
     assert response.json() == {"error": "shapes-error", "message": "meta-SHACL failed"}
+
+
+def test_validate_multi_endpoint_best_match() -> None:
+    with open(FIXTURES / "valid_enrollment.json", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    response = client.post("/validate/multi", json={"dataResource": payload, "profiles": "all"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mode"] == "best-match"
+    assert body["bestMatch"]["domainProfile"] == "edu:EnrollmentRecord"
+    assert body["overallStatus"] == "VALID"
+    assert {r["domainProfile"] for r in body["results"]} == {
+        "edu:CourseGradeRecord", "edu:EnrollmentRecord", "pii:PersonalDataRecord",
+    }

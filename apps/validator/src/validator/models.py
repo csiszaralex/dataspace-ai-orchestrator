@@ -75,3 +75,17 @@ class ValidationResult(_Base):
     ai_error: str | None = None
     quality_score: float | None = None
     catalog_updated: bool = False
+
+
+class MultiValidationRequest(_Base):
+    data_resource: dict[str, Any]
+    profiles: list[str] | Literal["all"] = "all"
+    mode: Literal["best-match", "all"] = "best-match"
+    resource_id: str | None = None
+
+
+class MultiValidationResult(_Base):
+    results: list[ValidationResult]
+    best_match: ValidationResult | None
+    mode: Literal["best-match", "all"]
+    overall_status: OverallStatus
