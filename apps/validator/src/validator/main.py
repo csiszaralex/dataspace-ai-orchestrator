@@ -1,6 +1,7 @@
 """FastAPI HTTP entry point for the semantic validator."""
 
 import os
+from datetime import UTC, datetime
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -8,12 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .aggregator import Aggregator
+from .catalog_client import CatalogClient, CatalogError, extract_sample, quality_score
+from .feedback import no_sample_feedback
 from .layers.ai_assessment import AiLayer
 from .layers.shacl_validation import ShapesError
 from .logging_config import get_logger, setup_logging
 from .models import (
     MultiValidationRequest,
     MultiValidationResult,
+    OverallStatus,
     ValidationRequest,
     ValidationResult,
 )
@@ -38,6 +42,7 @@ app.add_middleware(
 
 _loader = OntologyLoader()
 _aggregator = Aggregator(loader=_loader, ai=AiLayer() if AI_ENABLED else None)
+_catalog = CatalogClient()
 
 
 @app.get("/health")
@@ -77,3 +82,45 @@ async def validate_multi_endpoint(req: MultiValidationRequest) -> MultiValidatio
 async def _shapes_error(_: Request, exc: ShapesError) -> JSONResponse:
     log.error("shapes error: %s", exc)
     return JSONResponse(status_code=500, content={"error": "shapes-error", "message": str(exc)})
+
+
+@app.exception_handler(CatalogError)
+async def _catalog_error(_: Request, exc: CatalogError) -> JSONResponse:
+    if exc.status == 404:
+        return JSONResponse(status_code=404,
+                            content={"error": "resource-not-found", "message": str(exc)})
+    log.warning("catalog error: %s", exc)
+    return JSONResponse(status_code=502,
+                        content={"error": "catalog-unavailable", "message": str(exc)})
+
+
+@app.post("/validate/{resource_id}", response_model=ValidationResult)
+async def validate_by_id(resource_id: str, profile: str | None = None) -> ValidationResult:
+    resource = await _catalog.get_resource(resource_id)
+    sample = extract_sample(resource)
+    if sample is None:
+        log.info("validate/%s: no sample", resource_id)
+        return ValidationResult(
+            resource_id=resource_id, domain_profile=profile or "auto",
+            structurally_valid=False, shacl_conforms=False, shacl_violations=[],
+            ai_assessment=None, overall_status=OverallStatus.NO_SAMPLE,
+            feedback=no_sample_feedback(resource_id), payload_source="none",
+        )
+    if profile is not None:
+        result = await _aggregator.validate(sample, profile, resource_id)
+    else:
+        multi = await validate_multi(_aggregator, _loader, sample, "all", "best-match",
+                                     resource_id)
+        assert multi.best_match is not None   # profiles() is never empty
+        result = multi.best_match
+    result.payload_source = "anonymized_extract"
+    result.quality_score = quality_score(result.overall_status)
+    if result.quality_score is not None:
+        stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        result.catalog_updated = await _catalog.patch_quality(
+            resource_id, result.quality_score, stamp
+        )
+    log.info("validate/%s: profile=%s status=%s quality=%s updated=%s", resource_id,
+             result.domain_profile, result.overall_status.value, result.quality_score,
+             result.catalog_updated)
+    return result
