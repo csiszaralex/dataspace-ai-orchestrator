@@ -1,11 +1,13 @@
 """Stage 3: CandidatePool + GlobalPolicy -> ScoredCandidates.
 
-Deterministic first (rules.py, validator via the validate_offering MCP tool), then one
-structured LLM call ranks what survived. Contract notes:
-- note 2: validator unreachable -> overall_status UNAVAILABLE, never an exclusion;
-- note 3: for now the tool validates the ServiceOffering document itself (proxy), so the
-  verdict is recorded but `applicable=False`; PROXY_VALIDATION flips when the tool
-  validates the real DataResource via /validate/{id}.
+Deterministic first (rules.py, then the domain validator through the validate_offering MCP
+tool), then one structured LLM call ranks what survived. Validation:
+- an offering is validated through its catalog DataResources (`raw["dataResources"]`, hydrated
+  with get_service_offering when the Search stage only saw the compact search hit);
+- at most MAX_RESOURCES_PER_OFFERING resources; the worst *applicable* verdict decides;
+- UNAVAILABLE (tool error / unparseable), NO_SAMPLE (resource has no anonymized_extract) and
+  NO_RESOURCES (offering lists none) are informational: `applicable=False`, never an exclusion;
+- applicable INVALID_* excludes; VALID_WITH_WARNING never excludes (the ranking model weighs it).
 """
 
 from __future__ import annotations
@@ -32,47 +34,106 @@ from . import LlmLike, McpLike
 
 log = get_logger("orchestrator.stages.policy")
 
-PROXY_VALIDATION = True   # set to False later (validate_offering -> resourceId + /validate/{id})
 UNAVAILABLE = "UNAVAILABLE"
+NO_RESOURCES = "NO_RESOURCES"
+NOT_APPLICABLE = {UNAVAILABLE, "NO_SAMPLE", NO_RESOURCES}
+MAX_RESOURCES_PER_OFFERING = 3
 DEFAULT_SCORE = 0.5
+# higher = worse; used to pick the decisive verdict among an offering's resources
+STATUS_SEVERITY = {
+    "VALID": 0, "VALID_WITH_WARNING": 1, "INVALID_MISSING_REQUIRED": 2,
+    "INVALID_SEMANTIC_MISMATCH": 3, "INVALID_STRUCTURE": 4, "INVALID_UNKNOWN_PROFILE": 5,
+}
 
 POLICY_SYSTEM = """You are the Policy stage of a data-space mediation agent. Rank the given \
 candidates for their layer under the global policy. Hard rule violations were already excluded; \
 you see rule results (a failed soft rule such as PII is a real concern, weigh it), the domain \
-validator status (VALID / VALID_WITH_WARNING / INVALID_* / UNAVAILABLE; UNAVAILABLE means the \
-validator could not run — do not punish for it; when marked "applicable: false" the verdict is \
-about the offering document, not the data, treat it as informational), and the candidate summary. \
-Give every listed candidate a score from 0.0 to 1.0 with a one-sentence rationale in the \
-language of the candidate summaries. Return exactly one item per candidate id given."""
+validator verdict on the offering's data resources (VALID / VALID_WITH_WARNING = formally valid \
+but the AI layer doubts the content, weigh it down / INVALID_* were excluded already / \
+UNAVAILABLE, NO_SAMPLE, NO_RESOURCES = the validator could not judge the data — do not punish \
+for it, "applicable: false"), and the candidate summary. Give every listed candidate a score \
+from 0.0 to 1.0 with a one-sentence rationale in the language of the candidate summaries. \
+Return exactly one item per candidate id given."""
+
+
+async def _call(name: str, arguments: dict[str, Any], mcp: McpLike, record: StageRecord,
+                ) -> tuple[str, bool]:
+    """Call a tool, record it, return (text, is_error). ToolError never propagates."""
+    started = time.monotonic()
+    try:
+        text, is_error = await mcp.call_tool(name, arguments), False
+    except ToolError as exc:
+        text, is_error = f"[error] {exc}", True
+    record.tool_calls.append(ToolCall(
+        name=name, arguments=arguments, result_preview=truncate(text, 300),
+        duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,
+    ))
+    return text, is_error
+
+
+def _resource_ids(raw: dict[str, Any]) -> list[str]:
+    ids: list[str] = []
+    for item in raw.get("dataResources") or []:
+        if isinstance(item, str):
+            ids.append(item)
+        elif isinstance(item, dict) and isinstance(item.get("_id"), str):
+            ids.append(item["_id"])
+    return ids[:MAX_RESOURCES_PER_OFFERING]
+
+
+async def _hydrate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> None:
+    """Search's compact search_catalog hit has no dataResources: fetch the full offering once."""
+    text, is_error = await _call("get_service_offering", {"id": candidate.id}, mcp, record)
+    if is_error:
+        return
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return
+    if isinstance(data, dict):
+        candidate.raw.update(data)
+
+
+async def _validate_resource(resource_id: str, mcp: McpLike, record: StageRecord,
+                             ) -> ValidationSummary:
+    text, is_error = await _call("validate_offering", {"resourceId": resource_id}, mcp, record)
+    if is_error:
+        return ValidationSummary(overall_status=UNAVAILABLE, feedback_summary=text,
+                                 applicable=False, resource_ids=[resource_id])
+    try:
+        data: Any = json.loads(text)
+        status = data["overallStatus"]
+        if not isinstance(status, str):
+            raise TypeError(f"overallStatus is {type(status).__name__}")
+        feedback = data.get("feedback")
+        summary = feedback.get("summary") if isinstance(feedback, dict) else None
+        if not isinstance(summary, str):
+            violations = data.get("shaclViolations") or []
+            summary = f"{len(violations)} SHACL violations" if violations else "conforms"
+    except (json.JSONDecodeError, AttributeError, TypeError, KeyError) as exc:
+        record.tool_calls[-1].is_error = True
+        return ValidationSummary(
+            overall_status=UNAVAILABLE, applicable=False, resource_ids=[resource_id],
+            feedback_summary=f"unparseable validator result: {exc}",
+        )
+    return ValidationSummary(overall_status=status, feedback_summary=summary,
+                             applicable=status not in NOT_APPLICABLE, resource_ids=[resource_id])
 
 
 async def _validate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> ValidationSummary:
-    arguments = {"offeringId": candidate.id}
-    started = time.monotonic()
-    is_error = False
-    try:
-        text = await mcp.call_tool("validate_offering", arguments)
-        data: Any = json.loads(text)
-        status = str(data.get("overallStatus", UNAVAILABLE))
-        violations = data.get("shaclViolations") or []
-        feedback = f"{len(violations)} SHACL violations" if violations else "conforms"
-        summary = ValidationSummary(overall_status=status, feedback_summary=feedback,
-                                    applicable=not PROXY_VALIDATION)
-    except ToolError as exc:
-        is_error, text = True, f"[error] {exc}"
-        summary = ValidationSummary(
-            overall_status=UNAVAILABLE, feedback_summary=str(exc), applicable=False
-        )
-    except (json.JSONDecodeError, AttributeError) as exc:
-        is_error, text = True, f"[error] unparseable validator result: {exc}"
-        summary = ValidationSummary(
-            overall_status=UNAVAILABLE, feedback_summary=text, applicable=False
-        )
-    record.tool_calls.append(ToolCall(
-        name="validate_offering", arguments=arguments, result_preview=truncate(text, 300),
-        duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,
-    ))
-    return summary
+    ids = _resource_ids(candidate.raw)
+    if not ids:
+        return ValidationSummary(overall_status=NO_RESOURCES, applicable=False,
+                                 feedback_summary="offering lists no data resources")
+    parts = [await _validate_resource(rid, mcp, record) for rid in ids]
+    applicable = [p for p in parts if p.applicable]
+    decisive = (max(applicable, key=lambda p: STATUS_SEVERITY.get(p.overall_status, 99))
+                if applicable else parts[0])
+    return ValidationSummary(
+        overall_status=decisive.overall_status, applicable=bool(applicable),
+        resource_ids=[p.resource_ids[0] for p in parts],
+        feedback_summary="; ".join(f"{p.resource_ids[0]}: {p.feedback_summary}" for p in parts),
+    )
 
 
 def _ranking_input(policy: GlobalPolicy, items: list[ScoredCandidate]) -> str:
@@ -98,6 +159,9 @@ async def run_policy(
     items: list[ScoredCandidate] = []
     for layer_role, candidates in pool.by_layer.items():
         for candidate in candidates:
+            is_source_offering = layer_role == "data_source" and candidate.kind == "offering"
+            if is_source_offering and "dataResources" not in candidate.raw:
+                await _hydrate(candidate, mcp, record)
             results = evaluate_rules(candidate, policy)
             scored = ScoredCandidate(
                 candidate=candidate, layer_role=layer_role, rule_results=results,
@@ -110,7 +174,7 @@ async def run_policy(
                 )
                 items.append(scored)
                 continue
-            if layer_role == "data_source" and candidate.kind == "offering":
+            if is_source_offering:
                 scored.validation = await _validate(candidate, mcp, record)
                 if (
                     scored.validation.applicable

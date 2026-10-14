@@ -84,6 +84,7 @@ class ValidationSummary(BaseModel):
     overall_status: str
     feedback_summary: str
     applicable: bool = False
+    resource_ids: list[str] = Field(default_factory=list)
 
 
 class ScoredCandidate(BaseModel):

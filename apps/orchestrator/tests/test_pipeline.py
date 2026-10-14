@@ -22,6 +22,7 @@ from tests.fakes import FakeLlm, FakeMcp, fake_message, text_block, tool_use_blo
 TOOLS = [
     {"name": "search_catalog", "description": "", "input_schema": {"type": "object"}},
     {"name": "validate_offering", "description": "", "input_schema": {"type": "object"}},
+    {"name": "get_service_offering", "description": "", "input_schema": {"type": "object"}},
 ]
 SEARCH_RESULT = json.dumps({
     "offers": {"items": [{"_id": "off1", "name": "Grades FR", "location": "FR"}]},
@@ -53,6 +54,10 @@ def _happy_llm() -> FakeLlm:
 def _mcp() -> FakeMcp:
     return FakeMcp(TOOLS, {
         "search_catalog": lambda a: SEARCH_RESULT,
+        "get_service_offering": lambda a: json.dumps(
+            {"_id": "off1", "name": "Grades FR", "location": "FR",
+             "dataResources": [{"_id": "dr1", "containsPII": False}]}
+        ),
         "validate_offering": lambda a: json.dumps(
             {"overallStatus": "VALID", "shaclViolations": []}
         ),
@@ -66,7 +71,9 @@ async def test_pipeline_happy_path_produces_proposal_and_four_ok_stages() -> Non
     assert [s.name for s in resp.trace.stages] == ["decompose", "search", "policy", "compose"]
     assert all(s.status == "ok" for s in resp.trace.stages)
     assert resp.trace.stages[1].output is not None and "by_layer" in resp.trace.stages[1].output
-    assert [t.name for t in resp.trace.stages[2].tool_calls] == ["validate_offering"]
+    assert [t.name for t in resp.trace.stages[2].tool_calls] == [
+        "get_service_offering", "validate_offering",
+    ]
     assert all(s.duration_ms >= 0 and s.started_at.endswith("Z") for s in resp.trace.stages)
     assert "Grades FR" in resp.reply and "j" in resp.reply
 
