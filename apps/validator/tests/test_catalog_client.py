@@ -44,6 +44,24 @@ async def test_get_resource_not_found_variants() -> None:
     assert exc2.value.status == 404
 
 
+async def test_get_resource_non_json_200_is_catalog_error() -> None:
+    html = lambda req: httpx.Response(200, text="<html>oops</html>")  # noqa: E731
+    with pytest.raises(CatalogError) as exc:
+        await _client(html).get_resource("r1")
+    assert exc.value.status == 200
+
+
+async def test_get_resource_escapes_resource_id() -> None:
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"], seen["query"] = str(req.url), req.url.query
+        return httpx.Response(200, json=RES)
+
+    await _client(handler).get_resource("a/b?c")
+    assert seen["url"].endswith("/catalog/dataresources/a%2Fb%3Fc") and seen["query"] == b""
+
+
 async def test_get_resource_transport_error_is_catalog_error_without_status() -> None:
     def handler(req: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("down")

@@ -81,17 +81,20 @@ def _resource_ids(raw: dict[str, Any]) -> list[str]:
     return ids[:MAX_RESOURCES_PER_OFFERING]
 
 
-async def _hydrate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> None:
-    """Search's compact search_catalog hit has no dataResources: fetch the full offering once."""
+async def _hydrate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> bool:
+    """Search's compact search_catalog hit has no dataResources: fetch the full offering once.
+    True on success, False when the call errored or the body was not a JSON object."""
     text, is_error = await _call("get_service_offering", {"id": candidate.id}, mcp, record)
     if is_error:
-        return
+        return False
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        return
-    if isinstance(data, dict):
-        candidate.raw.update(data)
+        return False
+    if not isinstance(data, dict):
+        return False
+    candidate.raw.update(data)
+    return True
 
 
 async def _validate_resource(resource_id: str, mcp: McpLike, record: StageRecord,
@@ -120,9 +123,13 @@ async def _validate_resource(resource_id: str, mcp: McpLike, record: StageRecord
                              applicable=status not in NOT_APPLICABLE, resource_ids=[resource_id])
 
 
-async def _validate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> ValidationSummary:
+async def _validate(candidate: Candidate, mcp: McpLike, record: StageRecord,
+                    hydrated: bool = True) -> ValidationSummary:
     ids = _resource_ids(candidate.raw)
     if not ids:
+        if not hydrated and "dataResources" not in candidate.raw:
+            return ValidationSummary(overall_status=UNAVAILABLE, applicable=False,
+                                     feedback_summary="hydration failed: get_service_offering")
         return ValidationSummary(overall_status=NO_RESOURCES, applicable=False,
                                  feedback_summary="offering lists no data resources")
     parts = [await _validate_resource(rid, mcp, record) for rid in ids]
@@ -160,8 +167,9 @@ async def run_policy(
     for layer_role, candidates in pool.by_layer.items():
         for candidate in candidates:
             is_source_offering = layer_role == "data_source" and candidate.kind == "offering"
+            hydrated = True
             if is_source_offering and "dataResources" not in candidate.raw:
-                await _hydrate(candidate, mcp, record)
+                hydrated = await _hydrate(candidate, mcp, record)
             results = evaluate_rules(candidate, policy)
             scored = ScoredCandidate(
                 candidate=candidate, layer_role=layer_role, rule_results=results,
@@ -175,7 +183,7 @@ async def run_policy(
                 items.append(scored)
                 continue
             if is_source_offering:
-                scored.validation = await _validate(candidate, mcp, record)
+                scored.validation = await _validate(candidate, mcp, record, hydrated)
                 if (
                     scored.validation.applicable
                     and scored.validation.overall_status.startswith("INVALID_")

@@ -96,6 +96,8 @@ async def _catalog_error(_: Request, exc: CatalogError) -> JSONResponse:
 
 @app.post("/validate/{resource_id}", response_model=ValidationResult)
 async def validate_by_id(resource_id: str, profile: str | None = None) -> ValidationResult:
+    if profile is not None and profile not in _loader.profiles():
+        raise HTTPException(status_code=422, detail=f"unknown profile: {profile}")
     resource = await _catalog.get_resource(resource_id)
     sample = extract_sample(resource)
     if sample is None:
@@ -117,9 +119,13 @@ async def validate_by_id(resource_id: str, profile: str | None = None) -> Valida
     result.quality_score = quality_score(result.overall_status)
     if result.quality_score is not None:
         stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        result.catalog_updated = await _catalog.patch_quality(
-            resource_id, result.quality_score, stamp
-        )
+        try:
+            result.catalog_updated = await _catalog.patch_quality(
+                resource_id, result.quality_score, stamp
+            )
+        except CatalogError as exc:
+            log.warning("validate/%s: qualityScore write-back failed: %s", resource_id, exc)
+            result.catalog_updated = False
     log.info("validate/%s: profile=%s status=%s quality=%s updated=%s", resource_id,
              result.domain_profile, result.overall_status.value, result.quality_score,
              result.catalog_updated)

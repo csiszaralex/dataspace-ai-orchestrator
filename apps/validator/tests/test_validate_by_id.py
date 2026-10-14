@@ -18,7 +18,8 @@ def _load(name: str) -> dict[str, Any]:
 
 
 def _install(monkeypatch: pytest.MonkeyPatch, resources: dict[str, Any], *, write: bool = False,
-             base: str = "http://localhost:8200/v1") -> list[tuple[str, str, Any]]:
+             base: str = "http://localhost:8200/v1",
+             patch_status: int = 200) -> list[tuple[str, str, Any]]:
     calls: list[tuple[str, str, Any]] = []
 
     def handler(req: httpx.Request) -> httpx.Response:
@@ -29,7 +30,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, resources: dict[str, Any], *, writ
             if rid in resources:
                 return httpx.Response(200, json=resources[rid])
             return httpx.Response(200, json={"@type": "DataResource"})
-        return httpx.Response(200, json={"ok": True})
+        return httpx.Response(patch_status, json={"ok": patch_status < 400})
 
     monkeypatch.setattr(main, "_catalog", CatalogClient(
         base_url=base, transport=httpx.MockTransport(handler), write_enabled=write))
@@ -83,6 +84,25 @@ def test_validate_by_id_patches_quality_only_on_stub_with_flag(
                      write=True, base="https://api.visionstrust.com/v1")
     r = TestClient(main.app).post("/validate/r4", params={"profile": "edu:CourseGradeRecord"})
     assert r.json()["catalogUpdated"] is False and all(c[0] == "GET" for c in calls)
+
+
+def test_validate_by_id_unknown_profile_is_422_before_fetch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _install(monkeypatch, {"r1": {"_id": "r1", "anonymized_extract": "{}"}}, write=True)
+    r = TestClient(main.app).post("/validate/r1", params={"profile": "edu:Nope"})
+    assert r.status_code == 422 and "edu:Nope" in r.text
+    assert calls == []
+
+
+def test_validate_by_id_patch_failure_keeps_verdict(monkeypatch: pytest.MonkeyPatch) -> None:
+    sample = json.dumps(_load("missing_course_code.json"))
+    calls = _install(monkeypatch, {"r4": {"_id": "r4", "anonymized_extract": sample}},
+                     write=True, patch_status=500)
+    r = TestClient(main.app).post("/validate/r4", params={"profile": "edu:CourseGradeRecord"})
+    assert r.status_code == 200, r.text
+    assert r.json()["catalogUpdated"] is False and r.json()["qualityScore"] == 0.3
+    assert [c[0] for c in calls] == ["GET", "PATCH"]
 
 
 def test_validate_by_id_not_found_and_catalog_down(monkeypatch: pytest.MonkeyPatch) -> None:

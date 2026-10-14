@@ -63,10 +63,15 @@ def test_pipeline_end_to_end() -> None:
         calls = [t for t in stages["policy"]["tool_calls"] if t["name"] == "validate_offering"]
         assert calls and all("resourceId" in t["arguments"] for t in calls)
         # live catalogue resources carry no anonymized_extract -> informational verdicts only
+        validated = [item for item in policy_items if item["validation"] is not None]
         assert all(
-            item["validation"]["applicable"] is False or
-            not item["validation"]["overall_status"].startswith("INVALID_") or item["excluded"]
-            for item in policy_items if item["validation"] is not None
+            item["validation"]["overall_status"] in {"NO_SAMPLE", "UNAVAILABLE", "NO_RESOURCES"}
+            for item in validated if item["validation"]["applicable"] is False
+        )
+        assert all(
+            item["excluded"] for item in validated
+            if item["validation"]["applicable"] is True
+            and item["validation"]["overall_status"].startswith("INVALID_")
         )
     assert all(c["stage"] for s in stages.values() for c in s["llm_calls"])
     assert body["reply"]

@@ -12,7 +12,8 @@ import httpx
 import pytest
 from dotenv import load_dotenv
 
-load_dotenv()
+if os.getenv("E2E") == "1":
+    load_dotenv()
 
 pytestmark = pytest.mark.e2e
 
@@ -63,6 +64,7 @@ async def test_sonnet_flags_weather_record_as_not_a_course_grade() -> None:
     assert result.shacl_conforms is True, result.shacl_violations
     assert result.ai_error is None, result.ai_error
     assert result.ai_assessment is not None
-    print("AI:", result.ai_assessment.model_dump(), result.overall_status)
+    print("AI:", json.dumps(result.ai_assessment.model_dump(), ensure_ascii=True),
+          result.overall_status)
     assert result.overall_status in (OverallStatus.VALID, OverallStatus.VALID_WITH_WARNING)
     assert result.feedback is not None

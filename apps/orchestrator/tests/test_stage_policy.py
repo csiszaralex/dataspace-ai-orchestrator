@@ -91,6 +91,25 @@ async def test_policy_hydrates_compact_offering_via_get_service_offering() -> No
                                                    "validate_offering"]
 
 
+async def test_policy_hydration_failure_is_unavailable_not_no_resources() -> None:
+    llm = FakeLlm()
+    llm.parse_queue.append(
+        PolicyRanking(items=[RankedItem(candidate_id="c", score=0.5, rationale="r")])
+    )
+    mcp = FakeMcp(TOOLS, {"get_service_offering": lambda a: ToolError("Catalog API 404"),
+                          "validate_offering": _validator({})})
+    record = _record()
+    pool = CandidatePool(by_layer={"data_source": [_cand("c")]})
+    scored = await run_policy(pool, GlobalPolicy(), llm, mcp, record)
+    item = scored.items[0]
+    assert item.validation is not None
+    assert item.validation.overall_status == UNAVAILABLE and item.validation.applicable is False
+    assert "hydration failed" in item.validation.feedback_summary
+    assert [c[0] for c in mcp.calls] == ["get_service_offering"]
+    assert record.tool_calls[0].is_error is True
+    assert item.excluded is False
+
+
 async def test_policy_invalid_excludes_warning_does_not_and_worst_applicable_wins() -> None:
     mcp = FakeMcp(TOOLS, {"validate_offering": _validator({
         "a": _result("VALID_WITH_WARNING", summary="warn"),

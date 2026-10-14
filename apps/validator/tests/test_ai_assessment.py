@@ -62,12 +62,35 @@ async def test_assess_reports_validation_error_and_bad_stop_reason() -> None:
     except ValidationError as exc:
         verr = exc
     layer = AiLayer(client=_client(_Parse(verr)), model="m")
-    assert (await layer.assess({}, "p", "", []))[0] is None
+    vresult, verr_text = await layer.assess({}, "p", "", [])
+    assert vresult is None and verr_text is not None and "ValidationError" in verr_text
     truncated = _msg(AiAssessmentDraft(is_semantic_match=True, confidence=0.5, rationale="r",
                                        suggestions=[]), stop="max_tokens")
     layer = AiLayer(client=_client(_Parse(truncated)), model="m")
     result, err = await layer.assess({}, "p", "", [])
     assert result is None and err == "stop_reason=max_tokens"
+
+
+async def test_assess_reports_any_exception_without_raising() -> None:
+    exc = TypeError("Could not resolve authentication method")
+    layer = AiLayer(client=_client(_Parse(exc)), model="m")
+    result, err = await layer.assess({}, "p", "", [])
+    assert result is None and err is not None and "TypeError" in err
+
+
+async def test_assess_handles_missing_parsed_output() -> None:
+    msg = SimpleNamespace(parsed_output=None, stop_reason="end_turn")
+    layer = AiLayer(client=_client(_Parse(msg)), model="m")
+    assert await layer.assess({}, "p", "", []) == (None, "no structured output")
+
+
+async def test_assess_caps_suggestions_at_five() -> None:
+    sugg = [f"s{i}" for i in range(7)]
+    draft = AiAssessmentDraft(is_semantic_match=True, confidence=0.5, rationale="r",
+                              suggestions=sugg)
+    layer = AiLayer(client=_client(_Parse(_msg(draft))), model="m")
+    result, err = await layer.assess({}, "p", "", [])
+    assert err is None and result is not None and result.suggestions == sugg[:5]
 
 
 def test_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

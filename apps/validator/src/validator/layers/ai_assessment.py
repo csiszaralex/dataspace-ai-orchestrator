@@ -3,8 +3,8 @@
 The model sees the record, the profile's rdfs:comment and the SHACL violations, and returns a
 structured AiAssessment via `client.beta.messages.parse`. It never overrides the SHACL verdict
 (the aggregator only downgrades VALID -> VALID_WITH_WARNING above WARNING_CONFIDENCE). Any
-failure (API error, invalid structured output, truncation) is returned as an error string,
-never raised: validation must stay available when the AI is not.
+failure (API error, missing credentials, invalid structured output, truncation) is returned
+as an error string, never raised: validation must stay available when the AI is not.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ import json
 import os
 from typing import Any, Protocol
 
-from anthropic import APIError, AsyncAnthropic
-from pydantic import BaseModel, Field, ValidationError
+from anthropic import AsyncAnthropic
+from pydantic import BaseModel, Field
 
 from ..logging_config import get_logger
 from ..models import AiAssessment, ShaclViolation
@@ -52,7 +52,7 @@ class AiLike(Protocol):
 
 class AiLayer:
     def __init__(self, client: AsyncAnthropic | None = None, model: str | None = None) -> None:
-        self._client: Any = client or AsyncAnthropic()
+        self._client: Any = client or AsyncAnthropic(timeout=60.0, max_retries=1)
         self.model = model or os.getenv("VALIDATOR_AI_MODEL", DEFAULT_MODEL)
 
     @staticmethod
@@ -82,7 +82,7 @@ class AiLayer:
                            self._user_message(payload, profile, profile_comment, violations)}],
                 output_format=AiAssessmentDraft,
             )
-        except (APIError, ValidationError) as exc:
+        except Exception as exc:
             log.warning("ai: %s: %s", type(exc).__name__, exc)
             return None, f"{type(exc).__name__}: {exc}"
         stop = getattr(response, "stop_reason", None)

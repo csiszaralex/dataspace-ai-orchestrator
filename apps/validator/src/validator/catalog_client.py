@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import httpx
 
@@ -97,7 +97,7 @@ class CatalogClient:
         return self._write_enabled and is_stub_url(self.base_url)
 
     async def get_resource(self, resource_id: str) -> dict[str, Any]:
-        url = f"{self.base_url}/catalog/dataresources/{resource_id}"
+        url = f"{self.base_url}/catalog/dataresources/{quote(resource_id, safe='')}"
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT) as client:
                 res = await client.get(url, headers=self._headers())
@@ -107,7 +107,12 @@ class CatalogClient:
             raise CatalogError(f"resource not found: {resource_id}", status=404)
         if res.status_code >= 400:
             raise CatalogError(f"catalog {res.status_code} on {url}", status=res.status_code)
-        data = res.json()
+        try:
+            data = res.json()
+        except ValueError as exc:
+            raise CatalogError(
+                f"catalog returned non-JSON on {url}", status=res.status_code
+            ) from exc
         if not isinstance(data, dict) or not isinstance(data.get("_id"), str):
             raise CatalogError(f"resource not found: {resource_id}", status=404)
         return data
@@ -116,7 +121,7 @@ class CatalogClient:
         if not self.can_write():
             log.info("catalog: write disabled or non-stub URL, skipping qualityScore patch")
             return False
-        url = f"{self.base_url}/dataresources/{resource_id}"
+        url = f"{self.base_url}/dataresources/{quote(resource_id, safe='')}"
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT) as client:
                 res = await client.patch(
