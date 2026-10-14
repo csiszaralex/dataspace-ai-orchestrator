@@ -9,6 +9,9 @@ export type ValidationResult = {
   shaclViolations: ShaclViolation[];
   aiAssessment: unknown;
   overallStatus: string;
+  feedback?: unknown;
+  payloadSource?: string;
+  qualityScore?: number | null;
 };
 
 export async function validateResource(
@@ -21,6 +24,20 @@ export async function validateResource(
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ dataResource, domainProfile: profile, resourceId: resourceId ?? null }),
   });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Validator ${res.status} ${res.statusText}: ${body.slice(0, 200)}`);
+  }
+  return (await res.json()) as ValidationResult;
+}
+
+export async function validateById(
+  resourceId: string,
+  profile?: string,
+): Promise<ValidationResult> {
+  const url = new URL(`${VALIDATOR_URL()}/validate/${encodeURIComponent(resourceId)}`);
+  if (profile) url.searchParams.set("profile", profile);
+  const res = await fetch(url, { method: "POST", headers: { accept: "application/json" } });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(`Validator ${res.status} ${res.statusText}: ${body.slice(0, 200)}`);

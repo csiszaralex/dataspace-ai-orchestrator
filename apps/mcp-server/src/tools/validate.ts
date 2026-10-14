@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { catalogFetch, jsonResult } from "../catalog-client.js";
-import { validateResource } from "../validator-client.js";
+import { jsonResult } from "../catalog-client.js";
+import { validateById, validateResource } from "../validator-client.js";
 
 const DEFAULT_PROFILE = "edu:CourseGradeRecord";
 
@@ -11,33 +11,30 @@ export function registerValidateTool(server: McpServer) {
     {
       title: "Validate a data resource against a domain profile",
       description:
-        "Szemantikus domain-validáció: eldönti, hogy egy adatleírás (JSON) tartalmilag helyes-e " +
-        "a megadott domain-profilhoz képest (struktúra + SHACL). Adj meg VAGY egy dataResource " +
-        "JSON-t, VAGY egy offeringId-t (ekkor a service offering önleírását validálja). " +
-        "Visszaadja az overallStatus-t és a megsértett kötöttségeket (shaclViolations). " +
-        "Megjegyzés: offeringId esetén ideiglenesen magát a service offering dokumentumot " +
-        "validálja (nem a mögöttes DataResource-t); az eredmény ilyenkor tájékoztató jellegű.",
+        "Szemantikus domain-validáció (struktúra + SHACL + AI). Adj meg VAGY egy dataResource " +
+        "JSON-rekordot (inline validálás a profile szerint, default " + DEFAULT_PROFILE + "), " +
+        "VAGY egy resourceId-t: a katalógus DataResource azonosítóját (a service offering " +
+        "dataResources listájának eleme) — ekkor a validátor a katalógusból lekéri az erőforrást " +
+        "és annak anonimizált mintáját (anonymized_extract) validálja; profile nélkül a " +
+        "legjobban illeszkedő profilt választja. Visszaadja az overallStatus-t (VALID, " +
+        "VALID_WITH_WARNING, INVALID_*, NO_SAMPLE ha nincs minta), a shaclViolations-t és a " +
+        "providernek szóló feedback-et.",
       inputSchema: {
         dataResource: z.record(z.unknown()).optional().describe("A validálandó JSON rekord."),
-        offeringId: z.string().optional().describe("ServiceOffering Mongo ObjectId a katalógusból."),
-        profile: z.string().optional().describe(`Domain-profil IRI. Default: ${DEFAULT_PROFILE}.`),
+        resourceId: z.string().optional().describe("Katalógus DataResource Mongo ObjectId."),
+        profile: z.string().optional().describe(
+          `Domain-profil IRI. Inline esetén default: ${DEFAULT_PROFILE}; resourceId esetén üresen auto-felismerés.`,
+        ),
       },
     },
-    async ({ dataResource, offeringId, profile }) => {
-      const p = profile ?? DEFAULT_PROFILE;
+    async ({ dataResource, resourceId, profile }) => {
       if (dataResource) {
-        return jsonResult(await validateResource(dataResource, p, offeringId));
+        return jsonResult(await validateResource(dataResource, profile ?? DEFAULT_PROFILE));
       }
-      if (offeringId) {
-        // Interim: validates the ServiceOffering document itself as the payload.
-        // To be replaced with resourceId + validator /validate/{id}; a Policy stage
-        // must treat this proxy verdict as not-applicable, not as INVALID.
-        const offering = await catalogFetch<Record<string, unknown>>(
-          `/serviceofferings/${encodeURIComponent(offeringId)}`, { populated: true },
-        );
-        return jsonResult(await validateResource(offering, p, offeringId));
+      if (resourceId) {
+        return jsonResult(await validateById(resourceId, profile));
       }
-      throw new Error("validate_offering: dataResource or offeringId is required");
+      throw new Error("validate_offering: dataResource or resourceId is required");
     },
   );
 }

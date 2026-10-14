@@ -40,24 +40,33 @@ describe("validate_offering", () => {
     });
   });
 
-  it("fetches the offering when only offeringId is given", async () => {
-    const offering = { _id: "abc", name: "X", courseCode: "VIMIAC20" };
-    const result = { overallStatus: "VALID" };
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify(offering), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(result), { status: 200 }));
+  it("calls the validator by resourceId (profile optional) and returns its JSON", async () => {
+    const result = { overallStatus: "NO_SAMPLE", payloadSource: "none", resourceId: "dr1" };
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(result), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("VALIDATOR_URL", "http://validator:8100/");
 
-    const out = await captureTool()({ offeringId: "abc", profile: "edu:CourseGradeRecord" });
-
+    const out = await captureTool()({ resourceId: "dr1" });
     expect(JSON.parse(out.content[0].text)).toEqual(result);
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/serviceofferings/abc");
-    const body = JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string);
-    expect(body.resourceId).toBe("abc");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("http://validator:8100/validate/dr1");
+    expect((init as RequestInit).method).toBe("POST");
+
+    await captureTool()({ resourceId: "dr 2", profile: "edu:EnrollmentRecord" });
+    expect(String(fetchMock.mock.calls[1][0])).toBe(
+      "http://validator:8100/validate/dr%202?profile=edu%3AEnrollmentRecord",
+    );
+  });
+
+  it("surfaces validator 404 for an unknown resourceId", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "resource-not-found" }), { status: 404, statusText: "Not Found" }),
+    ));
+    await expect(captureTool()({ resourceId: "nope" })).rejects.toThrow("Validator 404 Not Found");
   });
 
   it("rejects when neither input is present", async () => {
-    await expect(captureTool()({})).rejects.toThrow("dataResource or offeringId");
+    await expect(captureTool()({})).rejects.toThrow("dataResource or resourceId");
   });
 
   it("surfaces validator HTTP errors with status", async () => {
