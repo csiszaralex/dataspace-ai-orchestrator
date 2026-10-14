@@ -60,7 +60,14 @@ def test_pipeline_end_to_end() -> None:
         for item in policy_items
     )
     if expects_validation:
-        assert any(t["name"] == "validate_offering" for t in stages["policy"]["tool_calls"])
+        calls = [t for t in stages["policy"]["tool_calls"] if t["name"] == "validate_offering"]
+        assert calls and all("resourceId" in t["arguments"] for t in calls)
+        # live catalogue resources carry no anonymized_extract -> informational verdicts only
+        assert all(
+            item["validation"]["applicable"] is False or
+            not item["validation"]["overall_status"].startswith("INVALID_") or item["excluded"]
+            for item in policy_items if item["validation"] is not None
+        )
     assert all(c["stage"] for s in stages.values() for c in s["llm_calls"])
     assert body["reply"]
 

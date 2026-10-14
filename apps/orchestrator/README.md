@@ -17,7 +17,7 @@ uv run uvicorn orchestrator.main:app --reload
 
 ## Pipeline
 
-`stages/decompose.py` → `ChainSchema` · `stages/search.py` → `CandidatePool` (olvasó MCP-eszközök, rétegenkénti hurok, `MAX_TURNS`) · `stages/policy.py` → `ScoredCandidates` (`rules.py` + `validate_offering`) · `stages/compose.py` → `ChainProposal`. LLM-réteg: `llm.py` (`client.beta.messages.parse`, adaptív thinking, `fallbacks="default"`). Host-oldali futtatásnál: `MCP_SERVER_URL=http://localhost:4000/mcp`.
+`stages/decompose.py` → `ChainSchema` · `stages/search.py` → `CandidatePool` (olvasó MCP-eszközök, rétegenkénti hurok, `MAX_TURNS`) · `stages/policy.py` → `ScoredCandidates` (`rules.py` + `validate_offering` az offering `dataResources` erőforrásaira, `resourceId`-vel; hidratálás `get_service_offering`-gel; `UNAVAILABLE`/`NO_SAMPLE`/`NO_RESOURCES` informatív) · `stages/compose.py` → `ChainProposal`. LLM-réteg: `llm.py` (`client.beta.messages.parse`, adaptív thinking, `fallbacks="default"`). Host-oldali futtatásnál: `MCP_SERVER_URL=http://localhost:4000/mcp`.
 
 ## Tesztek
 

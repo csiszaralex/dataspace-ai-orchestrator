@@ -23,7 +23,11 @@ services:
       - PORT=${VALIDATOR_PORT:-8100}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - VALIDATOR_AI_ENABLED=${VALIDATOR_AI_ENABLED:-false}
+      - VALIDATOR_AI_MODEL=${VALIDATOR_AI_MODEL:-claude-sonnet-5}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - CATALOG_API_URL=${CATALOG_API_URL:-https://api.visionstrust.com/v1}
+      - CATALOG_API_TOKEN=${CATALOG_API_TOKEN}
+      - CATALOG_WRITE_ENABLED=${CATALOG_WRITE_ENABLED:-false}
     ports:
       - "${VALIDATOR_PORT:-8100}:8100"
     networks:
