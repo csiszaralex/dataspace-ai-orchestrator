@@ -43,11 +43,21 @@ async def test_unrelated_data_yields_invalid_semantic_mismatch(
         profile="edu:CourseGradeRecord",
         resource_id="r3",
     )
-    # Many missing required → treated as semantic mismatch by the aggregator
-    assert result.overall_status in (
-        OverallStatus.INVALID_MISSING_REQUIRED,
-        OverallStatus.INVALID_SEMANTIC_MISMATCH,
+    # >= 3 distinct required paths missing -> probably not of this domain
+    assert result.overall_status == OverallStatus.INVALID_SEMANTIC_MISMATCH
+
+
+async def test_bad_values_are_missing_required_not_mismatch(
+    personal_data_direct_identifiers: dict[str, Any],
+) -> None:
+    result = await _aggregator().validate(
+        data_resource=personal_data_direct_identifiers,
+        profile="pii:PersonalDataRecord",
+        resource_id="r4",
     )
+    assert result.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    assert result.shacl_conforms is False
+    assert len(result.shacl_violations) == 3
 
 
 async def test_unknown_profile_yields_invalid_unknown_profile(

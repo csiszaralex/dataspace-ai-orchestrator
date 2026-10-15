@@ -9,9 +9,8 @@ from .layers.structural import StructuralError, to_rdf_graph
 from .models import AiAssessment, OverallStatus, ShaclViolation, ValidationResult
 from .ontology_loader import OntologyLoader
 
-# Threshold above which "many missing required fields" is treated as a semantic
-# mismatch (the payload is probably not of this domain at all) rather than just
-# a missing-field issue.
+# >= 3 distinct required paths missing -> probably not of this domain at all
+# (semantic mismatch), rather than just a missing-field / bad-value issue.
 _SEMANTIC_MISMATCH_THRESHOLD = 3
 WARNING_CONFIDENCE = 0.8  # VALID + (no semantic match, confidence >= 0.8) -> warning
 
@@ -81,7 +80,8 @@ class Aggregator:
 def _classify(conforms: bool, violations: list[ShaclViolation]) -> OverallStatus:
     if conforms:
         return OverallStatus.VALID
-    if len(violations) >= _SEMANTIC_MISMATCH_THRESHOLD:
+    missing_paths = {v.path for v in violations if v.constraint == "MinCountConstraintComponent"}
+    if len(missing_paths) >= _SEMANTIC_MISMATCH_THRESHOLD:
         return OverallStatus.INVALID_SEMANTIC_MISMATCH
     return OverallStatus.INVALID_MISSING_REQUIRED
 

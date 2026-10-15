@@ -1,5 +1,7 @@
 from typing import Any
 
+import pytest
+
 from tests.conftest import FakeAi
 from validator.aggregator import Aggregator
 from validator.models import AiAssessment, OverallStatus
@@ -68,3 +70,8 @@ async def test_rank_uses_ai_confidence_as_tiebreak(valid_course_grade: dict[str,
                                                            rationale="", suggestions=[])})
     assert rank_key(b) < rank_key(a)
     assert ai.calls == []
+
+
+async def test_empty_profiles_raises(valid_course_grade: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        await validate_multi(_agg(), OntologyLoader(), valid_course_grade, [], "best-match", "r1")

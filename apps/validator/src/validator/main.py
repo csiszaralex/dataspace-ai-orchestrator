@@ -1,6 +1,5 @@
 """FastAPI HTTP entry point for the semantic validator."""
 
-import os
 from datetime import UTC, datetime
 
 from dotenv import load_dotenv
@@ -9,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .aggregator import Aggregator
-from .catalog_client import CatalogClient, CatalogError, extract_sample, quality_score
+from .catalog_client import CatalogClient, CatalogError, env_flag, extract_sample, quality_score
 from .feedback import no_sample_feedback
 from .layers.ai_assessment import AiLayer
 from .layers.shacl_validation import ShapesError
@@ -29,7 +28,7 @@ setup_logging()
 
 log = get_logger("validator.api")
 
-AI_ENABLED = os.getenv("VALIDATOR_AI_ENABLED", "false").lower() == "true"
+AI_ENABLED = env_flag("VALIDATOR_AI_ENABLED", False)
 
 app = FastAPI(title="thesis-validator", version="0.0.0")
 

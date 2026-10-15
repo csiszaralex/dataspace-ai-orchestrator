@@ -7,7 +7,9 @@ tool), then one structured LLM call ranks what survived. Validation:
 - at most MAX_RESOURCES_PER_OFFERING resources; the worst *applicable* verdict decides;
 - UNAVAILABLE (tool error / unparseable), NO_SAMPLE (resource has no anonymized_extract) and
   NO_RESOURCES (offering lists none) are informational: `applicable=False`, never an exclusion;
-- applicable INVALID_* excludes; VALID_WITH_WARNING never excludes (the ranking model weighs it).
+- INVALID_SEMANTIC_MISMATCH is informational too (no registered profile matched the sample);
+- other applicable INVALID_* excludes; VALID_WITH_WARNING never excludes (the ranking model
+  weighs it).
 """
 
 from __future__ import annotations
@@ -37,6 +39,10 @@ log = get_logger("orchestrator.stages.policy")
 UNAVAILABLE = "UNAVAILABLE"
 NO_RESOURCES = "NO_RESOURCES"
 NOT_APPLICABLE = {UNAVAILABLE, "NO_SAMPLE", NO_RESOURCES}
+# The Policy never passes a profile, so the validator auto-picks the best match; when NO
+# registered profile fits, every profile yields INVALID_SEMANTIC_MISMATCH and the "best" is
+# registry-order noise. Excluding on it would drop every offering from an unknown domain.
+AUTO_PROFILE_INFORMATIONAL = {"INVALID_SEMANTIC_MISMATCH"}
 MAX_RESOURCES_PER_OFFERING = 3
 DEFAULT_SCORE = 0.5
 # higher = worse; used to pick the decisive verdict among an offering's resources
@@ -51,8 +57,10 @@ you see rule results (a failed soft rule such as PII is a real concern, weigh it
 validator verdict on the offering's data resources (VALID / VALID_WITH_WARNING = formally valid \
 but the AI layer doubts the content, weigh it down / INVALID_* were excluded already / \
 UNAVAILABLE, NO_SAMPLE, NO_RESOURCES = the validator could not judge the data — do not punish \
-for it, "applicable: false"), and the candidate summary. Give every listed candidate a score \
-from 0.0 to 1.0 with a one-sentence rationale in the language of the candidate summaries. \
+for it, "applicable: false" / INVALID_SEMANTIC_MISMATCH = no registered profile matched the \
+sample (informational, do not punish)), and the candidate summary. Give every listed \
+candidate a score from 0.0 to 1.0 with a one-sentence rationale in the language of the \
+candidate summaries. \
 Return exactly one item per candidate id given."""
 
 
@@ -119,8 +127,9 @@ async def _validate_resource(resource_id: str, mcp: McpLike, record: StageRecord
             overall_status=UNAVAILABLE, applicable=False, resource_ids=[resource_id],
             feedback_summary=f"unparseable validator result: {exc}",
         )
+    applicable = status not in NOT_APPLICABLE and status not in AUTO_PROFILE_INFORMATIONAL
     return ValidationSummary(overall_status=status, feedback_summary=summary,
-                             applicable=status not in NOT_APPLICABLE, resource_ids=[resource_id])
+                             applicable=applicable, resource_ids=[resource_id])
 
 
 async def _validate(candidate: Candidate, mcp: McpLike, record: StageRecord,

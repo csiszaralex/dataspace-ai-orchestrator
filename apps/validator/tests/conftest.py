@@ -1,10 +1,16 @@
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from validator.models import AiAssessment
+# Insulate the unit suite from the root .env (load_dotenv never overrides existing variables).
+# pytest imports conftest before any test module imports validator.main.
+os.environ.setdefault("VALIDATOR_AI_ENABLED", "false")
+os.environ.setdefault("CATALOG_WRITE_ENABLED", "false")
+
+from validator.models import AiAssessment  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

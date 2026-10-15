@@ -18,6 +18,13 @@ def test_health_returns_ok() -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_unit_suite_runs_with_ai_disabled() -> None:
+    from validator import main as m
+
+    assert m.AI_ENABLED is False
+    assert client.get("/health").json()["ai_enabled"] is False
+
+
 def test_profiles_endpoint_lists_education() -> None:
     response = client.get("/profiles")
     assert response.status_code == 200

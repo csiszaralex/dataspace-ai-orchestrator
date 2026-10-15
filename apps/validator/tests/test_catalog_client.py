@@ -6,6 +6,7 @@ import pytest
 from validator.catalog_client import (
     CatalogClient,
     CatalogError,
+    env_flag,
     extract_sample,
     is_stub_url,
     quality_score,
@@ -120,3 +121,14 @@ def test_quality_score_mapping() -> None:
     assert quality_score(OverallStatus.INVALID_SEMANTIC_MISMATCH) == 0.0
     assert quality_score(OverallStatus.INVALID_STRUCTURE) == 0.0
     assert quality_score(OverallStatus.NO_SAMPLE) is None
+
+
+def test_env_flag_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    for value in ("1", "true", "TRUE", "Yes", "on"):
+        monkeypatch.setenv("X_FLAG", value)
+        assert env_flag("X_FLAG", False) is True
+    for value in ("0", "false", ""):
+        monkeypatch.setenv("X_FLAG", value)
+        assert env_flag("X_FLAG", True) is False
+    monkeypatch.delenv("X_FLAG")
+    assert env_flag("X_FLAG", True) is True

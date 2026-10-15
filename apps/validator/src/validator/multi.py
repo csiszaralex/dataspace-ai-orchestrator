@@ -40,11 +40,10 @@ async def validate_multi(
 ) -> MultiValidationResult:
     names = loader.profiles() if profiles == "all" else list(profiles)
     results = [await aggregator.validate(data_resource, p, resource_id) for p in names]
+    if not results:
+        raise ValueError("validate_multi: no profiles to validate")
     results.sort(key=rank_key)
-    best = results[0] if results else None
-    if mode == "all":
-        overall = max(results, key=rank_key).overall_status if results else OverallStatus.NO_SAMPLE
-    else:
-        overall = best.overall_status if best is not None else OverallStatus.NO_SAMPLE
+    best = results[0]
+    overall = (max(results, key=rank_key) if mode == "all" else best).overall_status
     return MultiValidationResult(results=results, best_match=best, mode=mode,
                                  overall_status=overall)

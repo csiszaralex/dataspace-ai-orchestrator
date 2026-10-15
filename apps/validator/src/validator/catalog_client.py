@@ -41,7 +41,7 @@ class CatalogError(Exception):
         self.status = status
 
 
-def _env_flag(name: str, default: bool) -> bool:
+def env_flag(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     return default if raw is None else raw.strip().lower() in ("1", "true", "yes", "on")
 
@@ -83,7 +83,7 @@ class CatalogClient:
         self._token = token if token is not None else os.getenv("CATALOG_API_TOKEN", "")
         self._write_enabled = (
             write_enabled if write_enabled is not None
-            else _env_flag("CATALOG_WRITE_ENABLED", False)
+            else env_flag("CATALOG_WRITE_ENABLED", False)
         )
         self._transport = transport
 

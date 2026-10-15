@@ -187,3 +187,39 @@ async def test_policy_empty_pool_makes_no_calls() -> None:
     llm = FakeLlm()
     scored = await run_policy(CandidatePool(), GlobalPolicy(), llm, FakeMcp(TOOLS, {}), _record())
     assert scored.items == [] and llm.parse_calls == []
+
+
+async def test_policy_semantic_mismatch_is_informational() -> None:
+    llm = FakeLlm()
+    llm.parse_queue.append(
+        PolicyRanking(items=[RankedItem(candidate_id="c", score=0.5, rationale="r")])
+    )
+    mcp = FakeMcp(TOOLS, {
+        "validate_offering": _validator({"x": _result("INVALID_SEMANTIC_MISMATCH", 4,
+                                                      summary="no profile")}),
+    })
+    pool = CandidatePool(by_layer={"data_source": [_cand("c", dataResources=["x"])]})
+    scored = await run_policy(pool, GlobalPolicy(), llm, mcp, _record())
+
+    item = scored.items[0]
+    assert item.excluded is False
+    assert item.validation is not None
+    assert item.validation.applicable is False
+    assert item.validation.overall_status == "INVALID_SEMANTIC_MISMATCH"
+    assert len(llm.parse_calls) == 1
+    assert '"c"' in llm.parse_calls[0]["messages"][0]["content"]
+
+
+async def test_policy_hydrated_fields_feed_rules() -> None:
+    llm = FakeLlm()
+    mcp = FakeMcp(TOOLS, {
+        "get_service_offering": lambda a: json.dumps(
+            {"_id": "c", "location": "US", "dataResources": ["dr1"]}),
+    })
+    pool = CandidatePool(by_layer={"data_source": [_cand("c")]})
+    scored = await run_policy(pool, GlobalPolicy(region="EU"), llm, mcp, _record())
+
+    item = scored.items[0]
+    assert item.excluded is True and "US not in EU" in item.rationale
+    assert mcp.calls == [("get_service_offering", {"id": "c"})]
+    assert llm.parse_calls == []
