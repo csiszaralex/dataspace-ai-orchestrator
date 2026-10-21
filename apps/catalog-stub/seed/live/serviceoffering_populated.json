@@ -1,0 +1,275 @@
+{
+  "_id": "6acf99c110aca05a98da03ef",
+  "name": "ia",
+  "providedBy": {
+    "legalPerson": {
+      "headquartersAddress": {
+        "countryCode": ""
+      },
+      "legalAddress": {
+        "countryCode": ""
+      },
+      "registrationNumber": "",
+      "parentOrganization": [],
+      "subOrganization": []
+    },
+    "plan": {
+      "subscriptions": [],
+      "paymentMethods": []
+    },
+    "accessRules": {
+      "visibility": "public",
+      "read": [],
+      "use": [],
+      "invitationToken": "",
+      "invitationLink": ""
+    },
+    "_id": "6acf3a4d10aca05a98d942f7",
+    "did": null,
+    "legalName": "Loriaa",
+    "termsAndConditions": "",
+    "associatedOrganisation": {
+      "checks": {
+        "isUsingSSO": false,
+        "isDataUser": false,
+        "isDataProvider": false,
+        "isInteropService": false,
+        "isVisionsInternalService": false,
+        "isBrowsable": true
+      },
+      "selfDescription": {
+        "hasLegallyBindingAddress": {
+          "streetAddress": "",
+          "locality": "",
+          "countryName": ""
+        },
+        "hasIndividualContactLegal": {
+          "givenName": "",
+          "familyName": "",
+          "email": ""
+        },
+        "hasIndividualContactTechnical": {
+          "givenName": "",
+          "familyName": "",
+          "email": ""
+        },
+        "hasLegallyBindingName": "",
+        "hasLegalForm": "",
+        "hasJurisdiction": "",
+        "hasSalesTaxID": "",
+        "hasLegalRegistrationNumber": "",
+        "hasWebAddress": ""
+      },
+      "legalRepresentative": {
+        "name": "",
+        "email": "",
+        "profession": ""
+      },
+      "DPO": {
+        "name": "",
+        "email": ""
+      },
+      "securityProfile": {
+        "authSupport": "",
+        "dataConfidentiality": "",
+        "datUsageControl": "",
+        "serviceIsolation": "",
+        "appExecRessources": "",
+        "auditLogging": "",
+        "integrityProtection": "",
+        "integrityScope": ""
+      },
+      "preferences": {
+        "interest": {
+          "globalDataTypes": [],
+          "globalPurposes": [],
+          "dataTypes": []
+        }
+      },
+      "galaxy": {
+        "user": {
+          "testimonials": [],
+          "tags": [],
+          "tinderSentences": [],
+          "visionsStars": 0,
+          "defaultGuide": [],
+          "isFree": null
+        },
+        "client": {
+          "useOpenBadges": false,
+          "useReferentials": false,
+          "price": "",
+          "contactEmail": "",
+          "contactPhoneNumber": "",
+          "location": "",
+          "calendarLink": ""
+        }
+      },
+      "_id": "6acf3a4d10aca05a98d942f6",
+      "description": "Loria",
+      "logo": "default.jpg",
+      "authMethod": -1,
+      "purposes": [],
+      "datatypes": [],
+      "processors": [],
+      "isProcessing": false,
+      "identifiers": [],
+      "registration": "",
+      "registeredOfficeAddress": "",
+      "modelShareAuthorization": false,
+      "email": "",
+      "isResourceService": false,
+      "resources": [],
+      "type": 0,
+      "integrationStep": 0,
+      "knownEthereumAddresses": [],
+      "legalParticipantVC": "",
+      "legalRegistrationNumberVC": "",
+      "termsAndConditionsVC": "",
+      "createdOnInstance": "",
+      "notifyByEmail": true,
+      "schema_version": "3.1.0",
+      "ecosystems": [],
+      "name": "Loriaa",
+      "createdAt": "2026-10-14T08:16:13.266Z",
+      "updatedAt": "2026-10-14T08:16:13.266Z",
+      "__v": 0
+    },
+    "schema_version": "1",
+    "dataspaceConnectorAppKey": "",
+    "dataspaceEndpoint": "",
+    "logo": "",
+    "permissions": [],
+    "exchangeTriggerAPIKey": "",
+    "defaultOffers": [],
+    "createdAt": "2026-10-14T08:16:13.192Z",
+    "updatedAt": "2026-10-14T08:16:13.192Z",
+    "__v": 0
+  },
+  "aggregationOf": [
+    "https://api.visionstrust.com/v1/catalog/dataresources/6acf99c110aca05a98da03ed"
+  ],
+  "dependsOn": [],
+  "policy": [
+    {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "description": {
+          "@id": "https://schema.org/description",
+          "@container": "@language"
+        }
+      },
+      "@id": "https://registry.visionstrust.com/static/references/rules/rule-access-1.json",
+      "title": {
+        "@type": "xsd/string",
+        "@value": "No Restriction"
+      },
+      "uid": "rule-access-1",
+      "name": "No Restriction",
+      "description": [
+        {
+          "@value": "CAN use data without any restrictions",
+          "@language": "en"
+        }
+      ],
+      "policy": {
+        "permission": [
+          {
+            "action": "use",
+            "target": "@{target}",
+            "constraint": []
+          }
+        ]
+      },
+      "requestedFields": [
+        "target"
+      ]
+    }
+  ],
+  "termsAndConditions": "",
+  "dataProtectionRegime": [],
+  "location": "EU",
+  "description": "caption",
+  "detailedDescription": "<p>desc</p>",
+  "image": "",
+  "keywords": [],
+  "dataResources": [
+    {
+      "_id": "6acf99c110aca05a98da03ed",
+      "aggregationOf": [],
+      "copyrightOwnedBy": [],
+      "license": [],
+      "policy": [],
+      "exposedThrough": [],
+      "obsoleteDateTime": "",
+      "expirationDateTime": "",
+      "anonymized_extract": "",
+      "archived": false,
+      "attributes": [],
+      "category": "648353e51d2c11adaae558c1",
+      "isPayloadForAPI": false,
+      "country_or_region": "EU",
+      "entries": -1,
+      "subCategories": [],
+      "schema_version": "1",
+      "b2cDescription": [],
+      "name": "ia",
+      "description": "caption",
+      "producedBy": "6acf3a4d10aca05a98d942f7",
+      "containsPII": false,
+      "createdAt": "2026-10-14T15:03:29.735Z",
+      "updatedAt": "2026-10-14T15:03:29.735Z",
+      "__v": 0
+    }
+  ],
+  "softwareResources": [],
+  "archived": false,
+  "visible": true,
+  "pricing": 0,
+  "pricingModel": [],
+  "businessModel": [],
+  "maximumConsumption": "",
+  "maximumPerformance": "",
+  "pricingDescription": "",
+  "b2cDescription": [],
+  "purpose": "",
+  "status": "published",
+  "currency": "EUR",
+  "billingPeriod": "Daily",
+  "costPerAPICall": 0,
+  "setupFee": 0,
+  "compliantServiceOfferingVC": "",
+  "serviceOfferingVC": "",
+  "category": [
+    "hard skills"
+  ],
+  "schema_version": "1.2.0",
+  "dataAccountExport": [],
+  "createdAt": "2026-10-14T15:03:29.768Z",
+  "updatedAt": "2026-10-14T15:04:35.846Z",
+  "__v": 0,
+  "userInteraction": false,
+  "progress": {
+    "policy": true,
+    "pricing": true,
+    "currency": true,
+    "billingPeriod": true,
+    "location": true,
+    "name": true,
+    "category": true,
+    "dataResources": true,
+    "softwareResources": false,
+    "description": true,
+    "okayish": true,
+    "allOk": false
+  },
+  "completion": {
+    "percentage": 100,
+    "isComplete": true
+  },
+  "contactInfo": {
+    "firstName": "",
+    "lastName": "",
+    "email": ""
+  }
+}

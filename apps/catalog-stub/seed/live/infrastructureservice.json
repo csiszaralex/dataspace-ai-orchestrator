@@ -1,0 +1,189 @@
+{
+  "_id": "6a69bcd77b6cc91233058e75",
+  "name": "Stratum",
+  "providedBy": {
+    "_id": "67b45e0b420746c6c541a0b2",
+    "did": null,
+    "legalName": "pleias",
+    "legalPerson": {
+      "registrationNumber": "",
+      "headquartersAddress": {
+        "countryCode": ""
+      },
+      "legalAddress": {
+        "countryCode": ""
+      },
+      "parentOrganization": [],
+      "subOrganization": []
+    },
+    "termsAndConditions": "",
+    "associatedOrganisation": "67b45e0b420746c6c541a0b1",
+    "schema_version": "1",
+    "dataspaceConnectorAppKey": "",
+    "dataspaceEndpoint": "https://pleias.pdc.visionstrust.com/",
+    "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/pleias_logo_(black)_(1)1739873804058.png",
+    "permissions": [],
+    "plan": {
+      "subscriptions": [],
+      "paymentMethods": [],
+      "stripeId": ""
+    },
+    "createdAt": "2025-02-18T10:16:43.974Z",
+    "updatedAt": "2026-07-30T09:18:45.031Z",
+    "__v": 1,
+    "accessRules": {
+      "invitationLink": "",
+      "invitationToken": "",
+      "read": [
+        "656dfb3e282d47cfa6b66b60"
+      ],
+      "use": [],
+      "visibility": "public"
+    },
+    "defaultOffers": [],
+    "exchangeTriggerAPIKey": ""
+  },
+  "aggregationOf": [
+    "https://api.visionstrust.com/v1/catalog/softwareresources/6a69bcd77b6cc91233058e74"
+  ],
+  "dependsOn": [],
+  "policy": [],
+  "termsAndConditions": "",
+  "dataProtectionRegime": [],
+  "location": "",
+  "description": "AI-native data layer built to transform messy, siloed data into struc",
+  "detailedDescription": "<h3>Structured Extraction</h3><p>Complex PDF parsing for real documents: tables, forms, headers/footers, stamps, embedded images — multilingual, robust to low-quality scans.</p><p>Turns messy files into clean, schema-ready outputs your stack can actually use.</p><ul><li><br></li><li>Tables, forms, headers/footers, stamps &amp; embedded images</li><li><br></li><li>Multilingual with robust handling of low-quality scans</li><li><br></li><li>Schema-ready JSON output</li></ul><p>Use Cases</p><p><a href=\"https://www.expertisefrance.fr/\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">Expertise France Funding Analysis</a></p><p><br></p><p><br></p><h3>Context Engineering</h3><p>Most enrichers work without an LLM. Plug in any provider (or a local model) when you need deeper analysis.</p><p>Structure-preserving chunking + document graph: stable chunk IDs, section hierarchy, cross-references, provenance pointers.</p><ul><li><br></li><li>Stable chunk IDs &amp; section hierarchy</li><li><br></li><li>Cross-references &amp; provenance pointers</li><li><br></li><li>Attributable context with evidence trails</li><li><br></li><li>Per-section summaries, outlines, classification, topic maps</li></ul><p>Use Cases</p><p><a href=\"https://pleias.fr/blog/blogsynthetic-pretraining-or-why-you-should-plan-for-greatness\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">Synthetic Data</a></p><p><br></p><p><a href=\"https://pleias.fr/blog/blogspinedao-pleias-partnership-in-specialised-ai-for-spine-care\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">RAG For Spine Care</a></p><p><br></p><p><br></p><h3>Privacy Aware Processing</h3><p>Single-pass PII detection across text + document images, built for messy corpora (scans, mixed languages, template drift).</p><p>Deploy on-premise for full data sovereignty. Policy engine applies your rules with a complete audit trail.</p><ul><li><br></li><li>Built for on-premise &amp; sovereign infrastructure</li><li><br></li><li>Text + image PII detection in a single pass</li><li><br></li><li>Policy engine: remove, mask, or pseudonymise</li><li><br></li><li>Complete audit trail with bounding boxes</li></ul>",
+  "image": "https://visionstrust.s3.eu-west-1.amazonaws.com/stratum-typography-black1785321651094.svg",
+  "keywords": [],
+  "dataResources": [],
+  "softwareResources": [
+    {
+      "_id": "6a69bcd77b6cc91233058e74",
+      "aggregationOf": [],
+      "copyrightOwnedBy": [],
+      "license": [],
+      "policy": [],
+      "schema_version": "1.1.0",
+      "usePII": false,
+      "isAPI": false,
+      "b2cDescription": [],
+      "jurisdiction": "",
+      "retention_period": "",
+      "locationAddress": [],
+      "recipient_third_parties": [],
+      "name": "Stratum",
+      "description": "AI-native data layer built to transform messy, siloed data into struc",
+      "providedBy": "67b45e0b420746c6c541a0b2",
+      "createdAt": "2026-07-29T08:41:59.594Z",
+      "updatedAt": "2026-07-29T08:50:41.285Z",
+      "__v": 0,
+      "representation": "6a69bee17b6cc91233058f8e"
+    }
+  ],
+  "params": "",
+  "configuration": "",
+  "input": {
+    "format": "JSON",
+    "description": "JSON object referencing the document to process by public/pre-signed URL",
+    "size": "2 Ko",
+    "snippet": "{\"document_url\": \"https://example.org/docs/sample.pdf\"}"
+  },
+  "output": {
+    "format": "JSON",
+    "description": "Stratum canonical v1.2 result: document metadata + enriched text chunks (headings, pages, keywords, summaries)",
+    "snippet": "{\"document\":{\"doc_id\":\"abc123\",\"total_pages\":12},\"schema_version\":\"v1.2\",\"chunks\":[{\"id\":\"abc123_chunk_0\",\"text\":\"…\",\"heading_path\":[\"…\"],\"page_start\":1,\"enrichments\":{\"keywords\":[{\"term\":\"…\",\"score\":0.9}]}}]}"
+  },
+  "processingTime": "300 s",
+  "archived": false,
+  "visible": true,
+  "pricing": 0,
+  "pricingModel": [],
+  "businessModel": [],
+  "maximumConsumption": "",
+  "maximumPerformance": "",
+  "pricingDescription": "pending",
+  "b2cDescription": [],
+  "purpose": "",
+  "status": "published",
+  "currency": "EUR",
+  "billingPeriod": "One shot",
+  "costPerAPICall": 1,
+  "setupFee": 0,
+  "compliantServiceOfferingVC": "",
+  "serviceOfferingVC": "",
+  "category": [
+    "Data Transformation"
+  ],
+  "schema_version": "1.2.0",
+  "dataAccountExport": [],
+  "paramsTemplate": [
+    {
+      "name": "target_size",
+      "description": "Preferred size of each text chunk, in characters (25–50000). Smaller chunks = finer-grained retrieval, more chunks per document. Optional — omit to use the service default.",
+      "exampleValue": "1000",
+      "required": false,
+      "_id": "6a69bee17b6cc91233058f96"
+    },
+    {
+      "name": "max_chars",
+      "description": "Hard upper limit on chunk size, in characters (25–50000). No chunk in the output will exceed this. Optional — omit to use the service default.",
+      "exampleValue": "2000",
+      "required": false,
+      "_id": "6a69d9b97b6cc912330595a6"
+    },
+    {
+      "name": "min_size",
+      "description": "Minimum chunk size, in characters (0–50000); smaller fragments are merged into a neighboring chunk. Optional — omit to use the service default.",
+      "exampleValue": "200",
+      "required": false,
+      "_id": "6a69d9b97b6cc912330595a7"
+    },
+    {
+      "name": "enrichments",
+      "description": "Comma-separated list of AI enrichments to add to each chunk. Common values: keyword (keyword extraction), doc-summary (document summary), topic (topic labels), language-detection. Unrecognized names are ignored. Optional — omit to use the service's default enrichment set.",
+      "exampleValue": "keyword,doc-summary",
+      "required": false,
+      "_id": "6a69d9b97b6cc912330595a8"
+    },
+    {
+      "name": "pii_detection",
+      "description": "Set true to detect and redact personal data (names, emails, IDs) in the text before chunks are returned. Optional — omit to use the service default.",
+      "exampleValue": "true",
+      "required": false,
+      "_id": "6a69d9b97b6cc912330595a9"
+    },
+    {
+      "name": "ocr",
+      "description": "Set true to force OCR text extraction — use for scanned or image-based PDFs with no text layer. Optional — omit to let the service auto-detect.",
+      "exampleValue": "false",
+      "required": false,
+      "_id": "6a69d9b97b6cc912330595aa"
+    }
+  ],
+  "createdAt": "2026-07-29T08:41:59.653Z",
+  "updatedAt": "2026-07-30T14:11:09.771Z",
+  "__v": 0,
+  "progress": {
+    "policy": false,
+    "pricing": true,
+    "currency": true,
+    "billingPeriod": true,
+    "location": false,
+    "name": true,
+    "category": true,
+    "dataResources": false,
+    "softwareResources": true,
+    "description": true,
+    "okayish": false,
+    "allOk": false
+  },
+  "completion": {
+    "percentage": 77,
+    "isComplete": false
+  },
+  "contactInfo": {
+    "firstName": "",
+    "lastName": "",
+    "email": ""
+  }
+}

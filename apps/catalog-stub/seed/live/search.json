@@ -1,0 +1,1287 @@
+{
+  "offers": {
+    "limit": 3,
+    "total": 302,
+    "page": 0,
+    "data": [
+      {
+        "_id": "6acf99c110aca05a98da03ef",
+        "name": "ia",
+        "providedBy": "6acf3a4d10aca05a98d942f7",
+        "aggregationOf": [
+          "https://api.visionstrust.com/v1/catalog/dataresources/6acf99c110aca05a98da03ed"
+        ],
+        "dependsOn": [],
+        "policy": [
+          {
+            "@context": {
+              "xsd": "http://www.w3.org/2001/XMLSchema#",
+              "description": {
+                "@id": "https://schema.org/description",
+                "@container": "@language"
+              }
+            },
+            "@id": "https://registry.visionstrust.com/static/references/rules/rule-access-1.json",
+            "title": {
+              "@type": "xsd/string",
+              "@value": "No Restriction"
+            },
+            "uid": "rule-access-1",
+            "name": "No Restriction",
+            "description": [
+              {
+                "@value": "CAN use data without any restrictions",
+                "@language": "en"
+              }
+            ],
+            "policy": {
+              "permission": [
+                {
+                  "action": "use",
+                  "target": "@{target}",
+                  "constraint": []
+                }
+              ]
+            },
+            "requestedFields": [
+              "target"
+            ]
+          }
+        ],
+        "termsAndConditions": "",
+        "dataProtectionRegime": [],
+        "location": "EU",
+        "description": "caption",
+        "detailedDescription": "<p>desc</p>",
+        "image": "",
+        "keywords": [],
+        "dataResources": [
+          "6acf99c110aca05a98da03ed"
+        ],
+        "softwareResources": [],
+        "archived": false,
+        "visible": true,
+        "pricing": 0,
+        "pricingModel": [],
+        "businessModel": [],
+        "maximumConsumption": "",
+        "maximumPerformance": "",
+        "pricingDescription": "",
+        "b2cDescription": [],
+        "purpose": "",
+        "status": "published",
+        "currency": "EUR",
+        "billingPeriod": "Daily",
+        "costPerAPICall": 0,
+        "setupFee": 0,
+        "compliantServiceOfferingVC": "",
+        "serviceOfferingVC": "",
+        "category": [
+          "hard skills"
+        ],
+        "schema_version": "1.2.0",
+        "dataAccountExport": [],
+        "createdAt": "2026-10-14T15:03:29.768Z",
+        "updatedAt": "2026-10-14T15:04:35.846Z",
+        "__v": 0,
+        "userInteraction": false,
+        "provider": {
+          "_id": "6acf3a4d10aca05a98d942f7",
+          "did": null,
+          "legalName": "Loriaa",
+          "legalPerson": {
+            "registrationNumber": "",
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "6acf3a4d10aca05a98d942f6",
+          "schema_version": "1",
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "",
+          "logo": "",
+          "permissions": [],
+          "plan": {
+            "subscriptions": [],
+            "paymentMethods": []
+          },
+          "accessRules": {
+            "visibility": "public",
+            "read": [],
+            "use": [],
+            "invitationToken": "",
+            "invitationLink": ""
+          },
+          "exchangeTriggerAPIKey": "",
+          "defaultOffers": [],
+          "createdAt": "2026-10-14T08:16:13.192Z",
+          "updatedAt": "2026-10-14T08:16:13.192Z",
+          "__v": 0
+        }
+      },
+      {
+        "_id": "6ad6073210aca05a98dd5b8b",
+        "name": "DVCT",
+        "providedBy": "656dfb3f282d47cfa6b66c91",
+        "aggregationOf": [
+          "https://api.visionstrust.com/v1/catalog/softwareresources/6ad6073210aca05a98dd5b88"
+        ],
+        "dependsOn": [],
+        "policy": [
+          {
+            "@context": {
+              "xsd": "http://www.w3.org/2001/XMLSchema#",
+              "description": {
+                "@id": "https://schema.org/description",
+                "@container": "@language"
+              }
+            },
+            "@id": "https://registry.visionstrust.com/static/references/rules/rule-access-1.json",
+            "title": {
+              "@type": "xsd/string",
+              "@value": "No Restriction"
+            },
+            "uid": "rule-access-1",
+            "name": "No Restriction",
+            "description": [
+              {
+                "@value": "CAN use data without any restrictions",
+                "@language": "en"
+              }
+            ],
+            "policy": {
+              "permission": [
+                {
+                  "action": "use",
+                  "target": "@{target}",
+                  "constraint": []
+                }
+              ]
+            },
+            "requestedFields": [
+              "target"
+            ]
+          }
+        ],
+        "termsAndConditions": "",
+        "dataProtectionRegime": [],
+        "location": "EU",
+        "description": "DVCT for service chain",
+        "detailedDescription": "<p>integrate DVCT inside of your existing service chain, adjust the contract information regarding point distribution inside of query parameter</p>",
+        "image": "",
+        "keywords": [],
+        "dataResources": [],
+        "softwareResources": [
+          "6ad6073210aca05a98dd5b88"
+        ],
+        "archived": false,
+        "visible": true,
+        "pricing": 100,
+        "pricingModel": [],
+        "businessModel": [],
+        "maximumConsumption": "",
+        "maximumPerformance": "",
+        "pricingDescription": "",
+        "b2cDescription": [],
+        "purpose": "",
+        "status": "published",
+        "currency": "EUR",
+        "billingPeriod": "One shot",
+        "costPerAPICall": 1,
+        "setupFee": 1000,
+        "compliantServiceOfferingVC": "",
+        "serviceOfferingVC": "",
+        "category": [
+          "adaptive learning"
+        ],
+        "schema_version": "1.2.0",
+        "dataAccountExport": [],
+        "createdAt": "2026-10-19T12:04:02.294Z",
+        "updatedAt": "2026-10-20T11:30:28.349Z",
+        "__v": 0,
+        "userInteraction": false,
+        "provider": {
+          "_id": "656dfb3f282d47cfa6b66c91",
+          "did": null,
+          "legalName": "Scheer IMC",
+          "legalPerson": {
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "registrationNumber": "",
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "6489cf16d4fdacbf0e95424a",
+          "schema_version": "1",
+          "createdAt": "2023-12-04T16:16:01.181Z",
+          "updatedAt": "2026-04-08T12:15:35.551Z",
+          "__v": 5,
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "https://imc.pdc.visionstrust.com/",
+          "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/logo_scheer-imc_v01_rgb1749308990348.png",
+          "permissions": [
+            "participant:createProject:edge"
+          ],
+          "plan": {
+            "paymentMethods": [],
+            "subscriptions": [
+              "679a8441b9ee56dd03b2e707"
+            ],
+            "stripeId": ""
+          },
+          "accessRules": {
+            "invitationLink": "",
+            "invitationToken": "",
+            "read": [
+              "656dfb3e282d47cfa6b66b60"
+            ],
+            "use": [
+              "656dfb3e282d47cfa6b66b60"
+            ],
+            "visibility": "public"
+          },
+          "exchangeTriggerAPIKey": "",
+          "defaultOffers": []
+        }
+      },
+      {
+        "_id": "6abf8b727b6cc9123334fa3a",
+        "name": "AI Teaching Corpus",
+        "providedBy": "656dfb3e282d47cfa6b66c73",
+        "aggregationOf": [
+          "https://api.visionstrust.com/v1/catalog/dataresources/6abf8b727b6cc9123334fa38"
+        ],
+        "dependsOn": [],
+        "policy": [
+          {
+            "@context": {
+              "xsd": "http://www.w3.org/2001/XMLSchema#",
+              "description": {
+                "@id": "https://schema.org/description",
+                "@container": "@language"
+              }
+            },
+            "@id": "https://registry.visionstrust.com/static/references/rules/rule-access-3.json",
+            "title": {
+              "@type": "xsd/string",
+              "@value": "Time Period"
+            },
+            "uid": "rule-access-3",
+            "name": "Time Period",
+            "description": [
+              {
+                "@value": "MUST use data for a specified time period",
+                "@language": "en"
+              }
+            ],
+            "policy": {
+              "permission": [
+                {
+                  "action": "use",
+                  "target": "@{target}",
+                  "constraint": [
+                    {
+                      "leftOperand": "dateTime",
+                      "operator": "gteq",
+                      "rightOperand": "@{dateBegin}"
+                    },
+                    {
+                      "leftOperand": "dateTime",
+                      "operator": "lteq",
+                      "rightOperand": "@{dateEnd}"
+                    }
+                  ]
+                }
+              ]
+            },
+            "requestedFields": [
+              "target",
+              "dateBegin",
+              "dateEnd"
+            ]
+          }
+        ],
+        "termsAndConditions": "",
+        "dataProtectionRegime": [],
+        "location": "DE",
+        "description": "AI-generated VET teaching materials + metadata, no personal data",
+        "detailedDescription": "<p>Corpus of teaching materials generated by the teacher.assistant AI service (Ventr Solutions GmbH) for German vocational education and training: exercises, worksheets, questionnaires and task sets for vocational schools and dual apprenticeship (years 1-3). Each item carries schema-validated metadata (subject, target level, topic, format, competence reference, language) and the generation parameters used. The dataset documents AI output, not learner activity: it contains no personal data of learners or teachers. Teacher-uploaded and third-party content is excluded. Use cases: research on AI-generated educational content (quality, curricular fit, bias, difficulty calibration) and content analytics. Access tiers: (1) free of charge for non-commercial academic research (purpose stated in advance, results shared with Ventr, acknowledgement in publications); (2) commercial use under a separate licence agreement, price on request. In all cases: approval by Ventr, no redistribution, processing within the EU/EEA only, no use as training data for third-party foundation models without explicit agreement. Metadata and samples available on request. Contact: Louis Schiemann, Ventr Solutions GmbH.</p>",
+        "image": "",
+        "keywords": [],
+        "dataResources": [
+          "6abf8b727b6cc9123334fa38"
+        ],
+        "softwareResources": [],
+        "archived": false,
+        "visible": true,
+        "pricing": 0,
+        "pricingModel": [],
+        "businessModel": [],
+        "maximumConsumption": "",
+        "maximumPerformance": "",
+        "pricingDescription": "Two tiers. (1) Non-commercial academic research: free of charge (purpose stated in advance, results shared with Ventr, acknowledgement in publications). (2) Commercial use (e.g. product development, model evaluation, content analytics): separate licence agreement, price on request. Numeric fields are set to 0 because the commercial licence is priced case by case.",
+        "b2cDescription": [],
+        "purpose": "",
+        "status": "published",
+        "currency": "EUR",
+        "billingPeriod": "Annually",
+        "costPerAPICall": 0,
+        "setupFee": 0,
+        "compliantServiceOfferingVC": "",
+        "serviceOfferingVC": "",
+        "category": [
+          "learning object"
+        ],
+        "schema_version": "1.2.0",
+        "dataAccountExport": [],
+        "createdAt": "2026-10-02T10:46:10.931Z",
+        "updatedAt": "2026-10-02T11:07:38.370Z",
+        "__v": 0,
+        "userInteraction": false,
+        "provider": {
+          "_id": "656dfb3e282d47cfa6b66c73",
+          "did": null,
+          "legalName": "Ventr",
+          "legalPerson": {
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "registrationNumber": "",
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "64873caeffd6d4e8126bbf6c",
+          "schema_version": "1",
+          "createdAt": "2023-12-04T16:16:00.368Z",
+          "updatedAt": "2026-02-24T15:23:36.297Z",
+          "__v": 3,
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "https://ventr.pdc.visionstrust.com/",
+          "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/signatur_bild_(1)1746617678326.png",
+          "permissions": [
+            "participant:createProject:edge"
+          ],
+          "plan": {
+            "paymentMethods": [],
+            "subscriptions": []
+          },
+          "accessRules": {
+            "invitationLink": "",
+            "invitationToken": "",
+            "read": [],
+            "use": [],
+            "visibility": "public"
+          },
+          "exchangeTriggerAPIKey": "",
+          "defaultOffers": []
+        }
+      }
+    ]
+  },
+  "organizations": {
+    "limit": 1,
+    "total": 111,
+    "page": 0,
+    "data": [
+      {
+        "_id": "6acf3a4d10aca05a98d942f6",
+        "description": "Loria",
+        "logo": "default.jpg",
+        "name": "Loriaa",
+        "createdAt": "2026-10-14T08:16:13.266Z",
+        "participant": {
+          "_id": "6acf3a4d10aca05a98d942f7",
+          "did": null,
+          "legalName": "Loriaa",
+          "legalPerson": {
+            "registrationNumber": "",
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "6acf3a4d10aca05a98d942f6",
+          "schema_version": "1",
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "",
+          "logo": "",
+          "permissions": [],
+          "plan": {
+            "subscriptions": [],
+            "paymentMethods": []
+          },
+          "accessRules": {
+            "visibility": "public",
+            "read": [],
+            "use": [],
+            "invitationToken": "",
+            "invitationLink": ""
+          },
+          "exchangeTriggerAPIKey": "",
+          "defaultOffers": [],
+          "createdAt": "2026-10-14T08:16:13.192Z",
+          "updatedAt": "2026-10-14T08:16:13.192Z",
+          "__v": 0
+        },
+        "participantId": "6acf3a4d10aca05a98d942f7",
+        "ecosystems": [],
+        "ecosystemsCount": 0,
+        "offers": [
+          {
+            "_id": "6acf99c110aca05a98da03ef",
+            "name": "ia",
+            "providedBy": "6acf3a4d10aca05a98d942f7",
+            "aggregationOf": [
+              "https://api.visionstrust.com/v1/catalog/dataresources/6acf99c110aca05a98da03ed"
+            ],
+            "dependsOn": [],
+            "policy": [
+              {
+                "@context": {
+                  "xsd": "http://www.w3.org/2001/XMLSchema#",
+                  "description": {
+                    "@id": "https://schema.org/description",
+                    "@container": "@language"
+                  }
+                },
+                "@id": "https://registry.visionstrust.com/static/references/rules/rule-access-1.json",
+                "title": {
+                  "@type": "xsd/string",
+                  "@value": "No Restriction"
+                },
+                "uid": "rule-access-1",
+                "name": "No Restriction",
+                "description": [
+                  {
+                    "@value": "CAN use data without any restrictions",
+                    "@language": "en"
+                  }
+                ],
+                "policy": {
+                  "permission": [
+                    {
+                      "action": "use",
+                      "target": "@{target}",
+                      "constraint": []
+                    }
+                  ]
+                },
+                "requestedFields": [
+                  "target"
+                ]
+              }
+            ],
+            "termsAndConditions": "",
+            "dataProtectionRegime": [],
+            "location": "EU",
+            "description": "caption",
+            "detailedDescription": "<p>desc</p>",
+            "image": "",
+            "keywords": [],
+            "dataResources": [
+              "6acf99c110aca05a98da03ed"
+            ],
+            "softwareResources": [],
+            "archived": false,
+            "visible": true,
+            "pricing": 0,
+            "pricingModel": [],
+            "businessModel": [],
+            "maximumConsumption": "",
+            "maximumPerformance": "",
+            "pricingDescription": "",
+            "b2cDescription": [],
+            "purpose": "",
+            "status": "published",
+            "currency": "EUR",
+            "billingPeriod": "Daily",
+            "costPerAPICall": 0,
+            "setupFee": 0,
+            "compliantServiceOfferingVC": "",
+            "serviceOfferingVC": "",
+            "category": [
+              "hard skills"
+            ],
+            "schema_version": "1.2.0",
+            "dataAccountExport": [],
+            "createdAt": "2026-10-14T15:03:29.768Z",
+            "updatedAt": "2026-10-14T15:04:35.846Z",
+            "__v": 0,
+            "userInteraction": false
+          }
+        ],
+        "offersCount": 1,
+        "infrastructureOffers": [],
+        "infrastructureOffersCount": 0
+      }
+    ]
+  },
+  "projects": {
+    "limit": 1,
+    "total": 72,
+    "page": 0,
+    "data": [
+      {
+        "_id": "6acfb58110aca05a98da1fd5",
+        "administrator": "6839a12bdc12943a22191d4c",
+        "orchestrator": "6839a12bdc12943a22191d4d",
+        "name": "Test Service Chain",
+        "description": "Test Service Chain",
+        "detailedDescription": "<p>Test Service Chain</p>",
+        "country_or_region": "",
+        "target_audience": "",
+        "main_functionalities_needed": [],
+        "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/Gemini_Generated_Image_fvsszyfvsszyfvss1791997314427.jpg",
+        "useCases": [
+          "65a0299d5b17822ab30a62f2"
+        ],
+        "participants": [
+          {
+            "organization": "6839a12bdc12943a22191d4c",
+            "participant": "6839a12bdc12943a22191d4d",
+            "roles": [
+              "Orchestrator"
+            ],
+            "_id": "6acfb58110aca05a98da1fd6",
+            "offerings": [
+              {
+                "serviceOffering": "6a315c474903198f0f1d2c29",
+                "policy": [
+                  {
+                    "ruleId": "rule-access-1",
+                    "values": {
+                      "target": "https://api.visionstrust.com/v1/catalog/serviceofferings/6a315c474903198f0f1d2c29"
+                    },
+                    "_id": "6acfb5da10aca05a98da2272"
+                  }
+                ],
+                "customPolicies": [],
+                "pricing": {
+                  "pricingModel": [],
+                  "pricingDescription": "",
+                  "pricing": "1",
+                  "currency": "EUR",
+                  "billingPeriod": "One shot",
+                  "costPerAPICall": 0.01,
+                  "setupFee": 1
+                },
+                "_id": "6acfb5da10aca05a98da2271"
+              }
+            ]
+          },
+          {
+            "organization": "6a1fde67979519e6b548bc7e",
+            "participant": "6a1fde67979519e6b548bc7f",
+            "roles": [
+              "https://registry.visionstrust.com/static/references/roles/dataProviderForOrganisationalData.json",
+              "https://registry.visionstrust.com/static/references/roles/dataProviderForPersonalData.json"
+            ],
+            "offerings": [
+              {
+                "serviceOffering": "6a3156f94903198f0f1d05c0",
+                "policy": [
+                  {
+                    "ruleId": "rule-access-1",
+                    "values": {
+                      "target": "https://api.visionstrust.com/v1/catalog/serviceofferings/6a3156f94903198f0f1d05c0"
+                    },
+                    "_id": "6acfb6cc10aca05a98da2a3f"
+                  }
+                ],
+                "customPolicies": [],
+                "pricing": {
+                  "pricingModel": [],
+                  "pricingDescription": "",
+                  "pricing": "1",
+                  "costPerAPICall": 0,
+                  "setupFee": 0
+                },
+                "_id": "6acfb8ee10aca05a98da4414"
+              }
+            ],
+            "_id": "6acfb76310aca05a98da2efd"
+          }
+        ],
+        "searchedDatatypes": [],
+        "searchedServices": [],
+        "searchedDataCategories": [
+          "learning experience"
+        ],
+        "searchedServiceCategories": [
+          "adaptive learning"
+        ],
+        "searchedInfrastructureCategories": [
+          "data transformation",
+          "trustworthy data sharing",
+          "utility"
+        ],
+        "searchedCategoriesDetails": [],
+        "provides": [],
+        "contract": "6acfb581387e9324035b81d5",
+        "location": "EU",
+        "businessLogic": {
+          "businessModel": [],
+          "roles": []
+        },
+        "status": "published",
+        "schema_version": "1.1.0",
+        "context": [],
+        "documents": {
+          "images": []
+        },
+        "joinRequests": [],
+        "infrastructureServices": [
+          {
+            "infrastructureService": "6acf309510aca05a98d8fede",
+            "participant": "6839a12bdc12943a22191d4d",
+            "status": "Signed",
+            "_id": "6acfb5b110aca05a98da218d"
+          },
+          {
+            "infrastructureService": "6acf378910aca05a98d92f84",
+            "participant": "6a1fde67979519e6b548bc7f",
+            "status": "Signed",
+            "_id": "6acfb8c610aca05a98da3e7d"
+          }
+        ],
+        "serviceChains": [
+          {
+            "name": "Chain Infra Basic",
+            "status": "Active",
+            "createdAt": "2026-10-12T07:39:05.462Z",
+            "updatedAt": "2026-10-12T07:39:05.462Z",
+            "_id": "6acfc2a120be9333401de6a2",
+            "services": [
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6a3156f94903198f0f1d05c0",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 855,
+                  "y": 165
+                },
+                "pre": [],
+                "_id": "6acfc54510aca05a98da767d"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6a315c474903198f0f1d2c29",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 975,
+                  "y": 405
+                },
+                "pre": [],
+                "_id": "6acfc54510aca05a98da767e"
+              }
+            ],
+            "edgelessServices": []
+          },
+          {
+            "name": "Chain Infra Provider",
+            "status": "Active",
+            "createdAt": "2026-10-12T07:39:05.462Z",
+            "updatedAt": "2026-10-12T07:39:05.462Z",
+            "_id": "6acfc52220be9333401de6a3",
+            "services": [
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6a3156f94903198f0f1d05c0",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 720,
+                  "y": 180
+                },
+                "pre": [],
+                "_id": "6ad0d75010aca05a98db1ebc"
+              },
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6acf378910aca05a98d92f84",
+                "params": "{\"test\":  true, \"node\": \"infra-provider\"}",
+                "nodesCoordinates": {
+                  "x": 810,
+                  "y": 420
+                },
+                "pre": [],
+                "_id": "6ad0d75010aca05a98db1ebd"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6a315c474903198f0f1d2c29",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 870,
+                  "y": 660
+                },
+                "pre": [],
+                "_id": "6ad0d75010aca05a98db1ebe"
+              }
+            ],
+            "edgelessServices": []
+          },
+          {
+            "name": "Chain Infra Consumer",
+            "status": "Active",
+            "createdAt": "2026-10-12T07:39:05.462Z",
+            "updatedAt": "2026-10-12T07:39:05.462Z",
+            "_id": "6acfc94a20be9333401de6a4",
+            "services": [
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6a3156f94903198f0f1d05c0",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 750,
+                  "y": 150
+                },
+                "pre": [],
+                "_id": "6ad0e01a10aca05a98db29b5"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6acf309510aca05a98d8fede",
+                "params": "{\"test\":  true, \"node\": \"infra-consumer\"}",
+                "nodesCoordinates": {
+                  "x": 810,
+                  "y": 390
+                },
+                "pre": [],
+                "_id": "6ad0e01a10aca05a98db29b6"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6a315c474903198f0f1d2c29",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 885,
+                  "y": 630
+                },
+                "pre": [],
+                "_id": "6ad0e01a10aca05a98db29b7"
+              }
+            ],
+            "edgelessServices": []
+          },
+          {
+            "name": "Chain Infra Multi",
+            "status": "Active",
+            "createdAt": "2026-10-12T07:39:05.462Z",
+            "updatedAt": "2026-10-12T07:39:05.462Z",
+            "_id": "6ad0dfcc20be9333401de6a5",
+            "services": [
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6a3156f94903198f0f1d05c0",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 750,
+                  "y": 120
+                },
+                "pre": [],
+                "_id": "6ad0e23710aca05a98db3497"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6acf309510aca05a98d8fede",
+                "params": "{\"test\":  true, \"node\": \"infra-multi-consumer\"}",
+                "nodesCoordinates": {
+                  "x": 810,
+                  "y": 375
+                },
+                "pre": [],
+                "_id": "6ad0e23710aca05a98db3498"
+              },
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6acf378910aca05a98d92f84",
+                "params": "{\"test\":  true, \"node\": \"infra-multi-provider\"}",
+                "nodesCoordinates": {
+                  "x": 885,
+                  "y": 630
+                },
+                "pre": [],
+                "_id": "6ad0e23710aca05a98db3499"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6a315c474903198f0f1d2c29",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 990,
+                  "y": 885
+                },
+                "pre": [],
+                "_id": "6ad0e23710aca05a98db349a"
+              }
+            ],
+            "edgelessServices": []
+          },
+          {
+            "name": "Chain Infra Complex",
+            "status": "Active",
+            "createdAt": "2026-10-12T07:39:05.462Z",
+            "updatedAt": "2026-10-12T07:39:05.462Z",
+            "_id": "6ad0eb9320be9333401de6a8",
+            "services": [
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6a3156f94903198f0f1d05c0",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 720,
+                  "y": -105
+                },
+                "pre": [],
+                "_id": "6ad275ba10aca05a98dc3d4b"
+              },
+              {
+                "participant": "6a1fde67979519e6b548bc7f",
+                "service": "6acf378910aca05a98d92f84",
+                "params": "{\"node\":\"infra-complex-provider\",\"test\":true}",
+                "nodesCoordinates": {
+                  "x": 810,
+                  "y": 165
+                },
+                "pre": [],
+                "_id": "6ad275ba10aca05a98dc3d4c"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6acf309510aca05a98d8fede",
+                "params": "{\"node\":\"infra-complex-consumer\",\"test\":true}",
+                "nodesCoordinates": {
+                  "x": 885,
+                  "y": 420
+                },
+                "pre": [
+                  {
+                    "services": [
+                      {
+                        "participant": "6a1fde67979519e6b548bc7f",
+                        "service": "6a3156f94903198f0f1d05c0",
+                        "params": "",
+                        "configuration": "",
+                        "nodesCoordinates": {
+                          "x": 1155,
+                          "y": 165
+                        },
+                        "_id": "6ad275ba10aca05a98dc3d4f"
+                      }
+                    ],
+                    "name": "tmp-name_pre_chain_1",
+                    "status": "Draft",
+                    "createdAt": "2026-10-12T07:39:05.462Z",
+                    "updatedAt": "2026-10-12T07:39:05.462Z",
+                    "_id": "6ad275ba10aca05a98dc3d4e"
+                  }
+                ],
+                "_id": "6ad275ba10aca05a98dc3d4d"
+              },
+              {
+                "participant": "6839a12bdc12943a22191d4d",
+                "service": "6a315c474903198f0f1d2c29",
+                "params": "",
+                "nodesCoordinates": {
+                  "x": 990,
+                  "y": 645
+                },
+                "pre": [],
+                "_id": "6ad275ba10aca05a98dc3d50"
+              }
+            ],
+            "edgelessServices": []
+          }
+        ],
+        "invitations": [
+          {
+            "organization": "6a1fde67979519e6b548bc7e",
+            "participant": "6a1fde67979519e6b548bc7f",
+            "roles": [
+              "https://registry.visionstrust.com/static/references/roles/dataProviderForOrganisationalData.json",
+              "https://registry.visionstrust.com/static/references/roles/dataProviderForPersonalData.json"
+            ],
+            "status": "Signed",
+            "serviceOfferings": [
+              ""
+            ],
+            "createdAt": "2026-10-14T17:07:24.296Z",
+            "updatedAt": "2026-10-14T17:07:24.296Z",
+            "_id": "6acfb6cc10aca05a98da2a3b",
+            "offerings": [
+              {
+                "serviceOffering": "6a3156f94903198f0f1d05c0",
+                "policy": [
+                  {
+                    "ruleId": "rule-access-1",
+                    "values": {
+                      "target": "6a3156f94903198f0f1d05c0"
+                    },
+                    "_id": "6acfb6cc10aca05a98da2a3f"
+                  }
+                ],
+                "_id": "6acfb6cc10aca05a98da2a3e"
+              }
+            ]
+          }
+        ],
+        "rolesAndObligations": [],
+        "buildingBlocks": [
+          {
+            "buildingBlock": "https://registry.visionstrust.com/static/references/building-block/contract.json",
+            "implementation": "https://dataspace.prometheus-x.org/building-blocks/contract",
+            "_id": "6acfb58310aca05a98da2002"
+          },
+          {
+            "buildingBlock": "https://registry.visionstrust.com/static/references/building-block/catalog.json",
+            "implementation": "https://dataspace.prometheus-x.org/building-blocks/catalog",
+            "_id": "6acfb58310aca05a98da2003"
+          },
+          {
+            "buildingBlock": "https://registry.visionstrust.com/static/references/building-block/identity.json",
+            "implementation": "https://dataspace.prometheus-x.org/building-blocks/identity",
+            "_id": "6acfb58310aca05a98da2004"
+          },
+          {
+            "buildingBlock": "https://registry.visionstrust.com/static/references/building-block/consent.json",
+            "implementation": "https://dataspace.prometheus-x.org/building-blocks/consent",
+            "_id": "6acfb58310aca05a98da2005"
+          }
+        ],
+        "createdAt": "2026-10-14T17:01:53.794Z",
+        "updatedAt": "2026-10-20T08:46:57.722Z",
+        "__v": 55,
+        "provider": {
+          "_id": "6839a12bdc12943a22191d4d",
+          "did": null,
+          "legalName": "BME-TMIT",
+          "legalPerson": {
+            "registrationNumber": "",
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "6839a12bdc12943a22191d4c",
+          "schema_version": "1",
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "",
+          "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/tmit_logo_service1780473350097.png",
+          "permissions": [],
+          "plan": {
+            "subscriptions": [],
+            "paymentMethods": []
+          },
+          "createdAt": "2025-05-30T12:14:35.117Z",
+          "updatedAt": "2026-10-19T12:47:43.456Z",
+          "__v": 5,
+          "accessRules": {
+            "invitationLink": "",
+            "invitationToken": "",
+            "read": [
+              "6839a12bdc12943a22191d4d",
+              "6a1fde67979519e6b548bc7f"
+            ],
+            "use": [
+              "6839a12bdc12943a22191d4d",
+              "6a1fde67979519e6b548bc7f"
+            ],
+            "visibility": "public"
+          },
+          "defaultOffers": [],
+          "exchangeTriggerAPIKey": ""
+        }
+      }
+    ]
+  },
+  "infrastructureServices": {
+    "limit": 2,
+    "total": 30,
+    "page": 0,
+    "data": [
+      {
+        "_id": "6a69bcd77b6cc91233058e75",
+        "name": "Stratum",
+        "providedBy": "67b45e0b420746c6c541a0b2",
+        "aggregationOf": [
+          "https://api.visionstrust.com/v1/catalog/softwareresources/6a69bcd77b6cc91233058e74"
+        ],
+        "dependsOn": [],
+        "policy": [],
+        "termsAndConditions": "",
+        "dataProtectionRegime": [],
+        "location": "",
+        "description": "AI-native data layer built to transform messy, siloed data into struc",
+        "detailedDescription": "<h3>Structured Extraction</h3><p>Complex PDF parsing for real documents: tables, forms, headers/footers, stamps, embedded images — multilingual, robust to low-quality scans.</p><p>Turns messy files into clean, schema-ready outputs your stack can actually use.</p><ul><li><br></li><li>Tables, forms, headers/footers, stamps &amp; embedded images</li><li><br></li><li>Multilingual with robust handling of low-quality scans</li><li><br></li><li>Schema-ready JSON output</li></ul><p>Use Cases</p><p><a href=\"https://www.expertisefrance.fr/\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">Expertise France Funding Analysis</a></p><p><br></p><p><br></p><h3>Context Engineering</h3><p>Most enrichers work without an LLM. Plug in any provider (or a local model) when you need deeper analysis.</p><p>Structure-preserving chunking + document graph: stable chunk IDs, section hierarchy, cross-references, provenance pointers.</p><ul><li><br></li><li>Stable chunk IDs &amp; section hierarchy</li><li><br></li><li>Cross-references &amp; provenance pointers</li><li><br></li><li>Attributable context with evidence trails</li><li><br></li><li>Per-section summaries, outlines, classification, topic maps</li></ul><p>Use Cases</p><p><a href=\"https://pleias.fr/blog/blogsynthetic-pretraining-or-why-you-should-plan-for-greatness\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">Synthetic Data</a></p><p><br></p><p><a href=\"https://pleias.fr/blog/blogspinedao-pleias-partnership-in-specialised-ai-for-spine-care\" rel=\"noopener noreferrer\" target=\"_blank\" style=\"background-color: oklab(0.97 0 0 / 0.5); color: oklch(0.556 0 0);\">RAG For Spine Care</a></p><p><br></p><p><br></p><h3>Privacy Aware Processing</h3><p>Single-pass PII detection across text + document images, built for messy corpora (scans, mixed languages, template drift).</p><p>Deploy on-premise for full data sovereignty. Policy engine applies your rules with a complete audit trail.</p><ul><li><br></li><li>Built for on-premise &amp; sovereign infrastructure</li><li><br></li><li>Text + image PII detection in a single pass</li><li><br></li><li>Policy engine: remove, mask, or pseudonymise</li><li><br></li><li>Complete audit trail with bounding boxes</li></ul>",
+        "image": "https://visionstrust.s3.eu-west-1.amazonaws.com/stratum-typography-black1785321651094.svg",
+        "keywords": [],
+        "dataResources": [],
+        "softwareResources": [
+          "6a69bcd77b6cc91233058e74"
+        ],
+        "params": "",
+        "configuration": "",
+        "input": {
+          "format": "JSON",
+          "description": "JSON object referencing the document to process by public/pre-signed URL",
+          "size": "2 Ko",
+          "snippet": "{\"document_url\": \"https://example.org/docs/sample.pdf\"}"
+        },
+        "output": {
+          "format": "JSON",
+          "description": "Stratum canonical v1.2 result: document metadata + enriched text chunks (headings, pages, keywords, summaries)",
+          "snippet": "{\"document\":{\"doc_id\":\"abc123\",\"total_pages\":12},\"schema_version\":\"v1.2\",\"chunks\":[{\"id\":\"abc123_chunk_0\",\"text\":\"…\",\"heading_path\":[\"…\"],\"page_start\":1,\"enrichments\":{\"keywords\":[{\"term\":\"…\",\"score\":0.9}]}}]}"
+        },
+        "processingTime": "300 s",
+        "archived": false,
+        "visible": true,
+        "pricing": 0,
+        "pricingModel": [],
+        "businessModel": [],
+        "maximumConsumption": "",
+        "maximumPerformance": "",
+        "pricingDescription": "pending",
+        "b2cDescription": [],
+        "purpose": "",
+        "status": "published",
+        "currency": "EUR",
+        "billingPeriod": "One shot",
+        "costPerAPICall": 1,
+        "setupFee": 0,
+        "compliantServiceOfferingVC": "",
+        "serviceOfferingVC": "",
+        "category": [
+          "Data Transformation"
+        ],
+        "schema_version": "1.2.0",
+        "dataAccountExport": [],
+        "paramsTemplate": [
+          {
+            "name": "target_size",
+            "description": "Preferred size of each text chunk, in characters (25–50000). Smaller chunks = finer-grained retrieval, more chunks per document. Optional — omit to use the service default.",
+            "exampleValue": "1000",
+            "required": false,
+            "_id": "6a69bee17b6cc91233058f96"
+          },
+          {
+            "name": "max_chars",
+            "description": "Hard upper limit on chunk size, in characters (25–50000). No chunk in the output will exceed this. Optional — omit to use the service default.",
+            "exampleValue": "2000",
+            "required": false,
+            "_id": "6a69d9b97b6cc912330595a6"
+          },
+          {
+            "name": "min_size",
+            "description": "Minimum chunk size, in characters (0–50000); smaller fragments are merged into a neighboring chunk. Optional — omit to use the service default.",
+            "exampleValue": "200",
+            "required": false,
+            "_id": "6a69d9b97b6cc912330595a7"
+          },
+          {
+            "name": "enrichments",
+            "description": "Comma-separated list of AI enrichments to add to each chunk. Common values: keyword (keyword extraction), doc-summary (document summary), topic (topic labels), language-detection. Unrecognized names are ignored. Optional — omit to use the service's default enrichment set.",
+            "exampleValue": "keyword,doc-summary",
+            "required": false,
+            "_id": "6a69d9b97b6cc912330595a8"
+          },
+          {
+            "name": "pii_detection",
+            "description": "Set true to detect and redact personal data (names, emails, IDs) in the text before chunks are returned. Optional — omit to use the service default.",
+            "exampleValue": "true",
+            "required": false,
+            "_id": "6a69d9b97b6cc912330595a9"
+          },
+          {
+            "name": "ocr",
+            "description": "Set true to force OCR text extraction — use for scanned or image-based PDFs with no text layer. Optional — omit to let the service auto-detect.",
+            "exampleValue": "false",
+            "required": false,
+            "_id": "6a69d9b97b6cc912330595aa"
+          }
+        ],
+        "createdAt": "2026-07-29T08:41:59.653Z",
+        "updatedAt": "2026-07-30T14:11:09.771Z",
+        "__v": 0,
+        "provider": {
+          "_id": "67b45e0b420746c6c541a0b2",
+          "did": null,
+          "legalName": "pleias",
+          "legalPerson": {
+            "registrationNumber": "",
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "67b45e0b420746c6c541a0b1",
+          "schema_version": "1",
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "https://pleias.pdc.visionstrust.com/",
+          "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/pleias_logo_(black)_(1)1739873804058.png",
+          "permissions": [],
+          "plan": {
+            "subscriptions": [],
+            "paymentMethods": [],
+            "stripeId": ""
+          },
+          "createdAt": "2025-02-18T10:16:43.974Z",
+          "updatedAt": "2026-07-30T09:18:45.031Z",
+          "__v": 1,
+          "accessRules": {
+            "invitationLink": "",
+            "invitationToken": "",
+            "read": [
+              "656dfb3e282d47cfa6b66b60"
+            ],
+            "use": [],
+            "visibility": "public"
+          },
+          "defaultOffers": [],
+          "exchangeTriggerAPIKey": ""
+        }
+      },
+      {
+        "_id": "6a02d4d4548d3ef087dc9fb6",
+        "name": "LLM Service",
+        "providedBy": "6a02d246548d3ef087dc105a",
+        "aggregationOf": [
+          "https://api.visionstrust.com/v1/catalog/softwareresources/6a02d4d4548d3ef087dc9fb5"
+        ],
+        "dependsOn": [],
+        "policy": [],
+        "termsAndConditions": "",
+        "dataProtectionRegime": [],
+        "location": "",
+        "description": "Large Language Model Service powered by Mistral",
+        "detailedDescription": "<p>AI-generated text suggested by Mistral</p>",
+        "image": "https://visionstrust.s3.eu-west-1.amazonaws.com/mistral_ai_logo1778575056197.png",
+        "keywords": [],
+        "dataResources": [],
+        "softwareResources": [
+          "6a02d4d4548d3ef087dc9fb5"
+        ],
+        "params": "",
+        "configuration": "",
+        "input": {
+          "format": "TEXT",
+          "description": "Input LLM",
+          "size": "100 Mo",
+          "snippet": "Martin is a student from Paris living in Tour. His telephone number is +33123456789. He achieved a mark of 15/20 in maths, giving him the opportunity to continue his semester.\nHis classmate, Louise, also from Paris, only scored 3/20. We advise Louise to ask Martin for advice on the use of differential equations."
+        },
+        "output": {
+          "format": "TEXT",
+          "description": "output LLM",
+          "snippet": "<PERSON> is a student from <LOCATION> living in <LOCATION>. His telephone number is <PHONE_NUMBER>. He achieved a mark of 15/20 in maths, giving him the opportunity to continue his semester. His classmate, <PERSON>, also from <LOCATION>, only scored 3/20. We advise <PERSON> to ask <PERSON> for advice on the use of differential equations."
+        },
+        "processingTime": "2.5 s",
+        "archived": false,
+        "visible": true,
+        "pricing": 990,
+        "pricingModel": [],
+        "businessModel": [],
+        "maximumConsumption": "",
+        "maximumPerformance": "",
+        "pricingDescription": "",
+        "b2cDescription": [],
+        "purpose": "",
+        "status": "published",
+        "currency": "EUR",
+        "billingPeriod": "Annually",
+        "costPerAPICall": 0,
+        "setupFee": 0,
+        "compliantServiceOfferingVC": "",
+        "serviceOfferingVC": "",
+        "category": [
+          "Data Transformation"
+        ],
+        "schema_version": "1.2.0",
+        "dataAccountExport": [],
+        "paramsTemplate": [
+          {
+            "name": "",
+            "description": "",
+            "exampleValue": "",
+            "required": false,
+            "_id": "6a02d500548d3ef087dca021"
+          }
+        ],
+        "createdAt": "2026-05-12T07:20:52.395Z",
+        "updatedAt": "2026-05-12T08:37:36.376Z",
+        "__v": 0,
+        "provider": {
+          "_id": "6a02d246548d3ef087dc105a",
+          "did": null,
+          "legalName": "Mistral",
+          "legalPerson": {
+            "registrationNumber": "",
+            "headquartersAddress": {
+              "countryCode": ""
+            },
+            "legalAddress": {
+              "countryCode": ""
+            },
+            "parentOrganization": [],
+            "subOrganization": []
+          },
+          "termsAndConditions": "",
+          "associatedOrganisation": "6a02d246548d3ef087dc1059",
+          "schema_version": "1",
+          "dataspaceConnectorAppKey": "",
+          "dataspaceEndpoint": "https://mistral.pdc.visionstrust.com/",
+          "logo": "https://visionstrust.s3.eu-west-1.amazonaws.com/mistral_ai_logo1778571177371.png",
+          "permissions": [],
+          "plan": {
+            "subscriptions": [],
+            "paymentMethods": []
+          },
+          "accessRules": {
+            "visibility": "public",
+            "read": [
+              "656dfb3e282d47cfa6b66b60"
+            ],
+            "use": [
+              "656dfb3e282d47cfa6b66b60"
+            ],
+            "invitationToken": "",
+            "invitationLink": ""
+          },
+          "exchangeTriggerAPIKey": "",
+          "createdAt": "2026-05-12T07:09:58.125Z",
+          "updatedAt": "2026-07-08T22:41:38.705Z",
+          "__v": 3,
+          "defaultOffers": []
+        }
+      }
+    ]
+  }
+}

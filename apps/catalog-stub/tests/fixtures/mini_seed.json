@@ -1,0 +1,109 @@
+{
+  "defaultParticipant": "aaaaaaaaaaaaaaaaaaaa0001",
+  "participants": [
+    {
+      "_id": "aaaaaaaaaaaaaaaaaaaa0001",
+      "legalName": "BME Oktatási Igazgatóság",
+      "did": null,
+      "legalPerson": {"registrationNumber": "HU-BME-1", "headquartersAddress": {"countryCode": "HU"}, "legalAddress": {"countryCode": "HU"}, "parentOrganization": [], "subOrganization": []},
+      "termsAndConditions": "",
+      "associatedOrganisation": {
+        "_id": "aaaaaaaaaaaaaaaaaaaa1001",
+        "name": "BME Oktatási Igazgatóság",
+        "description": "Egyetemi tanulmányi adatszolgáltató",
+        "selfDescription": {"hasLegallyBindingName": "Budapesti Műszaki és Gazdaságtudományi Egyetem", "hasJurisdiction": "HU"},
+        "checks": {"isDataProvider": true, "isDataUser": false, "isInteropService": false}
+      },
+      "schema_version": "1"
+    },
+    {
+      "_id": "aaaaaaaaaaaaaaaaaaaa0002",
+      "legalName": "Anonymizer EU B.V.",
+      "did": null,
+      "legalPerson": {"registrationNumber": "NL-ANON-1", "headquartersAddress": {"countryCode": "NL"}, "legalAddress": {"countryCode": "NL"}, "parentOrganization": [], "subOrganization": []},
+      "termsAndConditions": "",
+      "associatedOrganisation": {
+        "_id": "aaaaaaaaaaaaaaaaaaaa1002",
+        "name": "Anonymizer EU",
+        "description": "Anonimizáló infrastruktúra-szolgáltató",
+        "selfDescription": {"hasLegallyBindingName": "Anonymizer EU B.V.", "hasJurisdiction": "NL"},
+        "checks": {"isDataProvider": false, "isDataUser": false, "isInteropService": true}
+      },
+      "schema_version": "1"
+    }
+  ],
+  "dataresources": [
+    {
+      "_id": "bbbbbbbbbbbbbbbbbbbb0001",
+      "name": "BME kurzusjegyek (anonimizált)",
+      "description": "Anonimizált kurzusjegy-rekordok, félévenként",
+      "producedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+      "aggregationOf": [], "copyrightOwnedBy": ["aaaaaaaaaaaaaaaaaaaa0001"], "license": ["CC-BY-NC-4.0"],
+      "policy": [], "exposedThrough": [], "obsoleteDateTime": "", "expirationDateTime": "",
+      "containsPII": false,
+      "anonymized_extract": {"courseCode": "VIMIAC20", "courseName": "Automated Software Engineering", "credits": 5, "term": "2026/27/1", "finalGrade": 5},
+      "archived": false, "attributes": [], "category": "cccccccccccccccccccc0001", "country_or_region": "HU",
+      "entries": 1200, "subCategories": [], "schema_version": "1",
+      "createdAt": "2026-10-01T10:00:00.000Z", "updatedAt": "2026-10-01T10:00:00.000Z", "__v": 0
+    },
+    {
+      "_id": "bbbbbbbbbbbbbbbbbbbb0002",
+      "name": "Skills taxonomy (no sample)",
+      "description": "Készség-taxonómia minta nélkül",
+      "producedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+      "aggregationOf": [], "copyrightOwnedBy": [], "license": [], "policy": [], "exposedThrough": [],
+      "obsoleteDateTime": "", "expirationDateTime": "", "containsPII": false, "anonymized_extract": "",
+      "archived": false, "attributes": [], "category": "cccccccccccccccccccc0001", "country_or_region": "HU",
+      "entries": 0, "subCategories": [], "schema_version": "1",
+      "createdAt": "2026-10-01T10:00:00.000Z", "updatedAt": "2026-10-01T10:00:00.000Z", "__v": 0
+    }
+  ],
+  "softwareresources": [],
+  "serviceofferings": [
+    {
+      "_id": "dddddddddddddddddddd0001",
+      "name": "BME kurzusjegyek (anonimizált)",
+      "description": "Anonimizált kurzusjegy-adatok kutatási és L&D célra",
+      "detailedDescription": "<p>Anonimizált kurzusjegy-rekordok.</p>",
+      "providedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+      "aggregationOf": [], "dependsOn": [],
+      "policy": [{"@context": {"xsd": "http://www.w3.org/2001/XMLSchema#", "description": {"@id": "https://schema.org/description", "@container": "@language"}}, "@id": "http://localhost:8200/v1/policies/rule-no-commercial", "uid": "rule-no-commercial", "name": "No commercial use", "description": [{"@value": "CAN use data, CANNOT commercialise it", "@language": "en"}], "policy": {"permission": [{"action": "use", "target": "@{target}", "constraint": []}], "prohibition": [{"action": "commercialize", "target": "@{target}", "constraint": []}]}, "requestedFields": ["target"]}],
+      "termsAndConditions": "", "dataProtectionRegime": ["GDPR"], "location": "HU",
+      "keywords": ["grades", "learning records", "education"],
+      "dataResources": ["bbbbbbbbbbbbbbbbbbbb0001", "bbbbbbbbbbbbbbbbbbbb0002"], "softwareResources": [],
+      "archived": false, "visible": true, "status": "published", "category": ["learning experience"],
+      "schema_version": "1.2.0", "userInteraction": false,
+      "createdAt": "2026-10-01T10:00:00.000Z", "updatedAt": "2026-10-01T10:00:00.000Z", "__v": 0
+    }
+  ],
+  "infrastructureservices": [
+    {
+      "_id": "eeeeeeeeeeeeeeeeeeee0001",
+      "name": "Anonymizer EU",
+      "description": "k-anonimizálás és pszeudonimizálás oktatási rekordokra",
+      "providedBy": "aaaaaaaaaaaaaaaaaaaa0002",
+      "aggregationOf": [], "dependsOn": [], "policy": [], "termsAndConditions": "", "dataProtectionRegime": ["GDPR"],
+      "location": "NL", "keywords": ["anonymization", "pseudonymization"], "dataResources": [], "softwareResources": [],
+      "input": {"format": "JSON", "description": "rekordlista"}, "output": {"format": "JSON", "description": "anonimizált rekordlista"},
+      "processingTime": "60 s", "archived": false, "visible": true, "status": "published",
+      "category": ["Data Transformation"], "schema_version": "1.2.0",
+      "createdAt": "2026-10-01T10:00:00.000Z", "updatedAt": "2026-10-01T10:00:00.000Z", "__v": 0
+    }
+  ],
+  "ecosystems": [
+    {
+      "_id": "ffffffffffffffffffff0001",
+      "name": "DS4Skills HU pilot",
+      "description": "Magyar oktatási adattér-pilot",
+      "orchestrator": "aaaaaaaaaaaaaaaaaaaa0001", "administrator": "aaaaaaaaaaaaaaaaaaaa0001",
+      "country_or_region": "HU", "location": "EU", "useCases": [], "participants": [{"participant": "aaaaaaaaaaaaaaaaaaaa0001", "roles": ["Data Provider"], "offerings": []}],
+      "searchedData": ["learning experience"], "searchedServices": [], "provides": ["grades"],
+      "status": "published", "schema_version": "1.1.0",
+      "createdAt": "2026-10-01T10:00:00.000Z", "updatedAt": "2026-10-01T10:00:00.000Z", "__v": 0
+    }
+  ],
+  "globaldatatypes": [{"_id": "cccccccccccccccccccc0001", "name": "Tanulási eredmények", "names": [{"lang": "en", "name": "Learning outcomes"}], "schema_version": "2"}],
+  "globalpurposes": [{"_id": "cccccccccccccccccccc0101", "name": "Kutatás", "names": [{"lang": "en", "name": "Research"}], "schema_version": "2"}],
+  "usecases": [{"_id": "cccccccccccccccccccc0201", "name": "UC-16 AI agent mandate", "description": "Ágens-mandátum alapú közvetítés"}],
+  "negotiations": []
+}

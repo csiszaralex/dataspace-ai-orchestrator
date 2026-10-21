@@ -1,0 +1,193 @@
+[
+  {
+    "schema_version": "2",
+    "_id": "6090ff950d9b6451c24ac0b0",
+    "name": "Plan de développement personnel",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4e4",
+        "lang": "en",
+        "name": "Personalised development"
+      }
+    ],
+    "icon": "developpement_perso.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "6483539f1d2c11adaae558bf",
+    "name": "Personality",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4e5",
+        "lang": "en",
+        "name": "Personality"
+      },
+      {
+        "_id": "6ad88c1610aca05a98e0d4e6",
+        "lang": "fr",
+        "name": "Personalité"
+      }
+    ],
+    "icon": "personality.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "648353cb1d2c11adaae558c0",
+    "name": "Learning experience",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4e7",
+        "lang": "en",
+        "name": "Learning experience"
+      }
+    ],
+    "icon": "learning_experience.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "648353e51d2c11adaae558c1",
+    "name": "Hard Skills",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4e8",
+        "lang": "en",
+        "name": "Hard Skills"
+      }
+    ],
+    "icon": "hard_skills.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "648354041d2c11adaae558c2",
+    "name": "Soft Skills",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4e9",
+        "lang": "en",
+        "name": "Soft Skills"
+      }
+    ],
+    "icon": "soft_skills.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "648354191d2c11adaae558c3",
+    "name": "Learning traces",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4ea",
+        "lang": "en",
+        "name": "Learning traces"
+      }
+    ],
+    "icon": "learning_traces.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "6483543c1d2c11adaae558c4",
+    "name": "Job offers",
+    "createdAt": "2021-05-04T08:02:29.516Z",
+    "updatedAt": "2021-05-04T08:02:29.516Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4eb",
+        "lang": "en",
+        "name": "Job offers"
+      }
+    ],
+    "icon": "job_offers.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "5f8ed518651f1648e0d8162d",
+    "name": "Hobbies",
+    "createdAt": "2020-10-20T12:16:24.530Z",
+    "updatedAt": "2020-10-20T12:16:24.530Z",
+    "__v": 0,
+    "icon": "hobbies.svg",
+    "names": []
+  },
+  {
+    "schema_version": "2",
+    "_id": "5f8ed518651f1648e0d8162b",
+    "name": "Formations",
+    "createdAt": "2020-10-20T12:16:24.526Z",
+    "updatedAt": "2020-10-20T12:16:24.526Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4ec",
+        "lang": "en",
+        "name": "Training offers"
+      }
+    ],
+    "icon": "formations.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "65a02ada5b17822ab30a62f5",
+    "name": "Learning Object",
+    "createdAt": "2020-10-20T12:16:24.526Z",
+    "updatedAt": "2020-10-20T12:16:24.526Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4ed",
+        "lang": "en",
+        "name": "Learning Object"
+      }
+    ],
+    "icon": "learning_object.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "5f8ed518651f1648e0d8162a",
+    "name": "Compétences",
+    "createdAt": "2020-10-20T12:16:24.525Z",
+    "updatedAt": "2020-10-20T12:16:24.525Z",
+    "__v": 0,
+    "names": [
+      {
+        "_id": "6ad88c1610aca05a98e0d4ee",
+        "lang": "en",
+        "name": "Skills profile"
+      }
+    ],
+    "icon": "competences.svg"
+  },
+  {
+    "schema_version": "2",
+    "_id": "5f8ed518651f1648e0d81629",
+    "name": "Expérience professionnelle",
+    "createdAt": "2020-10-20T12:16:24.505Z",
+    "updatedAt": "2023-06-09T12:02:23.331Z",
+    "__v": 0,
+    "icon": "experience_pro.svg",
+    "names": [
+      {
+        "lang": "en",
+        "name": "Professional experience",
+        "_id": "648314cf76fcc8d66a53e99d"
+      }
+    ]
+  }
+]
