@@ -15,6 +15,19 @@ services:
     networks:
       - thesis
 
+  catalog-stub:
+    build:
+      context: ./apps/catalog-stub
+    container_name: thesis-catalog-stub
+    profiles: ["stub"]
+    environment:
+      - PORT=${CATALOG_STUB_PORT:-8200}
+      - STUB_BASE_URL=http://catalog-stub:8200/v1
+    ports:
+      - "${CATALOG_STUB_PORT:-8200}:8200"
+    networks:
+      - thesis
+
   validator:
     build:
       context: ./apps/validator

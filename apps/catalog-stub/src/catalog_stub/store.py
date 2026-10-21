@@ -120,6 +120,10 @@ class Store:
         out = deepcopy(doc)
         provider = self.get("participants", str(doc.get("providedBy", "")))
         if provider is not None:
+            # élő keresési/infra válasz: a provider.associatedOrganisation csak az azonosító
+            org = provider.get("associatedOrganisation")
+            if isinstance(org, dict):
+                provider["associatedOrganisation"] = org.get("_id", "")
             out["provider"] = provider
         return out
 
@@ -137,7 +141,7 @@ class Store:
             "logo": org.get("logo", "default.jpg"),
             "name": org.get("name", participant.get("legalName")),
             "createdAt": participant.get("createdAt", now_iso()),
-            "participant": participant,
+            "participant": {**participant, "associatedOrganisation": org.get("_id", "")},
             "participantId": participant["_id"],
             "ecosystems": ecosystems, "ecosystemsCount": len(ecosystems),
             "offers": offers, "offersCount": len(offers),
@@ -149,6 +153,9 @@ class Store:
         out = deepcopy(ecosystem)
         provider = self.get("participants", str(ecosystem.get("orchestrator", "")))
         if provider is not None:
+            org = provider.get("associatedOrganisation")
+            if isinstance(org, dict):
+                provider["associatedOrganisation"] = org.get("_id", "")
             out["provider"] = provider
         return out
 

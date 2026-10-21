@@ -1,0 +1,153 @@
+{
+  "dataResources": {
+    "bbbbbbbbbbbbbbbbbbbb0001": {
+      "profile": "edu:CourseGradeRecord",
+      "status": "VALID",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0002": {
+      "profile": "edu:CourseGradeRecord",
+      "status": "VALID",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0003": {
+      "profile": "edu:EnrollmentRecord",
+      "status": "VALID",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0004": {
+      "profile": "edu:CourseGradeRecord",
+      "status": "INVALID_MISSING_REQUIRED",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0005": {
+      "profile": "edu:EnrollmentRecord",
+      "status": "INVALID_MISSING_REQUIRED",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0006": {
+      "profile": "pii:PersonalDataRecord",
+      "status": "INVALID_MISSING_REQUIRED",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0007": {
+      "profile": "auto",
+      "status": "INVALID_SEMANTIC_MISMATCH",
+      "applicable": false
+    },
+    "bbbbbbbbbbbbbbbbbbbb0008": {
+      "profile": "auto",
+      "status": "NO_SAMPLE",
+      "applicable": false
+    },
+    "bbbbbbbbbbbbbbbbbbbb0009": {
+      "profile": "pii:PersonalDataRecord",
+      "status": "VALID",
+      "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0010": {
+      "profile": "edu:CourseGradeRecord",
+      "status": "INVALID_MISSING_REQUIRED",
+      "applicable": true
+    }
+  },
+  "offerings": {
+    "dddddddddddddddddddd0001": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0002": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0003": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0004": {
+      "catalogueEntry": "INVALID_MISSING_REQUIRED",
+      "policies": []
+    },
+    "dddddddddddddddddddd0005": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "INVALID_MISSING_REQUIRED"
+      ]
+    },
+    "dddddddddddddddddddd0006": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0007": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0008": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0009": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0010": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0021": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0022": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0023": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
+    "dddddddddddddddddddd0024": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    }
+  },
+  "hardRules": {
+    "region_EU_excludes": [
+      "eeeeeeeeeeeeeeeeeeee0003",
+      "eeeeeeeeeeeeeeeeeeee0004",
+      "dddddddddddddddddddd0024"
+    ],
+    "commercial_use_excludes": [
+      "dddddddddddddddddddd0001",
+      "dddddddddddddddddddd0003",
+      "dddddddddddddddddddd0006",
+      "dddddddddddddddddddd0007",
+      "dddddddddddddddddddd0008",
+      "dddddddddddddddddddd0010"
+    ]
+  }
+}

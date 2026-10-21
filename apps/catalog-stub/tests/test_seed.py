@@ -1,0 +1,65 @@
+import json
+import sys
+from pathlib import Path
+
+from catalog_stub.store import Store
+
+SEED_DIR = Path(__file__).parent.parent / "seed"
+sys.path.insert(0, str(SEED_DIR))
+import build_seed  # noqa: E402  (seed/build_seed.py, not a package)
+
+
+def _seed() -> dict:  # type: ignore[type-arg]
+    return json.loads((SEED_DIR / "seed.json").read_text(encoding="utf-8"))
+
+
+def test_committed_seed_matches_generator() -> None:
+    assert _seed() == build_seed.build()
+    assert json.loads((SEED_DIR / "expected.json").read_text(encoding="utf-8")) == build_seed.expected()
+
+
+def test_counts_match_spec() -> None:
+    s = Store(SEED_DIR / "seed.json")
+    c = s.counts()
+    assert c["participants"] == 12 and c["dataresources"] == 10 and c["serviceofferings"] == 14
+    assert c["infrastructureservices"] == 4 and c["softwareresources"] == 8 and c["ecosystems"] == 3
+    assert c["globaldatatypes"] == 4 and c["globalpurposes"] == 4 and c["usecases"] == 3
+
+
+def test_references_resolve() -> None:
+    s = Store(SEED_DIR / "seed.json")
+    for off in s.list("serviceofferings"):
+        assert s.get("participants", off["providedBy"]) is not None, off["_id"]
+        for dr in off["dataResources"]:
+            assert s.get("dataresources", dr) is not None, (off["_id"], dr)
+        for sr in off["softwareResources"]:
+            assert s.get("softwareresources", sr) is not None, (off["_id"], sr)
+    for dr in s.list("dataresources"):
+        assert s.get("participants", dr["producedBy"]) is not None
+        assert s.get("globaldatatypes", dr["category"]) is not None
+    for eco in s.list("ecosystems"):
+        for m in eco["participants"]:
+            assert s.get("participants", m["participant"]) is not None
+
+
+def test_samples_and_policies_have_the_planned_shapes() -> None:
+    s = Store(SEED_DIR / "seed.json")
+    extracts = {dr["_id"]: dr["anonymized_extract"] for dr in s.list("dataresources")}
+    assert extracts[build_seed.drid(8)] == ""
+    assert isinstance(extracts[build_seed.drid(2)], list) and extracts[build_seed.drid(2)][0]["courseCode"]
+    assert extracts[build_seed.drid(6)]["containsDirectIdentifiers"] is True
+    o1 = s.get("serviceofferings", build_seed.oid(1))
+    assert o1 is not None and o1["policy"][0]["usageTerms"]["commercialUse"] is False
+    actions = [r["action"] for r in o1["policy"][0]["policy"]["prohibition"]]
+    assert "commercialize" in actions and any(a.endswith("/trainAIModel") for a in actions)
+    assert s.get("serviceofferings", build_seed.oid(4))["policy"] == []  # type: ignore[index]
+    assert "usageTerms" not in s.get("serviceofferings", build_seed.oid(5))["policy"][0]  # type: ignore[index]
+    assert all(r.startswith("https://w3id.org/ds4skills/rule/") for r in o1["policy"][0]["ruleRefs"])
+
+
+def test_search_finds_seeded_offers_by_english_and_hungarian_keywords() -> None:
+    s = Store(SEED_DIR / "seed.json")
+    assert s.search("grades", "data", limit=20, page=0)["offers"]["total"] >= 4
+    assert s.search("kurzusjegy", "data", limit=20, page=0)["offers"]["total"] >= 1
+    assert s.search("anonymization", "infrastructure", limit=20, page=0)["infrastructureServices"]["total"] == 1
+    assert s.search("upskilling", "service", limit=20, page=0)["offers"]["total"] == 1

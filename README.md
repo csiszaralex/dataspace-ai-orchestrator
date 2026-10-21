@@ -74,6 +74,16 @@ Ezután:
 - orchestrator: http://localhost:8000/health
 - mcp-server: http://localhost:4000/health
 
+### Stub-mód (írás-út és kiértékelés)
+
+```bash
+# .env: CATALOG_API_URL=http://catalog-stub:8200/v1, CATALOG_WRITE_ENABLED=true, PIPELINE_EXECUTE_ALLOWED=true
+docker compose --profile stub up --build
+curl -s localhost:8200/health          # seed-számlálók
+curl -s -X POST localhost:8200/_reset  # seed visszaállítása
+```
+Az élő VisionsTrust-katalógus ellen a rendszer mindig csak olvas; az író eszközök csak stub-host mellett jelennek meg.
+
 ## Mit tud most
 
 - `POST /chat`: 4-lépcsős mediátor pipeline (Decompose → Search → Policy → Compose), típusos `ChainProposal` + lépcsőnkénti `StageTrace` (LLM-hívások, tool-hívások, fallback-jelzés); a Policy lépcső az offering `dataResources` erőforrásait validáltatja a `validate_offering` eszközön át (`resourceId`); `NO_SAMPLE`/`UNAVAILABLE` sosem zár ki. A régi egyfordulós ágens: `POST /chat/single-shot`.

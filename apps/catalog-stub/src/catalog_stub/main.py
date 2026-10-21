@@ -105,7 +105,12 @@ async def ecosystem(id: str, withOfferings: str | None = None) -> Any:  # noqa: 
 @app.get("/v1/infrastructureServices/{id}")
 async def infrastructure_service(id: str) -> Any:
     doc = store.get("infrastructureservices", id)
-    return store.with_provider(doc) if doc is not None else _not_found("infrastructureService", id)
+    if doc is None:
+        return _not_found("infrastructureService", id)
+    out = store.with_provider(doc)
+    if "provider" in out:  # az élő részlet-válaszban a providedBy populált résztvevő
+        out["providedBy"] = out["provider"]
+    return out
 
 
 @app.get("/v1/globaldatatypes")
