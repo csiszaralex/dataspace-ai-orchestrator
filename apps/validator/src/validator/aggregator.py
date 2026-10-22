@@ -5,7 +5,7 @@ from typing import Any
 from .feedback import build_feedback
 from .layers.ai_assessment import AiLike
 from .layers.shacl_validation import run_shacl
-from .layers.structural import StructuralError, to_rdf_graph
+from .layers.structural import StructuralError, strip_jsonld, to_rdf_graph
 from .models import AiAssessment, OverallStatus, ShaclViolation, ValidationResult
 from .ontology_loader import OntologyLoader
 
@@ -16,6 +16,10 @@ WARNING_CONFIDENCE = 0.8  # VALID + (no semantic match, confidence >= 0.8) -> wa
 
 
 class Aggregator:
+    """Runs the layers. Document profiles (kind ``document``) ignore any provider
+    ``@context``/``@id``/``@type`` (stripped before lifting); record profiles honour a dict
+    ``@context`` and replace a non-dict one (see ``layers.structural``)."""
+
     def __init__(self, loader: OntologyLoader, ai: AiLike | None = None) -> None:
         self._loader = loader
         self._ai = ai
@@ -27,6 +31,11 @@ class Aggregator:
         resource_id: str | None,
     ) -> ValidationResult:
         # Layer 1: structural
+        try:
+            if self._loader.entry(profile).kind == "document":
+                data_resource = strip_jsonld(data_resource)
+        except KeyError:
+            pass   # unknown profile: to_rdf_graph reports it as a structural failure
         try:
             graph, _ = to_rdf_graph(data_resource, profile=profile, loader=self._loader)
         except StructuralError:

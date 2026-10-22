@@ -1,0 +1,14 @@
+{
+  "mandateId": "x",
+  "version": "1.0",
+  "principal": "p",
+  "agent": "a",
+  "purpose": "rövid",
+  "allowedActions": ["delete_offering"],
+  "allowedCatalogueHosts": [],
+  "maxWritesPerRun": 0,
+  "requiresHumanApproval": "yes",
+  "validFrom": "2026-10-21",
+  "validUntil": "yesterday",
+  "status": "expired"
+}

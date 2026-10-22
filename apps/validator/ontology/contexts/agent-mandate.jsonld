@@ -1,0 +1,16 @@
+{
+  "@context": {
+    "ds4s": "https://thesis.example.org/ds4s#",
+    "AgentMandate": "ds4s:AgentMandate",
+    "mandateId": "ds4s:mandateId", "version": "ds4s:version", "principal": "ds4s:principal",
+    "agent": "ds4s:agent", "purpose": "ds4s:purpose",
+    "allowedActions": "ds4s:allowedActions", "prohibitedActions": "ds4s:prohibitedActions",
+    "allowedCatalogueHosts": "ds4s:allowedCatalogueHosts",
+    "maxWritesPerRun": {"@id": "ds4s:maxWritesPerRun", "@type": "http://www.w3.org/2001/XMLSchema#integer"},
+    "requiresHumanApproval": {"@id": "ds4s:requiresHumanApproval", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "humanApprover": "ds4s:humanApprover",
+    "validFrom": {"@id": "ds4s:validFrom", "@type": "http://www.w3.org/2001/XMLSchema#date"},
+    "validUntil": {"@id": "ds4s:validUntil", "@type": "http://www.w3.org/2001/XMLSchema#date"},
+    "status": "ds4s:status", "legalBasisReference": "ds4s:legalBasisReference", "loggingDuty": "ds4s:loggingDuty"
+  }
+}

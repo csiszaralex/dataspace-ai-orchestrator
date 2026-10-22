@@ -32,7 +32,7 @@ ds4s:providedBy a owl:ObjectProperty ; rdfs:domain ds4s:CatalogueEntry .
 ds4s:location a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
 ds4s:category a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
 ds4s:keywords a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
-ds4s:policy a owl:ObjectProperty ; rdfs:domain ds4s:CatalogueEntry .
+ds4s:policy a owl:ObjectProperty ; rdfs:domain ds4s:RulebookDocument .
 ds4s:containsPII a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:boolean .
 ds4s:termsAndConditions a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
 ds4s:dataProtectionRegime a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
@@ -48,3 +48,52 @@ ds4s:sampleSize a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; r
 ds4s:limitations a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:string .
 ds4s:advisory a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:boolean .
 ds4s:confidence a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:double .
+
+ds4s:UsageConditions a owl:Class ;
+    rdfs:subClassOf ds4s:RulebookDocument ;
+    rdfs:label "Usage conditions" ;
+    rdfs:comment "Egy ajánlathoz csatolt gépi olvasható usage-feltétel (PTX policy-boríték + ODRL-szabályok + a DS4Skills CAT-03 minimumkészlet: cél, megengedett szerepek, megőrzés, továbbadás, AI-tanítás, kereskedelmi használat, attribúció, földrajz, visszavonás, törlés, auditálhatóság), azonosítóval és verzióval (POL-02)." ;
+    rdfs:seeAlso <https://w3id.org/ds4skills/rule/DS4S-CAT-03>, <https://w3id.org/ds4skills/rule/DS4S-POL-02> .
+
+ds4s:AgentMandate a owl:Class ;
+    rdfs:subClassOf ds4s:RulebookDocument ;
+    rdfs:label "AI agent mandate" ;
+    rdfs:comment "Adattéri AI-ágens gépi olvasható, verziózott mandátuma (DS4Skills UC-16): megbízó, ágens, cél, engedélyezett és tiltott akciók, adat-/szolgáltatás-határok (katalógus-hostok), jóváhagyási küszöb (írások száma futásonként), emberi jóváhagyó, jogalap-hivatkozás, naplózási kötelezettség, érvényesség és státusz." ;
+    rdfs:seeAlso <https://w3id.org/ds4skills/rule/DS4S-UC-16> .
+
+# --- UsageConditions properties ---
+ds4s:uid a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+ds4s:version a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+ds4s:permission a owl:ObjectProperty ; rdfs:domain ds4s:UsageConditions .
+ds4s:prohibition a owl:ObjectProperty ; rdfs:domain ds4s:UsageConditions .
+ds4s:obligation a owl:ObjectProperty ; rdfs:domain ds4s:UsageConditions .
+ds4s:action a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:target a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:usageTerms a owl:ObjectProperty ; rdfs:domain ds4s:UsageConditions .
+ds4s:purpose a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:permittedRoles a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:retentionDays a owl:DatatypeProperty ; rdfs:range xsd:integer .
+ds4s:onwardSharing a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:aiTraining a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:commercialUse a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+ds4s:attribution a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+ds4s:geography a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:revocation a owl:DatatypeProperty ; rdfs:range xsd:string .
+ds4s:deletionOnExit a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+ds4s:auditability a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+ds4s:ruleRefs a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+
+# --- AgentMandate properties ---
+ds4s:mandateId a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:principal a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:agent a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:allowedActions a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:prohibitedActions a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:allowedCatalogueHosts a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:maxWritesPerRun a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:integer .
+ds4s:requiresHumanApproval a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:boolean .
+ds4s:humanApprover a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:validFrom a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:date .
+ds4s:validUntil a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:date .
+ds4s:legalBasisReference a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .
+ds4s:loggingDuty a owl:DatatypeProperty ; rdfs:domain ds4s:AgentMandate ; rdfs:range xsd:string .

@@ -1,0 +1,18 @@
+{
+  "uid": "non-commercial",
+  "version": "1.0",
+  "name": "Non-commercial use, no AI training",
+  "description": [{"@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default", "@language": "en"}],
+  "policy": {
+    "permission": [{"action": "use", "target": "@{target}", "constraint": []}],
+    "prohibition": [
+      {"action": "commercialize", "target": "@{target}", "constraint": []},
+      {"action": "https://w3id.org/ds4skills/action/trainAIModel", "target": "@{target}",
+       "constraint": [{"leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus", "operator": "isNoneOf", "rightOperand": ["explicitly-allowed"]}]}
+    ],
+    "obligation": []
+  },
+  "requestedFields": ["target"],
+  "usageTerms": {"purpose": ["research", "learning-analytics"], "permittedRoles": ["data-consumer-data-user"], "retentionDays": 365, "onwardSharing": "prohibited", "aiTraining": "prohibited", "commercialUse": false, "attribution": true, "geography": "EU", "revocation": "on-request", "deletionOnExit": true, "auditability": true},
+  "ruleRefs": ["https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1", "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1", "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"]
+}

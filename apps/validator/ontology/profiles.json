@@ -44,6 +44,22 @@
       "context": "contexts/quality-declaration.jsonld",
       "covered_roots": ["https://thesis.example.org/ds4s#RulebookDocument"],
       "covered_namespaces": []
+    },
+    "ds4s:UsageConditions": {
+      "iri": "https://thesis.example.org/ds4s#UsageConditions",
+      "kind": "document",
+      "shapes": "ds4s-shapes.ttl",
+      "context": "contexts/usage-conditions.jsonld",
+      "covered_roots": ["https://thesis.example.org/ds4s#RulebookDocument"],
+      "covered_namespaces": []
+    },
+    "ds4s:AgentMandate": {
+      "iri": "https://thesis.example.org/ds4s#AgentMandate",
+      "kind": "document",
+      "shapes": "ds4s-shapes.ttl",
+      "context": "contexts/agent-mandate.jsonld",
+      "covered_roots": ["https://thesis.example.org/ds4s#RulebookDocument"],
+      "covered_namespaces": []
     }
   }
 }

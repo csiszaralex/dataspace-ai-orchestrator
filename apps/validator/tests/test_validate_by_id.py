@@ -79,6 +79,10 @@ def test_validate_by_id_patches_quality_only_on_stub_with_flag(
     patch = [c for c in calls if c[0] == "PATCH"]
     assert patch == [("PATCH", "/v1/dataresources/r4", patch[0][2])]
     assert patch[0][2]["qualityScore"] == 0.3 and patch[0][2]["validatedAt"].endswith("Z")
+    decl = patch[0][2]["qualityDeclaration"]
+    assert decl["score"] == 0.3 and decl["status"] == "INVALID_MISSING_REQUIRED"
+    assert decl["advisory"] is True and decl["profile"] == "edu:CourseGradeRecord"
+    assert decl["validatedAt"] == patch[0][2]["validatedAt"]
 
     calls = _install(monkeypatch, {"r4": {"_id": "r4", "anonymized_extract": sample}},
                      write=True, base="https://api.visionstrust.com/v1")

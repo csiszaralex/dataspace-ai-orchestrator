@@ -1,0 +1,18 @@
+{
+  "@context": {
+    "ds4s": "https://thesis.example.org/ds4s#",
+    "UsageConditions": "ds4s:UsageConditions",
+    "uid": "ds4s:uid", "version": "ds4s:version", "name": "ds4s:name", "description": "ds4s:description",
+    "policy": "ds4s:policy", "permission": "ds4s:permission", "prohibition": "ds4s:prohibition",
+    "obligation": "ds4s:obligation", "action": "ds4s:action", "target": "ds4s:target",
+    "usageTerms": "ds4s:usageTerms", "purpose": "ds4s:purpose", "permittedRoles": "ds4s:permittedRoles",
+    "retentionDays": {"@id": "ds4s:retentionDays", "@type": "http://www.w3.org/2001/XMLSchema#integer"},
+    "onwardSharing": "ds4s:onwardSharing", "aiTraining": "ds4s:aiTraining",
+    "commercialUse": {"@id": "ds4s:commercialUse", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "attribution": {"@id": "ds4s:attribution", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "geography": "ds4s:geography", "revocation": "ds4s:revocation",
+    "deletionOnExit": {"@id": "ds4s:deletionOnExit", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "auditability": {"@id": "ds4s:auditability", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "ruleRefs": "ds4s:ruleRefs"
+  }
+}

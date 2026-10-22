@@ -1,0 +1,9 @@
+{
+  "@context": {"xsd": "http://www.w3.org/2001/XMLSchema#", "description": {"@id": "https://schema.org/description", "@container": "@language"}},
+  "@id": "https://api.visionstrust.com/v1/policies/rule-access-1",
+  "uid": "rule-access-1",
+  "name": "No Restriction",
+  "description": [{"@value": "CAN use data without any restrictions", "@language": "en"}],
+  "policy": {"permission": [{"action": "use", "target": "@{target}", "constraint": []}]},
+  "requestedFields": ["target"]
+}

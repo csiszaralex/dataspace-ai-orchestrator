@@ -93,3 +93,105 @@ ds4s:QualityDeclarationShape a sh:NodeShape ;
         sh:path ds4s:confidence ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ;
         sh:message "A confidence (ha van) 0 és 1 közötti tizedes tört (CAT-07: confidence or uncertainty)." ;
     ] .
+
+ds4s:UsageConditionsShape a sh:NodeShape ;
+    sh:targetClass ds4s:UsageConditions ;
+    sh:property [
+        sh:path ds4s:uid ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 3 ;
+        sh:message "A feltétel-csomagnak azonosítója (uid) kell legyen (POL-02: identifier)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:version ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:severity sh:Warning ;
+        sh:message "A feltétel-csomag verziója hiányzik (POL-02: version)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:name ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "A feltétel-csomag neve kötelező." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:policy ; sh:minCount 1 ; sh:maxCount 1 ; sh:node ds4s:OdrlSetShape ;
+        sh:message "Az ODRL-szabálykészlet (policy.permission / prohibition) kötelező (CAT-11, POL-02)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:usageTerms ; sh:minCount 1 ; sh:maxCount 1 ; sh:node ds4s:UsageTermsShape ;
+        sh:message "A CAT-03 minimum usage-feltételek (usageTerms: cél, szerepek, megőrzés, továbbadás, AI-tanítás, kereskedelmi használat, földrajz…) kötelezők." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:ruleRefs ; sh:minCount 1 ; sh:datatype xsd:string ; sh:severity sh:Warning ;
+        sh:message "Hiányzik a rulebook-szabály hivatkozás (ruleRefs, POL-13: traceability)." ;
+    ] .
+
+ds4s:OdrlSetShape a sh:NodeShape ;
+    sh:message "Legalább egy permission vagy prohibition szabály szükséges." ;
+    sh:or ( [ sh:path ds4s:permission ; sh:minCount 1 ] [ sh:path ds4s:prohibition ; sh:minCount 1 ] ) ;
+    sh:property [ sh:path ds4s:permission ; sh:node ds4s:OdrlRuleShape ;
+        sh:message "Minden permission szabálynak pontosan egy action-je kell legyen (OdrlRuleShape)." ] ;
+    sh:property [ sh:path ds4s:prohibition ; sh:node ds4s:OdrlRuleShape ;
+        sh:message "Minden prohibition szabálynak pontosan egy action-je kell legyen (OdrlRuleShape)." ] ;
+    sh:property [ sh:path ds4s:obligation ; sh:node ds4s:OdrlRuleShape ;
+        sh:message "Minden obligation szabálynak pontosan egy action-je kell legyen (OdrlRuleShape)." ] .
+
+ds4s:OdrlRuleShape a sh:NodeShape ;
+    sh:property [
+        sh:path ds4s:action ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Minden ODRL-szabálynak pontosan egy action-je kell legyen." ;
+    ] .
+
+ds4s:UsageTermsShape a sh:NodeShape ;
+    sh:property [ sh:path ds4s:purpose ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "A megengedett cél(ok) (purpose) kötelező (CAT-03: purpose)." ] ;
+    sh:property [ sh:path ds4s:permittedRoles ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "A megengedett szerepek (permittedRoles) kötelezők (CAT-03: permitted users or roles)." ] ;
+    sh:property [ sh:path ds4s:retentionDays ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "A megőrzési idő (retentionDays ≥ 1) kötelező (CAT-03: retention)." ] ;
+    sh:property [ sh:path ds4s:onwardSharing ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "prohibited" "with-consent" "allowed" ) ;
+        sh:message "A továbbadás szabálya (onwardSharing: prohibited | with-consent | allowed) kötelező (CAT-03: onward sharing)." ] ;
+    sh:property [ sh:path ds4s:aiTraining ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "prohibited" "explicitly-allowed" ) ;
+        sh:message "Az AI-tanítási engedély (aiTraining: prohibited | explicitly-allowed) kötelező (CAT-03, PD-11 trainingPermissionStatus)." ] ;
+    sh:property [ sh:path ds4s:commercialUse ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "A kereskedelmi felhasználás jelzője (commercialUse) kötelező (CAT-03: commercial use)." ] ;
+    sh:property [ sh:path ds4s:geography ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 2 ;
+        sh:message "A földrajzi hatály (geography) kötelező (CAT-03: geography where relevant)." ] ;
+    sh:property [ sh:path ds4s:attribution ; sh:maxCount 1 ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "Az attribúciós kötelezettség (attribution) nincs megadva (CAT-03: attribution)." ] ;
+    sh:property [ sh:path ds4s:revocation ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "A visszavonás módja (revocation) nincs megadva (CAT-03: revocation)." ] ;
+    sh:property [ sh:path ds4s:deletionOnExit ; sh:maxCount 1 ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "A kilépéskori törlés (deletionOnExit) nincs megadva (CAT-03: deletion)." ] ;
+    sh:property [ sh:path ds4s:auditability ; sh:maxCount 1 ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "Az auditálhatóság (auditability) nincs megadva (CAT-03: auditability)." ] .
+
+ds4s:AgentMandateShape a sh:NodeShape ;
+    sh:targetClass ds4s:AgentMandate ;
+    sh:property [ sh:path ds4s:mandateId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[A-Za-z0-9_.:-]{4,}$" ;
+        sh:message "A mandátum azonosítója (mandateId) kötelező (UC-16: versioned mandate)." ] ;
+    sh:property [ sh:path ds4s:version ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A mandátum verziója kötelező (UC-16: versioned mandate)." ] ;
+    sh:property [ sh:path ds4s:principal ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A megbízó (principal) kötelező (UC-16: principal)." ] ;
+    sh:property [ sh:path ds4s:agent ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Az ágens azonosítója (agent) kötelező." ] ;
+    sh:property [ sh:path ds4s:purpose ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 10 ;
+        sh:message "A mandátum célja (purpose) kötelező és értelmes hosszúságú (UC-16: purpose)." ] ;
+    sh:property [ sh:path ds4s:allowedActions ; sh:minCount 1 ; sh:in ( "register_offering" "patch_quality_score" "start_negotiation" ) ;
+        sh:message "Az engedélyezett akciók (allowedActions) csak az író eszközök nevei lehetnek: register_offering, patch_quality_score, start_negotiation (UC-16: permitted actions)." ] ;
+    sh:property [ sh:path ds4s:prohibitedActions ; sh:datatype xsd:string ;
+        sh:message "A tiltott akciók (prohibitedActions) szöveges nevek (UC-16: prohibited actions)." ] ;
+    sh:property [ sh:path ds4s:allowedCatalogueHosts ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "Az írható katalógus-hostok (allowedCatalogueHosts) kötelezők (UC-16: data and service boundaries)." ] ;
+    sh:property [ sh:path ds4s:maxWritesPerRun ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:maxInclusive 50 ;
+        sh:message "A futásonkénti írás-korlát (maxWritesPerRun, 1–50) kötelező (UC-16: approval thresholds)." ] ;
+    sh:property [ sh:path ds4s:requiresHumanApproval ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Az emberi jóváhagyás kötelezősége (requiresHumanApproval) kötelező mező (UC-16: human approver)." ] ;
+    sh:property [ sh:path ds4s:humanApprover ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Az emberi jóváhagyó (humanApprover) kötelező (UC-16)." ] ;
+    sh:property [ sh:path ds4s:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "Az érvényesség kezdete (validFrom, xsd:date) kötelező (UC-16: expiry)." ] ;
+    sh:property [ sh:path ds4s:validUntil ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "Az érvényesség vége (validUntil, xsd:date) kötelező (UC-16: expiry)." ] ;
+    sh:property [ sh:path ds4s:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "active" "suspended" "revoked" ) ;
+        sh:message "A mandátum státusza active | suspended | revoked lehet (UC-16: revocation status)." ] ;
+    sh:property [ sh:path ds4s:legalBasisReference ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:severity sh:Warning ;
+        sh:message "Jogalap-/engedély-hivatkozás (legalBasisReference) ajánlott (UC-16: legal-basis or permission references)." ] ;
+    sh:property [ sh:path ds4s:loggingDuty ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:severity sh:Warning ;
+        sh:message "A naplózási kötelezettség (loggingDuty) megnevezése ajánlott (UC-16: logging duties)." ] .

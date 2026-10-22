@@ -96,15 +96,15 @@ class CatalogClient:
     def can_write(self) -> bool:
         return self._write_enabled and is_stub_url(self.base_url)
 
-    async def get_resource(self, resource_id: str) -> dict[str, Any]:
-        url = f"{self.base_url}/catalog/dataresources/{quote(resource_id, safe='')}"
+    async def _get_json(self, url: str, what: str, item_id: str) -> dict[str, Any]:
+        """Közös GET-hibakezelés: hálózati hiba, 404, egyéb hiba, nem-JSON, hiányzó ``_id``."""
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT) as client:
                 res = await client.get(url, headers=self._headers())
         except httpx.HTTPError as exc:
             raise CatalogError(f"catalog unreachable: {exc}") from exc
         if res.status_code == 404:
-            raise CatalogError(f"resource not found: {resource_id}", status=404)
+            raise CatalogError(f"{what} not found: {item_id}", status=404)
         if res.status_code >= 400:
             raise CatalogError(f"catalog {res.status_code} on {url}", status=res.status_code)
         try:
@@ -114,10 +114,21 @@ class CatalogClient:
                 f"catalog returned non-JSON on {url}", status=res.status_code
             ) from exc
         if not isinstance(data, dict) or not isinstance(data.get("_id"), str):
-            raise CatalogError(f"resource not found: {resource_id}", status=404)
+            raise CatalogError(f"{what} not found: {item_id}", status=404)
         return data
 
-    async def patch_quality(self, resource_id: str, score: float, validated_at: str) -> bool:
+    async def get_resource(self, resource_id: str) -> dict[str, Any]:
+        url = f"{self.base_url}/catalog/dataresources/{quote(resource_id, safe='')}"
+        return await self._get_json(url, "resource", resource_id)
+
+    async def get_offering(self, offering_id: str) -> dict[str, Any]:
+        url = f"{self.base_url}/serviceofferings/{quote(offering_id, safe='')}?populated=true"
+        return await self._get_json(url, "offering", offering_id)
+
+    async def patch_quality(
+        self, resource_id: str, score: float, validated_at: str,
+        declaration: dict[str, Any] | None = None,
+    ) -> bool:
         if not self.can_write():
             log.info("catalog: write disabled or non-stub URL, skipping qualityScore patch")
             return False
@@ -126,7 +137,8 @@ class CatalogClient:
             async with httpx.AsyncClient(transport=self._transport, timeout=TIMEOUT) as client:
                 res = await client.patch(
                     url, headers=self._headers(),
-                    json={"qualityScore": score, "validatedAt": validated_at},
+                    json={"qualityScore": score, "validatedAt": validated_at,
+                          **({"qualityDeclaration": declaration} if declaration else {})},
                 )
         except httpx.HTTPError as exc:
             raise CatalogError(f"catalog unreachable: {exc}") from exc

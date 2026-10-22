@@ -16,11 +16,13 @@ from .logging_config import get_logger, setup_logging
 from .models import (
     MultiValidationRequest,
     MultiValidationResult,
+    OfferingValidationResult,
     OverallStatus,
     ValidationRequest,
     ValidationResult,
 )
 from .multi import validate_multi
+from .offering import build_quality_declaration, validate_offering_document
 from .ontology_loader import OntologyLoader
 
 load_dotenv()
@@ -68,7 +70,8 @@ async def validate(req: ValidationRequest) -> ValidationResult:
     return result
 
 
-# NOTE: POST /validate/{resource_id} must be registered AFTER /validate/multi.
+# NOTE: POST /validate/{resource_id} must be registered AFTER /validate/multi and
+# /validate/offering/{offering_id}.
 @app.post("/validate/multi", response_model=MultiValidationResult)
 async def validate_multi_endpoint(req: MultiValidationRequest) -> MultiValidationResult:
     if req.profiles != "all" and not req.profiles:
@@ -76,6 +79,16 @@ async def validate_multi_endpoint(req: MultiValidationRequest) -> MultiValidatio
     log.info("validate/multi: profiles=%s mode=%s", req.profiles, req.mode)
     return await validate_multi(_aggregator, _loader, req.data_resource, req.profiles,
                                 req.mode, req.resource_id)
+
+
+@app.post("/validate/offering/{offering_id}", response_model=OfferingValidationResult)
+async def validate_offering(offering_id: str) -> OfferingValidationResult:
+    offering = await _catalog.get_offering(offering_id)
+    result = await validate_offering_document(_aggregator, offering, offering_id)
+    log.info("validate/offering/%s: entry=%s policies=%s overall=%s", offering_id,
+             result.entry.overall_status.value,
+             [p.overall_status.value for p in result.policies], result.overall_status.value)
+    return result
 
 
 @app.exception_handler(ShapesError)
@@ -119,9 +132,10 @@ async def validate_by_id(resource_id: str, profile: str | None = None) -> Valida
     result.quality_score = quality_score(result.overall_status)
     if result.quality_score is not None:
         stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        declaration = build_quality_declaration(result, stamp, score=result.quality_score)
         try:
             result.catalog_updated = await _catalog.patch_quality(
-                resource_id, result.quality_score, stamp
+                resource_id, result.quality_score, stamp, declaration.model_dump(by_alias=True)
             )
         except CatalogError as exc:
             log.warning("validate/%s: qualityScore write-back failed: %s", resource_id, exc)

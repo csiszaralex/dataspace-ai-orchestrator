@@ -2,7 +2,8 @@
 
 If the payload does not declare a dict `@context` (absent, or a string/remote reference, which is
 replaced by the profile's context), we inline the ontology-side context
-that corresponds to the requested domain profile.
+that corresponds to the requested domain profile. (Document profiles never get here with a
+provider context: the Aggregator strips `@context`/`@id`/`@type` from them first.)
 The `@type` is always set to the profile IRI (the profile is the hypothesis being tested).
 This means a plain JSON shape coming from the catalog can be validated against SHACL shapes
 without the provider having to know JSON-LD.
@@ -15,6 +16,19 @@ from typing import Any
 from rdflib import Graph
 
 from ..ontology_loader import OntologyLoader
+
+_JSONLD_KEYS = {"@context", "@id", "@type"}
+
+
+def strip_jsonld(value: Any) -> Any:
+    """Drop @context/@id/@type everywhere: the profile under test supplies the context, and a
+    provider's (possibly remote) context or nested scoped contexts must not change the
+    hypothesis."""
+    if isinstance(value, dict):
+        return {k: strip_jsonld(v) for k, v in value.items() if k not in _JSONLD_KEYS}
+    if isinstance(value, list):
+        return [strip_jsonld(v) for v in value]
+    return value
 
 
 class StructuralError(Exception):

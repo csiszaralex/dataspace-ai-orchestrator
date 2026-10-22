@@ -89,3 +89,25 @@ class MultiValidationResult(_Base):
     best_match: ValidationResult | None
     mode: Literal["best-match", "all"]
     overall_status: OverallStatus
+
+
+class OfferingValidationResult(_Base):
+    offering_id: str
+    entry: ValidationResult
+    policies: list[ValidationResult] = Field(default_factory=list)
+    overall_status: OverallStatus
+
+
+class QualityDeclaration(_Base):
+    """ds4s:QualityDeclaration — a validátor által kiállított minőség-deklaráció (CAT-05/06/07)."""
+
+    score: float = Field(..., ge=0.0, le=1.0)
+    status: OverallStatus
+    profile: str
+    validated_at: str
+    validator: str = "thesis-validator/0.1"
+    method: str
+    sample_size: int = Field(..., ge=1)
+    limitations: list[str]
+    advisory: bool = True
+    confidence: float | None = None

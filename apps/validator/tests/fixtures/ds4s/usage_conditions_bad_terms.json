@@ -1,0 +1,7 @@
+{
+  "uid": "bad",
+  "version": "1.0",
+  "name": "Bad terms",
+  "policy": {"permission": [], "prohibition": [], "obligation": [{"target": "@{target}"}]},
+  "usageTerms": {"purpose": [], "permittedRoles": ["x"], "retentionDays": 0, "onwardSharing": "maybe", "aiTraining": "sometimes", "commercialUse": "no", "geography": "E"}
+}

@@ -1,0 +1,22 @@
+{
+  "_id": "dddddddddddddddddddd0001",
+  "name": "BME kurzusjegyek (anonimizált)",
+  "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+  "providedBy": {"_id": "aaaaaaaaaaaaaaaaaaaa0001", "legalName": "BME Oktatási Igazgatóság"},
+  "location": "HU",
+  "category": ["learning experience"],
+  "keywords": ["grades", "learning records"],
+  "containsPII": false,
+  "termsAndConditions": "https://catalog-stub/terms/v1",
+  "dataProtectionRegime": ["GDPR"],
+  "status": "published",
+  "dataResources": [{"_id": "bbbbbbbbbbbbbbbbbbbb0001", "name": "BME kurzusjegyek (anonimizált)", "containsPII": false, "anonymized_extract": {"courseCode": "VIMIAC20"}}],
+  "policy": [
+    {"@context": {"xsd": "http://www.w3.org/2001/XMLSchema#"}, "@id": "http://catalog-stub:8200/v1/policies/non-commercial", "uid": "non-commercial", "version": "1.0", "name": "Non-commercial use, no AI training",
+     "policy": {"permission": [{"action": "use", "target": "@{target}", "constraint": []}], "prohibition": [{"action": "commercialize", "target": "@{target}", "constraint": []}], "obligation": []},
+     "usageTerms": {"purpose": ["research"], "permittedRoles": ["data-consumer-data-user"], "retentionDays": 365, "onwardSharing": "prohibited", "aiTraining": "prohibited", "commercialUse": false, "attribution": true, "geography": "EU", "revocation": "on-request", "deletionOnExit": true, "auditability": true},
+     "ruleRefs": ["https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1"]},
+    {"@context": {"xsd": "http://www.w3.org/2001/XMLSchema#"}, "@id": "https://api.visionstrust.com/v1/policies/rule-access-1", "uid": "rule-access-1", "name": "No Restriction",
+     "policy": {"permission": [{"action": "use", "target": "@{target}", "constraint": []}]}, "requestedFields": ["target"]}
+  ]
+}

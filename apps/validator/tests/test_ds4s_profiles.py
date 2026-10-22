@@ -3,8 +3,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 
 from validator.aggregator import Aggregator
+from validator.main import app
 from validator.models import OverallStatus
 from validator.ontology_loader import OntologyLoader
 
@@ -87,3 +89,50 @@ async def test_quality_score_out_of_range_is_a_range_violation(agg: Aggregator) 
     r = await agg.validate(doc, "ds4s:QualityDeclaration", "q")
     assert [(v.path, v.constraint) for v in r.shacl_violations] == [
         ("ds4s:score", "MaxInclusiveConstraintComponent")]
+
+
+async def test_usage_conditions_valid_and_legacy(agg: Aggregator) -> None:
+    ok = await agg.validate(_load("usage_conditions_valid.json"), "ds4s:UsageConditions", "p1")
+    assert ok.overall_status == OverallStatus.VALID and ok.shacl_violations == []
+    legacy = await agg.validate(_load("usage_conditions_legacy.json"), "ds4s:UsageConditions", "p2")
+    assert legacy.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    violations = {(v.path, v.severity) for v in legacy.shacl_violations}
+    assert ("ds4s:usageTerms", "Violation") in violations
+    assert ("ds4s:version", "Warning") in violations and ("ds4s:ruleRefs", "Warning") in violations
+    assert legacy.feedback is not None
+    assert any("CAT-03" in i.how_to_fix for i in legacy.feedback.items)
+
+
+async def test_usage_conditions_bad_terms_reports_nested_paths(agg: Aggregator) -> None:
+    bad = await agg.validate(_load("usage_conditions_bad_terms.json"), "ds4s:UsageConditions", "p3")
+    assert bad.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    paths = {v.path for v in bad.shacl_violations if v.severity == "Violation"}
+    assert {"ds4s:purpose", "ds4s:retentionDays", "ds4s:onwardSharing", "ds4s:aiTraining",
+            "ds4s:commercialUse", "ds4s:geography", "ds4s:action"} <= paths
+    # sh:or on the ODRL set (no permission/prohibition); its result has no path
+    assert any(v.constraint == "OrConstraintComponent" and v.path == ""
+               for v in bad.shacl_violations)
+
+
+async def test_agent_mandate_valid_and_bad(agg: Aggregator) -> None:
+    ok = await agg.validate(_load("agent_mandate_valid.json"), "ds4s:AgentMandate", "m1")
+    assert ok.overall_status == OverallStatus.VALID and ok.shacl_violations == []
+    bad = await agg.validate(_load("agent_mandate_bad.json"), "ds4s:AgentMandate", "m2")
+    assert bad.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    paths = {v.path for v in bad.shacl_violations if v.severity == "Violation"}
+    assert {"ds4s:mandateId", "ds4s:purpose", "ds4s:allowedActions", "ds4s:allowedCatalogueHosts",
+            "ds4s:maxWritesPerRun", "ds4s:requiresHumanApproval", "ds4s:validUntil", "ds4s:status",
+            "ds4s:humanApprover"} <= paths
+
+
+def test_document_profile_ignores_provider_context_record_profile_honours_it() -> None:
+    raw = _load("usage_conditions_legacy.json")   # own dict @context intact
+    c = TestClient(app)
+    doc = c.post("/validate", json={"dataResource": raw, "domainProfile": "ds4s:UsageConditions"})
+    assert doc.status_code == 200
+    body = doc.json()
+    assert body["overallStatus"] == "INVALID_MISSING_REQUIRED"
+    assert {v["path"] for v in body["shaclViolations"] if v["severity"] == "Violation"} >= {
+        "ds4s:usageTerms"}
+    rec = c.post("/validate", json={"dataResource": raw, "domainProfile": "edu:CourseGradeRecord"})
+    assert rec.json()["overallStatus"] == "INVALID_SEMANTIC_MISMATCH"

@@ -1,0 +1,18 @@
+{
+  "mandateId": "thesis-orchestrator-mandate-2026-10",
+  "version": "1.0",
+  "principal": "aaaaaaaaaaaaaaaaaaaa0010",
+  "agent": "thesis-orchestrator",
+  "purpose": "Szolgáltatási lánc javaslata és a jóváhagyott lépések végrehajtása a katalógus-stubban az UpskillCorp L&D csapat nevében",
+  "allowedActions": ["register_offering", "patch_quality_score", "start_negotiation"],
+  "prohibitedActions": ["delete_offering", "sign_contract", "transfer_data"],
+  "allowedCatalogueHosts": ["catalog-stub", "localhost", "127.0.0.1"],
+  "maxWritesPerRun": 3,
+  "requiresHumanApproval": true,
+  "humanApprover": "csiszaralex (thesis author, acting as UpskillCorp L&D lead)",
+  "validFrom": "2026-10-21",
+  "validUntil": "2027-02-28",
+  "status": "active",
+  "legalBasisReference": "DS4S-POL-03 negotiation record; GDPR Art. 6(1)(b) for the consumer's own L&D contract",
+  "loggingDuty": "StageTrace execute record + ToolCall list, retained with the job"
+}

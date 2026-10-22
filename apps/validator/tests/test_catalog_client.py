@@ -132,3 +132,18 @@ def test_env_flag_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
         assert env_flag("X_FLAG", True) is False
     monkeypatch.delenv("X_FLAG")
     assert env_flag("X_FLAG", True) is True
+
+
+async def test_get_offering_uses_populated_public_route() -> None:
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        return httpx.Response(200, json={"_id": "o1", "name": "x"})
+
+    doc = await _client(handler).get_offering("o 1")
+    assert doc["_id"] == "o1"
+    assert seen["url"] == "http://localhost:3000/v1/serviceofferings/o%201?populated=true"
+    with pytest.raises(CatalogError) as exc:
+        await _client(lambda req: httpx.Response(404, json={})).get_offering("nope")
+    assert exc.value.status == 404
