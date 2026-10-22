@@ -1,0 +1,12 @@
+{
+  "score": 0.7,
+  "status": "VALID_WITH_WARNING",
+  "profile": "edu:CourseGradeRecord",
+  "validatedAt": "2026-10-21T10:00:00Z",
+  "validator": "thesis-validator/0.1",
+  "method": "structural+shacl+ai",
+  "sampleSize": 1,
+  "limitations": ["Egyetlen anonimizált mintarekord alapján", "Az AI-réteg tartalmi kételyt jelzett"],
+  "advisory": true,
+  "confidence": 0.93
+}

@@ -1,0 +1,12 @@
+{
+  "_id": "6acf99c110aca05a98da03ef",
+  "name": "ia",
+  "providedBy": {"_id": "6acf3a4d10aca05a98d942f7", "legalName": "Loriaa"},
+  "policy": [{"uid": "rule-access-1", "name": "No Restriction", "policy": {"permission": [{"action": "use", "target": "@{target}", "constraint": []}]}}],
+  "termsAndConditions": "",
+  "location": "EU",
+  "description": "caption",
+  "keywords": [],
+  "category": ["hard skills"],
+  "status": "published"
+}

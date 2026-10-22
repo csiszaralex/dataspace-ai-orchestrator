@@ -38,7 +38,13 @@ async def validate_multi(
     mode: Literal["best-match", "all"],
     resource_id: str | None,
 ) -> MultiValidationResult:
-    names = loader.profiles() if profiles == "all" else list(profiles)
+    """Validate against several profiles.
+
+    ``profiles="all"`` means every *record* profile (``kind == "record"``); document profiles
+    (``ds4s:*``) run only when named explicitly in the list.
+    """
+    # "all" means every *record* profile; document profiles (ds4s:*) are opt-in by name
+    names = loader.profiles(kind="record") if profiles == "all" else list(profiles)
     results = [await aggregator.validate(data_resource, p, resource_id) for p in names]
     if not results:
         raise ValueError("validate_multi: no profiles to validate")

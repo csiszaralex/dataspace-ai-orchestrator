@@ -123,3 +123,15 @@ def test_validate_multi_route_is_not_shadowed_by_resource_id() -> None:
     r = TestClient(main.app).post(
         "/validate/multi", json={"dataResource": {"x": 1}, "profiles": "all"})
     assert r.status_code == 200 and "bestMatch" in r.json()
+
+
+def test_validate_by_id_best_match_uses_record_profiles_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = FIXTURES / "ds4s" / "catalogue_entry_valid.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    _install(monkeypatch, {"r9": {"_id": "r9", "anonymized_extract": entry}})
+    r = TestClient(main.app).post("/validate/r9")
+    assert r.status_code == 200
+    assert r.json()["domainProfile"].split(":")[0] in ("edu", "pii")   # never ds4s:*
+    assert r.json()["overallStatus"] == "INVALID_SEMANTIC_MISMATCH"

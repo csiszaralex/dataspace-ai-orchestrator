@@ -23,6 +23,9 @@ def run_shacl(
 ) -> tuple[bool, list[dict[str, Any]]]:
     """Run pySHACL.
 
+    ``sh:Warning``/``sh:Info`` súlyú eredmények bekerülnek a listába, de nem rontják a
+    ``conforms``-ot (``allow_warnings=True``), ezért konform gráfnál is lehet nem üres lista.
+
     Returns (conforms, violations). Each violation is a flat dict with ``path``
     (prefixed, e.g. ``edu:courseCode``), ``message``, ``severity`` (local name),
     ``constraint`` (local name of ``sh:sourceConstraintComponent``, e.g.
@@ -32,13 +35,11 @@ def run_shacl(
     try:
         conforms, report_graph, _ = validate(
             data_graph, shacl_graph=shapes_graph, inference="none",
-            meta_shacl=True, advanced=False, debug=False,
+            meta_shacl=True, advanced=False, debug=False, allow_warnings=True,
         )
     except ReportableRuntimeError as exc:
         raise ShapesError(str(exc)) from exc
-    if conforms:
-        return True, []
-    return False, _parse_violations(report_graph, loader)
+    return conforms, _parse_violations(report_graph, loader)
 
 
 def _parse_violations(report_graph: Graph, loader: OntologyLoader) -> list[dict[str, Any]]:

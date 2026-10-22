@@ -50,8 +50,9 @@ async def health() -> dict[str, object]:
 
 
 @app.get("/profiles")
-async def profiles() -> dict[str, list[str]]:
-    return {"profiles": _loader.profiles()}
+async def profiles() -> dict[str, object]:
+    return {"profiles": _loader.profiles(),
+            "kinds": {name: _loader.entry(name).kind for name in _loader.profiles()}}
 
 
 @app.post("/validate", response_model=ValidationResult)
@@ -110,9 +111,9 @@ async def validate_by_id(resource_id: str, profile: str | None = None) -> Valida
     if profile is not None:
         result = await _aggregator.validate(sample, profile, resource_id)
     else:
-        multi = await validate_multi(_aggregator, _loader, sample, "all", "best-match",
-                                     resource_id)
-        assert multi.best_match is not None   # profiles() is never empty
+        multi = await validate_multi(_aggregator, _loader, sample, _loader.profiles(kind="record"),
+                                     "best-match", resource_id)
+        assert multi.best_match is not None   # the record profile list is never empty
         result = multi.best_match
     result.payload_source = "anonymized_extract"
     result.quality_score = quality_score(result.overall_status)

@@ -1,0 +1,13 @@
+{
+  "_id": "dddddddddddddddddddd0004",
+  "name": "Legacy grades export",
+  "description": "Régi jegy-export tárgykód nélkül; grades (legacy format)",
+  "providedBy": "aaaaaaaaaaaaaaaaaaaa0002",
+  "location": "FR",
+  "category": ["learning experience"],
+  "keywords": ["grades", "legacy"],
+  "policy": [],
+  "containsPII": false,
+  "termsAndConditions": "https://catalog-stub/terms/v1",
+  "status": "published"
+}

@@ -26,6 +26,21 @@ async def test_best_match_picks_course_grade_for_grade_payload(
     assert [r.domain_profile for r in out.results][0] == "edu:CourseGradeRecord"
 
 
+async def test_all_means_record_profiles_and_explicit_documents_are_honoured(
+    valid_course_grade: dict[str, Any],
+) -> None:
+    loader = OntologyLoader()
+    out = await validate_multi(_agg(), loader, valid_course_grade, "all", "best-match", "r1")
+    assert {r.domain_profile for r in out.results} == set(loader.profiles(kind="record"))
+    assert out.best_match is not None
+    assert out.best_match.domain_profile == "edu:CourseGradeRecord"
+    explicit = await validate_multi(
+        _agg(), loader, valid_course_grade, ["edu:CourseGradeRecord", "ds4s:CatalogueEntry"],
+        "best-match", "r1")
+    assert {r.domain_profile for r in explicit.results} == {
+        "edu:CourseGradeRecord", "ds4s:CatalogueEntry"}
+
+
 async def test_best_match_picks_enrollment_for_enrollment_payload(
     valid_enrollment: dict[str, Any],
 ) -> None:

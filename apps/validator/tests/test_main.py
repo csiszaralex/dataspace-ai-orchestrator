@@ -29,6 +29,8 @@ def test_profiles_endpoint_lists_education() -> None:
     response = client.get("/profiles")
     assert response.status_code == 200
     assert "edu:CourseGradeRecord" in response.json()["profiles"]
+    assert response.json()["kinds"]["ds4s:CatalogueEntry"] == "document"
+    assert response.json()["kinds"]["edu:CourseGradeRecord"] == "record"
 
 
 def test_validate_valid_payload_returns_valid() -> None:

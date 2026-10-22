@@ -1,0 +1,50 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ds4s: <https://thesis.example.org/ds4s#> .
+
+ds4s: a owl:Ontology ;
+    rdfs:label "DS4Skills Rulebook v0.4 derived document profiles (thesis namespace)" ;
+    rdfs:comment "A dolgozat saját névtere; a DS4Skills Rulebook v0.4 (draft, 2026-07-24) CAT/POL/UC szabályaiból levezetett dokumentum-profilok. A w3id.org/ds4skills névteret nem bővíti, csak hivatkozza (rdfs:seeAlso)." ;
+    dcterms:source <https://w3id.org/ds4skills/rulebook/human-readable/v0.4> .
+
+ds4s:RulebookDocument a owl:Class ;
+    rdfs:label "Rulebook-derived document" ;
+    rdfs:comment "Közös gyökér a rulebook-eredetű dokumentum-profiloknak (nem rekord-profil)." .
+
+ds4s:CatalogueEntry a owl:Class ;
+    rdfs:subClassOf ds4s:RulebookDocument ;
+    rdfs:label "Catalogue entry" ;
+    rdfs:comment "Katalógus-bejegyzés (PTX ServiceOffering önleírás) a DS4Skills CAT-02 minimum-metaadat, CAT-03/CAT-11 usage-feltétel-csatolás és CAT-04 (nem félrevezető) elvek szerint: tulajdonos, leírás/cél, földrajz, adatkategória, személyesadat-jelző, csatolt gépi olvasható policy." ;
+    rdfs:seeAlso <https://w3id.org/ds4skills/rule/DS4S-CAT-02>, <https://w3id.org/ds4skills/rule/DS4S-CAT-11> .
+
+ds4s:QualityDeclaration a owl:Class ;
+    rdfs:subClassOf ds4s:RulebookDocument ;
+    rdfs:label "Quality declaration" ;
+    rdfs:comment "Minőség-deklaráció egy adatforrásról (CAT-06 ismert korlátok, CAT-05 származás: ki/mikor/milyen módszerrel, CAT-07 tanácsadó jelleg): pontszám, státusz, profil, validálás ideje, validátor, módszer, mintaméret, korlátok, advisory-jelző." ;
+    rdfs:seeAlso <https://w3id.org/ds4skills/rule/DS4S-CAT-06>, <https://w3id.org/ds4skills/rule/DS4S-CAT-07> .
+
+# --- CatalogueEntry properties (PTX field names) ---
+ds4s:name a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+ds4s:description a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+ds4s:providedBy a owl:ObjectProperty ; rdfs:domain ds4s:CatalogueEntry .
+ds4s:location a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
+ds4s:category a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
+ds4s:keywords a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
+ds4s:policy a owl:ObjectProperty ; rdfs:domain ds4s:CatalogueEntry .
+ds4s:containsPII a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:boolean .
+ds4s:termsAndConditions a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
+ds4s:dataProtectionRegime a owl:DatatypeProperty ; rdfs:domain ds4s:CatalogueEntry ; rdfs:range xsd:string .
+ds4s:status a owl:DatatypeProperty ; rdfs:domain ds4s:RulebookDocument ; rdfs:range xsd:string .
+
+# --- QualityDeclaration properties ---
+ds4s:score a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:double .
+ds4s:profile a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:string .
+ds4s:validatedAt a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:dateTime .
+ds4s:validator a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:string .
+ds4s:method a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:string .
+ds4s:sampleSize a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:integer .
+ds4s:limitations a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:string .
+ds4s:advisory a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:boolean .
+ds4s:confidence a owl:DatatypeProperty ; rdfs:domain ds4s:QualityDeclaration ; rdfs:range xsd:double .

@@ -1,0 +1,95 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ds4s: <https://thesis.example.org/ds4s#> .
+
+ds4s:CatalogueEntryShape a sh:NodeShape ;
+    sh:targetClass ds4s:CatalogueEntry ;
+    sh:property [
+        sh:path ds4s:name ; sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 3 ;
+        sh:message "A katalógus-bejegyzésnek névvel kell rendelkeznie (CAT-02: asset type / identification)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:description ; sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 10 ;
+        sh:message "A leírás kötelező és értelmes hosszúságú: a cél és a tervezett felhasználók innen derülnek ki (CAT-02: purpose, intended users)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:providedBy ; sh:minCount 1 ;
+        sh:message "A bejegyzésnek azonosítania kell a tulajdonost/szolgáltatót (CAT-02: owner, contact)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:location ; sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 2 ;
+        sh:message "A földrajzi hatály (location, pl. EU, HU) kötelező (CAT-02/CAT-03: geography where relevant)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:category ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "Legalább egy adat-/szolgáltatáskategória kötelező (CAT-02: data categories, asset type)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:policy ; sh:minCount 1 ;
+        sh:message "A bejegyzéshez gépi olvasható usage-feltételt (policy) kell csatolni (CAT-03, CAT-11, POL-02)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:containsPII ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "A személyesadat-jelző (containsPII) hiányzik a bejegyzésről (CAT-02: personal-data flag) — a PTX-séma az adatforráson hordozza, a bejegyzésen ajánlott megismételni." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:keywords ; sh:datatype xsd:string ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "Kulcsszavak nélkül a bejegyzés nehezen kereshető (CAT-02: standard/vocabulary used)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:termsAndConditions ; sh:datatype xsd:string ; sh:minLength 1 ; sh:severity sh:Warning ;
+        sh:message "A termsAndConditions üres: a gépi olvasható feltételek mellé az emberi olvasható szerződéses hivatkozás is ajánlott (POL-02: link to authoritative terms)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:dataProtectionRegime ; sh:datatype xsd:string ;
+        sh:message "A dataProtectionRegime szöveges rezsim-nevek listája (pl. GDPR)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:status ; sh:datatype xsd:string ;
+        sh:message "A status szöveg (pl. published)." ;
+    ] .
+
+ds4s:QualityDeclarationShape a sh:NodeShape ;
+    sh:targetClass ds4s:QualityDeclaration ;
+    sh:property [
+        sh:path ds4s:score ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ;
+        sh:message "A minőségi pontszám (score) kötelező, 0 és 1 közötti tizedes tört." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:status ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "VALID" "VALID_WITH_WARNING" "INVALID_MISSING_REQUIRED" "INVALID_SEMANTIC_MISMATCH" "INVALID_STRUCTURE" "INVALID_UNKNOWN_PROFILE" ) ;
+        sh:message "A status a validátor státusz-taxonómiájának egyik értéke kell legyen." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:profile ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Meg kell nevezni, melyik domain-profil szerint készült a deklaráció (CAT-05: módszer/származás)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:validatedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "A validálás időpontja (validatedAt, xsd:dateTime) kötelező (CAT-05: timestamp)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:validator ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A deklarációt kiállító fél/eszköz azonosítója kötelező (CAT-05: responsible party)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:method ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A vizsgálati módszer (pl. structural+shacl+ai) kötelező (CAT-05: transformations)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:sampleSize ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "A vizsgált mintarekordok száma (sampleSize ≥ 1) kötelező." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:limitations ; sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:message "Legalább egy ismert korlátot deklarálni kell (CAT-06: known quality limitations)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:advisory ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Az advisory jelző kötelező: a pontszám tanácsadó jellegű, nem jogi minősítés (CAT-07)." ;
+    ] ;
+    sh:property [
+        sh:path ds4s:confidence ; sh:maxCount 1 ; sh:datatype xsd:double ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ;
+        sh:message "A confidence (ha van) 0 és 1 közötti tizedes tört (CAT-07: confidence or uncertainty)." ;
+    ] .

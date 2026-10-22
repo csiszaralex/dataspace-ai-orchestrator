@@ -49,3 +49,10 @@ def test_to_rdf_graph_forces_profile_type_even_when_payload_has_foreign_type(
     types = {str(o) for _, _, o in graph.triples((None, RDF.type, None))}
     assert "https://thesis.example.org/edu#CourseGradeRecord" in types
     assert "https://example.org/other#Thing" not in types
+
+
+def test_string_context_is_replaced_by_profile_context(valid_course_grade: dict) -> None:  # type: ignore[type-arg]
+    payload = {**valid_course_grade, "@context": "https://example.org/remote-context.jsonld"}
+    graph, inlined = to_rdf_graph(payload, "edu:CourseGradeRecord", OntologyLoader())
+    assert inlined is True
+    assert any(str(p).endswith("#courseCode") for _, p, _ in graph)

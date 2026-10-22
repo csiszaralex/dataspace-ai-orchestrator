@@ -1,0 +1,17 @@
+{
+  "@context": {
+    "ds4s": "https://thesis.example.org/ds4s#",
+    "CatalogueEntry": "ds4s:CatalogueEntry",
+    "name": "ds4s:name",
+    "description": "ds4s:description",
+    "providedBy": "ds4s:providedBy",
+    "location": "ds4s:location",
+    "category": "ds4s:category",
+    "keywords": "ds4s:keywords",
+    "policy": "ds4s:policy",
+    "containsPII": {"@id": "ds4s:containsPII", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "termsAndConditions": "ds4s:termsAndConditions",
+    "dataProtectionRegime": "ds4s:dataProtectionRegime",
+    "status": "ds4s:status"
+  }
+}

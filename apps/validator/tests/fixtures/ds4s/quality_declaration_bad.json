@@ -1,0 +1,10 @@
+{
+  "score": 1.4,
+  "status": "GOOD",
+  "profile": "edu:CourseGradeRecord",
+  "validatedAt": "tegnap",
+  "validator": "thesis-validator/0.1",
+  "method": "structural+shacl",
+  "sampleSize": 0,
+  "advisory": "yes"
+}

@@ -20,6 +20,7 @@ class ProfileEntry:
     iri: str
     shapes: str
     context: str
+    kind: str
     covered_roots: tuple[str, ...]
     covered_namespaces: tuple[str, ...]
 
@@ -34,6 +35,7 @@ def _registry() -> tuple[dict[str, str], dict[str, ProfileEntry]]:
             iri=str(e["iri"]),
             shapes=str(e["shapes"]),
             context=str(e["context"]),
+            kind=str(e.get("kind", "record")),
             covered_roots=tuple(e.get("covered_roots", [])),
             covered_namespaces=tuple(e.get("covered_namespaces", [])),
         )
@@ -49,8 +51,9 @@ class OntologyLoader:
     def prefixes(self) -> dict[str, str]:
         return _registry()[0]
 
-    def profiles(self) -> list[str]:
-        return list(_registry()[1].keys())
+    def profiles(self, kind: str | None = None) -> list[str]:
+        entries = _registry()[1]
+        return [name for name, e in entries.items() if kind is None or e.kind == kind]
 
     def entry(self, profile: str) -> ProfileEntry:
         try:

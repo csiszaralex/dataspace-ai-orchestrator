@@ -80,7 +80,8 @@ class Aggregator:
 def _classify(conforms: bool, violations: list[ShaclViolation]) -> OverallStatus:
     if conforms:
         return OverallStatus.VALID
-    missing_paths = {v.path for v in violations if v.constraint == "MinCountConstraintComponent"}
+    missing_paths = {v.path for v in violations
+                     if v.constraint == "MinCountConstraintComponent" and v.severity == "Violation"}
     if len(missing_paths) >= _SEMANTIC_MISMATCH_THRESHOLD:
         return OverallStatus.INVALID_SEMANTIC_MISMATCH
     return OverallStatus.INVALID_MISSING_REQUIRED

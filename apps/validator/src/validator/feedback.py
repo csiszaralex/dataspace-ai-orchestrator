@@ -75,7 +75,9 @@ def build_feedback(
     items = [_item(v) for v in violations]
     suggestions = [s for s in ai_suggestions if s]
     if status == OverallStatus.VALID:
-        summary = f"A rekord megfelel a(z) {profile} profilnak."
+        warnings = sum(1 for v in violations if v.severity != "Violation")
+        summary = (f"A rekord megfelel a(z) {profile} profilnak"
+                   + (f" ({warnings} figyelmeztetéssel)." if warnings else "."))
     elif status == OverallStatus.VALID_WITH_WARNING:
         summary = (f"A rekord formailag megfelel a(z) {profile} profilnak, de az AI-réteg "
                    "tartalmi eltérést jelez — lásd a javaslatokat.")

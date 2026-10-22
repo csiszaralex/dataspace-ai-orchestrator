@@ -1,0 +1,14 @@
+{
+  "_id": "dddddddddddddddddddd0001",
+  "name": "BME kurzusjegyek (anonimizált)",
+  "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+  "providedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+  "location": "HU",
+  "category": ["learning experience"],
+  "keywords": ["grades", "learning records"],
+  "policy": [{"uid": "non-commercial", "name": "Non-commercial use", "policy": {"permission": [{"action": "use"}], "prohibition": [{"action": "commercialize"}]}}],
+  "containsPII": false,
+  "termsAndConditions": "https://catalog-stub/terms/v1",
+  "dataProtectionRegime": ["GDPR"],
+  "status": "published"
+}

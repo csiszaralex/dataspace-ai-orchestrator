@@ -1,11 +1,13 @@
 {
   "prefixes": {
     "edu": "https://thesis.example.org/edu#",
-    "pii": "https://thesis.example.org/pii#"
+    "pii": "https://thesis.example.org/pii#",
+    "ds4s": "https://thesis.example.org/ds4s#"
   },
   "profiles": {
     "edu:CourseGradeRecord": {
       "iri": "https://thesis.example.org/edu#CourseGradeRecord",
+      "kind": "record",
       "shapes": "education-shapes.ttl",
       "context": "contexts/course-grade.jsonld",
       "covered_roots": ["https://thesis.example.org/edu#LearningResource"],
@@ -13,6 +15,7 @@
     },
     "edu:EnrollmentRecord": {
       "iri": "https://thesis.example.org/edu#EnrollmentRecord",
+      "kind": "record",
       "shapes": "education-shapes.ttl",
       "context": "contexts/enrollment.jsonld",
       "covered_roots": ["https://thesis.example.org/edu#LearningResource"],
@@ -20,10 +23,27 @@
     },
     "pii:PersonalDataRecord": {
       "iri": "https://thesis.example.org/pii#PersonalDataRecord",
+      "kind": "record",
       "shapes": "pii-shapes.ttl",
       "context": "contexts/personal-data.jsonld",
       "covered_roots": [],
       "covered_namespaces": ["https://thesis.example.org/pii#"]
+    },
+    "ds4s:CatalogueEntry": {
+      "iri": "https://thesis.example.org/ds4s#CatalogueEntry",
+      "kind": "document",
+      "shapes": "ds4s-shapes.ttl",
+      "context": "contexts/catalogue-entry.jsonld",
+      "covered_roots": ["https://thesis.example.org/ds4s#RulebookDocument"],
+      "covered_namespaces": []
+    },
+    "ds4s:QualityDeclaration": {
+      "iri": "https://thesis.example.org/ds4s#QualityDeclaration",
+      "kind": "document",
+      "shapes": "ds4s-shapes.ttl",
+      "context": "contexts/quality-declaration.jsonld",
+      "covered_roots": ["https://thesis.example.org/ds4s#RulebookDocument"],
+      "covered_namespaces": []
     }
   }
 }

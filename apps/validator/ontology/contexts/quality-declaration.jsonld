@@ -1,0 +1,16 @@
+{
+  "@context": {
+    "ds4s": "https://thesis.example.org/ds4s#",
+    "QualityDeclaration": "ds4s:QualityDeclaration",
+    "score": {"@id": "ds4s:score", "@type": "http://www.w3.org/2001/XMLSchema#double"},
+    "status": "ds4s:status",
+    "profile": "ds4s:profile",
+    "validatedAt": {"@id": "ds4s:validatedAt", "@type": "http://www.w3.org/2001/XMLSchema#dateTime"},
+    "validator": "ds4s:validator",
+    "method": "ds4s:method",
+    "sampleSize": {"@id": "ds4s:sampleSize", "@type": "http://www.w3.org/2001/XMLSchema#integer"},
+    "limitations": "ds4s:limitations",
+    "advisory": {"@id": "ds4s:advisory", "@type": "http://www.w3.org/2001/XMLSchema#boolean"},
+    "confidence": {"@id": "ds4s:confidence", "@type": "http://www.w3.org/2001/XMLSchema#double"}
+  }
+}

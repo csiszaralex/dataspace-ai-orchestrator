@@ -1,6 +1,7 @@
 """Layer 1: turn a JSON payload into an RDF graph using a JSON-LD context.
 
-If the payload does not declare `@context`, we inline the ontology-side context
+If the payload does not declare a dict `@context` (absent, or a string/remote reference, which is
+replaced by the profile's context), we inline the ontology-side context
 that corresponds to the requested domain profile.
 The `@type` is always set to the profile IRI (the profile is the hypothesis being tested).
 This means a plain JSON shape coming from the catalog can be validated against SHACL shapes
@@ -37,7 +38,9 @@ def to_rdf_graph(
 
     enriched = deepcopy(payload)
     inlined = False
-    if "@context" not in enriched:
+    # Only a dict @context is honoured; a string (remote document) would make rdflib fetch it
+    # over HTTP from inside the validator, so it is replaced by the profile's own context.
+    if not isinstance(enriched.get("@context"), dict):
         enriched["@context"] = context["@context"]
         inlined = True
     # The profile is the hypothesis under test: always type the node with the profile IRI so
