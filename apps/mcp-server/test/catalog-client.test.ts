@@ -33,3 +33,50 @@ describe("jsonResult", () => {
     });
   });
 });
+
+describe("catalogFetch writes and stub gate", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("sends JSON body with method and returns the created document", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ _id: "n1" }), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("CATALOG_API_URL", "http://catalog-stub:8200/v1");
+    const { catalogFetch } = await import("../src/catalog-client.js");
+    const doc = await catalogFetch<{ _id: string }>("/serviceofferings", undefined, { method: "POST", body: { name: "x" } });
+    expect(doc).toEqual({ _id: "n1" });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("http://catalog-stub:8200/v1/serviceofferings");
+    expect((init as RequestInit).method).toBe("POST");
+    expect((init as RequestInit).headers).toMatchObject({ "content-type": "application/json" });
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({ name: "x" });
+  });
+
+  it("isStubUrl / writeEnabled follow the validator's rule", async () => {
+    const { isStubUrl, writeEnabled } = await import("../src/catalog-client.js");
+    expect(isStubUrl("http://localhost:8200/v1")).toBe(true);
+    expect(isStubUrl("http://catalog-stub:8200/v1")).toBe(true);
+    expect(isStubUrl("https://api.visionstrust.com/v1")).toBe(false);
+    expect(isStubUrl("not a url")).toBe(false);
+    vi.stubEnv("CATALOG_WRITE_ENABLED", "true");
+    vi.stubEnv("CATALOG_API_URL", "https://api.visionstrust.com/v1");
+    expect(writeEnabled()).toBe(false);
+    vi.stubEnv("CATALOG_API_URL", "http://catalog-stub:8200/v1");
+    expect(writeEnabled()).toBe(true);
+    vi.stubEnv("CATALOG_WRITE_ENABLED", "0");
+    expect(writeEnabled()).toBe(false);
+  });
+});
+
+describe("envMillis", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("falls back unless the env value is a finite number > 0", async () => {
+    const { envMillis } = await import("../src/catalog-client.js");
+    for (const bad of ["", "abc", "0", "-5"]) {
+      vi.stubEnv("CATALOG_TIMEOUT_MS", bad);
+      expect(envMillis("CATALOG_TIMEOUT_MS", 30000)).toBe(30000);
+    }
+    vi.stubEnv("CATALOG_TIMEOUT_MS", "2500");
+    expect(envMillis("CATALOG_TIMEOUT_MS", 30000)).toBe(2500);
+  });
+});

@@ -1,52 +1,39 @@
 import express from "express";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { registerPingTool } from "./tools/ping.js";
-import { registerSearchTool } from "./tools/search.js";
-import { registerParticipantTools } from "./tools/participants.js";
-import { registerOfferingTools } from "./tools/offerings.js";
-import { registerEcosystemTools } from "./tools/ecosystems.js";
-import { registerInfrastructureTools } from "./tools/infrastructure.js";
-import { registerReferenceTools } from "./tools/reference.js";
-import { registerValidateTool } from "./tools/validate.js";
+import { catalogBaseUrl, writeEnabled } from "./catalog-client.js";
+import { buildServer } from "./server.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
 
-const server = new McpServer({
-  name: "thesis-mcp-server",
-  version: "0.0.0",
-});
-
-registerPingTool(server);
-registerSearchTool(server);
-registerParticipantTools(server);
-registerOfferingTools(server);
-registerEcosystemTools(server);
-registerInfrastructureTools(server);
-registerReferenceTools(server);
-registerValidateTool(server);
-
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+  res.json({ status: "ok", catalog_url: catalogBaseUrl(), write_enabled: writeEnabled() });
 });
 
 app.post("/mcp", async (req, res) => {
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-  });
-
+  const server = buildServer();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on("close", () => {
-    transport.close();
-    server.close();
+    void transport.close();
+    void server.close();
   });
-
-  await server.connect(transport);
-  await transport.handleRequest(req, res, req.body);
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch (err) {
+    console.error("[mcp-server] /mcp handler error:", err);
+    if (!res.headersSent) {
+      res.status(500).json({ jsonrpc: "2.0", error: { code: -32603, message: "Internal error" }, id: null });
+    }
+    await transport.close().catch(() => {});
+    await server.close().catch(() => {});
+  }
 });
 
 app.listen(PORT, () => {
-  console.log(`[mcp-server] listening on :${PORT}/mcp`);
+  console.log(
+    `[mcp-server] listening on :${PORT}/mcp (catalog=${catalogBaseUrl()}, write=${writeEnabled()})`,
+  );
 });

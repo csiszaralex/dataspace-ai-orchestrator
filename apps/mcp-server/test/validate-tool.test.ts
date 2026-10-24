@@ -66,7 +66,28 @@ describe("validate_offering", () => {
   });
 
   it("rejects when neither input is present", async () => {
-    await expect(captureTool()({})).rejects.toThrow("dataResource or resourceId");
+    await expect(captureTool()({})).rejects.toThrow("exactly one of");
+  });
+
+  it("validates a catalogue entry by offeringId", async () => {
+    const result = { offeringId: "o1", overallStatus: "VALID", entry: { overallStatus: "VALID" }, policies: [] };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(result), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("VALIDATOR_URL", "http://validator:8100");
+    const out = await captureTool()({ offeringId: "o1" });
+    expect(JSON.parse(out.content[0].text)).toEqual(result);
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://validator:8100/validate/offering/o1");
+    await expect(captureTool()({ offeringId: "o1", resourceId: "r1" })).rejects.toThrow("exactly one of");
+  });
+
+  it("treats blank string arguments as absent", async () => {
+    await expect(captureTool()({ offeringId: "" })).rejects.toThrow("exactly one of");
+    await expect(captureTool()({ resourceId: " " })).rejects.toThrow("exactly one of");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ offeringId: "o1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("VALIDATOR_URL", "http://validator:8100");
+    await captureTool()({ resourceId: "", offeringId: "o1" });
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://validator:8100/validate/offering/o1");
   });
 
   it("surfaces validator HTTP errors with status", async () => {
