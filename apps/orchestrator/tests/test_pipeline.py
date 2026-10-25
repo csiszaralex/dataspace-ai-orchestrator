@@ -1,22 +1,30 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from orchestrator.llm import LlmRefusal
+from orchestrator.mandate import load_mandate
 from orchestrator.models import (
     CandidateDraft,
     ChainLink,
     ChainProposal,
     ChainProposalDraft,
     ChainSchema,
+    ExecutionResult,
     GlobalPolicy,
     LayerCandidates,
     LayerRequirement,
+    PipelineResponse,
+    PlannedArgument,
+    PlannedWrite,
+    PlannedWriteDraft,
     PolicyRanking,
     RankedItem,
     RejectedCandidate,
+    StageTrace,
 )
-from orchestrator.pipeline import PipelineError, render_reply, run_pipeline
+from orchestrator.pipeline import PipelineError, execute_proposal, render_reply, run_pipeline
 from tests.fakes import FakeLlm, FakeMcp, fake_message, text_block, tool_use_block
 
 TOOLS = [
@@ -59,7 +67,7 @@ def _mcp() -> FakeMcp:
              "dataResources": [{"_id": "dr1", "containsPII": False}]}
         ),
         "validate_offering": lambda a: json.dumps(
-            {"overallStatus": "VALID", "shaclViolations": []} if "resourceId" in a
+            {"overallStatus": "VALID", "shaclViolations": []} if "resourceId" in a or "profile" in a
             else {"offeringId": a["offeringId"], "overallStatus": "VALID",
                   "entry": {"overallStatus": "VALID", "feedback": {"summary": "ok"}},
                   "policies": []}
@@ -94,11 +102,38 @@ async def test_pipeline_stage_error_yields_partial_trace_and_pipeline_error() ->
     assert resp.reply.startswith("[error] policy")
 
 
-async def test_pipeline_execute_flag_adds_skipped_execute_record() -> None:
-    resp = await run_pipeline("EU grades", llm=_happy_llm(), mcp=_mcp(), execute=True)
-    assert resp.executed is False
-    assert (resp.trace.stages[-1].name == "execute"
-            and "skipped" in resp.trace.stages[-1].input_summary)
+async def test_pipeline_execute_with_approval_required_only_records_the_requirement() -> None:
+    mandate = {"mandateId": "m", "version": "1", "status": "active", "validFrom": "2000-01-01",
+               "validUntil": "2099-12-31", "allowedActions": ["register_offering"],
+               "prohibitedActions": [], "maxWritesPerRun": 3, "requiresHumanApproval": True}
+    resp = await run_pipeline(
+        "EU grades", llm=_happy_llm(), mcp=_mcp(), execute=True, mandate=mandate,
+    )
+    assert resp.executed is False and resp.execution == []
+    last = resp.trace.stages[-1]
+    assert last.name == "execute" and last.status == "ok"
+    assert "approval required" in last.input_summary
+    assert [s.name for s in resp.trace.stages].count("execute") == 1
+    assert last.output == {"results": []}
+
+
+async def test_pipeline_execute_without_approval_requirement_runs_the_plan() -> None:
+    llm = _happy_llm()
+    llm.parse_queue[3] = ChainProposalDraft(
+        chain=[ChainLink(layer_role="data_source", candidate_id="off1", name="Grades FR", why="w")],
+        justification="j", rejected=[],
+        negotiation_plan=[PlannedWriteDraft(tool="register_offering", arguments=[
+            PlannedArgument(key="name", value="n"),
+            PlannedArgument(key="description", value="d")])],
+    )
+    mcp = _mcp()
+    mcp.add_tool("register_offering", lambda a: json.dumps({"created": {"_id": "new1"}}))
+    mandate = {"mandateId": "m", "version": "1", "status": "active", "validFrom": "2000-01-01",
+               "validUntil": "2099-12-31", "allowedActions": ["register_offering"],
+               "prohibitedActions": [], "maxWritesPerRun": 3, "requiresHumanApproval": False}
+    resp = await run_pipeline("EU grades", llm=llm, mcp=mcp, execute=True, mandate=mandate)
+    assert resp.executed is True and [r.status for r in resp.execution] == ["done"]
+    assert resp.trace.stages[-1].name == "execute" and resp.trace.stages[-1].status == "ok"
 
 
 def test_render_reply_lists_chain_and_rejections() -> None:
@@ -119,3 +154,59 @@ async def test_pipeline_fills_a_caller_supplied_trace() -> None:
     resp = await run_pipeline("EU grades", llm=_happy_llm(), mcp=_mcp(), trace=trace)
     assert resp.trace is trace and [s.name for s in trace.stages] == [
         "decompose", "search", "policy", "compose"]
+
+
+def _response() -> PipelineResponse:
+    proposal = ChainProposal(
+        chain=[ChainLink(layer_role="data_source", candidate_id="a", name="A", why="w")],
+        justification="j",
+        negotiation_plan=[PlannedWrite(tool="register_offering",
+                                       arguments={"name": "n", "description": "d"})])
+    return PipelineResponse(proposal=proposal, trace=StageTrace(), mode="4stage",
+                            executed=False, reply="r")
+
+
+async def test_execute_proposal_failure_keeps_proposal_and_error_record() -> None:
+    mandate = {"mandateId": "m", "requiresHumanApproval": False}
+    with pytest.raises(PipelineError) as exc:
+        await execute_proposal(_response(), mcp=_mcp(), approved={0}, mandate=mandate)
+    last = exc.value.response.trace.stages[-1]
+    assert last.name == "execute" and last.status == "error"
+    assert last.error is not None and "write tools unavailable" in last.error
+    assert exc.value.response.proposal is not None
+
+
+async def test_execute_proposal_missing_mandate_file_is_a_stage_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("AGENT_MANDATE_FILE", str(tmp_path / "nope.json"))
+    load_mandate.cache_clear()
+    try:
+        with pytest.raises(PipelineError) as exc:
+            await execute_proposal(_response(), mcp=_mcp(), approved={0})
+    finally:
+        load_mandate.cache_clear()
+    last = exc.value.response.trace.stages[-1]
+    assert last.status == "error" and last.error is not None
+    assert "mandate unavailable" in last.error
+
+
+async def test_execute_proposal_supersedes_earlier_resultless_execute_record() -> None:
+    response = _response()
+    mandate = {"mandateId": "m", "requiresHumanApproval": True}
+    await execute_proposal(response, mcp=_mcp(), approved=None, mandate=mandate)
+    with pytest.raises(PipelineError):
+        await execute_proposal(response, mcp=_mcp(), approved={0}, mandate=mandate)
+    assert [s.name for s in response.trace.stages] == ["execute"]
+    assert response.trace.stages[0].status == "error"
+
+
+def test_render_reply_with_execution_block_and_heading() -> None:
+    proposal = _response().proposal
+    assert proposal is not None
+    plain = render_reply(proposal)
+    assert "(not executed)" in plain and "Végrehajtás" not in plain
+    text = render_reply(proposal, [ExecutionResult(
+        step=0, tool="register_offering", arguments={}, status="done", detail="ok")])
+    assert "Végrehajtás / Execution:" in text and "0. register_offering → done: ok" in text
+    assert "(not executed)" not in text and "Planned steps:" in text

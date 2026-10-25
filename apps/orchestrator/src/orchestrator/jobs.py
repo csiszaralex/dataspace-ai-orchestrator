@@ -39,6 +39,7 @@ class Job:
     trace: StageTrace = field(default_factory=StageTrace)
     response: PipelineResponse | None = None
     task: asyncio.Task[None] | None = None
+    executing: bool = False
 
     def view(self) -> JobView:
         return JobView(job_id=self.id, status=self.status, created_at=self.created_at,

@@ -1,3 +1,4 @@
+import json
 import time
 from collections.abc import Iterator
 from typing import Any
@@ -6,6 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from orchestrator import main
+from orchestrator.jobs import Job
+from orchestrator.mandate import load_mandate
 from orchestrator.models import PipelineResponse, StageRecord, StageTrace
 from orchestrator.pipeline import PipelineError
 
@@ -81,7 +84,11 @@ def test_single_shot_endpoint_and_health(
     r = client.post("/chat/single-shot", json={"message": "x"})
     assert r.status_code == 200 and r.json() == {"reply": "echo x"}
     h = client.get("/health")
-    assert h.status_code == 200 and h.json() == {"status": "ok", "execute_allowed": False}
+    assert h.status_code == 200
+    h = h.json()
+    assert h["status"] == "ok" and h["execute_allowed"] is False
+    assert h["mandate"]["mandateId"].startswith("thesis-orchestrator")
+    assert h["mandate"]["requiresHumanApproval"] is True
 
 
 def test_jobs_endpoints_run_pipeline_in_background(
@@ -132,3 +139,112 @@ def test_jobs_single_shot_mode_wraps_agent(
         time.sleep(0.02)
     assert view["status"] == "done" and view["mode"] == "single-shot"
     assert view["response"]["reply"] == "echo x"
+
+
+def test_execute_job_requires_flag_and_finished_proposal(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert client.post("/jobs/abc/execute", json={"approved_steps": [0]}).status_code == 403
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    assert client.post("/jobs/abc/execute", json={"approved_steps": [0]}).status_code == 404
+    job = main._jobs.create("x", False)  # noqa: SLF001
+    job.status = "done"
+    job.response = PipelineResponse(
+        proposal=None, trace=job.trace, mode="4stage", executed=False, reply="r",
+    )
+    assert client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]}).status_code == 409
+
+
+def test_execute_job_runs_execute_proposal(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestrator.models import ChainLink, ChainProposal, ExecutionResult
+
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    job = main._jobs.create("x", False)  # noqa: SLF001
+    job.status = "done"
+    job.response = PipelineResponse(
+        proposal=ChainProposal(
+            chain=[ChainLink(layer_role="data_source", candidate_id="a", name="A", why="w")],
+            justification="j"),
+        trace=job.trace, mode="4stage", executed=False, reply="r")
+    seen: dict[str, object] = {}
+
+    async def fake_execute(response, *, mcp, approved, mandate=None):  # type: ignore[no-untyped-def]
+        seen["approved"] = approved
+        response.executed = True
+        response.execution = [ExecutionResult(
+            step=0, tool="register_offering", arguments={}, status="done", detail="ok")]
+        return response
+
+    monkeypatch.setattr(main, "execute_proposal", fake_execute)
+    r = client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0, 2]})
+    assert r.status_code == 200 and seen["approved"] == {0, 2}
+    body = r.json()["response"]
+    assert body["executed"] is True and body["execution"][0]["status"] == "done"
+    assert client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]}).status_code == 409
+
+
+def _finished_job() -> Job:
+    from orchestrator.models import ChainLink, ChainProposal, PlannedWrite
+
+    job = main._jobs.create("x", False)  # noqa: SLF001
+    job.status = "done"
+    job.response = PipelineResponse(
+        proposal=ChainProposal(
+            chain=[ChainLink(layer_role="data_source", candidate_id="a", name="A", why="w")],
+            justification="j",
+            negotiation_plan=[PlannedWrite(tool="register_offering",
+                                           arguments={"name": "n", "description": "d"})]),
+        trace=job.trace, mode="4stage", executed=False, reply="r")
+    return job
+
+
+def test_execute_job_guard_rejects_while_executing(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    job = _finished_job()
+    job.executing = True
+    called: list[bool] = []
+
+    async def fake_execute(response, *, mcp, approved, mandate=None):  # type: ignore[no-untyped-def]
+        called.append(True)
+        return response
+
+    monkeypatch.setattr(main, "execute_proposal", fake_execute)
+    assert client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]}).status_code == 409
+    assert called == []
+
+
+def test_execute_job_failure_is_502_jobview_and_retryable(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.fakes import FakeMcp
+
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    monkeypatch.setattr(main, "get_mcp", lambda: FakeMcp(
+        [{"name": "validate_offering", "description": "", "input_schema": {}}],
+        {"validate_offering": lambda a: json.dumps({"overallStatus": "VALID"})}))
+    job = _finished_job()
+    for _ in range(2):
+        r = client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]})
+        assert r.status_code == 502
+        body = r.json()
+        assert body["job_id"] == job.id and body["status"] == "done"
+        last = body["trace"]["stages"][-1]
+        assert last["name"] == "execute" and last["status"] == "error"
+        assert [s["name"] for s in body["trace"]["stages"]].count("execute") == 1
+    assert job.executing is False
+
+
+def test_health_reports_missing_mandate_file(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Any,
+) -> None:
+    monkeypatch.setenv("AGENT_MANDATE_FILE", str(tmp_path / "nope.json"))
+    load_mandate.cache_clear()
+    try:
+        r = client.get("/health")
+        assert r.status_code == 200 and "error" in r.json()["mandate"]
+    finally:
+        load_mandate.cache_clear()

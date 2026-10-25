@@ -5,7 +5,9 @@ POST /chat              4-stage pipeline -> PipelineResponse
 POST /chat/single-shot  the original agentic loop (agent.py) -> {reply}
 POST /jobs              asynchronous pipeline run (202 {job_id, status}); mode 4stage|single-shot
 GET  /jobs/{id}         JobView with the live StageTrace (404 if unknown)
-GET  /health            {status, execute_allowed}
+POST /jobs/{id}/execute human-approved steps ({approved_steps}) -> JobView
+                        (403 without flag, 404, 409, 502 with JobView)
+GET  /health            {status, execute_allowed, mandate}
 """
 
 import asyncio
@@ -17,15 +19,16 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .agent import run_agent
 from .jobs import JobStore, run_job
 from .llm import LlmClient
 from .logging_config import get_logger, setup_logging
+from .mandate import load_mandate
 from .mcp_client import HttpMcpTools
 from .models import JobView, PipelineResponse
-from .pipeline import PipelineError, run_pipeline
+from .pipeline import PipelineError, execute_proposal, run_pipeline
 
 load_dotenv()
 setup_logging()
@@ -72,7 +75,13 @@ class ChatReply(BaseModel):
 
 @app.get("/health")
 async def health() -> dict[str, object]:
-    return {"status": "ok", "execute_allowed": EXECUTE_ALLOWED}
+    try:
+        m = load_mandate()
+        mandate = {k: m.get(k) for k in ("mandateId", "version", "status",
+                                         "requiresHumanApproval", "maxWritesPerRun")}
+    except (OSError, ValueError) as exc:
+        mandate = {"error": str(exc)}
+    return {"status": "ok", "execute_allowed": EXECUTE_ALLOWED, "mandate": mandate}
 
 
 @app.post("/chat", response_model=PipelineResponse, responses={502: {"model": PipelineResponse}})
@@ -132,3 +141,31 @@ async def get_job(job_id: str) -> JobView:
     if job is None:
         raise HTTPException(status_code=404, detail="unknown job")
     return job.view()
+
+
+class ExecuteRequest(BaseModel):
+    approved_steps: list[int] = Field(default_factory=list)
+
+
+@app.post("/jobs/{job_id}/execute", response_model=JobView, responses={502: {"model": JobView}})
+async def execute_job(job_id: str, req: ExecuteRequest) -> JSONResponse:
+    if not EXECUTE_ALLOWED:
+        raise HTTPException(
+            status_code=403, detail="execution is disabled (PIPELINE_EXECUTE_ALLOWED=false)",
+        )
+    job = _jobs.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="unknown job")
+    if job.status != "done" or job.response is None or job.response.proposal is None:
+        raise HTTPException(status_code=409, detail="job has no finished proposal to execute")
+    if job.executing or job.response.execution:
+        raise HTTPException(status_code=409, detail="job was already executed")
+    job.executing = True  # set before the first await: closes the double-execute race
+    try:
+        await execute_proposal(job.response, mcp=get_mcp(), approved=set(req.approved_steps))
+    except PipelineError:
+        # The proposal stands (status stays "done"); a failed execute may be retried.
+        return JSONResponse(status_code=502, content=job.view().model_dump(mode="json"))
+    finally:
+        job.executing = False
+    return JSONResponse(status_code=200, content=job.view().model_dump(mode="json"))

@@ -95,9 +95,13 @@ class FakeMcp:
     """Queue-free MCP double: each tool has a handler returning text or raising."""
 
     def __init__(self, tools: list[dict[str, Any]], handlers: dict[str, Handler]) -> None:
-        self._tools = tools
-        self._handlers = handlers
+        self._tools = list(tools)
+        self._handlers = dict(handlers)
         self.calls: list[tuple[str, dict[str, Any]]] = []
+
+    def add_tool(self, name: str, handler: Handler) -> None:
+        self._tools.append({"name": name, "description": "", "input_schema": {"type": "object"}})
+        self._handlers[name] = handler
 
     async def list_tools(self) -> list[dict[str, Any]]:
         return self._tools
