@@ -53,3 +53,38 @@ describe("useJob", () => {
     expect(fetchMock.mock.calls.some(([u]) => u === "/api/jobs/j1")).toBe(false);
   });
 });
+
+describe("useJob.execute", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  const setup = async (executeResponse: Response) => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url === "/api/jobs") return json({ job_id: "j1", status: "running" }, 202);
+      if (url === "/api/jobs/j1/execute") return executeResponse;
+      return json(view("j1", "done"));
+    }));
+    const hook = renderHook(() => useJob());
+    await act(async () => { await hook.result.current.start("hi", false); });
+    return hook;
+  };
+
+  it("replaces the job with the JobView of a 502 and sets no error", async () => {
+    const failed: JobView = {
+      ...view("j1", "done"),
+      trace: { stages: [{ name: "execute", status: "error" }] } as unknown as JobView["trace"],
+    };
+    const { result } = await setup(json(failed, 502));
+    await act(async () => { await result.current.execute([0]); });
+    expect(result.current.job?.trace.stages[0].status).toBe("error");
+    expect(result.current.error).toBeNull();
+    expect(result.current.busy).toBe(false);
+  });
+
+  it("surfaces the detail of a 409 as the error", async () => {
+    const { result } = await setup(json({ detail: "already executed" }, 409));
+    await act(async () => { await result.current.execute([0]); });
+    expect(result.current.error).toBe("already executed");
+    expect(result.current.busy).toBe(false);
+  });
+});

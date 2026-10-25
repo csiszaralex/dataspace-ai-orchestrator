@@ -9,3 +9,7 @@ body.app { font-family: system-ui, sans-serif; margin: 0; padding: 1rem 2rem; }
 .muted { color: var(--muted); } .error { color: var(--bad); } tr.excluded { opacity: .55; }
 table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: .25rem .4rem; border-bottom: 1px solid var(--line); }
 textarea, button { font: inherit; } .reply { white-space: pre-wrap; }
+.notice { padding: .5rem .75rem; border-radius: .4rem; }
+.notice-info { background: #ddf4ff; } .notice-warn { background: #fff8c5; } .notice-error { background: #ffebe9; }
+.execution .detail { font-size: .85rem; }
+.proposal header { display: flex; gap: .5rem; align-items: baseline; }

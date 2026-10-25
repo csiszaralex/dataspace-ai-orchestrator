@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JobStatus, JobView, PipelineMode } from "@thesis/shared-types";
-import { ApiError, getJob, startJob } from "./api";
+import { ApiError, executeJob, getJob, startJob } from "./api";
 
 const POLL_MS = 2000;
 const MAX_FAILURES = 5;
@@ -40,10 +40,11 @@ export function useJob() {
   const refresh = useCallback(() => poll(jobId.current), [poll]);
 
   useEffect(() => {
-    if (!busy) return;
+    // Poll while the job runs (or while start() waits for its first view); never during execute().
+    if (!busy || (job !== null && job.status !== "running")) return;
     const timer = setInterval(refresh, POLL_MS);
     return () => clearInterval(timer);
-  }, [busy, refresh]);
+  }, [busy, job, refresh]);
 
   const start = useCallback(async (message: string, execute: boolean, mode: PipelineMode = "4stage") => {
     const seq = ++startSeq.current;
@@ -65,5 +66,24 @@ export function useJob() {
     }
   }, [poll]);
 
-  return { job, error, busy, start, refresh, setJob };
+  // A 502 from the backend still carries the JobView (failed execute stage), so it replaces `job` too.
+  const execute = useCallback(async (steps: number[]) => {
+    const id = jobId.current;
+    if (!id) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const view = await executeJob(id, steps);
+      if (jobId.current !== id) return;
+      lastStatus.current = view.status;
+      setJob(view);
+      setBusy(false);
+    } catch (err) {
+      if (jobId.current !== id) return;
+      setError(err instanceof ApiError ? err.message : String(err));
+      setBusy(false);
+    }
+  }, []);
+
+  return { job, error, busy, start, execute, refresh, setJob };
 }

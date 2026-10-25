@@ -1,6 +1,7 @@
-import type { CandidatePool, ChainProposal, ChainSchema, ScoredCandidates, StageRecord } from "@thesis/shared-types";
+import type { CandidatePool, ChainProposal, ChainSchema, ExecutionResult, ScoredCandidates, StageRecord } from "@thesis/shared-types";
 import { CandidateTable } from "./CandidateTable";
 import { ChainView } from "./ChainView";
+import { ExecutionResults } from "./ExecutionResults";
 
 export function StageOutput({ record }: { record: StageRecord }) {
   const out = record.output;
@@ -31,6 +32,10 @@ export function StageOutput({ record }: { record: StageRecord }) {
       return <CandidateTable items={(out as unknown as ScoredCandidates).items} />;
     case "compose":
       return <ChainView proposal={out as unknown as ChainProposal} />;
+    case "execute": {
+      const results = (out as unknown as { results?: ExecutionResult[] }).results ?? [];
+      return <ExecutionResults results={results} />;
+    }
     default:
       return <pre>{JSON.stringify(out, null, 2)}</pre>;
   }

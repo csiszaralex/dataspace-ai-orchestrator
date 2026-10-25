@@ -1,0 +1,23 @@
+# @thesis/web-ui
+
+Next.js felület a diplomaterv orchestratorához: a kérés indítása után az idővonalon
+lépcsőnként követhető a futás (lebontás, keresés, szabályok és validálás, lánc-javaslat),
+látszanak a jelöltek és a javasolt lánc, a jóváhagyó panelen pedig a javasolt író lépések
+kiválaszthatók és végrehajthatók; a végrehajtás eredménye az 5. lépcsőben jelenik meg.
+
+## Proxy
+
+A böngésző csak a `/api/*` útvonalakat hívja; ezeket a Next route handlerek továbbítják az
+orchestratornak (`ORCHESTRATOR_URL`, alapértelmezés `http://localhost:8000`).
+
+## Tesztek
+
+`pnpm --filter @thesis/web-ui test` (vitest + React Testing Library, valódi API nélkül).
+
+## DS4Skills-címkék
+
+- **AI-09** "AI-generált javaslat": a felhasználót tájékoztatni kell, ha AI járult hozzá a kimenethez.
+- **AI-10** "Magyarázat": cél, bemenetek, a kimenet jelentése és korlátai követhetők.
+- **CAT-07** "Tanácsadó jellegű": bizonytalan / tanácsadó kimenet jelölése.
+- **UC-16** "Emberi jóváhagyás szükséges": az ágens javasol, a végrehajtáshoz emberi jóváhagyás kell
+  (a mandátum `requiresHumanApproval` mezője alapján).

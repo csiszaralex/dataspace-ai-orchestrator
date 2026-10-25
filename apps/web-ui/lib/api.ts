@@ -29,3 +29,14 @@ export const getHealth = () => call<HealthInfo>("/api/health");
 export const startJob = (message: string, execute: boolean, mode: PipelineMode = "4stage") =>
   call<JobAccepted>("/api/jobs", { method: "POST", body: JSON.stringify({ message, execute, mode }) });
 export const getJob = (id: string) => call<JobView>(`/api/jobs/${encodeURIComponent(id)}`);
+
+/** 502 carries a JobView with the failed execute stage: return it instead of throwing. */
+export async function executeJob(id: string, approvedSteps: number[]): Promise<JobView> {
+  const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/execute`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ approved_steps: approvedSteps }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (res.ok || (res.status === 502 && typeof body === "object" && body !== null && "job_id" in body)) return body as JobView;
+  throw new ApiError(res.status, body);
+}

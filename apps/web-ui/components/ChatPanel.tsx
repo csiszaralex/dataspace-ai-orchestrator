@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Notice } from "./Notice";
 import type { HealthInfo, JobView, PipelineMode } from "@thesis/shared-types";
 
 type Props = {
@@ -35,9 +36,15 @@ export function ChatPanel({ health, job, busy, error, onStart }: Props) {
         </label>
         <button type="submit" disabled={busy || !message.trim()}>{busy ? "Fut…" : "Indítás"}</button>
       </form>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <Notice kind="error">
+          {error.startsWith("execution is disabled")
+            ? "A backend tiltja a végrehajtást (PIPELINE_EXECUTE_ALLOWED=false vagy nem stub-katalógus)."
+            : error}
+        </Notice>
+      )}
       {job && (
-        <p className="muted">
+        <p className={job.status === "error" ? "error" : "muted"}>
           job <code>{job.job_id}</code> · {job.status}{job.finished_at ? ` · kész: ${job.finished_at}` : ""}
         </p>
       )}
