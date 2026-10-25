@@ -1,5 +1,7 @@
 """MCP client wrapper: connects to the MCP server via Streamable HTTP."""
 
+import asyncio
+import os
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -10,6 +12,19 @@ from mcp.types import TextContent
 from .logging_config import get_logger
 
 log = get_logger("orchestrator.mcp")
+
+
+
+def _env_float(name: str, default: float) -> float:
+    """Positive float from the environment; missing, empty, non-numeric or <= 0 -> default."""
+    try:
+        value = float(os.getenv(name, ""))
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+MCP_TOOL_TIMEOUT = _env_float("MCP_TOOL_TIMEOUT", 180.0)
 
 
 class ToolError(RuntimeError):
@@ -54,11 +69,15 @@ async def list_tools(server_url: str) -> list[dict[str, Any]]:
 
 
 async def call_tool(server_url: str, name: str, arguments: dict[str, Any]) -> str:
-    """Call a tool on the MCP server and return its text content."""
+    """Call a tool on the MCP server and return its text content. A call exceeding
+    MCP_TOOL_TIMEOUT seconds is reported as ToolError (the stages treat it like a tool failure)."""
     log.debug("MCP call_tool %s args=%s", name, arguments)
     try:
-        async with mcp_session(server_url) as session:
-            result = await session.call_tool(name, arguments)
+        async with asyncio.timeout(MCP_TOOL_TIMEOUT):
+            async with mcp_session(server_url) as session:
+                result = await session.call_tool(name, arguments)
+    except TimeoutError as exc:
+        raise ToolError(f"tool {name} timed out after {MCP_TOOL_TIMEOUT:g}s") from exc
     except Exception as exc:  # transport / protocol failures: unwrap single-leaf groups
         raise _unwrap(exc) from exc
     text = "\n".join(b.text for b in result.content if isinstance(b, TextContent))

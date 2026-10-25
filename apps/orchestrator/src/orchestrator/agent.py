@@ -8,6 +8,7 @@ from anthropic import Anthropic
 
 from .logging_config import get_logger, truncate
 from .mcp_client import call_tool, list_tools
+from .models import WRITE_TOOLS
 
 log = get_logger("orchestrator.agent")
 
@@ -20,6 +21,11 @@ SYSTEM_PROMPT = (
 )
 
 
+def read_only_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The single-shot agent is the evaluation baseline: it never sees write tools."""
+    return [t for t in tools if t["name"] not in WRITE_TOOLS]
+
+
 async def run_agent(user_message: str, mcp_server_url: str) -> str:
     """Run a single agentic loop turn against the user's message."""
     client = Anthropic()
@@ -27,7 +33,7 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
     log.info("=== NEW REQUEST ===")
     log.info("User message: %s", truncate(user_message, 300))
 
-    tools = await list_tools(mcp_server_url)
+    tools = read_only_tools(await list_tools(mcp_server_url))
     log.info("MCP tools loaded (%d): %s", len(tools), ", ".join(t["name"] for t in tools))
 
     messages: list[Any] = [{"role": "user", "content": user_message}]

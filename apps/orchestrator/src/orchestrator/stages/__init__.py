@@ -3,13 +3,18 @@ appends its LLM/tool calls to the record and raises StageError on an unusable re
 
 from __future__ import annotations
 
+import time
 from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel
 
-from ..models import LlmCall
+from ..logging_config import get_logger, truncate
+from ..mcp_client import ToolError
+from ..models import LlmCall, StageRecord, ToolCall
 
 T = TypeVar("T", bound=BaseModel)
+
+log = get_logger("orchestrator.stages")
 
 
 class StageError(RuntimeError):
@@ -42,3 +47,22 @@ class McpLike(Protocol):
     async def list_tools(self) -> list[dict[str, Any]]: ...
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> str: ...
+
+
+async def call_recorded(name: str, arguments: dict[str, Any], mcp: McpLike, record: StageRecord,
+                        ) -> tuple[str, bool]:
+    """Call a tool, record it, return (text, is_error). Nothing propagates: a ToolError, a
+    transport failure or a timeout all become an is_error record (UNAVAILABLE downstream)."""
+    started = time.monotonic()
+    try:
+        text, is_error = await mcp.call_tool(name, arguments), False
+    except ToolError as exc:
+        text, is_error = f"[error] {exc}", True
+    except Exception as exc:
+        log.warning("tool %s raised %s: %s", name, type(exc).__name__, exc)
+        text, is_error = f"[error] {type(exc).__name__}: {exc}", True
+    record.tool_calls.append(ToolCall(
+        name=name, arguments=arguments, result_preview=truncate(text, 300),
+        duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,
+    ))
+    return text, is_error

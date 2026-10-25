@@ -61,7 +61,14 @@ def test_pipeline_end_to_end() -> None:
     )
     if expects_validation:
         calls = [t for t in stages["policy"]["tool_calls"] if t["name"] == "validate_offering"]
-        assert calls and all("resourceId" in t["arguments"] for t in calls)
+        assert calls and all(
+            ("resourceId" in t["arguments"]) or ("offeringId" in t["arguments"]) for t in calls
+        )
+        assert all(
+            any(r["rule"] == "catalogue_entry" for r in item["rule_results"])
+            for item in policy_items
+            if item["layer_role"] == "data_source" and item["candidate"]["kind"] == "offering"
+        )
         # live catalogue resources carry no anonymized_extract -> informational verdicts only
         validated = [item for item in policy_items if item["validation"] is not None]
         assert all(

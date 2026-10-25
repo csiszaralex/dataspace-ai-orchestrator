@@ -59,7 +59,10 @@ def _mcp() -> FakeMcp:
              "dataResources": [{"_id": "dr1", "containsPII": False}]}
         ),
         "validate_offering": lambda a: json.dumps(
-            {"overallStatus": "VALID", "shaclViolations": []}
+            {"overallStatus": "VALID", "shaclViolations": []} if "resourceId" in a
+            else {"offeringId": a["offeringId"], "overallStatus": "VALID",
+                  "entry": {"overallStatus": "VALID", "feedback": {"summary": "ok"}},
+                  "policies": []}
         ),
     })
 
@@ -72,7 +75,7 @@ async def test_pipeline_happy_path_produces_proposal_and_four_ok_stages() -> Non
     assert all(s.status == "ok" for s in resp.trace.stages)
     assert resp.trace.stages[1].output is not None and "by_layer" in resp.trace.stages[1].output
     assert [t.name for t in resp.trace.stages[2].tool_calls] == [
-        "get_service_offering", "validate_offering",
+        "get_service_offering", "validate_offering", "validate_offering",
     ]
     assert all(s.duration_ms >= 0 and s.started_at.endswith("Z") for s in resp.trace.stages)
     assert "Grades FR" in resp.reply and "j" in resp.reply

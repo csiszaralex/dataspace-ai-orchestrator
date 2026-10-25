@@ -8,6 +8,8 @@ tool), then one structured LLM call ranks what survived. Validation:
 - UNAVAILABLE (tool error / unparseable), NO_SAMPLE (resource has no anonymized_extract) and
   NO_RESOURCES (offering lists none) are informational: `applicable=False`, never an exclusion;
 - INVALID_SEMANTIC_MISMATCH is informational too (no registered profile matched the sample);
+- `catalogue_entry` (soft rule) = validate_offering {offeringId} on the catalogue entry and its
+  usage conditions (DS4Skills CAT-02/03/11); a failure lowers the ranking, never excludes;
 - other applicable INVALID_* excludes; VALID_WITH_WARNING never excludes (the ranking model
   weighs it).
 """
@@ -15,24 +17,22 @@ tool), then one structured LLM call ranks what survived. Validation:
 from __future__ import annotations
 
 import json
-import time
 from typing import Any
 
-from ..logging_config import get_logger, truncate
-from ..mcp_client import ToolError
+from ..logging_config import get_logger
 from ..models import (
     Candidate,
     CandidatePool,
     GlobalPolicy,
     PolicyRanking,
+    RuleResult,
     ScoredCandidate,
     ScoredCandidates,
     StageRecord,
-    ToolCall,
     ValidationSummary,
 )
 from ..rules import evaluate_rules, has_hard_violation
-from . import LlmLike, McpLike
+from . import LlmLike, McpLike, call_recorded
 
 log = get_logger("orchestrator.stages.policy")
 
@@ -58,25 +58,12 @@ validator verdict on the offering's data resources (VALID / VALID_WITH_WARNING =
 but the AI layer doubts the content, weigh it down / INVALID_* were excluded already / \
 UNAVAILABLE, NO_SAMPLE, NO_RESOURCES = the validator could not judge the data — do not punish \
 for it, "applicable: false" / INVALID_SEMANTIC_MISMATCH = no registered profile matched the \
-sample (informational, do not punish)), and the candidate summary. Give every listed \
+sample (informational, do not punish)), and the candidate summary. The `catalogue_entry` soft \
+rule = the catalogue entry's DS4Skills metadata/usage-condition compliance; a failed one is a \
+real concern, weigh it down. Give every listed \
 candidate a score from 0.0 to 1.0 with a one-sentence rationale in the language of the \
 candidate summaries. \
 Return exactly one item per candidate id given."""
-
-
-async def _call(name: str, arguments: dict[str, Any], mcp: McpLike, record: StageRecord,
-                ) -> tuple[str, bool]:
-    """Call a tool, record it, return (text, is_error). ToolError never propagates."""
-    started = time.monotonic()
-    try:
-        text, is_error = await mcp.call_tool(name, arguments), False
-    except ToolError as exc:
-        text, is_error = f"[error] {exc}", True
-    record.tool_calls.append(ToolCall(
-        name=name, arguments=arguments, result_preview=truncate(text, 300),
-        duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,
-    ))
-    return text, is_error
 
 
 def _resource_ids(raw: dict[str, Any]) -> list[str]:
@@ -92,7 +79,7 @@ def _resource_ids(raw: dict[str, Any]) -> list[str]:
 async def _hydrate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> bool:
     """Search's compact search_catalog hit has no dataResources: fetch the full offering once.
     True on success, False when the call errored or the body was not a JSON object."""
-    text, is_error = await _call("get_service_offering", {"id": candidate.id}, mcp, record)
+    text, is_error = await call_recorded("get_service_offering", {"id": candidate.id}, mcp, record)
     if is_error:
         return False
     try:
@@ -105,9 +92,35 @@ async def _hydrate(candidate: Candidate, mcp: McpLike, record: StageRecord) -> b
     return True
 
 
+async def _catalogue_entry(candidate: Candidate, mcp: McpLike, record: StageRecord) -> RuleResult:
+    """DS4Skills CAT-02/03/11 as a soft rule: the catalogue entry and its usage conditions are
+    validated by the validator's document profiles; a failure lowers the ranking, never excludes."""
+    text, is_error = await call_recorded("validate_offering", {"offeringId": candidate.id}, mcp,
+                                         record)
+    if is_error:
+        return RuleResult(rule="catalogue_entry", passed=True, severity="soft",
+                          detail="no data (validator unavailable)")
+    try:
+        data: Any = json.loads(text)
+        status = data["overallStatus"]
+        if not isinstance(status, str):
+            raise TypeError(f"overallStatus is {type(status).__name__}")
+        entry = data.get("entry") or {}
+        summary = (entry.get("feedback") or {}).get("summary") or ""
+        policies = [str(p.get("overallStatus")) for p in data.get("policies") or []]
+    except (json.JSONDecodeError, AttributeError, TypeError, KeyError) as exc:
+        record.tool_calls[-1].is_error = True
+        return RuleResult(rule="catalogue_entry", passed=True, severity="soft",
+                          detail=f"no data (unparseable: {exc})")
+    passed = status in ("VALID", "VALID_WITH_WARNING")
+    detail = f"{status}: {summary}; policies: {policies}" if policies else f"{status}: {summary}"
+    return RuleResult(rule="catalogue_entry", passed=passed, severity="soft", detail=detail)
+
+
 async def _validate_resource(resource_id: str, mcp: McpLike, record: StageRecord,
                              ) -> ValidationSummary:
-    text, is_error = await _call("validate_offering", {"resourceId": resource_id}, mcp, record)
+    text, is_error = await call_recorded("validate_offering", {"resourceId": resource_id}, mcp,
+                                         record)
     if is_error:
         return ValidationSummary(overall_status=UNAVAILABLE, feedback_summary=text,
                                  applicable=False, resource_ids=[resource_id])
@@ -180,6 +193,8 @@ async def run_policy(
             if is_source_offering and "dataResources" not in candidate.raw:
                 hydrated = await _hydrate(candidate, mcp, record)
             results = evaluate_rules(candidate, policy)
+            if is_source_offering:
+                results.append(await _catalogue_entry(candidate, mcp, record))
             scored = ScoredCandidate(
                 candidate=candidate, layer_role=layer_role, rule_results=results,
                 score=DEFAULT_SCORE, rationale="not ranked by model"

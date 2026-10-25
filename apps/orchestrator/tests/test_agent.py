@@ -161,3 +161,26 @@ async def test_tool_error_is_surfaced_as_is_error(
     assert tool_result["type"] == "tool_result"
     assert tool_result["is_error"] is True
     assert tool_result["content"] == "[error] validator unavailable"
+
+
+def test_single_shot_agent_never_offers_write_tools() -> None:
+    from orchestrator.agent import read_only_tools
+
+    tools = [{"name": "search_catalog"}, {"name": "register_offering"},
+             {"name": "validate_offering"}, {"name": "start_negotiation"}]
+    assert [t["name"] for t in read_only_tools(tools)] == ["search_catalog", "validate_offering"]
+
+
+async def test_run_agent_passes_only_read_only_tools_to_claude(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    async def list_tools(url: str) -> list[dict[str, Any]]:
+        return [
+            {"name": "search_catalog", "description": "", "input_schema": {"type": "object"}},
+            {"name": "register_offering", "description": "", "input_schema": {"type": "object"}},
+        ]
+
+    monkeypatch.setattr(agent, "list_tools", list_tools)
+    fake = _install_claude(monkeypatch, [_response(_text("ok"), stop_reason="end_turn")])
+    await agent.run_agent("hello", "http://mcp")
+    assert [t["name"] for t in fake.messages.calls[0]["tools"]] == ["search_catalog"]

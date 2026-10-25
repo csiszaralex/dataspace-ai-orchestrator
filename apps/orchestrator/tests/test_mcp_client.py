@@ -72,3 +72,24 @@ async def test_list_tools_returns_anthropic_format(in_memory_session: None) -> N
     assert names == {"failing", "echo"}
     for tool in tools:
         assert set(tool) == {"name", "description", "input_schema"}
+
+
+async def test_call_tool_times_out_as_tool_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    import asyncio
+    from contextlib import asynccontextmanager
+
+    from orchestrator import mcp_client
+
+    class SlowSession:
+        async def call_tool(self, name: str, arguments: dict[str, object]) -> object:
+            await asyncio.sleep(1.0)
+            return None
+
+    @asynccontextmanager
+    async def slow_session(url: str):  # type: ignore[no-untyped-def]
+        yield SlowSession()
+
+    monkeypatch.setattr(mcp_client, "mcp_session", slow_session)
+    monkeypatch.setattr(mcp_client, "MCP_TOOL_TIMEOUT", 0.05)
+    with pytest.raises(mcp_client.ToolError, match="timed out after 0.05s"):
+        await mcp_client.call_tool("http://x/mcp", "ping", {})

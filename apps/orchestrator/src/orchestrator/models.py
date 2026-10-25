@@ -17,6 +17,9 @@ from pydantic import BaseModel, Field
 LayerRole = Literal["data_source", "processing", "consumer"]
 CandidateKind = Literal["offering", "infrastructure", "participant"]
 WriteTool = Literal["register_offering", "patch_quality_score", "start_negotiation"]
+WRITE_TOOLS: frozenset[str] = frozenset(
+    {"register_offering", "patch_quality_score", "start_negotiation"}
+)
 
 
 # --- Stage 1: Decompose ---------------------------------------------------------------
