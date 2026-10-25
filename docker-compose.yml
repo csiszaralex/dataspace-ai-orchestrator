@@ -74,7 +74,8 @@ services:
 
   web-ui:
     build:
-      context: ./apps/web-ui
+      context: .
+      dockerfile: apps/web-ui/Dockerfile
     container_name: thesis-web-ui
     environment:
       - PORT=${WEB_UI_PORT:-3001}

@@ -1,0 +1,11 @@
+:root { --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e; --muted: #6e7781; --info: #0969da; --line: #d0d7de; }
+body.app { font-family: system-ui, sans-serif; margin: 0; padding: 1rem 2rem; }
+.layout { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 1.5rem; }
+.badge { display: inline-block; padding: 0 .4rem; border-radius: .4rem; font-size: .8rem; margin-right: .25rem; color: #fff; }
+.badge-ok { background: var(--ok); } .badge-warn { background: var(--warn); } .badge-bad { background: var(--bad); }
+.badge-muted { background: var(--muted); } .badge-info { background: var(--info); }
+.stage { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem 1rem; margin-bottom: .75rem; }
+.stage header { display: flex; gap: .75rem; align-items: baseline; } .stage h3 { margin: 0; }
+.muted { color: var(--muted); } .error { color: var(--bad); } tr.excluded { opacity: .55; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: .25rem .4rem; border-bottom: 1px solid var(--line); }
+textarea, button { font: inherit; } .reply { white-space: pre-wrap; }
