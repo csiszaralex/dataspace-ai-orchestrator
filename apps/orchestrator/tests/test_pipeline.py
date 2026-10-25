@@ -110,3 +110,12 @@ def test_render_reply_lists_chain_and_rejections() -> None:
     text = render_reply(proposal)
     assert "data_source" in text and "A" in text and "fits" in text
     assert "Because." in text and "B" in text and "US" in text
+
+
+async def test_pipeline_fills_a_caller_supplied_trace() -> None:
+    from orchestrator.models import StageTrace
+
+    trace = StageTrace()
+    resp = await run_pipeline("EU grades", llm=_happy_llm(), mcp=_mcp(), trace=trace)
+    assert resp.trace is trace and [s.name for s in trace.stages] == [
+        "decompose", "search", "policy", "compose"]

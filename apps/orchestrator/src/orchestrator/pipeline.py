@@ -69,8 +69,9 @@ def render_reply(proposal: ChainProposal) -> str:
 
 async def run_pipeline(
     user_message: str, *, llm: LlmLike, mcp: McpLike, execute: bool = False,
+    trace: StageTrace | None = None,
 ) -> PipelineResponse:
-    trace = StageTrace()
+    trace = trace if trace is not None else StageTrace()
     schema = await _run_stage("decompose", trace, lambda r: run_decompose(user_message, llm, r))
     pool = await _run_stage("search", trace, lambda r: run_search(schema, llm, mcp, r))
     scored = await _run_stage(

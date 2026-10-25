@@ -201,9 +201,36 @@ class StageTrace(BaseModel):
     stages: list[StageRecord] = Field(default_factory=list)
 
 
+# --- Execution + jobs -----------------------------------------------------------------
+
+
+class ExecutionResult(BaseModel):
+    step: int
+    tool: str
+    arguments: dict[str, str] = Field(default_factory=dict)
+    status: Literal["done", "denied", "error", "skipped"]
+    detail: str
+
+
+JobStatus = Literal["running", "done", "error"]
+
+
 class PipelineResponse(BaseModel):
     proposal: ChainProposal | None
     trace: StageTrace
     mode: Literal["4stage", "single-shot"]
     executed: bool
     reply: str
+    execution: list[ExecutionResult] = Field(default_factory=list)
+
+
+class JobView(BaseModel):
+    job_id: str
+    status: JobStatus
+    created_at: str
+    finished_at: str | None
+    message: str
+    execute: bool
+    mode: Literal["4stage", "single-shot"] = "4stage"
+    trace: StageTrace
+    response: PipelineResponse | None
