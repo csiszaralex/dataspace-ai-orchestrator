@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="hu">
-      <body className="app">{children}</body>
+      <body className="app">
+        {children}
+        <footer className="muted">BME Diplomamunka 2026 — az ágens javasol, nem hajt végre; írás csak jóváhagyás után, a mandátum keretében (DS4Skills UC-16).</footer>
+      </body>
     </html>
   );
 }

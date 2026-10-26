@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { HealthInfo } from "@thesis/shared-types";
+import { Header } from "../components/Header";
 import { ChatPanel } from "../components/ChatPanel";
 import { ProposalPanel } from "../components/ProposalPanel";
 import { Timeline } from "../components/Timeline";
@@ -14,6 +15,8 @@ export default function Page() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
   useEffect(() => { getHealth().then(setHealth).catch(() => setHealth(null)); }, []);
   return (
+    <>
+    <Header health={health} />
     <main className="layout">
       <ChatPanel health={health} job={job} busy={busy} error={error} onStart={start} />
       <section className="timeline-panel">
@@ -33,5 +36,6 @@ export default function Page() {
         )}
       </section>
     </main>
+    </>
   );
 }
