@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from orchestrator.models import (
@@ -14,7 +16,7 @@ from orchestrator.models import (
     StageRecord,
 )
 from orchestrator.stages import StageError
-from orchestrator.stages.compose import run_compose
+from orchestrator.stages.compose import COMPOSE_SYSTEM, run_compose
 from tests.fakes import FakeLlm
 
 
@@ -64,6 +66,7 @@ async def test_compose_builds_proposal_and_appends_missing_rejections() -> None:
     assert proposal.rejected == expected_rejected
     sent = llm.parse_calls[0]["messages"][0]["content"]
     assert '"fr"' in sent and '"us"' in sent and "excluded" in sent
+    assert '"data_resource_ids"' in sent and '"provided_by"' in sent
     assert len(record.llm_calls) == 1
 
 
@@ -86,3 +89,28 @@ async def test_compose_rejects_empty_chain() -> None:
     ))
     with pytest.raises(StageError, match="empty chain"):
         await run_compose(schema, scored, llm, _record())
+
+
+def test_compose_system_prompt_pins_write_argument_ids() -> None:
+    assert "dataResources" in COMPOSE_SYSTEM and "providedBy" in COMPOSE_SYSTEM
+    assert "patch_quality_score.resourceId" in COMPOSE_SYSTEM
+    assert "start_negotiation.consumerId" in COMPOSE_SYSTEM
+
+
+async def test_compose_input_carries_resource_and_provider_ids() -> None:
+    schema, scored = _inputs()
+    scored.items[0].candidate.raw = {
+        "dataResources": [{"_id": "r1"}, "r2", {"_id": "r3"}, {"_id": "r4"}],
+        "providedBy": {"_id": "p1", "name": "X"},
+    }
+    scored.items[2].candidate.raw = {"providedBy": "p2"}
+    llm = FakeLlm()
+    llm.parse_queue.append(ChainProposalDraft(
+        chain=[ChainLink(layer_role="data_source", candidate_id="fr", name="FR", why="w")],
+        justification="j", negotiation_plan=[], rejected=[]))
+    await run_compose(schema, scored, llm, _record())
+    payload = json.loads(llm.parse_calls[0]["messages"][0]["content"])
+    fr = payload["candidates_by_layer"]["data_source"][0]
+    assert fr["data_resource_ids"] == ["r1", "r2", "r3"] and fr["provided_by"] == "p1"
+    uni = payload["candidates_by_layer"]["consumer"][0]
+    assert uni["data_resource_ids"] == [] and uni["provided_by"] == "p2"

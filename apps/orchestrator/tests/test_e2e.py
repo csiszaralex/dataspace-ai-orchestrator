@@ -6,6 +6,7 @@ http://localhost:8000, host-oldali cím — nem a compose-hálózaton belüli
 "orchestrator" hostname, amit a gyökér .env ORCHESTRATOR_URL-je tartalmaz)."""
 
 import os
+import time
 
 import httpx
 import pytest
@@ -13,6 +14,16 @@ import pytest
 pytestmark = pytest.mark.e2e
 
 ORCH = os.getenv("E2E_ORCHESTRATOR_URL", "http://localhost:8000")
+MODE = os.getenv("E2E_CATALOG_MODE", "live")
+VALIDATOR = os.getenv("E2E_VALIDATOR_URL", "http://localhost:8100")
+STUB = os.getenv("E2E_STUB_URL", "http://localhost:8200")
+
+live_only = pytest.mark.skipif(
+    os.getenv("E2E") != "1" or MODE != "live", reason="E2E=1 and E2E_CATALOG_MODE=live"
+)
+stub_only = pytest.mark.skipif(
+    os.getenv("E2E") != "1" or MODE != "stub", reason="E2E=1 and E2E_CATALOG_MODE=stub"
+)
 
 PROMPT = (
     "Ellenőrizd a validate_offering eszközzel, hogy ez helyes tanulási adat-e az "
@@ -37,7 +48,7 @@ PIPELINE_PROMPT = (
 )
 
 
-@pytest.mark.skipif(os.getenv("E2E") != "1", reason="set E2E=1 with the stack running")
+@live_only
 def test_pipeline_end_to_end() -> None:
     r = httpx.post(f"{ORCH}/chat", json={"message": PIPELINE_PROMPT}, timeout=900.0)
     assert r.status_code == 200, r.text[:2000]
@@ -87,3 +98,68 @@ def test_pipeline_end_to_end() -> None:
         f"{ORCH}/chat/single-shot", json={"message": "Válaszolj egy szóval: ok"}, timeout=180.0
     )
     assert single.status_code == 200 and single.json()["reply"]
+
+
+def _wait_job(job_id: str, timeout_s: float = 900.0) -> dict:  # type: ignore[type-arg]
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        view = httpx.get(f"{ORCH}/jobs/{job_id}", timeout=30.0).json()
+        if view["status"] != "running":
+            return view
+        time.sleep(3)
+    raise AssertionError("job did not finish")
+
+
+@stub_only
+def test_pipeline_on_stub_excludes_invalid_sources_and_executes_approved_steps() -> None:
+    httpx.post(f"{STUB}/_reset", timeout=10.0)
+    health = httpx.get(f"{ORCH}/health", timeout=10.0).json()
+    assert health["execute_allowed"] is True and health["mandate"]["requiresHumanApproval"] is True
+    r = httpx.post(f"{ORCH}/jobs", json={"message": PIPELINE_PROMPT, "execute": True}, timeout=30.0)
+    assert r.status_code == 202
+    view = _wait_job(r.json()["job_id"])
+    assert view["status"] == "done", (view.get("response") or {}).get("reply", "")[:500]
+    stages = {s["name"]: s for s in view["trace"]["stages"]}
+    assert [s["name"] for s in view["trace"]["stages"]] == [
+        "decompose", "search", "policy", "compose", "execute"
+    ]
+    assert "approval required" in stages["execute"]["input_summary"]
+    items = stages["policy"]["output"]["items"]
+    sources = [
+        i for i in items
+        if i["layer_role"] == "data_source" and i["candidate"]["kind"] == "offering"
+    ]
+    assert sources, "the Search stage found no data offerings on the stub"
+    validated = [
+        i for i in sources if i["validation"] is not None and i["validation"]["applicable"]
+    ]
+    ok_statuses = {"VALID"}
+    if httpx.get(f"{VALIDATOR}/health", timeout=10.0).json().get("ai_enabled"):
+        ok_statuses.add("VALID_WITH_WARNING")
+    assert any(i["validation"]["overall_status"] in ok_statuses for i in validated)
+    assert all(
+        i["excluded"] for i in validated
+        if i["validation"]["overall_status"].startswith("INVALID_")
+    )
+    assert all(any(rr["rule"] == "catalogue_entry" for rr in i["rule_results"]) for i in sources)
+    plan = view["response"]["proposal"]["negotiation_plan"]
+    assert plan, "Compose proposed no writes"
+    approved = [i for i, w in enumerate(plan) if w["tool"] == "start_negotiation"][:1] or [0]
+    execute_url = f"{ORCH}/jobs/{view['job_id']}/execute"
+    ex = httpx.post(execute_url, json={"approved_steps": approved}, timeout=300.0)
+    assert ex.status_code == 200, ex.text[:800]
+    body = ex.json()
+    results = body["response"]["execution"]
+    assert [x["status"] for x in results if x["step"] in approved] in (
+        ["done"], ["error"], ["denied"]
+    )
+    assert all(x["status"] == "skipped" for x in results if x["step"] not in approved)
+    execute_stage = [s for s in body["trace"]["stages"] if s["name"] == "execute"][-1]
+    execute_calls = [t["name"] for t in execute_stage["tool_calls"]]
+    assert execute_calls[0] == "validate_offering"
+    first = approved[0]
+    if results[first]["status"] == "done" and plan[first]["tool"] == "start_negotiation":
+        negotiations = httpx.get(f"{STUB}/health", timeout=10.0).json()["records"]["negotiations"]
+        assert negotiations >= 1
+    again = httpx.post(execute_url, json={"approved_steps": approved}, timeout=30.0)
+    assert again.status_code == 409

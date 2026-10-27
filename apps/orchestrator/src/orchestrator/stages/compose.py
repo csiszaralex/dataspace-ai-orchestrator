@@ -9,6 +9,7 @@ import json
 
 from ..logging_config import get_logger
 from ..models import (
+    Candidate,
     ChainProposal,
     ChainProposalDraft,
     ChainSchema,
@@ -30,9 +31,29 @@ candidate exists (skip a layer only if none fits, and say so in the justificatio
 candidate ids exactly as given; never use an excluded id. Write a justification a data-space \
 participant can act on. Propose a negotiation_plan using only these tools: register_offering \
 (arguments: name, description), patch_quality_score (arguments: resourceId, score), \
-start_negotiation (arguments: offeringId, consumerId, purpose) — string values only. List \
+start_negotiation (arguments: offeringId, consumerId, purpose) — string values only. \
+patch_quality_score.resourceId must be a DataResource _id taken from the chosen offering's \
+dataResources list (data_resource_ids in the candidate), never the offering id. \
+start_negotiation.consumerId must be the consumer PARTICIPANT id (the consumer offering's \
+providedBy, provided_by in the candidate); offeringId is the provider offering id. List \
 rejected candidates with a short reason. Write why/justification/reason in the language of the \
 candidate summaries."""
+
+
+def _data_resource_ids(cand: Candidate) -> list[str]:
+    ids: list[str] = []
+    for r in cand.raw.get("dataResources") or []:
+        rid = r.get("_id") if isinstance(r, dict) else r
+        if isinstance(rid, str) and rid:
+            ids.append(rid)
+    return ids[:3]
+
+
+def _provided_by(cand: Candidate) -> str | None:
+    pb = cand.raw.get("providedBy")
+    if isinstance(pb, dict):
+        pb = pb.get("_id")
+    return pb if isinstance(pb, str) and pb else None
 
 
 def _compose_input(schema: ChainSchema, scored: ScoredCandidates) -> str:
@@ -46,7 +67,9 @@ def _compose_input(schema: ChainSchema, scored: ScoredCandidates) -> str:
             layer: [
                 {"id": s.candidate.id, "name": s.candidate.name, "kind": s.candidate.kind,
                  "summary": s.candidate.summary, "score": s.score, "rationale": s.rationale,
-                 "validation": s.validation.overall_status if s.validation else None}
+                 "validation": s.validation.overall_status if s.validation else None,
+                 "data_resource_ids": _data_resource_ids(s.candidate),
+                 "provided_by": _provided_by(s.candidate)}
                 for s in sorted(items, key=lambda s: s.score, reverse=True)[:TOP_PER_LAYER]
             ]
             for layer, items in by_layer.items()

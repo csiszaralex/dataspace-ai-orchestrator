@@ -12,7 +12,7 @@ orchestratornak (`ORCHESTRATOR_URL`, alapértelmezés `http://localhost:8000`).
 
 ## Tesztek
 
-`pnpm --filter @thesis/web-ui test` (vitest + React Testing Library, valódi API nélkül).
+`pnpm --filter @thesis/web-ui test` (vitest + React Testing Library, valódi API nélkül). A teljes stack E2E-je az orchestrator/validator tesztjeiben van (`E2E_CATALOG_MODE=live|stub`); a web-ui a `/api/jobs` proxyn át ugyanezt az utat használja.
 
 ## DS4Skills-címkék
 

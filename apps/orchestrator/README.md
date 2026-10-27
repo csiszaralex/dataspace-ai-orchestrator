@@ -31,3 +31,7 @@ A mandátum a `mandate.json` (a validátor `agent_mandate_valid.json` fixture-j�
 ## Tesztek
 
 `uv run pytest` (unit, fake LLM + fake MCP) · `E2E=1 uv run pytest -m e2e -v` a futó stack mellett (`docker compose up --build`); PowerShell: `$env:E2E='1'; uv run pytest -m e2e -v`.
+
+E2E-módok: `E2E_CATALOG_MODE=live` (alap, élő VisionsTrust, csak olvasás) vagy `stub` (`docker compose --profile stub up --build`; `/jobs` + execute út a stubon): `E2E=1 E2E_CATALOG_MODE=stub uv run pytest -m e2e -v`.
+
+`AGENT_MANDATE_FILE`: Docker alatt a fájlnak a konténerben kell lennie (bind-mount vagy image-be másolás), különben a kulcs csak host-oldali futtatásnál hat; üres érték esetén az alap `mandate.json` él.
