@@ -55,6 +55,11 @@ def test_samples_and_policies_have_the_planned_shapes() -> None:
     assert s.get("serviceofferings", build_seed.oid(4))["policy"] == []  # type: ignore[index]
     assert "usageTerms" not in s.get("serviceofferings", build_seed.oid(5))["policy"][0]  # type: ignore[index]
     assert all(r.startswith("https://w3id.org/ds4skills/rule/") for r in o1["policy"][0]["ruleRefs"])
+    def prohibited(doc: dict) -> list[str]:  # type: ignore[type-arg]
+        return [r["action"] for p in doc["policy"] for r in p["policy"]["prohibition"]]
+    assert "commercialize" not in prohibited(s.list("infrastructureservices")[0])  # E01
+    e3 = next(i for i in s.list("infrastructureservices") if i["_id"] == build_seed.iid(3))
+    assert "commercialize" in prohibited(e3)
 
 
 def test_search_finds_seeded_offers_by_english_and_hungarian_keywords() -> None:

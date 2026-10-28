@@ -13,8 +13,10 @@ Olvasó (10): `ping`, `search_catalog`, `get_participant`, `list_participant_off
 (katalógus DataResource) vagy `offeringId` (service offering bejegyzése + policyk,
 `/validate/offering/{id}`).
 
-Író (3, kapu mögött): `register_offering` (előtte `ds4s:CatalogueEntry` validáció, INVALID nem
-íródik be), `patch_quality_score`, `start_negotiation`. Az argumentumok string-értékek is
+Író (3, kapu mögött): `register_offering` (a `basedOnOfferingId` ajánlatból örökli a
+policy/category/location mezőket; előtte `ds4s:CatalogueEntry` validáció, INVALID nem íródik be),
+`patch_quality_score` (`agentQualityScore`/`agentScoredAt`/`agentScoreSource`; a validátor
+qualityScore/qualityDeclaration mezőit nem írja felül), `start_negotiation`. Az argumentumok string-értékek is
 lehetnek (a Compose `negotiation_plan` ilyet ad).
 
 ## Az író eszközök kapuja

@@ -30,7 +30,8 @@ service chain: pick exactly one candidate per layer of the schema when a suitabl
 candidate exists (skip a layer only if none fits, and say so in the justification). Use \
 candidate ids exactly as given; never use an excluded id. Write a justification a data-space \
 participant can act on. Propose a negotiation_plan using only these tools: register_offering \
-(arguments: name, description), patch_quality_score (arguments: resourceId, score), \
+(arguments: name, description, basedOnOfferingId = the chosen data_source candidate id), \
+patch_quality_score (arguments: resourceId, score), \
 start_negotiation (arguments: offeringId, consumerId, purpose) — string values only. \
 patch_quality_score.resourceId must be a DataResource _id taken from the chosen offering's \
 dataResources list (data_resource_ids in the candidate), never the offering id. \

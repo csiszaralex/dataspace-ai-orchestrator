@@ -144,22 +144,26 @@ def test_pipeline_on_stub_excludes_invalid_sources_and_executes_approved_steps()
     assert all(any(rr["rule"] == "catalogue_entry" for rr in i["rule_results"]) for i in sources)
     plan = view["response"]["proposal"]["negotiation_plan"]
     assert plan, "Compose proposed no writes"
-    approved = [i for i, w in enumerate(plan) if w["tool"] == "start_negotiation"][:1] or [0]
+    reg = [i for i, w in enumerate(plan) if w["tool"] == "register_offering"][:1]
+    neg = [i for i, w in enumerate(plan) if w["tool"] == "start_negotiation"][:1]
+    approved = sorted(reg + neg)
+    assert approved, "the plan has neither register_offering nor start_negotiation"
+    stub_records = httpx.get(f"{STUB}/health", timeout=10.0).json()["records"]
+    offerings_before = stub_records["serviceofferings"]
     execute_url = f"{ORCH}/jobs/{view['job_id']}/execute"
     ex = httpx.post(execute_url, json={"approved_steps": approved}, timeout=300.0)
     assert ex.status_code == 200, ex.text[:800]
     body = ex.json()
     results = body["response"]["execution"]
-    assert [x["status"] for x in results if x["step"] in approved] in (
-        ["done"], ["error"], ["denied"]
-    )
+    assert all(x["status"] == "done" for x in results if x["step"] in approved), results
     assert all(x["status"] == "skipped" for x in results if x["step"] not in approved)
     execute_stage = [s for s in body["trace"]["stages"] if s["name"] == "execute"][-1]
     execute_calls = [t["name"] for t in execute_stage["tool_calls"]]
     assert execute_calls[0] == "validate_offering"
-    first = approved[0]
-    if results[first]["status"] == "done" and plan[first]["tool"] == "start_negotiation":
-        negotiations = httpx.get(f"{STUB}/health", timeout=10.0).json()["records"]["negotiations"]
-        assert negotiations >= 1
+    records = httpx.get(f"{STUB}/health", timeout=10.0).json()["records"]
+    if neg:
+        assert records["negotiations"] >= 1
+    if reg:
+        assert records["serviceofferings"] == offerings_before + 1
     again = httpx.post(execute_url, json={"approved_steps": approved}, timeout=30.0)
     assert again.status_code == 409

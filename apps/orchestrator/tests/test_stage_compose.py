@@ -94,6 +94,7 @@ async def test_compose_rejects_empty_chain() -> None:
 def test_compose_system_prompt_pins_write_argument_ids() -> None:
     assert "dataResources" in COMPOSE_SYSTEM and "providedBy" in COMPOSE_SYSTEM
     assert "patch_quality_score.resourceId" in COMPOSE_SYSTEM
+    assert "basedOnOfferingId" in COMPOSE_SYSTEM
     assert "start_negotiation.consumerId" in COMPOSE_SYSTEM
 
 

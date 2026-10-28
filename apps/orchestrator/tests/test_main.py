@@ -185,6 +185,27 @@ def test_execute_job_runs_execute_proposal(
     assert client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]}).status_code == 409
 
 
+def test_execute_allowed_on_errored_job_with_proposal(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestrator.models import ExecutionResult
+
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    job = _finished_job()
+    job.status = "error"
+
+    async def fake_execute(response, *, mcp, approved, mandate=None):  # type: ignore[no-untyped-def]
+        response.executed = True
+        response.execution = [ExecutionResult(
+            step=0, tool="register_offering", arguments={}, status="done", detail="ok")]
+        return response
+
+    monkeypatch.setattr(main, "execute_proposal", fake_execute)
+    r = client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]})
+    assert r.status_code == 200
+    assert r.json()["status"] == "error" and r.json()["response"]["executed"] is True
+
+
 def _finished_job() -> Job:
     from orchestrator.models import ChainLink, ChainProposal, PlannedWrite
 

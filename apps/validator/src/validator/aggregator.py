@@ -55,7 +55,11 @@ class Aggregator:
         conforms, raw_violations = run_shacl(graph, profile=profile, loader=self._loader)
         violations = [ShaclViolation(**v) for v in raw_violations]
 
-        status = _classify(conforms, violations)
+        try:
+            kind = self._loader.entry(profile).kind
+        except KeyError:
+            kind = "record"
+        status = _classify(conforms, violations, kind)
 
         # Layer 3: AI (optional; never overrides the SHACL verdict, only VALID -> warning)
         ai_assessment: AiAssessment | None = None
@@ -86,9 +90,13 @@ class Aggregator:
         )
 
 
-def _classify(conforms: bool, violations: list[ShaclViolation]) -> OverallStatus:
+def _classify(
+    conforms: bool, violations: list[ShaclViolation], kind: str = "record"
+) -> OverallStatus:
     if conforms:
         return OverallStatus.VALID
+    if kind == "document":  # the foreign-domain heuristic only makes sense for record best-match
+        return OverallStatus.INVALID_MISSING_REQUIRED
     missing_paths = {v.path for v in violations
                      if v.constraint == "MinCountConstraintComponent" and v.severity == "Violation"}
     if len(missing_paths) >= _SEMANTIC_MISMATCH_THRESHOLD:

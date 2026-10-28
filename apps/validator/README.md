@@ -32,3 +32,5 @@ uv run verify-shapes        # meta-SHACL + kielégíthetőség + illeszkedés/le
 E2E=1 uv run pytest -m e2e -v   # élő katalógus (read-only) + valós Sonnet 5 (ANTHROPIC_API_KEY)
 E2E=1 E2E_CATALOG_MODE=stub uv run pytest -m e2e -v   # stub-mód (--profile stub): seed-verdiktek, qualityDeclaration
 ```
+
+Dokumentum-profilok (`kind: document`, pl. `ds4s:CatalogueEntry`) nem-megfelelés esetén sosem adnak `INVALID_SEMANTIC_MISMATCH`-et, csak `INVALID_MISSING_REQUIRED`-et (az idegen-domain heurisztika csak rekord best-match esetén értelmes).

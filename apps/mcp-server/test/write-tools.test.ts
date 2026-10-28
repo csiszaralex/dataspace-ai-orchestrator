@@ -15,39 +15,63 @@ describe("write tools", () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  it("register_offering validates the entry first, then POSTs and returns created+validation", async () => {
+  const BASE = { _id: "base1", providedBy: "aaaaaaaaaaaaaaaaaaaa0001", location: "HU", keywords: ["grades"], category: [{ _id: "cat1" }],
+    policy: [{ _id: "pol1" }], dataResources: ["bbbbbbbbbbbbbbbbbbbb0009"] };
+
+  it("register_offering inherits from the base offering, validates, then POSTs", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse(BASE))
       .mockResolvedValueOnce(jsonResponse(VALID))
       .mockResolvedValueOnce(jsonResponse({ _id: "new1", name: "Grades", status: "published" }, 201));
     vi.stubGlobal("fetch", fetchMock);
     const out = await tools().get("register_offering")!({
-      name: "Grades", description: "Anonymised grades", location: "HU", keywords: "grades, skills",
-      dataResources: "bbbbbbbbbbbbbbbbbbbb0001",
+      name: "Grades", description: "Anonymised grades", basedOnOfferingId: "base1",
+      keywords: "grades, skills", dataResources: "bbbbbbbbbbbbbbbbbbbb0001",
     });
     expect(out.isError).toBeUndefined();
     const body = JSON.parse(out.content[0].text);
     expect(body.created._id).toBe("new1");
     expect(body.validation.overallStatus).toBe("VALID");
-    const [vUrl, vInit] = fetchMock.mock.calls[0];
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://catalog-stub:8200/v1/serviceofferings/base1");
+    const [vUrl, vInit] = fetchMock.mock.calls[1];
     expect(String(vUrl)).toBe("http://validator:8100/validate");
     const sent = JSON.parse((vInit as RequestInit).body as string);
     expect(sent.domainProfile).toBe("ds4s:CatalogueEntry");
     expect(sent.dataResource).toMatchObject({ name: "Grades", keywords: ["grades", "skills"],
-      dataResources: ["bbbbbbbbbbbbbbbbbbbb0001"], location: "HU" });
-    const [cUrl, cInit] = fetchMock.mock.calls[1];
+      dataResources: ["bbbbbbbbbbbbbbbbbbbb0001"], location: "HU",
+      policy: [{ _id: "pol1" }], category: [{ _id: "cat1" }],
+      providedBy: "aaaaaaaaaaaaaaaaaaaa0001" });
+    const [cUrl, cInit] = fetchMock.mock.calls[2];
     expect(String(cUrl)).toBe("http://catalog-stub:8200/v1/serviceofferings");
     expect((cInit as RequestInit).method).toBe("POST");
+    expect(JSON.parse((cInit as RequestInit).body as string).providedBy).toBe("aaaaaaaaaaaaaaaaaaaa0001");
+  });
+
+  it("register_offering resolves providedBy from a populated base offering", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ ...BASE, providedBy: { _id: "p1", legalName: "X" } }))
+      .mockResolvedValueOnce(jsonResponse(VALID))
+      .mockResolvedValueOnce(jsonResponse({ _id: "new2" }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+    await tools().get("register_offering")!({ name: "G", description: "d", basedOnOfferingId: "base1" });
+    const sent = JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string);
+    expect(sent.dataResource.providedBy).toBe("p1");
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string).providedBy).toBe("p1");
   });
 
   it("register_offering refuses an INVALID entry without writing", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse(INVALID));
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ ...BASE, policy: [] }))
+      .mockResolvedValueOnce(jsonResponse(INVALID));
     vi.stubGlobal("fetch", fetchMock);
-    const out = await tools().get("register_offering")!({ name: "x", description: "" });
+    const out = await tools().get("register_offering")!({ name: "x", description: "", basedOnOfferingId: "base1" });
     expect(out.isError).toBe(true);
     const body = JSON.parse(out.content[0].text);
     expect(body.error).toBe("catalogue-entry-invalid");
     expect(body.validation.feedback.summary).toContain("description");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "POST"
+      && !String((init as RequestInit).body).includes("domainProfile"))).toHaveLength(0);
   });
 
   it("patch_quality_score PATCHes a numeric score with a timestamp", async () => {
@@ -59,9 +83,10 @@ describe("write tools", () => {
     expect(String(url)).toBe("http://catalog-stub:8200/v1/dataresources/dr1");
     expect((init as RequestInit).method).toBe("PATCH");
     const body = JSON.parse((init as RequestInit).body as string);
-    expect(body.qualityScore).toBe(0.7);
-    expect(body.validatedAt).toMatch(/Z$/);
-    expect(body.source).toBe("agent");
+    expect(body.agentQualityScore).toBe(0.7);
+    expect(body.agentScoredAt).toMatch(/Z$/);
+    expect(body.agentScoreSource).toBe("agent");
+    expect(body.qualityScore).toBeUndefined();
     await expect(tools().get("patch_quality_score")!({ resourceId: "dr1", score: "1.5" }))
       .rejects.toThrow("score must be a number between 0 and 1");
   });

@@ -4482,17 +4482,17 @@
               "@container": "@language"
             }
           },
-          "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+          "@id": "http://catalog-stub:8200/v1/policies/open-use",
           "title": {
             "@type": "xsd/string",
-            "@value": "Non-commercial use, no AI training"
+            "@value": "Open use incl. commercial and AI training"
           },
-          "uid": "non-commercial",
-          "name": "Non-commercial use, no AI training",
+          "uid": "open-use",
+          "name": "Open use incl. commercial and AI training",
           "version": "1.0",
           "description": [
             {
-              "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+              "@value": "CAN use, commercialise and train AI models; attribution required",
               "@language": "en"
             }
           ],
@@ -4502,13 +4502,6 @@
                 "action": "use",
                 "target": "@{target}",
                 "constraint": []
-              }
-            ],
-            "prohibition": [
-              {
-                "action": "commercialize",
-                "target": "@{target}",
-                "constraint": []
               },
               {
                 "action": "https://w3id.org/ds4skills/action/trainAIModel",
@@ -4516,14 +4509,13 @@
                 "constraint": [
                   {
                     "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
-                    "operator": "isNoneOf",
-                    "rightOperand": [
-                      "explicitly-allowed"
-                    ]
+                    "operator": "eq",
+                    "rightOperand": "explicitly-allowed"
                   }
                 ]
               }
             ],
+            "prohibition": [],
             "obligation": []
           },
           "requestedFields": [
@@ -4532,20 +4524,22 @@
           "ruleRefs": [
             "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
             "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
-            "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+            "https://w3id.org/ds4skills/rule/DS4S-PD-11/permission-1"
           ],
           "usageTerms": {
             "purpose": [
               "research",
-              "learning-analytics"
+              "learning-analytics",
+              "model-training"
             ],
             "permittedRoles": [
-              "data-consumer-data-user"
+              "data-consumer-data-user",
+              "ai-provider"
             ],
-            "retentionDays": 365,
-            "onwardSharing": "prohibited",
-            "aiTraining": "prohibited",
-            "commercialUse": false,
+            "retentionDays": 730,
+            "onwardSharing": "allowed",
+            "aiTraining": "explicitly-allowed",
+            "commercialUse": true,
             "attribution": true,
             "geography": "EU",
             "revocation": "on-request",
@@ -4650,17 +4644,17 @@
               "@container": "@language"
             }
           },
-          "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+          "@id": "http://catalog-stub:8200/v1/policies/open-use",
           "title": {
             "@type": "xsd/string",
-            "@value": "Non-commercial use, no AI training"
+            "@value": "Open use incl. commercial and AI training"
           },
-          "uid": "non-commercial",
-          "name": "Non-commercial use, no AI training",
+          "uid": "open-use",
+          "name": "Open use incl. commercial and AI training",
           "version": "1.0",
           "description": [
             {
-              "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+              "@value": "CAN use, commercialise and train AI models; attribution required",
               "@language": "en"
             }
           ],
@@ -4670,13 +4664,6 @@
                 "action": "use",
                 "target": "@{target}",
                 "constraint": []
-              }
-            ],
-            "prohibition": [
-              {
-                "action": "commercialize",
-                "target": "@{target}",
-                "constraint": []
               },
               {
                 "action": "https://w3id.org/ds4skills/action/trainAIModel",
@@ -4684,14 +4671,13 @@
                 "constraint": [
                   {
                     "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
-                    "operator": "isNoneOf",
-                    "rightOperand": [
-                      "explicitly-allowed"
-                    ]
+                    "operator": "eq",
+                    "rightOperand": "explicitly-allowed"
                   }
                 ]
               }
             ],
+            "prohibition": [],
             "obligation": []
           },
           "requestedFields": [
@@ -4700,20 +4686,22 @@
           "ruleRefs": [
             "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
             "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
-            "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+            "https://w3id.org/ds4skills/rule/DS4S-PD-11/permission-1"
           ],
           "usageTerms": {
             "purpose": [
               "research",
-              "learning-analytics"
+              "learning-analytics",
+              "model-training"
             ],
             "permittedRoles": [
-              "data-consumer-data-user"
+              "data-consumer-data-user",
+              "ai-provider"
             ],
-            "retentionDays": 365,
-            "onwardSharing": "prohibited",
-            "aiTraining": "prohibited",
-            "commercialUse": false,
+            "retentionDays": 730,
+            "onwardSharing": "allowed",
+            "aiTraining": "explicitly-allowed",
+            "commercialUse": true,
             "attribution": true,
             "geography": "EU",
             "revocation": "on-request",

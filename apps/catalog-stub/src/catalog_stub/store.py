@@ -160,10 +160,11 @@ class Store:
         return out
 
     def search(self, text: str, rubric: str, *, limit: int, page: int) -> Doc:
-        q = text.strip().lower()
+        tokens = text.lower().split()
 
         def hit(doc: Doc) -> bool:
-            return not q or q in _text_of(doc)
+            hay = _text_of(doc)
+            return all(t in hay for t in tokens)
 
         offers = [self.with_provider(o) for o in self.list("serviceofferings")
                   if hit(o) and o.get("status", "published") == "published"]

@@ -64,3 +64,17 @@ def test_reset_restores_seed(store: Store) -> None:
     store.reset()
     assert store.counts()["negotiations"] == 0
     assert "qualityScore" not in store.get("dataresources", DR)  # type: ignore[operator]
+
+
+def test_search_is_token_based_on_the_full_seed() -> None:
+    from pathlib import Path
+
+    seed = Path(__file__).resolve().parents[1] / "seed" / "seed.json"
+    full = Store(seed)
+
+    def ids(q: str) -> list[str]:
+        return [o["_id"] for o in full.search(q, "all", limit=50, page=0)["offers"]["data"]]
+
+    assert ids("anonimizált tanulási rekordok") == []
+    assert ids("grades legacy") == ["dddddddddddddddddddd0004"]
+    assert len(ids("learning records")) >= 4

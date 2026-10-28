@@ -136,3 +136,10 @@ def test_document_profile_ignores_provider_context_record_profile_honours_it() -
         "ds4s:usageTerms"}
     rec = c.post("/validate", json={"dataResource": raw, "domainProfile": "edu:CourseGradeRecord"})
     assert rec.json()["overallStatus"] == "INVALID_SEMANTIC_MISMATCH"
+
+
+async def test_document_profile_never_reports_semantic_mismatch(agg: Aggregator) -> None:
+    doc = await agg.validate({}, "ds4s:CatalogueEntry", "o1")
+    assert doc.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    rec = await agg.validate({}, "edu:CourseGradeRecord", "r1")
+    assert rec.overall_status == OverallStatus.INVALID_SEMANTIC_MISMATCH

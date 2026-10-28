@@ -27,22 +27,35 @@ export function registerWriteTools(server: McpServer) {
     {
       title: "Register a service offering (stub only)",
       description:
-        "Új service offering bejegyzése a katalógus-stubba. Írás előtt a validátor ellenőrzi a " +
-        "bejegyzést a ds4s:CatalogueEntry profil szerint (DS4Skills CAT-02/03/06); INVALID " +
-        "bejegyzés nem íródik be, a hiba a provider-feedbackkel tér vissza.",
+        "Új service offering bejegyzése a katalógus-stubba: a komponált lánc ajánlata, amely a " +
+        "basedOnOfferingId ajánlat policy/category/location értékeit örökli. Írás előtt a validátor " +
+        "ellenőrzi a bejegyzést a ds4s:CatalogueEntry profil szerint (DS4Skills CAT-02/03/06); " +
+        "INVALID bejegyzés nem íródik be, a hiba a provider-feedbackkel tér vissza.",
       inputSchema: {
         name: z.string().describe("Az ajánlat neve."),
         description: z.string().describe("Rövid leírás (kötelező, nem üres)."),
+        basedOnOfferingId: z.string().describe("A választott data_source ajánlat azonosítója; ebből öröklődik a policy/category/location."),
         location: z.string().optional().describe("Ország/régió kód, pl. HU, EU."),
         keywords: z.string().optional().describe("Kulcsszavak vesszővel elválasztva."),
         dataResources: z.string().optional().describe("DataResource azonosítók vesszővel elválasztva."),
       },
     },
-    async ({ name, description, location, keywords, dataResources }) => {
+    async ({ name, description, basedOnOfferingId, location, keywords, dataResources }) => {
+      const base = await catalogFetch<{
+        location?: string; keywords?: string[]; category?: unknown[]; policy?: unknown[];
+        dataProtectionRegime?: string[]; termsAndConditions?: string; dataResources?: unknown[];
+        providedBy?: string | { _id?: string };
+      }>(`/serviceofferings/${encodeURIComponent(basedOnOfferingId)}`);
+      const providedBy = typeof base.providedBy === "string" ? base.providedBy : base.providedBy?._id ?? "";
       const doc = {
-        name, description, location: location ?? "", keywords: splitList(keywords),
-        dataResources: splitList(dataResources), policy: [], dataProtectionRegime: ["GDPR"],
-        termsAndConditions: "", category: [], softwareResources: [],
+        name, description, location: location ?? base.location,
+        ...(providedBy ? { providedBy } : {}),
+        keywords: keywords ? splitList(keywords) : (base.keywords ?? []),
+        category: base.category ?? [], policy: base.policy ?? [],
+        dataProtectionRegime: base.dataProtectionRegime ?? ["GDPR"],
+        termsAndConditions: base.termsAndConditions ?? "",
+        dataResources: dataResources ? splitList(dataResources) : (base.dataResources ?? []),
+        softwareResources: [],
       };
       const validation = await validateResource(doc, ENTRY_PROFILE);
       if (validation.overallStatus.startsWith("INVALID_")) {
@@ -60,17 +73,17 @@ export function registerWriteTools(server: McpServer) {
     "patch_quality_score",
     {
       title: "Patch a data resource's quality score (stub only)",
-      description: "A DataResource qualityScore mezőjének írása (0–1) a katalógus-stubba, időbélyeggel.",
+      description: "A DataResource agentQualityScore mezőjének írása (0–1) a katalógus-stubba, időbélyeggel; a validátor qualityScore/qualityDeclaration mezőit nem írja felül.",
       inputSchema: {
         resourceId: z.string().describe("DataResource azonosító."),
         score: z.union([z.string(), z.number()]).describe("0 és 1 közötti szám (string is lehet)."),
       },
     },
     async ({ resourceId, score }) => {
-      const qualityScore = parseScore(score);
+      const agentQualityScore = parseScore(score);
       const patched = await catalogFetch(`/dataresources/${encodeURIComponent(resourceId)}`, undefined, {
         method: "PATCH",
-        body: { qualityScore, validatedAt: new Date().toISOString(), source: "agent" },
+        body: { agentQualityScore, agentScoredAt: new Date().toISOString(), agentScoreSource: "agent" },
       });
       return jsonResult(patched);
     },

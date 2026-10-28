@@ -266,6 +266,8 @@ def data_offering(row: tuple[Any, ...]) -> dict[str, Any]:
 
 # --- infrastructure, consumers, ecosystems, vocabularies ----------------------------------------
 
+INFRA_OPEN_IDS = (1, 2)  # EU processors with open use; the US/IN ones stay non-commercial
+
 INFRA = [
     (1, "Anonymizer EU", "k-anonimizálás és pszeudonimizálás oktatási rekordokra; anonymization, pseudonymization", 4, "NL", ["anonymization", "pseudonymization", "k-anonymity"], "Data Transformation"),
     (2, "EduCloud pseudonymisation", "Pszeudonimizálás és xAPI/Caliper formátum-konverzió EU-s felhőben; pseudonymization, format conversion", 5, "IE", ["pseudonymization", "format conversion", "xapi"], "Data Transformation"),
@@ -280,7 +282,7 @@ def infra(row: tuple[Any, ...]) -> dict[str, Any]:
         **INFRA_DEFAULTS,
         "_id": iid(n), "name": name, "description": desc, "detailedDescription": f"<p>{desc}</p>",
         "createdAt": TS, "updatedAt": TS, "__v": 0,
-        "providedBy": pid(prov), "policy": [POL_NONCOMMERCIAL],
+        "providedBy": pid(prov), "policy": [POL_OPEN if n in INFRA_OPEN_IDS else POL_NONCOMMERCIAL],
         "dataProtectionRegime": ["GDPR"] if cc in ("NL", "IE") else [],
         "location": cc, "keywords": kw, "dataResources": [], "softwareResources": [sid(10 + n)],
         "input": {"format": "JSON", "description": "rekordlista", "size": "1 MB", "snippet": "[{...}]"},
@@ -391,7 +393,9 @@ def expected() -> dict[str, Any]:
         "hardRules": {
             "region_EU_excludes": [iid(3), iid(4), oid(24)],
             "commercial_use_excludes": [oid(r[0]) for r in DATA
-                                        if r[9] in (POL_NONCOMMERCIAL, POL_RESEARCH) and r[0] != 4],
+                                        if r[9] in (POL_NONCOMMERCIAL, POL_RESEARCH) and r[0] != 4]
+                                       + [iid(r[0]) for r in INFRA if r[0] not in INFRA_OPEN_IDS]
+                                       + [oid(20 + c[0]) for c in CONSUMERS if not c[6]],
         },
     }
 
