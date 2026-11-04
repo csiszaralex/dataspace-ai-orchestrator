@@ -1,0 +1,211 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<title>BME VIK - Tantárgyi adatlapok</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-2">
+	<style type="text/css">
+		@import url("https://portal.vik.bme.hu/styles/main.css");
+		@import url("https://portal.vik.bme.hu/styles/page.css");
+		@import url("/styles/admin.css");
+		@import url("/styles/ui.tabs.css");
+	</style>
+	<script type="text/javascript" src="/javascript/jquery.min.js"></script>
+	<script type="text/javascript" src="/javascript/jquery.selectboxes.pack.js"></script>
+	<script type="text/javascript" src="/javascript/jquery-ui-1.7.2.custom.min.js"></script>
+	<script type="text/javascript" src="https://portal.vik.bme.hu/javascript/main.js"></script>
+	<link rel="alternate" type="application/rss+xml" title="RSS 2.0" href="/rss/"/>
+	<meta name="google-site-verification" content="pyEMIUj-MWogYmhylN8gfaj_QNrRlHJ9apDH9I0FhqM" />
+</head>
+<body>
+
+<h1 class="hidden">Budapest University of Technology and Economics, Faculty of Electrical Engineering and Informatics</h1>
+<h2 class="hidden">Tantárgyi adatlapok</h2>
+
+<div style="width: 980px;">
+<div id="header">
+	<img src="/images/bme_logo.gif" alt="BME logo"><img src="/images/bme_vik_text.gif" alt="BME VIK">
+</div>
+
+	<div>
+	</div>
+<div id="page">
+<table cellpadding="0" cellspacing="0" class="page">
+<tr>
+<td valign="top" id="left">
+<ul></ul><div style="text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #D6CDBB;"><p style="margin-bottom: 10px;"><strong>Belépés</strong><br/> címtáras azonosítással</p><a href="https://portal.vik.bme.hu/Shibboleth.sso/Login?target=https%3A%2F%2Fportal.vik.bme.hu%2Fkepzes%2Ftargyak%2F%3Fdepartment_id%3Dvik%26has_datasheet%3Dall%26active%3D1%26program%3Dall"><img src="/static/images/login.png"/></a></div>
+<div style="text-align: center; margin-top: 40px;"><a href="https://www.facebook.com/BMEVIK" target="_blank"><img src="/static/images/FB-f-Logo__blue_29.png"/></a></div>
+<div style="width: 180px; height: 160px;"></div>
+</td>
+<td valign="top" width="100%">
+<div id="submenu">
+<div class="menu_level1"><span class="open"><a href="https://portal.vik.bme.hu/kepzes/targyak/">tantárgyi adatlapok</a></span>
+</div><div class="menu_level2"></div></div>
+<div id="main">
+<p class="title">Tantárgyi adatlapok</p>
+
+
+<form name="subject_form" action="/kepzes/targyak/" method="get">
+<input type="hidden" name="order" value="s.code"/>
+<input type="hidden" name="own" value="0"/>
+
+Szűkítés:
+	<select name="department_id" onchange="document.forms['subject_form'].submit();">
+		<option value="vik" selected>Összes VIK egység</option>
+		<option value="all">Összes egység</option>
+		<option value="1">Automatizálási és Alkalmazott Informatikai Tanszék</option>
+		<option value="2">Elektronikai Technológia Tanszék</option>
+		<option value="3">Elektronikus Eszközök Tanszéke</option>
+		<option value="4">Hálózati Rendszerek és Szolgáltatások Tanszék</option>
+		<option value="5">Irányítástechnika és Informatika Tanszék</option>
+		<option value="6">Mesterséges Intelligencia és Rendszertervezés Tanszék</option>
+		<option value="7">Számítástudományi és Információelméleti Tanszék</option>
+		<option value="8">Szélessávú Hírközlés és Villamosságtan Tanszék</option>
+		<option value="9">Távközlés és Mesterséges Intelligencia Tanszék</option>
+		<option value="10">Villamos Energetika Tanszék</option>
+		<option value="11">VIK Dékáni Hivatal</option>
+		<option value="-1">Összes külső tanszék</option>
+	</select>
+
+	<select name="has_datasheet" onchange="document.forms['subject_form'].submit();">
+		<option value="all" selected>Összes tantárgy</option>
+		<option value="1">Adatlappal rendelkező tantárgyak</option>
+		<option value="-1">Adatlap nélküli tantárgyak</option>
+	</select>
+
+
+	<select name="active" onchange="document.forms['subject_form'].submit();">
+		<option value="1" selected>Aktív tantárgyak</option>
+		<option value="-1">Nem aktív tantárgyak</option>
+	</select>
+
+	<select name="program" onchange="document.forms['subject_form'].submit();">
+		<option value="all" selected>Összes képzés</option>
+		<option value="bsc">BSc</option>
+		<option value="msc">MSc</option>
+		<option value="phd">PhD</option>
+	</select>
+</form>
+
+
+
+<p>Listázva: 2109 tantárgy</p>
+
+<table class="subject_list">
+<tr class="header">
+    <td><a href="javascript:document.forms['subject_form'].elements['order'].value='code'; document.forms['subject_form'].submit();">Tantárgykód</a></td>
+    <td><a href="javascript:document.forms['subject_form'].elements['order'].value='name'; document.forms['subject_form'].submit();">Tantárgynév</a></td>
+    <td><a href="javascript:document.forms['subject_form'].elements['order'].value='department'; document.forms['subject_form'].submit();">Tanszék</a></td>
+    <td align="right"><a href="javascript:document.forms['subject_form'].elements['order'].value='credit'; document.forms['subject_form'].submit();">Kredit</a></td>
+</tr>
+<tr>
+    <td><a name="VIAUA000" href="/kepzes/targyak/VIAUA000/">VIAUA000</a></td>
+    <td><a href="/kepzes/targyak/VIAUA000/">Elektronikai rendszerek tervezése</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">3 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA001" href="/kepzes/targyak/VIAUA001/">VIAUA001</a></td>
+    <td><a href="/kepzes/targyak/VIAUA001/">Mobil eszközök villamosenergia ellátása</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">3 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA002" href="/kepzes/targyak/VIAUA002/">VIAUA002</a></td>
+    <td><a href="/kepzes/targyak/VIAUA002/">BIT II. Programozás</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">5 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA007" href="/kepzes/targyak/VIAUA007/">VIAUA007</a></td>
+    <td><a href="/kepzes/targyak/VIAUA007/">Elektrotechnika alapjai</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">3 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA008" href="/kepzes/targyak/VIAUA008/">VIAUA008</a></td>
+    <td><a href="/kepzes/targyak/VIAUA008/">Elektromechanika</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">4 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA009" href="/kepzes/targyak/VIAUA009/">VIAUA009</a></td>
+    <td><a href="/kepzes/targyak/VIAUA009/">Analóg elektronika</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">3 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA010" href="/kepzes/targyak/VIAUA010/">VIAUA010</a></td>
+    <td><a href="/kepzes/targyak/VIAUA010/">Digitális elektronika</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">4 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA011" href="/kepzes/targyak/VIAUA011/">VIAUA011</a></td>
+    <td><a href="/kepzes/targyak/VIAUA011/">Elektrotechnika szigorlat</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">0 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA012" href="/kepzes/targyak/VIAUA012/">VIAUA012</a></td>
+    <td><a href="/kepzes/targyak/VIAUA012/">Épületvillamosság és világítástechnika</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">2 kredit</td>
+
+
+</tr>
+<tr>
+    <td><a name="VIAUA013" href="/kepzes/targyak/VIAUA013/">VIAUA013</a></td>
+    <td><a href="/kepzes/targyak/VIAUA013/">Épületvillamosság</a></td>
+    <td>
+	<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>
+    </td>
+    <td style="white-space: nowrap; text-align: right;">2 kredit</td>
+
+
+</tr>
+</table></div>
+</td>
+</tr>
+</table>
+</div>
+<div id="footer">
+<script type="text/javascript">	var n = "webmaster";	var d = "vik,bme,hu";	d = d.replace(/,/g,".");	document.write("<div style='float: left;'><a href=\"mailto:"+n+'@'+d+"\">Levél a webmesternek</a></div>");</script><noscript>webmaster [kukac] vik [pont] bme [pont] hu</noscript>&copy; 2005&ndash;2026. BME VIK</div>
+</div>
+
+
+</body>
+</html>
