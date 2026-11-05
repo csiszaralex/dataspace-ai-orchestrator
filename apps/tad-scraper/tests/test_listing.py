@@ -1,0 +1,99 @@
+import logging
+
+import pytest
+
+from tad_scraper.listing import (
+    ListingPage,
+    ListingRow,
+    listing_url,
+    merge_listings,
+    parse_listing,
+)
+from tad_scraper.models import Department
+
+
+def _row(code: str) -> ListingRow:
+    return ListingRow(code=code, name=code, department=Department(abbr="A", name="A"), credit=1)
+
+
+def test_parse_listing_count_and_rows(fixture_html):
+    page = parse_listing(fixture_html("list-all-1.html"))
+    assert page.count == 2109
+    assert len(page.rows) == 10
+    first = page.rows[0]
+    assert first.code == "VIAUA000"
+    assert first.name == "Elektronikai rendszerek tervezése"
+    assert first.department == Department(
+        abbr="AUT", name="Automatizálási és Alkalmazott Informatikai Tanszék"
+    )
+    assert first.credit == 3
+
+
+def test_parse_listing_non_numeric_credit_is_none(fixture_html):
+    html = fixture_html("list-all-1.html").replace("3 kredit", "- kredit", 1)
+    assert parse_listing(html).rows[0].credit is None
+
+
+def test_parse_listing_row_without_department_span_keeps_row(fixture_html):
+    html = fixture_html("list-all-1.html").replace(
+        '<span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span>',
+        "AUT",
+        1,
+    )
+    assert parse_listing(html).rows[0].department == Department(abbr="AUT", name="AUT")
+
+
+def test_parse_listing_short_row_is_skipped_with_warning(
+    fixture_html, caplog: pytest.LogCaptureFixture
+):
+    html = fixture_html("list-all-1.html").replace(
+        "</table>", "<tr><td>only one cell</td></tr></table>", 1
+    )
+    with caplog.at_level(logging.WARNING):
+        page = parse_listing(html)
+    assert len(page.rows) == 10
+    assert "Hiányos sor a listában: only one cell" in caplog.text
+
+
+def test_merge_listings_programs_and_active():
+    pages = {
+        ("all", 1): ListingPage(count=2, rows=[_row("A1"), _row("A2")]),
+        ("all", -1): ListingPage(count=1, rows=[_row("I1")]),
+        ("bsc", 1): ListingPage(count=1, rows=[_row("A1")]),
+        ("msc", 1): ListingPage(count=2, rows=[_row("A1"), _row("A2")]),
+        ("phd", 1): ListingPage(count=0, rows=[]),
+    }
+    merged = merge_listings(pages)
+    assert merged["A1"].programs == ["bsc", "msc"] and merged["A1"].active is True
+    assert merged["A2"].programs == ["msc"]
+    assert merged["I1"].active is False and merged["I1"].programs == []
+
+
+def test_merge_listings_program_order_ignores_dict_order():
+    pages = {
+        ("phd", 1): ListingPage(count=1, rows=[_row("A1")]),
+        ("msc", 1): ListingPage(count=1, rows=[_row("A1")]),
+        ("bsc", 1): ListingPage(count=1, rows=[_row("A1")]),
+        ("all", 1): ListingPage(count=1, rows=[_row("A1")]),
+    }
+    assert merge_listings(pages)["A1"].programs == ["bsc", "msc", "phd"]
+
+
+def test_merge_listings_code_only_in_program_page_is_added_with_warning(
+    caplog: pytest.LogCaptureFixture,
+):
+    pages = {
+        ("all", 1): ListingPage(count=0, rows=[]),
+        ("bsc", 1): ListingPage(count=1, rows=[_row("X9")]),
+    }
+    with caplog.at_level(logging.WARNING):
+        merged = merge_listings(pages)
+    assert merged["X9"].programs == ["bsc"] and merged["X9"].active is True
+    assert "X9" in caplog.text
+
+
+def test_listing_url():
+    assert (
+        listing_url("bsc", 1)
+        == "https://portal.vik.bme.hu/kepzes/targyak/?department_id=vik&has_datasheet=all&active=1&program=bsc"
+    )
