@@ -1,11 +1,85 @@
 # tad-scraper: BME VIK tantárgyadatlapok
 
-A portal.vik.bme.hu nyilvános tárgylistájából és a HU/EN tantárgyadatlapokból (TAD) strukturált JSON-t készít.
+A portal.vik.bme.hu nyilvános tárgylistájából és a HU/EN tantárgyadatlapokból (TAD) strukturált JSON-t készít. Minden tárgyhoz rögzíti, hogy mely képzési szintek (bsc, msc, phd) listáján szerepel.
 
 ## Indítás
+
 ```
 uv sync
+uv run tad-scraper run
 ```
 
+A gyökérből: `pnpm run tad:run` vagy `make tad-run`. A `run` alapból az aktív tárgyakat, magyarul és angolul tölti le, kérésenként 1 másodperc szünettel, a kimenet a `data/` mappába kerül.
+
+## Alparancsok és kapcsolók
+
+| Alparancs | Mit csinál |
+| --- | --- |
+| `list` | letölti a listaoldalakat, és soronként kiírja: `<program> active=<1 vagy -1>: <darabszám>` |
+| `fetch` | a listák után letölti a tárgyoldalakat a gyorsítótárba, kimeneti fájlt nem ír |
+| `parse` | csak a gyorsítótárból dolgozik, hálózati kérés nélkül; hiányzó lista esetén hiba (kilépési kód 1), hiányzó tárgyoldalnál `fetch_error`: `<nyelv>: not cached` |
+| `run` | `list` + `fetch` + `parse` + a három kimeneti fájl írása |
+
+| Kapcsoló | Alapérték | Jelentés |
+| --- | --- | --- |
+| `--include-inactive` | ki | az inaktív (`active=-1`) listákat is letölti |
+| `--lang` | `hu,en` | nyelvek vesszővel; `--lang en` esetén a HU oldal nem készül, így `has_datasheet` hamis lesz |
+| `--no-persons` | ki | a `responsible`, `lecturers`, `authors` mezők kiürülnek |
+| `--refresh` | ki | a gyorsítótár figyelmen kívül hagyása, mindent újra letölt |
+| `--limit N` | nincs | csak az első N tárgykód (rendezve) a `fetch`/`parse`/`run` alparancsokban |
+| `--rate` | `1.0` | szünet másodpercben két hálózati kérés között |
+| `--cache-dir` | `cache` | gyorsítótár, a munkakönyvtárhoz képest |
+| `--out-dir` | `data` | kimeneti mappa |
+| `--log-level` | `INFO` | `DEBUG`, `INFO`, `WARNING` vagy `ERROR` |
+
+Kilépési kód: 0, ha a kimenet elkészült (tárgyankénti hibák mellett is), 1, ha egy listaoldal nem tölthető le vagy nem értelmezhető. A tárgyankénti hibák a tárgy `fetch_error` mezőjébe kerülnek.
+
+## Kimenet
+
+A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
+
+`subjects.json`: tárgyak listája, kód szerint rendezve.
+
+- `code`, `name`: tárgykód és név a listából.
+- `active`: aktív-e a tárgy.
+- `has_datasheet`: van-e feltöltött magyar adatlap.
+- `programs`: azok a képzési szintek (`bsc`, `msc`, `phd`), amelyek listáján a tárgy szerepel.
+- `department`: `abbr` és `name`, a tanszék rövidítése és neve.
+- `credit`: az adatlap kreditje, ennek hiányában a listáé.
+- `hu`, `en`: a nyelvi adatlap (`null`, ha nincs vagy nem tölthető le). Mezői: név, szemeszter, követelmény, kredit, felelős, oktatók, előtanulmányi feltételek, célkitűzés, tanulási eredmények, tematika, követelmények, irodalom, óraterhelés, szerzők és az ismeretlen szakaszok (`extra_sections`).
+- `fetch_error`: a hibák `; `-vel elválasztva (`hu: HTTP 404`, `en: transport error`, `parse: hu: <üzenet>`), különben `null`.
+- `source_url`: a magyar tárgyoldal címe.
+- `fetched_at`: a feldolgozás UTC ideje `run`/`fetch` esetén, `parse` esetén `null`.
+
+`index.json`: objektum, kulcsa a tárgykód (rendezve), értéke egy sor: `name`, `programs`, `department_abbr`, `credit`, `active`, `has_datasheet`.
+
+`meta.json`: a futás adatai.
+
+- `scraped_at`: az írás UTC ideje.
+- `source`: az aktív `all` lista címe.
+- `scraper_version`: a csomag verziója.
+- `counts`: `listed_active` és `listed_inactive` (az `all` lista darabszáma, kapcsoló nélkül utóbbi 0), `bsc`, `msc`, `phd` (a kiírt tárgyak közül ennyi viseli a címkét), `with_datasheet`, `fetch_errors`, `written` (szintén a kiírt tárgyakra).
+- `options`: a futás kapcsolói (`include_inactive`, `lang`, `no_persons`, `refresh`, `limit`, `rate`).
+
+## A forrás szerkezete
+
+A portál szűrőnként (`all`, `bsc`, `msc`, `phd`, aktív és inaktív) egy-egy listaoldalon adja a tárgyakat. Az `all` oldal adja az alapot, a program-oldalak a `programs` címkéket. A tárgyoldal (`/kepzes/targyak/<KÓD>/<nyelv>/`) egy fejlécből és címkézett szakaszokból áll; ha a HU oldalon nincs adatlap, az EN oldalt nem kérjük le.
+
+## Gyorsítótár
+
+A letöltött HTML a `--cache-dir` alatt UTF-8-ra alakítva (a portál iso-8859-2-t ad) marad meg:
+
+- `list/<program>-<active>.html`, például `list/all-1.html`, `list/bsc--1.html`
+- `subjects/<KÓD>.<nyelv>.html`, például `subjects/VIMIAC04.hu.html`
+
+Létező fájlt a scraper nem tölt le újra, kivéve a `--refresh` kapcsolóval.
+
+## Udvariasság
+
+Két hálózati kérés között `--rate` másodperc a szünet. Hibás (5xx vagy átviteli hiba) kérést legfeljebb háromszor próbál újra, 1, 2, majd 4 másodperc várakozással; 4xx válasznál nem próbálkozik újra. A User-Agent: `dataspace-ai-orchestrator tad-scraper (BME VIK diplomamunka)`.
+
 ## Tesztek
-`uv run pytest -q` · `uv run ruff check .` · `uv run mypy .`
+
+`uv run pytest -q` · `uv run ruff check .` · `uv run ruff format --check .` · `uv run mypy .`
+
+A tesztek hálózat nélkül futnak (`httpx.MockTransport`), a `tests/fixtures/` mappa mentett oldalait használják.
