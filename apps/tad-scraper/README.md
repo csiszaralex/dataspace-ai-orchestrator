@@ -46,7 +46,19 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 - `programs`: azok a képzési szintek (`bsc`, `msc`, `phd`), amelyek listáján a tárgy szerepel.
 - `department`: `abbr` és `name`, a tanszék rövidítése és neve.
 - `credit`: az adatlap kreditje, ennek hiányában a listáé.
-- `hu`, `en`: a nyelvi adatlap (`null`, ha nincs vagy nem tölthető le). Mezői: név, szemeszter, követelmény, kredit, felelős, oktatók, előtanulmányi feltételek, célkitűzés, tanulási eredmények, tematika, követelmények, irodalom, óraterhelés, szerzők és az ismeretlen szakaszok (`extra_sections`).
+- `hu`, `en`: a nyelvi adatlap (`null`, ha nincs vagy nem tölthető le). Mezői:
+  - `name`: a tárgy neve az adatlapon; `name_en`: az angol név (csak a `hu` adatlapon, az `en` adatlapon `null`).
+  - `semester`, `requirement_code` (például `2/1/0/v`), `credit`, `course_semester`: a „Tantárgykód” vagy „Course ID” kezdetű fejléctáblázatból; ha ilyen táblázat nincs, `null`.
+  - `program_block`: a szak és specializáció a fejlécből; `last_modified`: az adatlap utolsó módosításának napja.
+  - `responsible`: a tantárgyfelelős; `department_url`: a tárgy tanszéki weboldala; `lecturers`: az előadók, soronként egy; `authors`: a tematika kidolgozói, ugyanígy. Táblázatos forrásnál egy sor cellái `, `-vel összefűzve, a „Név” vagy „Name” kezdetű fejlécsor nélkül.
+  - `builds_on`: az épülő témakörök szövege.
+  - `prerequisites`: `mandatory_raw` és `recommended_raw` a „Kötelező:” és „Ajánlott:” szöveg, `subject_codes` a szakaszban említett tárgykódok (`BME` előtag nélkül, a tárgy saját kódja nélkül). Ez a lista a kötelező, az ajánlott és a kizáró feltételek kódjait együtt tartalmazza, tehát nem a kötelező előfeltételek listája.
+  - `objectives`: a célkitűzés szövege; `learning_outcomes`: a „… képes lesz:” sor utáni felsorolás elemei (a bevezető sor az `objectives` szövegében marad).
+  - `syllabus`, `teaching_method`, `requirements`, `retake`, `consultation`: a tematika, az oktatás módja, a követelmények, a pótlás és a konzultáció szövege.
+  - `literature`: az irodalom, soronként egy.
+  - `workload`: az óraterhelés-táblázat sorai (címke és óraszám; „42 óra” és „14x6=84” alak is), `total_hours`: az „Összesen”, „Total” vagy „Sum” sor értéke. A más alakú értékek (például „28+14”) kimaradnak.
+  - `extra_sections`: az ismeretlen címkéjű szakaszok, címke szerint.
+  - Ha egy számozott szakasz kétszer szerepel, a szöveges mezőhöz az eltérő második szöveg új sorban hozzáfűződik, a lista és szerkezetes mezőkben az első nem üres érték marad.
 - `fetch_error`: a hibák `; `-vel elválasztva (`hu: HTTP 404`, `en: transport error`, `parse: hu: <üzenet>`), különben `null`.
 - `source_url`: a magyar tárgyoldal címe.
 - `fetched_at`: a magyar tárgyoldal letöltésének UTC ideje (a gyorsítótár-fájl módosítási ideje), `null`, ha az oldal nincs a gyorsítótárban.

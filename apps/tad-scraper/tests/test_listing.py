@@ -55,6 +55,65 @@ def test_parse_listing_short_row_is_skipped_with_warning(
     assert "Hiányos sor a listában: only one cell" in caplog.text
 
 
+_LONG_ROW = (
+    '<tr><td><a name="{code}" href="/kepzes/targyak/{code}/">{code}</a></td>'
+    '<td><a href="/kepzes/targyak/{code}/">{name}</a></td>'
+    '<td><span title="Méréstechnika és Információs Rendszerek Tanszék">MIT</span></td>'
+    '<td style="text-align: right;">4 kredit</td></tr>'
+)
+
+
+def test_parse_listing_long_iso_8859_2_page_keeps_utf8_accents():
+    # Az iso-8859-2 meta miatt az lxml kb. 524 000 karakter után átértelmezte a str bemenetet.
+    rows = "".join(
+        _LONG_ROW.format(code=f"VIMIA{i:03d}", name="Árvíztűrő tükörfúrógép") for i in range(3000)
+    )
+    html = (
+        '<html><head><meta http-equiv="Content-Type" content="text/html; charset=iso-8859-2">'
+        "</head><body><p>Listázva: 3000 tantárgy</p>"
+        f'<table class="subject_list">{rows}</table></body></html>'
+    )
+    assert len(html) > 600_000
+    last = parse_listing(html).rows[-1]
+    assert last.name == "Árvíztűrő tükörfúrógép"
+    assert last.department.name == "Méréstechnika és Információs Rendszerek Tanszék"
+
+
+def test_parse_listing_normalises_whitespace_and_soft_hyphens(fixture_html):
+    html = fixture_html("list-all-1.html").replace(
+        "Elektronikai rendszerek tervezése",
+        "Elektro­nikai rendszerek  tervezése ",
+        1,
+    )
+    html = html.replace(
+        'title="Automatizálási és Alkalmazott Informatikai Tanszék"',
+        'title=" Automatizálási és Alkalmazott Informatikai Tanszék "',
+        1,
+    )
+    first = parse_listing(html).rows[0]
+    assert first.name == "Elektronikai rendszerek tervezése"
+    assert first.department.name == "Automatizálási és Alkalmazott Informatikai Tanszék"
+
+
+def test_parse_listing_keeps_subject_without_datasheet():
+    # A lista sorában nincs jele az adatlap hiányának (VIAUA043 a gyorsítótárban).
+    html = (
+        "<p>Listázva: 1 tantárgy</p>"
+        '<table class="subject_list">'
+        '<tr><td><a name="VIAUA043" href="/kepzes/targyak/VIAUA043/">VIAUA043</a></td>'
+        '<td><a href="/kepzes/targyak/VIAUA043/">Épületvillamosság</a></td>'
+        '<td><span title="Automatizálási és Alkalmazott Informatikai Tanszék">AUT</span></td>'
+        '<td style="white-space: nowrap; text-align: right;">3 kredit</td></tr></table>'
+    )
+    (row,) = parse_listing(html).rows
+    assert (row.code, row.name, row.department.abbr, row.credit) == (
+        "VIAUA043",
+        "Épületvillamosság",
+        "AUT",
+        3,
+    )
+
+
 def test_merge_listings_programs_and_active():
     pages = {
         ("all", 1): ListingPage(count=2, rows=[_row("A1"), _row("A2")]),

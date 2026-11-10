@@ -2,9 +2,9 @@ import logging
 import re
 from typing import Literal, get_args
 
-from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
+from tad_scraper.markup import make_soup, normalize_space
 from tad_scraper.models import Department, Program
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ def listing_url(program: Program | Literal["all"], active: Literal[1, -1]) -> st
 
 
 def parse_listing(html: str) -> ListingPage:
-    soup = BeautifulSoup(html, "lxml")
+    soup = make_soup(html)
     count_match = _COUNT_RE.search(soup.get_text())
     if count_match is None:
         raise ValueError("A listaoldalon nincs 'Listázva: N tantárgy' sor")
@@ -56,15 +56,17 @@ def parse_listing(html: str) -> ListingPage:
             continue
         span = cells[2].find("span")
         if span is None:
-            cell_text = cells[2].get_text(strip=True)
+            cell_text = normalize_space(cells[2].get_text())
             department = Department(abbr=cell_text, name=cell_text)
         else:
-            department = Department(abbr=span.get_text(strip=True), name=str(span["title"]))
+            department = Department(
+                abbr=normalize_space(span.get_text()), name=normalize_space(str(span["title"]))
+            )
         credit_match = _CREDIT_RE.search(cells[3].get_text())
         rows.append(
             ListingRow(
-                code=cells[0].get_text(strip=True),
-                name=cells[1].get_text(strip=True),
+                code=normalize_space(cells[0].get_text()),
+                name=normalize_space(cells[1].get_text()),
                 department=department,
                 credit=int(credit_match.group(1)) if credit_match else None,
             )
