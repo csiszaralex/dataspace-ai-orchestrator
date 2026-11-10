@@ -61,7 +61,9 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
   - Ha egy számozott szakasz kétszer szerepel, a szöveges mezőhöz az eltérő második szöveg új sorban hozzáfűződik, a lista és szerkezetes mezőkben az első nem üres érték marad.
 - `fetch_error`: a hibák `; `-vel elválasztva (`hu: HTTP 404`, `en: transport error`, `parse: hu: <üzenet>`), különben `null`.
 - `source_url`: a magyar tárgyoldal címe.
-- `fetched_at`: a magyar tárgyoldal letöltésének UTC ideje (a gyorsítótár-fájl módosítási ideje), `null`, ha az oldal nincs a gyorsítótárban.
+- `fetched_at`: a magyar tárgyoldal gyorsítótár-fájljának módosítási ideje UTC-ben, `null`, ha az oldal nincs a gyorsítótárban.
+  - Ez csak addig a letöltés ideje, amíg a gyorsítótár azon a gépen marad, amelyik letöltötte. Másolás vagy kicsomagolás után a fájl ideje, és vele a `fetched_at`, megváltozhat.
+  - `--lang en` esetén is a HU fájlra vonatkozik: ha az nincs a gyorsítótárban, `null`, ha egy korábbi futásból ott van, annak az ideje.
 
 `index.json`: objektum, kulcsa a tárgykód (rendezve), értéke egy sor: `name`, `programs`, `department_abbr`, `credit`, `active`, `has_datasheet`.
 
@@ -72,6 +74,30 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 - `scraper_version`: a csomag verziója.
 - `counts`: `listed_active` és `listed_inactive` (az `all` lista darabszáma, kapcsoló nélkül utóbbi 0), `bsc`, `msc`, `phd` (a kiírt tárgyak közül ennyi viseli a címkét), `with_datasheet`, `fetch_errors`, `written` (szintén a kiírt tárgyakra).
 - `options`: a futás kapcsolói (`include_inactive`, `lang`, `no_persons`, `refresh`, `limit`, `rate`).
+
+## Adat
+
+A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse` paranccsal készült (aktív tárgyak, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:
+
+| Mérőszám | Érték |
+| --- | --- |
+| listázott aktív tárgy (`listed_active`, `written`) | 2109 |
+| magyar adatlappal (`with_datasheet`) | 1966 |
+| angol adatlappal (`en` nem `null`) | 937 |
+| `bsc` / `msc` / `phd` címkével | 674 / 1014 / 115 |
+| képzési szint címke nélkül | 306 |
+| `subjects.json` / `index.json` mérete | 21,7 MB / 414 kB |
+
+Tudnivalók az adatról:
+
+- A `has_datasheet` mezőt a scraper a tárgyoldal tartalmából állítja, nem a portál `has_datasheet` szűrőjéből; a kettő néhány tárgynál eltér.
+- A mezők kitöltöttsége a forrástól függ. Az 1966 magyar adatlapból célkitűzés 1956, tematika 1946, oktató 1914, irodalom 1917, óraterhelés-táblázat (`workload`) 1490, összóraszám (`total_hours`) 1877, előtanulmányi tárgykód 1095 adatlapon van.
+- A `learning_outcomes` lista csak 7 adatlapon nem üres, mert a „képes lesz:” utáni felsorolás ritka forma. A tanulási eredmények a többi adatlapon az `objectives` szövegében maradnak.
+- 435 adatlapon van `extra_sections`, jellemzően „IMSc tematika és módszer”, „IMSc pontozás” és „Egyéb megjegyzések”.
+- A szakdolgozat és diplomaterv jellegű tárgyaknál a `lecturers` mező szabad szöveget tartalmaz, mert a forrásban is az áll ott.
+- A személynevek (felelős, oktatók, kidolgozók) az adatlapok hivatalos, nyilvános közlései.
+
+Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse` (kb. 2 perc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.
 
 ## A forrás szerkezete
 
