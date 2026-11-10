@@ -27,12 +27,12 @@ A gyökérből: `pnpm run tad:run` vagy `make tad-run`. A `run` alapból az akt�
 | `--no-persons` | ki | a `responsible`, `lecturers`, `authors` mezők kiürülnek |
 | `--refresh` | ki | a gyorsítótár figyelmen kívül hagyása, mindent újra letölt |
 | `--limit N` | nincs | csak az első N tárgykód (rendezve) a `fetch`/`parse`/`run` alparancsokban |
-| `--rate` | `1.0` | szünet másodpercben két hálózati kérés között |
+| `--rate` | `1.0` | szünet másodpercben két hálózati kérés között, nem lehet negatív |
 | `--cache-dir` | `cache` | gyorsítótár, a munkakönyvtárhoz képest |
 | `--out-dir` | `data` | kimeneti mappa |
 | `--log-level` | `INFO` | `DEBUG`, `INFO`, `WARNING` vagy `ERROR` |
 
-Kilépési kód: 0, ha a kimenet elkészült (tárgyankénti hibák mellett is), 1, ha egy listaoldal nem tölthető le vagy nem értelmezhető. A tárgyankénti hibák a tárgy `fetch_error` mezőjébe kerülnek.
+Kilépési kód: 0, ha a kimenet elkészült (tárgyankénti hibák mellett is), 1, ha egy listaoldal nem tölthető le vagy nem értelmezhető. A tárgyankénti hibák a tárgy `fetch_error` mezőjébe kerülnek. A `fetch`, `parse` és `run` végén egy naplósor összegzi őket: `Tárgyankénti hiba: <N> tárgy`, hiba esetén WARNING szinten, a tárgykódokkal.
 
 ## Kimenet
 

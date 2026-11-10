@@ -54,6 +54,13 @@ def _langs(value: str) -> tuple[Lang, ...]:
     return tuple(lang for lang in _LANGS if lang in wanted)
 
 
+def _rate(value: str) -> float:
+    rate = float(value)
+    if rate < 0:
+        raise argparse.ArgumentTypeError(f"a --rate nem lehet negatív (kapott: {value!r})")
+    return rate
+
+
 def _build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--include-inactive", action="store_true", help="az inaktív tárgyak is")
@@ -61,7 +68,7 @@ def _build_parser() -> argparse.ArgumentParser:
     common.add_argument("--no-persons", action="store_true", help="személynevek elhagyása")
     common.add_argument("--refresh", action="store_true", help="a gyorsítótár figyelmen kívül")
     common.add_argument("--limit", type=int, help="csak az első N tárgykód (rendezve)")
-    common.add_argument("--rate", type=float, default=1.0, help="szünet a kérések közt (s)")
+    common.add_argument("--rate", type=_rate, default=1.0, help="szünet a kérések közt (s)")
     common.add_argument("--cache-dir", type=Path, default=Path("cache"))
     common.add_argument("--out-dir", type=Path, default=Path("data"))
     common.add_argument(
@@ -203,7 +210,16 @@ def _process_all(
         )
         if i % _PROGRESS_EVERY == 0 or i == len(codes):
             logger.info("%d/%d", i, len(codes))
+    _log_error_summary(subjects)
     return subjects
+
+
+def _log_error_summary(subjects: list[Subject]) -> None:
+    failed = [s.code for s in subjects if s.fetch_error is not None]
+    if failed:
+        logger.warning("Tárgyankénti hiba: %d tárgy (%s)", len(failed), ", ".join(failed))
+    else:
+        logger.info("Tárgyankénti hiba: 0 tárgy")
 
 
 def run(argv: list[str], transport: httpx.BaseTransport | None = None) -> int:

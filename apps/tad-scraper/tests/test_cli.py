@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
@@ -242,3 +243,79 @@ def test_fetch_fills_cache_without_outputs(tmp_path: Path, fixture_html: Fixture
     assert (tmp_path / "cache" / "subjects" / "VIMIAC04.hu.html").is_file()
     assert (tmp_path / "cache" / "subjects" / "VIMIAC04.en.html").is_file()
     assert not (tmp_path / "out").exists()
+
+
+def _vimiac04_server(fixture_html: FixtureReader) -> Server:
+    return Server(
+        _listing_html(["VIMIAC04"]),
+        {
+            ("VIMIAC04", "hu"): fixture_html("VIMIAC04.hu.html"),
+            ("VIMIAC04", "en"): fixture_html("VIMIAC04.en.html"),
+        },
+    )
+
+
+def test_no_persons_empties_person_fields(tmp_path: Path, fixture_html: FixtureReader) -> None:
+    server = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path, "--no-persons")], transport=server.transport) == 0
+    subjects = _read(tmp_path, "subjects.json")
+    assert isinstance(subjects, list)
+    (subject,) = subjects
+    for lang in ("hu", "en"):
+        sheet = subject[lang]
+        assert (sheet["responsible"], sheet["lecturers"], sheet["authors"]) == (None, [], [])
+        assert sheet["objectives"]
+    meta = _read(tmp_path, "meta.json")
+    assert isinstance(meta, dict)
+    assert meta["options"]["no_persons"] is True
+
+
+def test_refresh_downloads_cached_pages_again(tmp_path: Path, fixture_html: FixtureReader) -> None:
+    first = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path)], transport=first.transport) == 0
+    cached = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path)], transport=cached.transport) == 0
+    assert cached.urls == []
+    refreshed = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path, "--refresh")], transport=refreshed.transport) == 0
+    assert len(refreshed.requested("program=")) == 4
+    assert len(refreshed.requested("/VIMIAC04/")) == 2
+
+
+def test_rerun_fetches_only_missing_pages_and_gives_same_output(
+    tmp_path: Path, fixture_html: FixtureReader
+) -> None:
+    full = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path)], transport=full.transport) == 0
+    expected = (tmp_path / "out" / "subjects.json").read_bytes()
+    (tmp_path / "cache" / "subjects" / "VIMIAC04.en.html").unlink()
+    rerun = _vimiac04_server(fixture_html)
+    assert run(["run", *_args(tmp_path)], transport=rerun.transport) == 0
+    assert rerun.urls == ["https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/en/"]
+    assert (tmp_path / "out" / "subjects.json").read_bytes() == expected
+
+
+def test_summary_logs_subject_errors(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    server = Server(_listing_html(["VIMIAC04", "VIMIAC05"]))
+    with caplog.at_level(logging.INFO):
+        assert run(["fetch", *_args(tmp_path)], transport=server.transport) == 0
+    (record,) = [r for r in caplog.records if "Tárgyankénti hiba" in r.getMessage()]
+    assert record.levelno == logging.WARNING
+    assert record.getMessage() == "Tárgyankénti hiba: 2 tárgy (VIMIAC04, VIMIAC05)"
+
+
+def test_summary_logs_zero_errors_at_info(
+    tmp_path: Path, fixture_html: FixtureReader, caplog: pytest.LogCaptureFixture
+) -> None:
+    server = _vimiac04_server(fixture_html)
+    with caplog.at_level(logging.INFO):
+        assert run(["run", *_args(tmp_path)], transport=server.transport) == 0
+    (record,) = [r for r in caplog.records if "Tárgyankénti hiba" in r.getMessage()]
+    assert record.levelno == logging.INFO
+    assert record.getMessage() == "Tárgyankénti hiba: 0 tárgy"
+
+
+def test_negative_rate_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exc:
+        run(["parse", "--rate", "-1", "--cache-dir", str(tmp_path)])
+    assert exc.value.code == 2
