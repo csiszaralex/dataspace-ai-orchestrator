@@ -211,3 +211,30 @@ def test_duplicate_unknown_legend_is_appended(fixture_html):
 
 def test_program_block_is_single_line(ds):
     assert ds.program_block == "Mérnök informatikus alapszak Szoftverfejlesztés specializáció"
+
+
+def test_lecturers_nested_word_table_reads_innermost_rows_once(fixture_html):
+    html = fixture_html("VIMIAC04.hu.html")
+    legend = "<legend>4. A tantárgy előadója</legend>"
+    start = html.index(legend) + len(legend)
+    end = html.index("</fieldset>", start)
+    table = (
+        "<table><tr><td><table>"
+        "<tr><td>Név:</td><td>Beosztás:</td><td>Tanszék, Int.:</td></tr>"
+        "<tr><td><p>Dr. Teszt Anna</p></td><td>docens</td><td>Minta Tanszék</td></tr>"
+        "<tr><td>Teszt Béla</td><td>adjunktus</td><td>Minta Tanszék</td></tr>"
+        "</table></td></tr></table>"
+    )
+    ds = parse_datasheet(html[:start] + table + html[end:], "hu")
+    assert ds is not None
+    assert ds.lecturers == [
+        "Dr. Teszt Anna, docens, Minta Tanszék",
+        "Teszt Béla, adjunktus, Minta Tanszék",
+    ]
+
+
+def test_clean_text_drops_escaped_mso_conditionals():
+    html = "<div><p>&lt;!--[if !supportLists]--&gt;I. &lt;!--[endif]--&gt;Az internet működése</p></div>"
+    node = BeautifulSoup(html, "lxml").div
+    assert node is not None
+    assert clean_text(node) == "I. Az internet működése"

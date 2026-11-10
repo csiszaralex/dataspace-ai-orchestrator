@@ -57,6 +57,7 @@ _OUTCOME_MARKER = "képes lesz"
 _BULLET_RE = re.compile(r"^[-•]\s*")
 _INT_RE = re.compile(r"[0-9]+")
 _WHITESPACE_RE = re.compile(r"\s+")
+_ESCAPED_MSO_RE = re.compile(r"<!--\[(?:if|endif)[^\]]*\]-->")
 _BLOCK_TAGS = ["p", "div", "li", "ul", "ol", "tr", "td", "th", "table", "h1", "h2", "h3", "h4"]
 _JUNK_TAGS = ["style", "script", "xml", "o:p"]
 
@@ -79,7 +80,9 @@ def clean_text(node: Tag) -> str:
     for block in root.find_all(_BLOCK_TAGS):
         block.insert_before("\n")
         block.insert_after("\n")
-    lines = (line.strip() for line in root.get_text().split("\n"))
+    # Néhány oldalon a Word feltételes jelölői entitásként, szövegként maradtak meg.
+    text_only = _ESCAPED_MSO_RE.sub("", root.get_text())
+    lines = (line.strip() for line in text_only.split("\n"))
     return "\n".join(line for line in lines if line)
 
 
@@ -139,7 +142,15 @@ def _names(fieldset: Tag, body: str) -> list[str]:
         return _lines(body)
     names: list[str] = []
     for tr in table.find_all("tr"):
-        cells = [text for td in tr.find_all("td") if (text := clean_text(td))]
+        # Word-ből beillesztett oldalon a névtáblázat egy külső táblázat cellájában ül:
+        # csak a legbelső sorokat olvassuk, különben a nevek duplán jönnének.
+        if tr.find("table") is not None:
+            continue
+        cells = [
+            text.replace("\n", " ")
+            for td in tr.find_all("td", recursive=False)
+            if (text := clean_text(td))
+        ]
         # A fejlécsor (pl. "Name:", "Affiliation:") minden cellája kettősponttal végződik.
         if cells and not all(cell.endswith(":") for cell in cells):
             names.append(", ".join(cells))
