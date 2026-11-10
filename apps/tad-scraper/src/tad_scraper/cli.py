@@ -121,13 +121,21 @@ def _load_datasheet(
         return None, False
 
 
+def _fetched_at(cache_dir: Path, code: str) -> datetime | None:
+    """A HU oldal gyorsítótár-fájljának ideje: ekkor jött le az adat a portálról."""
+    path = cache_dir / f"subjects/{code}.hu.html"
+    if not path.is_file():
+        return None
+    return datetime.fromtimestamp(int(path.stat().st_mtime), UTC)
+
+
 def _process_subject(
     source: Source,
     stub: SubjectStub,
     langs: tuple[Lang, ...],
     *,
     no_persons: bool,
-    fetched_at: datetime | None,
+    cache_dir: Path,
 ) -> Subject:
     errors: list[str] = []
     sheets: dict[Lang, Datasheet | None] = {"hu": None, "en": None}
@@ -141,7 +149,7 @@ def _process_subject(
         sheets["hu"],
         sheets["en"],
         fetch_error="; ".join(errors) or None,
-        fetched_at=fetched_at,
+        fetched_at=_fetched_at(cache_dir, stub.row.code),
         no_persons=no_persons,
     )
 
@@ -179,7 +187,7 @@ def _build_meta(
 
 
 def _process_all(
-    source: Source, stubs: dict[str, SubjectStub], args: argparse.Namespace, *, stamp: bool
+    source: Source, stubs: dict[str, SubjectStub], args: argparse.Namespace
 ) -> list[Subject]:
     codes = sorted(stubs)[: args.limit]
     subjects: list[Subject] = []
@@ -190,7 +198,7 @@ def _process_all(
                 stubs[code],
                 args.lang,
                 no_persons=args.no_persons,
-                fetched_at=datetime.now(UTC) if stamp else None,
+                cache_dir=args.cache_dir,
             )
         )
         if i % _PROGRESS_EVERY == 0 or i == len(codes):
@@ -219,7 +227,7 @@ def run(argv: list[str], transport: httpx.BaseTransport | None = None) -> int:
                 print(f"{program} active={active}: {page.count}")
             return 0
         stubs = merge_listings(pages)
-        subjects = _process_all(source, stubs, args, stamp=args.command != "parse")
+        subjects = _process_all(source, stubs, args)
         if args.command != "fetch":
             write_outputs(args.out_dir, subjects, _build_meta(args, pages, subjects))
         return 0

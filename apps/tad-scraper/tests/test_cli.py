@@ -124,7 +124,7 @@ def test_parse_uses_cache_only(tmp_path: Path, fixture_html: FixtureReader) -> N
     assert len(subject["hu"]["learning_outcomes"]) == 6
     assert subject["en"] is not None
     assert subject["fetch_error"] is None
-    assert subject["fetched_at"] is None
+    assert subject["fetched_at"] is not None  # a HU gyorsítótár-fájl ideje, parse módban is
     assert subject["programs"] == ["bsc", "msc", "phd"]
 
 

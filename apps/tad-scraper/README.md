@@ -49,7 +49,7 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 - `hu`, `en`: a nyelvi adatlap (`null`, ha nincs vagy nem tölthető le). Mezői: név, szemeszter, követelmény, kredit, felelős, oktatók, előtanulmányi feltételek, célkitűzés, tanulási eredmények, tematika, követelmények, irodalom, óraterhelés, szerzők és az ismeretlen szakaszok (`extra_sections`).
 - `fetch_error`: a hibák `; `-vel elválasztva (`hu: HTTP 404`, `en: transport error`, `parse: hu: <üzenet>`), különben `null`.
 - `source_url`: a magyar tárgyoldal címe.
-- `fetched_at`: a feldolgozás UTC ideje `run`/`fetch` esetén, `parse` esetén `null`.
+- `fetched_at`: a magyar tárgyoldal letöltésének UTC ideje (a gyorsítótár-fájl módosítási ideje), `null`, ha az oldal nincs a gyorsítótárban.
 
 `index.json`: objektum, kulcsa a tárgykód (rendezve), értéke egy sor: `name`, `programs`, `department_abbr`, `credit`, `active`, `has_datasheet`.
 
