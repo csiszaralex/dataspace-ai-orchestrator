@@ -1,0 +1,27 @@
+{
+  "courseCode": "VIMIAC04",
+  "courseName": "Integrációs és ellenőrzési technikák",
+  "language": "hu",
+  "credits": 4,
+  "department": "MIT",
+  "programmes": [
+    "bsc"
+  ],
+  "requirementCode": "2/1/0/v",
+  "objectives": "A tárgy célja, hogy áttekintést adjon a különböző információ integrációs rendszerekről, bemutassa az ilyen rendszerek fejlesztésének és ellenőrzésének technológiáit. Áttekintjük az adatok, dokumentumok, weben elérhető források integrációjának lehetséges megközelítéseit, virtuális és materializált integráció módszereit, alkalmazási területeit. A tárgy foglalkozik a szemantikai és strukturális heterogenitás problémáival, a feloldáshoz szükséges technológiákkal. Részletesen vizsgáljuk a szemantikus web koncepcióban javasolt megközelítési módokat és technológiákat.\nA tárgy az ellenőrzési folyamat áttekintésével és a tipikus fejlesztési fázisokhoz kapcsolódó ellenőrzési szempontok és technológiák bemutatásával folytatódik. Az ellenőrzési feladatok elemzése során foglalkozunk a specifikáció és tervek statikus ellenőrzésével, a komponensek dinamikus ellenőrzésével, valamint integrációjuk tesztelésével. A tárgy a rendszertesztelés módszereinek áttekintésével zárul.\nA tantárgyat sikeresen teljesítő hallgató képes lesz:",
+  "syllabus": "Előadások:\n1. Információ integrációs megközelítések. Az információ integrálás módszerei: mediátor/integrátor megközelítés bemutatása. Virtuális és materializált információ integrációs megközelítések előnyei, hátrányai.\n2. Jelenleg elérhető internetes kereső rendszerek technológiái, képességei, hiányosságai. Interneten elérhető információk integrálása. Szemantikus web koncepció lényege, technológiái.\n3. Szemantikus web technológiák és alkalmazásaik (RDF, RDFS, SKOS). A LinkedData megközelítés.\n4. Modell alapú integráció szemantikus web technológiákkal (OWL, ontológiák alkalmazása).\n5. Virtuális adatintegráció technikái, logika alapú információ integráció (következtetések szerepe, datalog).\n6. Virtuális integrációt támogató mediátorok felépítése, lekérdezések megfogalmazása, lefordítása, optimalizálása, futtatása\n7. A materializált integráció előnyei és problémái (adattárház rendszerek /kitekintés/), adatok tárolása és lekérdezése adattárház rendszerekben.\n8. Ellenőrzési technológiák szerepe, az ellenőrzési folyamat áttekintése: Tipikus fejlesztési fázisok, kapcsolódó ellenőrzési szempontok és technológiák. Folytonos integráció.\n9. Követelmények és specifikáció ellenőrzése: Adat-, interfész- és viselkedés specifikáció tesztelhetőségének ellenőrzése. Specifikáció példák alapján.\n10. Forráskód statikus ellenőrzés: kódolási irányelvek (szakterületi és nyelvi ajánlások), kód felülvizsgálat (informális és formális), statikus analízis technikák és eszközök.\n11. Komponensek dinamikus ellenőrzése: komponenstesztek jellegzetességei és ajánlásai, tesztelési minták, komponensek izolált tesztelése.\n12. A specifikáció és struktúra alapú teszt tervezés módszerei: teszt adatok kiválasztása ekvivalencia partíciók és határértékek analízisével. Teszt minőségi mértékszámok használata.\n13. Komponens- és adatintegráció ellenőrzése: Inkrementális tesztelési módszerek. Tesztelési szintek. Tesztautomatizálási módszerek. Rendszertesztelés jellegzetességei.\n14. Teszt adatok származtatása: szakterületi ontológia és metamodell felhasználása, alkalmazás web 2.0 szolgáltatásokra. Teszt adatok és konfigurációk generálása.\nGyakorlatok (6db 2 órás alkalom):\n1. RDF adatbázisok építése, modellek lekérdezése (SPARQL )\n2. Információ integráció (RDF adatbázisok felhasználásával)\n3. Információ integráció ontológiai modelljének létrehozása (Protege, OWL))\n4. Folytonos integrációs keretrendszerek (GitHub, Travis)\n5. Kód statikus ellenőrzése (SonarQube)\n6. Komponens szintű tesztek készítése és izolált futtatása (JUnit, Mockito)",
+  "learningOutcomes": [
+    "magas szintű, koncepcionális információ integrációs modellek megalkotására",
+    "elosztott, heterogén információforrások feltárására és az elérhető információ kinyerésére",
+    "alkalmazni alapvető szemantikus web technológiákat",
+    "bemutatni, hogy a fejlesztés folyamán mely ellenőrzési technikák alkalmazása javasolt,",
+    "alkalmazni statikus ellenőrző eszközöket forráskód átvizsgálására,",
+    "komponensteszteket készíteni egyszerűbb teszttervezési technikák alkalmazásával."
+  ],
+  "prerequisiteCodes": [
+    "VIMIA370"
+  ],
+  "totalHours": 120,
+  "lastModified": "2026-09-24",
+  "sourceUrl": "https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/hu/"
+}

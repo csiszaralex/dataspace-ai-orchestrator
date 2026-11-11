@@ -95,4 +95,5 @@ def test_validate_multi_endpoint_best_match() -> None:
     assert body["overallStatus"] == "VALID"
     assert {r["domainProfile"] for r in body["results"]} == {
         "edu:CourseGradeRecord", "edu:EnrollmentRecord", "pii:PersonalDataRecord",
+        "edu:CourseDescription",
     }

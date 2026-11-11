@@ -20,15 +20,15 @@ edu:LearningDataProvider a owl:Class ;
     rdfs:label "Learning data provider" .
 
 edu:courseCode a owl:DatatypeProperty ;
-    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:domain edu:LearningResource ;
     rdfs:range xsd:string .
 
 edu:courseName a owl:DatatypeProperty ;
-    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:domain edu:LearningResource ;
     rdfs:range xsd:string .
 
 edu:credits a owl:DatatypeProperty ;
-    rdfs:domain edu:CourseGradeRecord ;
+    rdfs:domain edu:LearningResource ;
     rdfs:range xsd:integer .
 
 edu:term a owl:DatatypeProperty ;
@@ -50,4 +50,53 @@ edu:studentPseudonym a owl:DatatypeProperty ;
 
 edu:status a owl:DatatypeProperty ;
     rdfs:domain edu:EnrollmentRecord ;
+    rdfs:range xsd:string .
+
+edu:CourseDescription a owl:Class ;
+    rdfs:subClassOf edu:LearningResource ;
+    rdfs:label "Course description" ;
+    rdfs:comment "Egy tárgy személyes adatot nem tartalmazó leírása (tárgyadatlap): kód, név, nyelv, kredit, tanszék, célkitűzés, tematika, tanulási eredmények, előfeltételek." .
+
+edu:language a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:department a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:programmes a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:requirementCode a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:objectives a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:syllabus a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:learningOutcomes a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:prerequisiteCodes a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:string .
+
+edu:totalHours a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:integer .
+
+edu:lastModified a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
+    rdfs:range xsd:date .
+
+edu:sourceUrl a owl:DatatypeProperty ;
+    rdfs:domain edu:CourseDescription ;
     rdfs:range xsd:string .

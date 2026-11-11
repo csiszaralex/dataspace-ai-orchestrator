@@ -1,0 +1,29 @@
+{
+  "@context": {
+    "edu": "https://thesis.example.org/edu#",
+    "CourseDescription": "edu:CourseDescription",
+    "courseCode": "edu:courseCode",
+    "courseName": "edu:courseName",
+    "language": "edu:language",
+    "credits": {
+      "@id": "edu:credits",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "department": "edu:department",
+    "programmes": "edu:programmes",
+    "requirementCode": "edu:requirementCode",
+    "objectives": "edu:objectives",
+    "syllabus": "edu:syllabus",
+    "learningOutcomes": "edu:learningOutcomes",
+    "prerequisiteCodes": "edu:prerequisiteCodes",
+    "totalHours": {
+      "@id": "edu:totalHours",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "lastModified": {
+      "@id": "edu:lastModified",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    },
+    "sourceUrl": "edu:sourceUrl"
+  }
+}

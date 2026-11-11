@@ -9,6 +9,7 @@ PII = "https://thesis.example.org/pii#"
 def test_loader_lists_record_profiles_from_registry_file() -> None:
     assert OntologyLoader().profiles(kind="record") == [
         "edu:CourseGradeRecord", "edu:EnrollmentRecord", "pii:PersonalDataRecord",
+        "edu:CourseDescription",
     ]
 
 
@@ -65,7 +66,8 @@ def test_registry_kinds_and_filter() -> None:
     assert loader.entry("ds4s:CatalogueEntry").kind == "document"
     assert loader.entry("ds4s:QualityDeclaration").kind == "document"
     assert set(loader.profiles(kind="record")) == {
-        "edu:CourseGradeRecord", "edu:EnrollmentRecord", "pii:PersonalDataRecord"}
+        "edu:CourseGradeRecord", "edu:EnrollmentRecord", "pii:PersonalDataRecord",
+        "edu:CourseDescription"}
     assert "ds4s:CatalogueEntry" in loader.profiles()
     assert "ds4s:CatalogueEntry" not in loader.profiles(kind="record")
     assert loader.prefixes["ds4s"] == "https://thesis.example.org/ds4s#"

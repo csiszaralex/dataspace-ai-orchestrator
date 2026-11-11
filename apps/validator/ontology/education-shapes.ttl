@@ -70,3 +70,90 @@ edu:EnrollmentShape a sh:NodeShape ;
         sh:in ( "enrolled" "completed" "dropped" "failed" ) ;
         sh:message "A status értéke enrolled | completed | dropped | failed lehet." ;
     ] .
+
+edu:CourseDescriptionShape a sh:NodeShape ;
+    sh:targetClass edu:CourseDescription ;
+    sh:property [
+        sh:path edu:courseCode ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A tárgyleírásnak tartalmaznia kell tárgykódot (courseCode)." ;
+    ] ;
+    sh:property [
+        sh:path edu:courseName ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Hiányzik a tárgynév (courseName)." ;
+    ] ;
+    sh:property [
+        sh:path edu:language ;
+        sh:minCount 1 ;
+        sh:in ( "hu" "en" ) ;
+        sh:message "A nyelv (language) kötelező, értéke hu vagy en lehet." ;
+    ] ;
+    sh:property [
+        sh:path edu:credits ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 30 ;
+        sh:message "A kreditszám (credits) kötelező, 0 és 30 közötti egész szám." ;
+    ] ;
+    sh:property [
+        sh:path edu:department ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Hiányzik a tárgyat gondozó tanszék (department)." ;
+    ] ;
+    sh:property [
+        sh:path edu:sourceUrl ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^http" ;
+        sh:message "A forrás címe (sourceUrl) kötelező, és http-vel kell kezdődnie." ;
+    ] ;
+    sh:property [
+        sh:path edu:objectives ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:severity sh:Warning ;
+        sh:message "Hiányzik a tárgy célkitűzése (objectives), enélkül a leírás nehezen kereshető." ;
+    ] ;
+    sh:property [
+        sh:path edu:syllabus ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:severity sh:Warning ;
+        sh:message "Hiányzik a tárgy tematikája (syllabus), enélkül a leírás nehezen kereshető." ;
+    ] ;
+    sh:property [
+        sh:path edu:programmes ;
+        sh:in ( "bsc" "msc" "phd" ) ;
+        sh:message "A képzési szint (programmes) minden értéke bsc, msc vagy phd lehet." ;
+    ] ;
+    sh:property [
+        sh:path edu:requirementCode ;
+        sh:datatype xsd:string ;
+        sh:message "A követelménykód (requirementCode) szöveg kell legyen, ha jelen van." ;
+    ] ;
+    sh:property [
+        sh:path edu:learningOutcomes ;
+        sh:datatype xsd:string ;
+        sh:message "A tanulási eredmények (learningOutcomes) szövegek listája kell legyen." ;
+    ] ;
+    sh:property [
+        sh:path edu:prerequisiteCodes ;
+        sh:datatype xsd:string ;
+        sh:message "Az előfeltételek (prerequisiteCodes) tárgykódok listája kell legyen." ;
+    ] ;
+    sh:property [
+        sh:path edu:totalHours ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:message "Az összóraszám (totalHours) nemnegatív egész szám kell legyen, ha jelen van." ;
+    ] ;
+    sh:property [
+        sh:path edu:lastModified ;
+        sh:datatype xsd:date ;
+        sh:message "Az utolsó módosítás dátuma (lastModified) ÉÉÉÉ-HH-NN formátumú dátum kell legyen, ha jelen van." ;
+    ] .

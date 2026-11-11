@@ -18,7 +18,7 @@ async def test_best_match_picks_course_grade_for_grade_payload(
 ) -> None:
     out = await validate_multi(_agg(), OntologyLoader(), valid_course_grade, "all",
                                "best-match", "r1")
-    assert out.mode == "best-match" and len(out.results) == 3
+    assert out.mode == "best-match" and len(out.results) == 4
     assert out.best_match is not None
     assert out.best_match.domain_profile == "edu:CourseGradeRecord"
     assert out.overall_status == OverallStatus.VALID

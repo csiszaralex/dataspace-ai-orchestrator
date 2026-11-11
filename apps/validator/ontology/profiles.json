@@ -29,6 +29,14 @@
       "covered_roots": [],
       "covered_namespaces": ["https://thesis.example.org/pii#"]
     },
+    "edu:CourseDescription": {
+      "iri": "https://thesis.example.org/edu#CourseDescription",
+      "kind": "record",
+      "shapes": "education-shapes.ttl",
+      "context": "contexts/course-description.jsonld",
+      "covered_roots": ["https://thesis.example.org/edu#LearningResource"],
+      "covered_namespaces": []
+    },
     "ds4s:CatalogueEntry": {
       "iri": "https://thesis.example.org/ds4s#CatalogueEntry",
       "kind": "document",
