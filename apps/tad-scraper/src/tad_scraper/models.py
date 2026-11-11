@@ -1,7 +1,8 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 Program = Literal["bsc", "msc", "phd"]
 Lang = Literal["hu", "en"]
@@ -59,6 +60,27 @@ class Subject(BaseModel):
     fetch_error: str | None = None
     source_url: str
     fetched_at: datetime | None = None
+
+
+class CourseRecord(BaseModel):
+    """Lapos, személynév nélküli tárgyleírás-rekord; a JSON-kulcsok camelCase-ek."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+    course_code: str
+    course_name: str
+    language: Lang
+    credits: int
+    department: str
+    programmes: list[Program]
+    requirement_code: str | None
+    objectives: str | None
+    syllabus: str | None
+    learning_outcomes: list[str]
+    prerequisite_codes: list[str]
+    total_hours: int | None
+    last_modified: date | None
+    source_url: str
 
 
 class IndexEntry(BaseModel):

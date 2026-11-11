@@ -80,6 +80,28 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 
 Az egyéni munkára épülő tárgyak alapból kimaradnak a letöltésből és a kimenetből, mert minden tanszéken külön kóddal futnak, és nincs érdemi tematikájuk. A szabály a tárgy listabeli nevére illeszkedik (`tad_scraper.listing.is_individual_work`), kis- és nagybetűtől függetlenül: „önálló laboratórium”, „önálló projekt”, „önálló munka”, „témalaboratórium”, „diplomatervezés”, „szakdolgozat”, „szakmai gyakorlat”, „projektgyakorlat”, valamint a „thesis” szó. A `--include-individual` kapcsoló visszateszi őket.
 
+## Tárgyleírás-rekord
+
+A `tad_scraper.record.to_course_record(subject, lang)` egy tárgy egy nyelvi adatlapjából lapos rekordot (`CourseRecord`) készít, a `course_record_json` pedig camelCase kulcsú JSON-szótárrá alakítja, a `null` és az üres lista kulcsai nélkül. A rekord nem tartalmaz személynevet: a `responsible`, `lecturers` és `authors` mezőt nem olvassa.
+
+| Kulcs | Forrás |
+| --- | --- |
+| `courseCode` | `Subject.code` |
+| `courseName` | a kért nyelvű adatlap `name` mezője |
+| `language` | a kért nyelv (`hu` vagy `en`) |
+| `credits` | az adatlap `credit` mezője, ennek hiányában `Subject.credit` |
+| `department` | `Subject.department.abbr` |
+| `programmes` | `Subject.programs` |
+| `requirementCode` | `requirement_code` |
+| `objectives`, `syllabus` | `objectives`, `syllabus` |
+| `learningOutcomes` | `learning_outcomes` |
+| `prerequisiteCodes` | `prerequisites.subject_codes` |
+| `totalHours` | `total_hours` |
+| `lastModified` | `last_modified` (`YYYY-MM-DD`) |
+| `sourceUrl` | a kért nyelvű tárgyoldal címe |
+
+Az üres szöveges mező hiányzónak számít. Nincs rekord (`None`), ha a kért nyelven nincs adatlap, vagy sem az adatlapnak, sem a tárgynak nincs kreditje; a 0 kredit érvényes. A teljes adaton (`data/subjects.json`) 1499 magyar és 583 angol rekord készül, kredit 0 és 13 között.
+
 ## Adat
 
 A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse` paranccsal készült (aktív tárgyak az egyéni munkára épülők nélkül, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:

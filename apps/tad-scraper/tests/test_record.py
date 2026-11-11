@@ -1,0 +1,156 @@
+import json
+
+from tad_scraper.datasheet import parse_datasheet
+from tad_scraper.export import build_subject
+from tad_scraper.listing import ListingRow, SubjectStub
+from tad_scraper.models import Datasheet, Department, Lang, Subject
+from tad_scraper.record import course_record_json, to_course_record
+
+_FIXTURE_LANGS: tuple[Lang, ...] = ("hu", "en")
+
+
+def _subject(code: str, fixture_html) -> Subject:
+    """A tárgy a fixture-oldalakból; ahol nincs `<kód>.<nyelv>.html`, ott az adatlap `None`."""
+    sheets: dict[str, Datasheet | None] = {}
+    for lang in _FIXTURE_LANGS:
+        try:
+            sheets[lang] = parse_datasheet(fixture_html(f"{code}.{lang}.html"), lang)
+        except FileNotFoundError:
+            sheets[lang] = None
+    stub = SubjectStub(
+        row=ListingRow(
+            code=code,
+            name="Listanév",
+            department=Department(abbr="MIT", name="Méréstechnika és Információs Rendszerek"),
+            credit=3,
+        ),
+        active=True,
+        programs=["msc"],
+    )
+    return build_subject(
+        stub, sheets["hu"], sheets["en"], fetch_error=None, fetched_at=None, no_persons=False
+    )
+
+
+def _record_json(subject: Subject, lang: Lang) -> dict[str, object]:
+    record = to_course_record(subject, lang)
+    assert record is not None
+    return course_record_json(record)
+
+
+def test_hungarian_record_has_the_spec_fields(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    record = to_course_record(subject, "hu")
+    assert record is not None
+    dumped = course_record_json(record)
+    assert dumped["courseCode"] == "VIMIAC04"
+    assert dumped["courseName"] == "Integrációs és ellenőrzési technikák"
+    assert dumped["language"] == "hu"
+    assert dumped["credits"] == 4
+    assert dumped["department"] == "MIT"
+    assert dumped["programmes"] == ["msc"]
+    assert dumped["requirementCode"] == "2/1/0/v"
+    assert dumped["prerequisiteCodes"] == ["VIMIA370"]
+    assert dumped["totalHours"] == 120
+    assert dumped["lastModified"] == "2026-09-24"
+    assert dumped["sourceUrl"] == "https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/hu/"
+    assert isinstance(dumped["learningOutcomes"], list) and dumped["learningOutcomes"]
+    assert dumped["objectives"] and dumped["syllabus"]
+    assert record.course_code == "VIMIAC04"
+
+
+def test_english_record_uses_the_english_sheet(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    hu = to_course_record(subject, "hu")
+    en = to_course_record(subject, "en")
+    assert hu is not None and en is not None
+    assert en.language == "en"
+    assert en.course_name == "Integration and Verification Techniques"
+    assert en.course_name != hu.course_name
+    assert en.source_url == "https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/en/"
+    assert en.last_modified != hu.last_modified
+
+
+def test_missing_language_gives_none(fixture_html) -> None:
+    # A VIAUA043-hoz nincs adatlap, így az EN fixture sincs; a HU oldala "nincs feltöltve".
+    subject = _subject("VIAUA043", fixture_html)
+    assert subject.hu is None and subject.en is None
+    assert to_course_record(subject, "en") is None
+    assert to_course_record(subject, "hu") is None
+
+
+def test_no_credit_anywhere_gives_none(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.hu is not None
+    no_credit = subject.model_copy(
+        update={"credit": None, "hu": subject.hu.model_copy(update={"credit": None})}
+    )
+    assert to_course_record(no_credit, "hu") is None
+
+
+def test_datasheet_credit_missing_falls_back_to_subject_credit(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.en is not None
+    subject = subject.model_copy(
+        update={"credit": 5, "en": subject.en.model_copy(update={"credit": None})}
+    )
+    record = to_course_record(subject, "en")
+    assert record is not None and record.credits == 5
+
+
+def test_no_person_name_reaches_the_record(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    for lang, sheet in (("hu", subject.hu), ("en", subject.en)):
+        assert sheet is not None
+        people = [sheet.responsible, *sheet.lecturers, *sheet.authors]
+        assert sheet.responsible and sheet.lecturers and sheet.authors
+        text = json.dumps(_record_json(subject, lang), ensure_ascii=False)
+        assert all(p and p not in text for p in people)
+        assert "Mintavári" not in text and "Tesztházi" not in text and "Próbafalvi" not in text
+
+
+def test_zero_credit_subject_is_a_record(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.hu is not None
+    zero = subject.model_copy(
+        update={"credit": 0, "hu": subject.hu.model_copy(update={"credit": 0})}
+    )
+    record = to_course_record(zero, "hu")
+    assert record is not None and record.credits == 0
+
+
+def test_empty_strings_count_as_missing(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.hu is not None
+    blank = subject.hu.model_copy(update={"objectives": "", "syllabus": "", "requirement_code": ""})
+    record = to_course_record(subject.model_copy(update={"hu": blank}), "hu")
+    assert record is not None
+    assert record.objectives is None
+    assert record.syllabus is None
+    assert record.requirement_code is None
+
+
+def test_dump_drops_none_and_empty_lists(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.hu is not None
+    sparse = subject.hu.model_copy(
+        update={
+            "objectives": None,
+            "learning_outcomes": [],
+            "last_modified": None,
+            "total_hours": None,
+            "prerequisites": subject.hu.prerequisites.model_copy(update={"subject_codes": []}),
+        }
+    )
+    full = _record_json(subject, "hu")
+    dumped = _record_json(subject.model_copy(update={"hu": sparse, "programs": []}), "hu")
+    assert all(v is not None and v != [] for v in dumped.values())
+    for dropped in (
+        "objectives",
+        "learningOutcomes",
+        "lastModified",
+        "totalHours",
+        "prerequisiteCodes",
+        "programmes",
+    ):
+        assert dropped in full and dropped not in dumped
