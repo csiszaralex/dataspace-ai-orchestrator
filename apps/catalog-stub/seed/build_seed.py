@@ -1,9 +1,9 @@
 """Determinisztikus seed-generátor. Futtatás: `uv run python seed/build_seed.py` (felülírja a
 seed.json-t); a tests/test_seed.py ellenőrzi, hogy a commitolt seed.json a generátor kimenete.
 
-Tartalom (DS4Skills-rulebook): 12 résztvevő, 10 oktatási/egyéb adatforrás
+Tartalom (DS4Skills-rulebook szerint): 13 résztvevő, 11 oktatási/egyéb adatforrás
 anonimizált mintával (3 helyes edu, 1 helyes enrollment, 1 helyes PII, 3 hiányos/hibás, 1 idegen
-domain, 1 minta nélkül), 10 data-offering, 4 infra (2 EU, 2 nem EU), 4 consumer-offering,
+domain, 1 minta nélkül, 1 helyes tárgyleírás a BME VIK tárgykatalógusból), 11 data-offering, 4 infra (2 EU, 2 nem EU), 4 consumer-offering,
 3 ökoszisztéma, szótárak. A policy-k DS4Skills-alakúak: PTX-boríték + ODRL-szabályok +
 `usageTerms` (CAT-03 minimum) + `ruleRefs` (w3id rule-IRI-k).
 """
@@ -64,6 +64,7 @@ PARTICIPANTS = [
     (10, "UpskillCorp L&D Kft", "HU", "Vállalati képzési (L&D) csapat, belső upskilling irányítópult", (False, True, False)),
     (11, "US Recruiter Inc", "US", "Toborzó és jelölt-illesztő szolgáltatás (USA, kereskedelmi)", (False, True, False)),
     (12, "Weather Analytics Zrt", "HU", "Meteorológiai szenzoradatok szolgáltatója (nem oktatási)", (True, False, False)),
+    (13, "BME VIK", "HU", "A BME Villamosmérnöki és Informatikai Kar tantárgyi adatlapjai (tárgykatalógus)", (True, False, False)),
 ]
 
 
@@ -186,6 +187,38 @@ EXTRACT_PII_OK = {"subjectId": "3f9a0c1e7b2d4a6f9c8e1b2d3f4a5c6e", "containsDire
 EXTRACT_GRADE_BAD_CREDITS = {"courseCode": "VIMIAB00", "courseName": "Hálózatok", "credits": 45,
                              "term": "2026/27/1", "finalGrade": 2}
 
+# A BME VIK tárgykatalógus (portal.vik.bme.hu) egy rekordja: a `tad_scraper.record.to_course_record` +
+# `course_record_json` állította elő az `apps/tad-scraper/data/subjects.json`-ból (VIMIAC04 tárgy,
+# hu nyelv, 2026-11-10-i adat). A két app nem függ egymástól, ezért ez másolt konstans; a
+# tests/test_seed.py egyezteti az `apps/validator/tests/fixtures/course_description_valid.json`-nal.
+EXTRACT_COURSE_OK = {
+    "courseCode": "VIMIAC04",
+    "courseName": "Integrációs és ellenőrzési technikák",
+    "language": "hu",
+    "credits": 4,
+    "department": "MIT",
+    "programmes": [
+        "bsc"
+    ],
+    "requirementCode": "2/1/0/v",
+    "objectives": "A tárgy célja, hogy áttekintést adjon a különböző információ integrációs rendszerekről, bemutassa az ilyen rendszerek fejlesztésének és ellenőrzésének technológiáit. Áttekintjük az adatok, dokumentumok, weben elérhető források integrációjának lehetséges megközelítéseit, virtuális és materializált integráció módszereit, alkalmazási területeit. A tárgy foglalkozik a szemantikai és strukturális heterogenitás problémáival, a feloldáshoz szükséges technológiákkal. Részletesen vizsgáljuk a szemantikus web koncepcióban javasolt megközelítési módokat és technológiákat.\nA tárgy az ellenőrzési folyamat áttekintésével és a tipikus fejlesztési fázisokhoz kapcsolódó ellenőrzési szempontok és technológiák bemutatásával folytatódik. Az ellenőrzési feladatok elemzése során foglalkozunk a specifikáció és tervek statikus ellenőrzésével, a komponensek dinamikus ellenőrzésével, valamint integrációjuk tesztelésével. A tárgy a rendszertesztelés módszereinek áttekintésével zárul.\nA tantárgyat sikeresen teljesítő hallgató képes lesz:",
+    "syllabus": "Előadások:\n1. Információ integrációs megközelítések. Az információ integrálás módszerei: mediátor/integrátor megközelítés bemutatása. Virtuális és materializált információ integrációs megközelítések előnyei, hátrányai.\n2. Jelenleg elérhető internetes kereső rendszerek technológiái, képességei, hiányosságai. Interneten elérhető információk integrálása. Szemantikus web koncepció lényege, technológiái.\n3. Szemantikus web technológiák és alkalmazásaik (RDF, RDFS, SKOS). A LinkedData megközelítés.\n4. Modell alapú integráció szemantikus web technológiákkal (OWL, ontológiák alkalmazása).\n5. Virtuális adatintegráció technikái, logika alapú információ integráció (következtetések szerepe, datalog).\n6. Virtuális integrációt támogató mediátorok felépítése, lekérdezések megfogalmazása, lefordítása, optimalizálása, futtatása\n7. A materializált integráció előnyei és problémái (adattárház rendszerek /kitekintés/), adatok tárolása és lekérdezése adattárház rendszerekben.\n8. Ellenőrzési technológiák szerepe, az ellenőrzési folyamat áttekintése: Tipikus fejlesztési fázisok, kapcsolódó ellenőrzési szempontok és technológiák. Folytonos integráció.\n9. Követelmények és specifikáció ellenőrzése: Adat-, interfész- és viselkedés specifikáció tesztelhetőségének ellenőrzése. Specifikáció példák alapján.\n10. Forráskód statikus ellenőrzés: kódolási irányelvek (szakterületi és nyelvi ajánlások), kód felülvizsgálat (informális és formális), statikus analízis technikák és eszközök.\n11. Komponensek dinamikus ellenőrzése: komponenstesztek jellegzetességei és ajánlásai, tesztelési minták, komponensek izolált tesztelése.\n12. A specifikáció és struktúra alapú teszt tervezés módszerei: teszt adatok kiválasztása ekvivalencia partíciók és határértékek analízisével. Teszt minőségi mértékszámok használata.\n13. Komponens- és adatintegráció ellenőrzése: Inkrementális tesztelési módszerek. Tesztelési szintek. Tesztautomatizálási módszerek. Rendszertesztelés jellegzetességei.\n14. Teszt adatok származtatása: szakterületi ontológia és metamodell felhasználása, alkalmazás web 2.0 szolgáltatásokra. Teszt adatok és konfigurációk generálása.\nGyakorlatok (6db 2 órás alkalom):\n1. RDF adatbázisok építése, modellek lekérdezése (SPARQL )\n2. Információ integráció (RDF adatbázisok felhasználásával)\n3. Információ integráció ontológiai modelljének létrehozása (Protege, OWL))\n4. Folytonos integrációs keretrendszerek (GitHub, Travis)\n5. Kód statikus ellenőrzése (SonarQube)\n6. Komponens szintű tesztek készítése és izolált futtatása (JUnit, Mockito)",
+    "learningOutcomes": [
+        "magas szintű, koncepcionális információ integrációs modellek megalkotására",
+        "elosztott, heterogén információforrások feltárására és az elérhető információ kinyerésére",
+        "alkalmazni alapvető szemantikus web technológiákat",
+        "bemutatni, hogy a fejlesztés folyamán mely ellenőrzési technikák alkalmazása javasolt,",
+        "alkalmazni statikus ellenőrző eszközöket forráskód átvizsgálására,",
+        "komponensteszteket készíteni egyszerűbb teszttervezési technikák alkalmazásával."
+    ],
+    "prerequisiteCodes": [
+        "VIMIA370"
+    ],
+    "totalHours": 120,
+    "lastModified": "2026-09-24",
+    "sourceUrl": "https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/hu/"
+}
+
 # n, name, description, producedBy, country, containsPII, category, extract, keywords, policy, expected
 DATA: list[tuple[Any, ...]] = [
     (1, "BME kurzusjegyek (anonimizált)", "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records", 1, "HU", False, 1, EXTRACT_GRADE_OK, ["grades", "learning records", "kurzusjegy", "education"], POL_NONCOMMERCIAL, ("edu:CourseGradeRecord", "VALID")),
@@ -198,7 +231,13 @@ DATA: list[tuple[Any, ...]] = [
     (8, "Skills taxonomy (no sample)", "Készség-taxonómia minta nélkül; skills taxonomy", 1, "HU", False, 3, "", ["skills", "taxonomy", "esco"], POL_NONCOMMERCIAL, ("auto", "NO_SAMPLE")),
     (9, "Pseudonymised learner histories", "Pszeudonim tanulási előzmények GDPR-jogalappal; learning history, skills, personal data", 2, "FR", False, 4, EXTRACT_PII_OK, ["learning history", "skills", "pseudonymised", "personal data"], POL_OPEN, ("pii:PersonalDataRecord", "VALID")),
     (10, "Grades with out-of-range credits", "Kurzusjegyek hibás kreditértékkel; grades", 1, "HU", False, 1, EXTRACT_GRADE_BAD_CREDITS, ["grades", "credits", "learning records"], POL_NONCOMMERCIAL, ("edu:CourseGradeRecord", "INVALID_MISSING_REQUIRED")),
+    (11, "BME VIK tárgykatalógus", "A BME VIK tantárgyi adatlapjai: tárgyleírás, tematika, előtanulmány; course catalogue with course description, syllabus, prerequisites", 13, "HU", False, 5, EXTRACT_COURSE_OK, ["tantárgy", "tárgyleírás", "tematika", "előtanulmány", "course catalogue", "course description", "syllabus", "prerequisites", "curriculum", "education"], POL_NONCOMMERCIAL, ("edu:CourseDescription", "VALID")),
 ]
+
+# Soronkénti felülírások a `dataresource()` alapértékeihez (license CC-BY-NC-4.0, entries 0/1200).
+DATA_OVERRIDES: dict[int, dict[str, Any]] = {
+    11: {"license": ["unspecified (public university portal)"], "entries": 1499},
+}
 
 
 # --- defaults DERIVED from the live samples (catalog_stub.live_defaults) --------------------------
@@ -247,6 +286,7 @@ def dataresource(row: tuple[Any, ...]) -> dict[str, Any]:
         "copyrightOwnedBy": [pid(prod)], "license": ["CC-BY-NC-4.0"], "policy": [],
         "containsPII": pii, "anonymized_extract": extract,
         "category": vid(1, cat), "country_or_region": cc, "entries": 0 if extract == "" else 1200,
+        **DATA_OVERRIDES.get(n, {}),
     }
 
 
@@ -260,7 +300,7 @@ def data_offering(row: tuple[Any, ...]) -> dict[str, Any]:
         "termsAndConditions": "https://catalog-stub/terms/v1", "dataProtectionRegime": ["GDPR"],
         "location": cc, "keywords": kw, "dataResources": [drid(n)], "softwareResources": [],
         "containsPII": pii,
-        "category": [["learning experience", "enrollment", "skills", "personal data"][cat - 1]],
+        "category": [["learning experience", "enrollment", "skills", "personal data", "course catalogue"][cat - 1]],
     }
 
 
@@ -332,7 +372,7 @@ def consumer_offering(row: tuple[Any, ...]) -> dict[str, Any]:
 
 
 ECOSYSTEMS = [
-    (1, "DS4Skills HU pilot", "Magyar oktatási adattér-pilot: BME, Anonymizer EU, UpskillCorp", 1, "HU", [1, 4, 10], ["learning experience", "enrollment"]),
+    (1, "DS4Skills HU pilot", "Magyar oktatási adattér-pilot: BME, BME VIK, Anonymizer EU, UpskillCorp", 1, "HU", [1, 4, 10, 13], ["learning experience", "enrollment"]),
     (2, "EU Learning Analytics", "EU-s tanulási analitika ökoszisztéma", 2, "EU", [2, 5, 9], ["learning experience", "skills"]),
     (3, "Global talent exchange", "Globális toborzási és készség-csere ökoszisztéma", 11, "WORLD", [11, 6, 7, 8], ["skills", "personal data"]),
 ]
@@ -345,7 +385,7 @@ def ecosystem(row: tuple[Any, ...]) -> dict[str, Any]:
         "_id": eid(n), "name": name, "description": desc, "detailedDescription": f"<p>{desc}</p>",
         "createdAt": TS, "updatedAt": TS, "__v": 0,
         "orchestrator": pid(orch), "administrator": pid(orch), "country_or_region": loc, "location": loc,
-        "useCases": [vid(3, 1)], "participants": [{"_id": f"ffffffffffffffffffff{n}9{m:02d}", "organization": f"aaaaaaaaaaaaaaaaaaaa1{m:03d}", "participant": pid(m), "roles": ["Data Provider" if m <= 3 else "Service Provider"], "offerings": []} for m in members],
+        "useCases": [vid(3, 1)], "participants": [{"_id": f"ffffffffffffffffffff{n}9{m:02d}", "organization": f"aaaaaaaaaaaaaaaaaaaa1{m:03d}", "participant": pid(m), "roles": ["Data Provider" if m <= 3 or m == 13 else "Service Provider"], "offerings": []} for m in members],
         "searchedData": data, "searchedDataCategories": data, "searchedServices": [], "provides": data,
     }
 
@@ -367,7 +407,7 @@ def build() -> dict[str, Any]:
         "infrastructureservices": [infra(i) for i in INFRA],
         "ecosystems": [ecosystem(e) for e in ECOSYSTEMS],
         "globaldatatypes": vocab(1, [("Tanulási eredmények", "Learning outcomes"), ("Beiratkozás", "Enrollment"),
-                                     ("Készségprofil", "Skills profile"), ("Személyes adat", "Personal data")]),
+                                     ("Készségprofil", "Skills profile"), ("Személyes adat", "Personal data"), ("Tárgyleírás", "Course description")]),
         "globalpurposes": vocab(2, [("Kutatás", "Research"), ("Vállalati képzés", "Learning & development"),
                                     ("Modelltanítás", "Model training"), ("Toborzás", "Recruitment")]),
         "usecases": [{"_id": vid(3, 1), "name": "UC-16 AI agent mandate", "description": "Ágens-mandátum alapú közvetítés (DS4Skills UC-16)"},

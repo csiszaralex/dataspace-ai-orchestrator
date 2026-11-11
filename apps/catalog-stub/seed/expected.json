@@ -49,6 +49,11 @@
       "profile": "edu:CourseGradeRecord",
       "status": "INVALID_MISSING_REQUIRED",
       "applicable": true
+    },
+    "bbbbbbbbbbbbbbbbbbbb0011": {
+      "profile": "edu:CourseDescription",
+      "status": "VALID",
+      "applicable": true
     }
   },
   "offerings": {
@@ -110,6 +115,12 @@
         "VALID"
       ]
     },
+    "dddddddddddddddddddd0011": {
+      "catalogueEntry": "VALID",
+      "policies": [
+        "VALID"
+      ]
+    },
     "dddddddddddddddddddd0021": {
       "catalogueEntry": "VALID",
       "policies": [
@@ -148,6 +159,7 @@
       "dddddddddddddddddddd0007",
       "dddddddddddddddddddd0008",
       "dddddddddddddddddddd0010",
+      "dddddddddddddddddddd0011",
       "eeeeeeeeeeeeeeeeeeee0003",
       "eeeeeeeeeeeeeeeeeeee0004",
       "dddddddddddddddddddd0022",

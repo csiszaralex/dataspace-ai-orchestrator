@@ -1752,6 +1752,152 @@
       "createdAt": "2026-10-01T10:00:00.000Z",
       "updatedAt": "2026-10-01T10:00:00.000Z",
       "__v": 0
+    },
+    {
+      "legalPerson": {
+        "headquartersAddress": {
+          "countryCode": "HU"
+        },
+        "legalAddress": {
+          "countryCode": "HU"
+        },
+        "registrationNumber": "HU-013",
+        "parentOrganization": [],
+        "subOrganization": []
+      },
+      "plan": {
+        "subscriptions": [],
+        "paymentMethods": [],
+        "stripeId": ""
+      },
+      "accessRules": {
+        "visibility": "",
+        "read": [],
+        "use": [],
+        "invitationToken": "",
+        "invitationLink": ""
+      },
+      "did": null,
+      "legalName": "BME VIK",
+      "termsAndConditions": "",
+      "associatedOrganisation": {
+        "checks": {
+          "isUsingSSO": false,
+          "isDataUser": false,
+          "isDataProvider": true,
+          "isInteropService": false,
+          "isVisionsInternalService": false,
+          "isBrowsable": true
+        },
+        "selfDescription": {
+          "hasLegallyBindingAddress": {
+            "streetAddress": "",
+            "locality": "",
+            "countryName": ""
+          },
+          "hasIndividualContactLegal": {
+            "givenName": "",
+            "familyName": "",
+            "email": ""
+          },
+          "hasIndividualContactTechnical": {
+            "givenName": "",
+            "familyName": "",
+            "email": ""
+          },
+          "hasLegallyBindingName": "BME VIK",
+          "hasLegalForm": "",
+          "hasJurisdiction": "HU",
+          "hasSalesTaxID": "",
+          "hasLegalRegistrationNumber": "",
+          "hasWebAddress": ""
+        },
+        "legalRepresentative": {
+          "name": "",
+          "email": "",
+          "profession": ""
+        },
+        "DPO": {
+          "name": "",
+          "email": ""
+        },
+        "securityProfile": {
+          "authSupport": "",
+          "dataConfidentiality": "",
+          "datUsageControl": "",
+          "serviceIsolation": "",
+          "appExecRessources": "",
+          "auditLogging": "",
+          "integrityProtection": "",
+          "integrityScope": ""
+        },
+        "preferences": {
+          "interest": {
+            "globalDataTypes": [],
+            "globalPurposes": [],
+            "dataTypes": []
+          }
+        },
+        "galaxy": {
+          "user": {
+            "testimonials": [],
+            "tags": [],
+            "tinderSentences": [],
+            "visionsStars": 0,
+            "defaultGuide": [],
+            "isFree": null
+          },
+          "client": {
+            "useOpenBadges": false,
+            "useReferentials": false,
+            "price": "",
+            "contactEmail": "",
+            "contactPhoneNumber": "",
+            "location": "",
+            "calendarLink": ""
+          }
+        },
+        "_id": "aaaaaaaaaaaaaaaaaaaa1013",
+        "description": "A BME Villamosmérnöki és Informatikai Kar tantárgyi adatlapjai (tárgykatalógus)",
+        "logo": "default.jpg",
+        "authMethod": 0,
+        "purposes": [],
+        "datatypes": [],
+        "processors": [],
+        "isProcessing": false,
+        "identifiers": [],
+        "registration": "",
+        "registeredOfficeAddress": "",
+        "modelShareAuthorization": false,
+        "email": "",
+        "isResourceService": false,
+        "resources": [],
+        "type": 0,
+        "integrationStep": 0,
+        "knownEthereumAddresses": [],
+        "legalParticipantVC": "",
+        "legalRegistrationNumberVC": "",
+        "termsAndConditionsVC": "",
+        "createdOnInstance": "",
+        "notifyByEmail": false,
+        "schema_version": "3.1.0",
+        "ecosystems": [],
+        "name": "BME VIK",
+        "createdAt": "2026-10-01T10:00:00.000Z",
+        "updatedAt": "2026-10-01T10:00:00.000Z",
+        "__v": 0
+      },
+      "schema_version": "1",
+      "dataspaceConnectorAppKey": "",
+      "dataspaceEndpoint": "",
+      "logo": "",
+      "permissions": [],
+      "exchangeTriggerAPIKey": "",
+      "defaultOffers": [],
+      "_id": "aaaaaaaaaaaaaaaaaaaa0013",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "updatedAt": "2026-10-01T10:00:00.000Z",
+      "__v": 0
     }
   ],
   "dataresources": [
@@ -2119,6 +2265,63 @@
       "isPayloadForAPI": false,
       "b2cDescription": [],
       "_id": "bbbbbbbbbbbbbbbbbbbb0010",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "updatedAt": "2026-10-01T10:00:00.000Z",
+      "__v": 0,
+      "policy": []
+    },
+    {
+      "aggregationOf": [],
+      "name": "BME VIK tárgykatalógus",
+      "description": "A BME VIK tantárgyi adatlapjai: tárgyleírás, tematika, előtanulmány; course catalogue with course description, syllabus, prerequisites",
+      "copyrightOwnedBy": [
+        "aaaaaaaaaaaaaaaaaaaa0013"
+      ],
+      "license": [
+        "unspecified (public university portal)"
+      ],
+      "producedBy": "aaaaaaaaaaaaaaaaaaaa0013",
+      "exposedThrough": [],
+      "obsoleteDateTime": "",
+      "expirationDateTime": "",
+      "containsPII": false,
+      "anonymized_extract": {
+        "courseCode": "VIMIAC04",
+        "courseName": "Integrációs és ellenőrzési technikák",
+        "language": "hu",
+        "credits": 4,
+        "department": "MIT",
+        "programmes": [
+          "bsc"
+        ],
+        "requirementCode": "2/1/0/v",
+        "objectives": "A tárgy célja, hogy áttekintést adjon a különböző információ integrációs rendszerekről, bemutassa az ilyen rendszerek fejlesztésének és ellenőrzésének technológiáit. Áttekintjük az adatok, dokumentumok, weben elérhető források integrációjának lehetséges megközelítéseit, virtuális és materializált integráció módszereit, alkalmazási területeit. A tárgy foglalkozik a szemantikai és strukturális heterogenitás problémáival, a feloldáshoz szükséges technológiákkal. Részletesen vizsgáljuk a szemantikus web koncepcióban javasolt megközelítési módokat és technológiákat.\nA tárgy az ellenőrzési folyamat áttekintésével és a tipikus fejlesztési fázisokhoz kapcsolódó ellenőrzési szempontok és technológiák bemutatásával folytatódik. Az ellenőrzési feladatok elemzése során foglalkozunk a specifikáció és tervek statikus ellenőrzésével, a komponensek dinamikus ellenőrzésével, valamint integrációjuk tesztelésével. A tárgy a rendszertesztelés módszereinek áttekintésével zárul.\nA tantárgyat sikeresen teljesítő hallgató képes lesz:",
+        "syllabus": "Előadások:\n1. Információ integrációs megközelítések. Az információ integrálás módszerei: mediátor/integrátor megközelítés bemutatása. Virtuális és materializált információ integrációs megközelítések előnyei, hátrányai.\n2. Jelenleg elérhető internetes kereső rendszerek technológiái, képességei, hiányosságai. Interneten elérhető információk integrálása. Szemantikus web koncepció lényege, technológiái.\n3. Szemantikus web technológiák és alkalmazásaik (RDF, RDFS, SKOS). A LinkedData megközelítés.\n4. Modell alapú integráció szemantikus web technológiákkal (OWL, ontológiák alkalmazása).\n5. Virtuális adatintegráció technikái, logika alapú információ integráció (következtetések szerepe, datalog).\n6. Virtuális integrációt támogató mediátorok felépítése, lekérdezések megfogalmazása, lefordítása, optimalizálása, futtatása\n7. A materializált integráció előnyei és problémái (adattárház rendszerek /kitekintés/), adatok tárolása és lekérdezése adattárház rendszerekben.\n8. Ellenőrzési technológiák szerepe, az ellenőrzési folyamat áttekintése: Tipikus fejlesztési fázisok, kapcsolódó ellenőrzési szempontok és technológiák. Folytonos integráció.\n9. Követelmények és specifikáció ellenőrzése: Adat-, interfész- és viselkedés specifikáció tesztelhetőségének ellenőrzése. Specifikáció példák alapján.\n10. Forráskód statikus ellenőrzés: kódolási irányelvek (szakterületi és nyelvi ajánlások), kód felülvizsgálat (informális és formális), statikus analízis technikák és eszközök.\n11. Komponensek dinamikus ellenőrzése: komponenstesztek jellegzetességei és ajánlásai, tesztelési minták, komponensek izolált tesztelése.\n12. A specifikáció és struktúra alapú teszt tervezés módszerei: teszt adatok kiválasztása ekvivalencia partíciók és határértékek analízisével. Teszt minőségi mértékszámok használata.\n13. Komponens- és adatintegráció ellenőrzése: Inkrementális tesztelési módszerek. Tesztelési szintek. Tesztautomatizálási módszerek. Rendszertesztelés jellegzetességei.\n14. Teszt adatok származtatása: szakterületi ontológia és metamodell felhasználása, alkalmazás web 2.0 szolgáltatásokra. Teszt adatok és konfigurációk generálása.\nGyakorlatok (6db 2 órás alkalom):\n1. RDF adatbázisok építése, modellek lekérdezése (SPARQL )\n2. Információ integráció (RDF adatbázisok felhasználásával)\n3. Információ integráció ontológiai modelljének létrehozása (Protege, OWL))\n4. Folytonos integrációs keretrendszerek (GitHub, Travis)\n5. Kód statikus ellenőrzése (SonarQube)\n6. Komponens szintű tesztek készítése és izolált futtatása (JUnit, Mockito)",
+        "learningOutcomes": [
+          "magas szintű, koncepcionális információ integrációs modellek megalkotására",
+          "elosztott, heterogén információforrások feltárására és az elérhető információ kinyerésére",
+          "alkalmazni alapvető szemantikus web technológiákat",
+          "bemutatni, hogy a fejlesztés folyamán mely ellenőrzési technikák alkalmazása javasolt,",
+          "alkalmazni statikus ellenőrző eszközöket forráskód átvizsgálására,",
+          "komponensteszteket készíteni egyszerűbb teszttervezési technikák alkalmazásával."
+        ],
+        "prerequisiteCodes": [
+          "VIMIA370"
+        ],
+        "totalHours": 120,
+        "lastModified": "2026-09-24",
+        "sourceUrl": "https://portal.vik.bme.hu/kepzes/targyak/VIMIAC04/hu/"
+      },
+      "archived": false,
+      "attributes": [],
+      "category": "cccccccccccccccccccc0105",
+      "country_or_region": "HU",
+      "entries": 1499,
+      "subCategories": [],
+      "schema_version": "1",
+      "isPayloadForAPI": false,
+      "b2cDescription": [],
+      "_id": "bbbbbbbbbbbbbbbbbbbb0011",
       "createdAt": "2026-10-01T10:00:00.000Z",
       "updatedAt": "2026-10-01T10:00:00.000Z",
       "__v": 0,
@@ -3787,6 +3990,168 @@
       "containsPII": false
     },
     {
+      "name": "BME VIK tárgykatalógus",
+      "aggregationOf": [],
+      "dependsOn": [],
+      "termsAndConditions": "https://catalog-stub/terms/v1",
+      "dataProtectionRegime": [
+        "GDPR"
+      ],
+      "location": "HU",
+      "description": "A BME VIK tantárgyi adatlapjai: tárgyleírás, tematika, előtanulmány; course catalogue with course description, syllabus, prerequisites",
+      "detailedDescription": "<p>A BME VIK tantárgyi adatlapjai: tárgyleírás, tematika, előtanulmány; course catalogue with course description, syllabus, prerequisites</p>",
+      "image": "",
+      "keywords": [
+        "tantárgy",
+        "tárgyleírás",
+        "tematika",
+        "előtanulmány",
+        "course catalogue",
+        "course description",
+        "syllabus",
+        "prerequisites",
+        "curriculum",
+        "education"
+      ],
+      "archived": false,
+      "visible": true,
+      "pricing": 0,
+      "pricingModel": [],
+      "businessModel": [],
+      "maximumConsumption": "",
+      "maximumPerformance": "",
+      "pricingDescription": "",
+      "b2cDescription": [],
+      "purpose": "",
+      "status": "published",
+      "currency": "EUR",
+      "billingPeriod": "Daily",
+      "costPerAPICall": 0,
+      "setupFee": 0,
+      "compliantServiceOfferingVC": "",
+      "serviceOfferingVC": "",
+      "category": [
+        "course catalogue"
+      ],
+      "schema_version": "1.2.0",
+      "dataAccountExport": [],
+      "userInteraction": false,
+      "progress": {
+        "policy": false,
+        "pricing": false,
+        "currency": false,
+        "billingPeriod": false,
+        "location": false,
+        "name": false,
+        "category": false,
+        "dataResources": false,
+        "softwareResources": false,
+        "description": false,
+        "okayish": false,
+        "allOk": false
+      },
+      "completion": {
+        "percentage": 100,
+        "isComplete": true
+      },
+      "contactInfo": {
+        "firstName": "",
+        "lastName": "",
+        "email": ""
+      },
+      "_id": "dddddddddddddddddddd0011",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "updatedAt": "2026-10-01T10:00:00.000Z",
+      "__v": 0,
+      "providedBy": "aaaaaaaaaaaaaaaaaaaa0013",
+      "policy": [
+        {
+          "@context": {
+            "xsd": "http://www.w3.org/2001/XMLSchema#",
+            "description": {
+              "@id": "https://schema.org/description",
+              "@container": "@language"
+            }
+          },
+          "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+          "title": {
+            "@type": "xsd/string",
+            "@value": "Non-commercial use, no AI training"
+          },
+          "uid": "non-commercial",
+          "name": "Non-commercial use, no AI training",
+          "version": "1.0",
+          "description": [
+            {
+              "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+              "@language": "en"
+            }
+          ],
+          "policy": {
+            "permission": [
+              {
+                "action": "use",
+                "target": "@{target}",
+                "constraint": []
+              }
+            ],
+            "prohibition": [
+              {
+                "action": "commercialize",
+                "target": "@{target}",
+                "constraint": []
+              },
+              {
+                "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                "target": "@{target}",
+                "constraint": [
+                  {
+                    "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                    "operator": "isNoneOf",
+                    "rightOperand": [
+                      "explicitly-allowed"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "obligation": []
+          },
+          "requestedFields": [
+            "target"
+          ],
+          "ruleRefs": [
+            "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+            "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+            "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+          ],
+          "usageTerms": {
+            "purpose": [
+              "research",
+              "learning-analytics"
+            ],
+            "permittedRoles": [
+              "data-consumer-data-user"
+            ],
+            "retentionDays": 365,
+            "onwardSharing": "prohibited",
+            "aiTraining": "prohibited",
+            "commercialUse": false,
+            "attribution": true,
+            "geography": "EU",
+            "revocation": "on-request",
+            "deletionOnExit": true,
+            "auditability": true
+          }
+        }
+      ],
+      "dataResources": [
+        "bbbbbbbbbbbbbbbbbbbb0011"
+      ],
+      "softwareResources": [],
+      "containsPII": false
+    },
+    {
       "name": "TalentModel skills-model training",
       "aggregationOf": [],
       "dependsOn": [],
@@ -5053,8 +5418,8 @@
       "administrator": "aaaaaaaaaaaaaaaaaaaa0001",
       "orchestrator": "aaaaaaaaaaaaaaaaaaaa0001",
       "name": "DS4Skills HU pilot",
-      "description": "Magyar oktatási adattér-pilot: BME, Anonymizer EU, UpskillCorp",
-      "detailedDescription": "<p>Magyar oktatási adattér-pilot: BME, Anonymizer EU, UpskillCorp</p>",
+      "description": "Magyar oktatási adattér-pilot: BME, BME VIK, Anonymizer EU, UpskillCorp",
+      "detailedDescription": "<p>Magyar oktatási adattér-pilot: BME, BME VIK, Anonymizer EU, UpskillCorp</p>",
       "country_or_region": "HU",
       "target_audience": "",
       "main_functionalities_needed": [],
@@ -5087,6 +5452,15 @@
           "participant": "aaaaaaaaaaaaaaaaaaaa0010",
           "roles": [
             "Service Provider"
+          ],
+          "offerings": []
+        },
+        {
+          "_id": "ffffffffffffffffffff1913",
+          "organization": "aaaaaaaaaaaaaaaaaaaa1013",
+          "participant": "aaaaaaaaaaaaaaaaaaaa0013",
+          "roles": [
+            "Data Provider"
           ],
           "offerings": []
         }
@@ -5363,6 +5737,22 @@
           "_id": "cccccccccccccccccccc0154",
           "lang": "en",
           "name": "Personal data"
+        }
+      ],
+      "schema_version": "2",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "updatedAt": "2026-10-01T10:00:00.000Z",
+      "__v": 0
+    },
+    {
+      "_id": "cccccccccccccccccccc0105",
+      "name": "Tárgyleírás",
+      "icon": "",
+      "names": [
+        {
+          "_id": "cccccccccccccccccccc0155",
+          "lang": "en",
+          "name": "Course description"
         }
       ],
       "schema_version": "2",
