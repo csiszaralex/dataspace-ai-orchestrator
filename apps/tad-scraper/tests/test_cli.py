@@ -18,8 +18,9 @@ _ROW = (
 _SUBJECT_PREFIX = "/kepzes/targyak/"
 
 
-def _listing_html(codes: list[str]) -> str:
-    rows = "".join(_ROW.format(code=c, name=f"Tárgy {c}") for c in codes)
+def _listing_html(codes: list[str], names: dict[str, str] | None = None) -> str:
+    names = names or {}
+    rows = "".join(_ROW.format(code=c, name=names.get(c, f"Tárgy {c}")) for c in codes)
     return (
         f"<html><body><p>Listázva: {len(codes)} tantárgy</p>"
         '<table class="subject_list"><tr class="header">'
@@ -74,11 +75,11 @@ def _read(base: Path, name: str) -> object:
     return json.loads((base / "out" / name).read_text(encoding="utf-8"))
 
 
-def _seed_lists(base: Path, codes: list[str]) -> None:
+def _seed_lists(base: Path, codes: list[str], names: dict[str, str] | None = None) -> None:
     lists = base / "cache" / "list"
     lists.mkdir(parents=True)
     for program in ("all", "bsc", "msc", "phd"):
-        (lists / f"{program}-1.html").write_text(_listing_html(codes), encoding="utf-8")
+        (lists / f"{program}-1.html").write_text(_listing_html(codes, names), encoding="utf-8")
 
 
 def test_run_limit_writes_three_files_and_handles_404(
@@ -319,3 +320,42 @@ def test_negative_rate_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(SystemExit) as exc:
         run(["parse", "--rate", "-1", "--cache-dir", str(tmp_path)])
     assert exc.value.code == 2
+
+
+_INDIVIDUAL_NAMES = {"VIMIAL00": "Önálló laboratórium 1", "VIMIAT00": "Diplomatervezés 2"}
+
+
+def test_individual_work_subjects_are_left_out_by_default(tmp_path: Path) -> None:
+    _seed_lists(tmp_path, ["VIMIAC04", "VIMIAL00", "VIMIAT00"], _INDIVIDUAL_NAMES)
+    assert run(["parse", *_args(tmp_path)]) == 0
+    subjects = _read(tmp_path, "subjects.json")
+    assert isinstance(subjects, list)
+    assert [s["code"] for s in subjects] == ["VIMIAC04"]
+    index = _read(tmp_path, "index.json")
+    assert isinstance(index, dict) and list(index) == ["VIMIAC04"]
+    meta = _read(tmp_path, "meta.json")
+    assert isinstance(meta, dict)
+    assert meta["counts"]["listed_active"] == 3
+    assert meta["counts"]["excluded_individual"] == 2
+    assert meta["counts"]["written"] == 1
+    assert meta["options"]["include_individual"] is False
+
+
+def test_include_individual_keeps_them(tmp_path: Path) -> None:
+    _seed_lists(tmp_path, ["VIMIAC04", "VIMIAL00", "VIMIAT00"], _INDIVIDUAL_NAMES)
+    assert run(["parse", *_args(tmp_path, "--include-individual")]) == 0
+    subjects = _read(tmp_path, "subjects.json")
+    assert isinstance(subjects, list)
+    assert [s["code"] for s in subjects] == ["VIMIAC04", "VIMIAL00", "VIMIAT00"]
+    meta = _read(tmp_path, "meta.json")
+    assert isinstance(meta, dict)
+    assert meta["counts"]["excluded_individual"] == 0
+    assert meta["options"]["include_individual"] is True
+
+
+def test_individual_work_pages_are_not_fetched(tmp_path: Path) -> None:
+    listing = _listing_html(["VIMIAC04", "VIMIAL00"], _INDIVIDUAL_NAMES)
+    server = Server(listing)
+    assert run(["fetch", *_args(tmp_path)], transport=server.transport) == 0
+    assert server.requested("/VIMIAC04/")
+    assert not server.requested("/VIMIAL00/")

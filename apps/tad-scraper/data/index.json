@@ -119,16 +119,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUA019": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUA032": {
     "name": "Irányítástechnika eszközei",
     "programs": [
@@ -319,16 +309,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUA059": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUA069": {
     "name": "BIT II. Programozás",
     "programs": [
@@ -419,16 +399,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUA354": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUA369": {
     "name": "Adatvezérelt alkalmazások fejlesztése",
     "programs": [
@@ -446,36 +416,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUA375": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUA405": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUA406": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -749,106 +689,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAS14": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUASZ3": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUAV05": {
     "name": "Szórakoztatóelektronikai eszközök programozása",
     "programs": [],
@@ -1033,14 +873,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUBB05": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUBB06": {
     "name": "IT üzemeltetés",
     "programs": [],
@@ -1049,51 +881,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUBB07": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUBC01": {
     "name": "Szoftverfejlesztés laboratórium",
     "programs": [],
     "department_abbr": "AUT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUBPBTL05-00": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUBPBTL07-00": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 4,
     "active": true,
     "has_datasheet": true
   },
@@ -1192,14 +984,6 @@
     "credit": 3,
     "active": true,
     "has_datasheet": false
-  },
-  "VIAUBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
   },
   "VIAUBV00": {
     "name": "Internet laboratórium",
@@ -1481,26 +1265,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUM017": {
-    "name": "Önálló laboratórium mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM018": {
-    "name": "Szakmai gyakorlat mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUM019": {
     "name": "Újfajta technológiák megújuló energiákkal",
     "programs": [
@@ -1531,26 +1295,6 @@
     "active": true,
     "has_datasheet": false
   },
-  "VIAUM022": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM023": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUM025": {
     "name": "Web technológiák",
     "programs": [
@@ -1558,26 +1302,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM026": {
-    "name": "Diplomatervezés A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM027": {
-    "name": "Diplomatervezés B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -1598,16 +1322,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM033": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
     "active": true,
     "has_datasheet": true
   },
@@ -1848,126 +1562,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM390": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM391": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM396": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM397": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM804": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM813": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM854": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM863": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM904": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM913": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM954": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM963": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -2361,86 +1955,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMS02": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMS03": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUMSMA001-00": {
     "name": "MI technológiák",
     "programs": [
@@ -2511,26 +2025,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUMSXPL01-00": {
-    "name": "Önálló projekt A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMSXPL02-00": {
-    "name": "Önálló projekt B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIAUMSXV001-00": {
     "name": "Webes alkalmazások fejlesztése",
     "programs": [
@@ -2538,56 +2032,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMSZ7": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -2947,36 +2391,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIEEA339": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEA389": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEA418": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIEEAA00": {
     "name": "A programozás alapjai 1",
     "programs": [
@@ -3097,96 +2511,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIEEAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEASZ7": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "EET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIEEAV01": {
     "name": "C11 és C++11 programozás",
     "programs": [],
@@ -3259,35 +2583,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIEEBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "EET",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "EET",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIEEBSXA024-00": {
     "name": "Programozás",
     "programs": [],
     "department_abbr": "EET",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "EET",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -3442,36 +2742,6 @@
     ],
     "department_abbr": "EET",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEM817": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEM917": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEM967": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -3645,106 +2915,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIEEML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEML10": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIEEML11": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIEEML12": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIEEML13": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIEEMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIEEMSEV001-00": {
     "name": "Orvostechnikai eszközök fejlesztése egészségügyi mérnököknek",
     "programs": [
@@ -3855,86 +3025,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIEEMSFDM01-00": {
-    "name": "Diplomatervezés 1 MSE",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMSFDM02-00": {
-    "name": "Diplomatervezés 2 MSE",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMSFPL01-00": {
-    "name": "Önálló laboratórium MSE",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMSFSG01-00": {
-    "name": "Szakmai gyakorlat MSE",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEEMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "EET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIETA000": {
     "name": "Elektronikai technológia",
     "programs": [
@@ -3995,16 +3085,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIETA340": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIETA382": {
     "name": "Vállalatirányítási rendszerek",
     "programs": [
@@ -4022,36 +3102,6 @@
     ],
     "department_abbr": "ETT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETA386": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETA419": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETA420": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -4285,167 +3335,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIETAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAL04": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETAL05": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAS19": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETASZ8": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETAT02": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETAT03": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": false
-  },
   "VIETAV03": {
     "name": "Vállalati folyamatok modellezése",
     "programs": [],
     "department_abbr": "ETT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 7,
     "active": true,
     "has_datasheet": true
   },
@@ -4478,38 +3372,6 @@
     "programs": [],
     "department_abbr": "ETT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETBSGPL01-00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETBSGSD01-00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETBSGSG01-00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "ETT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -4653,36 +3515,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIETM180": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM181": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM182": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIETM190": {
     "name": "Integrált vállalatirányítási rendszerek",
     "programs": [
@@ -4750,16 +3582,6 @@
     ],
     "department_abbr": "ETT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM216": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -4840,136 +3662,6 @@
     ],
     "department_abbr": "ETT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM373": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM374": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM375": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM386": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM387": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM388": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM389": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM390": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM391": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM816": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM866": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM916": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETM966": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -5223,106 +3915,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIETML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETML10": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETML11": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETML12": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETML13": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIETMSFA001-00": {
     "name": "Tokozás, integráció és megbízhatóság",
     "programs": [
@@ -5332,96 +3924,6 @@
     "credit": 4,
     "active": true,
     "has_datasheet": true
-  },
-  "VIETMSZ2": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIETMT10": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETMT11": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETMT12": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIETMT13": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "ETT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": false
   },
   "VIEUM000": {
     "name": "Funkcionális anatómia alapjai",
@@ -5520,46 +4022,6 @@
     ],
     "department_abbr": "VIKDH",
     "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEUM821": {
-    "name": "Önálló munka 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VIKDH",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEUM871": {
-    "name": "Önálló munka 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VIKDH",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEUM921": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VIKDH",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIEUM971": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VIKDH",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -5881,16 +4343,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHIA320": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIA321": {
     "name": "Médiatechnológiák",
     "programs": [
@@ -5921,16 +4373,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHIA324": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIA325": {
     "name": "Médiakommunikáció",
     "programs": [
@@ -5948,46 +4390,6 @@
     ],
     "department_abbr": "HIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIA327": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIA408": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIA413": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIA422": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -6251,116 +4653,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHIAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAS12": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAS18": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIASZ5": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIAV04": {
     "name": "Audio-video tartalom-előállítás",
     "programs": [],
@@ -6585,14 +4877,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHIBB04": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "HIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIBC01": {
     "name": "Hálózat és biztonság laboratórium",
     "programs": [],
@@ -6601,43 +4885,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHIBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "HIT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "HIT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIBPBTL04-00": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIBSGA001-00": {
     "name": "IT architektúrák",
     "programs": [],
     "department_abbr": "HIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "HIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -6834,46 +5086,6 @@
     ],
     "department_abbr": "HIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIM001": {
-    "name": "Innovációs és vállalkozási diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIM002": {
-    "name": "Innovációs és vállalkozási diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIM003": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIM004": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 26,
     "active": true,
     "has_datasheet": false
   },
@@ -7194,166 +5406,6 @@
     ],
     "department_abbr": "HIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM392": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM393": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM394": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM395": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM806": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM809": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM812": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM856": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM859": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM862": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM906": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM909": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM912": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM956": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM959": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIM962": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -7737,46 +5789,6 @@
     "active": true,
     "has_datasheet": false
   },
-  "VIHIML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIML04": {
     "name": "Projektlaboratórium 1",
     "programs": [
@@ -7804,36 +5816,6 @@
     ],
     "department_abbr": "HIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMS05": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
     "active": true,
     "has_datasheet": true
   },
@@ -7867,76 +5849,6 @@
     "active": true,
     "has_datasheet": false
   },
-  "VIHIMSZ1": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMSZ5": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMSZ9": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHIMT04": {
     "name": "Innovációs és vállalkozási esettanulmány",
     "programs": [
@@ -7944,26 +5856,6 @@
     ],
     "department_abbr": "HIT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIMT05": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIHIMT06": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": false
   },
@@ -8060,26 +5952,6 @@
     ],
     "department_abbr": "SZHVT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVA346": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVA409": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -8273,96 +6145,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHVAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVASZ6": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHVAV02": {
     "name": "Antennák gyakorlati alkalmazása",
     "programs": [],
@@ -8435,22 +6217,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHVBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "SZHVT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "SZHVT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHVBSXC003-00": {
     "name": "Elektromágneses terek modellezése",
     "programs": [],
@@ -8464,14 +6230,6 @@
     "programs": [],
     "department_abbr": "SZHVT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "SZHVT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -8682,46 +6440,6 @@
     ],
     "department_abbr": "SZHVT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVM808": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVM858": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVM908": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVM958": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -9055,76 +6773,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIHVML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMS02": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIHVMSUB011-00": {
     "name": "Műholdfedélzeti energiaellátás",
     "programs": [
@@ -9142,76 +6790,6 @@
     ],
     "department_abbr": "SZHVT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMSZ8": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT04": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHVMT05": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -9423,16 +7001,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIA355": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIA356": {
     "name": "Ipari képfeldolgozás és képmegjelenítés",
     "programs": [
@@ -9463,16 +7031,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIA363": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIA371": {
     "name": "Objektumorientált szoftvertervezés",
     "programs": [
@@ -9490,46 +7048,6 @@
     ],
     "department_abbr": "IIT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIA377": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIA403": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIA404": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIA412": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -9883,116 +7401,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAS10": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAS15": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIASZ2": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIAV16": {
     "name": "3D számítógépes geometria 2",
     "programs": [],
@@ -10065,35 +7473,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "IIT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "IIT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIBSGA001-00": {
     "name": "Bevezetés az objektumorientált programozásba",
     "programs": [],
     "department_abbr": "IIT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "IIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -10147,26 +7531,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIM014": {
-    "name": "Diplomatervezés A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM015": {
-    "name": "Diplomatervezés B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIM016": {
     "name": "Irányításelmélet",
     "programs": [
@@ -10184,36 +7548,6 @@
     ],
     "department_abbr": "IIT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM018": {
-    "name": "Önálló laboratórium mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM019": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM020": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -10584,126 +7918,6 @@
     ],
     "department_abbr": "IIT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM801": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM803": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM814": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM851": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM853": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM864": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM901": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM903": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM914": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM951": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM953": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM964": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -11117,86 +8331,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIIIML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMS03": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMS08": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIIIMSMA001-00": {
     "name": "MI alapú irányítás és multiágensű robot koordináció",
     "programs": [
@@ -11224,76 +8358,6 @@
     ],
     "department_abbr": "IIT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMSXPL01-00": {
-    "name": "Önálló projekt A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMSXPL02-00": {
-    "name": "Önálló projekt B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMSZ4": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -11767,16 +8831,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIA353": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIA357": {
     "name": "Kooperatív és tanuló rendszerek",
     "programs": [
@@ -11807,16 +8861,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIA362": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIA370": {
     "name": "Intelligens rendszerfelügyelet",
     "programs": [
@@ -11837,16 +8881,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIA376": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIA401": {
     "name": "Rendszermodellezés",
     "programs": [
@@ -11864,36 +8898,6 @@
     ],
     "department_abbr": "MIT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIA407": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIA410": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIA411": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -12287,146 +9291,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAL04": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIAL05": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAS11": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAS16": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIASZ1": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIAT02": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": false
-  },
   "VIMIAV01": {
     "name": "Orvosi készülékek gyártmányfejlesztése",
     "programs": [],
@@ -12531,22 +9395,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "MIT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "MIT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIBSGD001-00": {
     "name": "Decentralizált üzleti együttműködések és szolgáltatások",
     "programs": [],
@@ -12554,14 +9402,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VIMIBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
   },
   "VIMIBV09": {
     "name": "Digitális jelfeldolgozás a gyakorlatban",
@@ -12665,26 +9505,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIM015": {
-    "name": "Diplomatervezés A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM016": {
-    "name": "Diplomatervezés B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIM017": {
     "name": "Alkalmazott beágyazott rendszerek",
     "programs": [
@@ -12702,36 +9522,6 @@
     ],
     "department_abbr": "MIT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM019": {
-    "name": "Önálló laboratórium mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM020": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM021": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -13175,176 +9965,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIM379": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIM380": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIM381": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM390": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIM391": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM802": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM810": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM815": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM852": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM860": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM865": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM902": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM910": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM915": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM952": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIM960": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIM965": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIMA00": {
     "name": "Modell alapú rendszertervezés",
     "programs": [
@@ -13775,46 +10395,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIML04": {
     "name": "Design Project",
     "programs": [
@@ -13824,96 +10404,6 @@
     "credit": 4,
     "active": true,
     "has_datasheet": false
-  },
-  "VIMIML10": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIML11": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIML12": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIML13": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMS06": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMS20": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMS21": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
   },
   "VIMIMSEV001-00": {
     "name": "Mesterséges intelligencia az orvosbiológiában",
@@ -13975,96 +10465,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIMSXPL01-00": {
-    "name": "Önálló projekt A",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMSXPL02-00": {
-    "name": "Önálló projekt B",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMSZ1": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT04": {
-    "name": "Innovation & Entrepreneurship Thesis 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIMIMT05": {
-    "name": "Innovation & Entrepreneurship Thesis 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
   "VIMIMT06": {
     "name": "Innovációs és vállalkozási esettanulmány",
     "programs": [
@@ -14072,26 +10472,6 @@
     ],
     "department_abbr": "MIT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIMT10": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIMIMT11": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": false
   },
@@ -14527,16 +10907,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VISZA388": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VISZA402": {
     "name": "Deklaratív programozás",
     "programs": [
@@ -14554,16 +10924,6 @@
     ],
     "department_abbr": "SZIT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZA423": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -14767,86 +11127,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VISZAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VISZBA01": {
     "name": "Algoritmusok és gráfok",
     "programs": [],
@@ -14860,22 +11140,6 @@
     "programs": [],
     "department_abbr": "SZIT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "SZIT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "SZIT",
-    "credit": 7,
     "active": true,
     "has_datasheet": true
   },
@@ -14902,14 +11166,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VISZBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "SZIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
   },
   "VISZD302": {
     "name": "Matematikai statisztika",
@@ -15241,36 +11497,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VISZM295": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM296": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM297": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VISZM308": {
     "name": "Szemantikus és deklaratív technológiák labor",
     "programs": [
@@ -15278,66 +11504,6 @@
     ],
     "department_abbr": "SZIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM382": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM383": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM818": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM868": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM918": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZM968": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -15531,76 +11697,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VISZML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMS09": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VISZMSMA001-00": {
     "name": "Haladó valószínűségszámítás",
     "programs": [
@@ -15620,46 +11716,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VISZMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VISZMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
   },
   "VITMA001": {
     "name": "Az Infokommunikáció alapjai",
@@ -15811,16 +11867,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMA345": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMA364": {
     "name": "Protokoll technológia",
     "programs": [
@@ -15848,16 +11894,6 @@
     ],
     "department_abbr": "TMIT",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA367": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 6,
     "active": true,
     "has_datasheet": true
   },
@@ -15891,16 +11927,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMA380": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMA381": {
     "name": "Gazdálkodási információmenedzsment",
     "programs": [
@@ -15908,16 +11934,6 @@
     ],
     "department_abbr": "TMIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA387": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 6,
     "active": true,
     "has_datasheet": true
   },
@@ -15938,46 +11954,6 @@
     ],
     "department_abbr": "TMIT",
     "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA414": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA415": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA416": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMA417": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -16311,116 +12287,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAS13": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAS17": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMASZ4": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMAV06": {
     "name": "Kapcsolati és közösségi hálók",
     "programs": [],
@@ -16653,43 +12519,11 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMBB04": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "TMIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMBC01": {
     "name": "Adatalapú rendszerek laboratórium",
     "programs": [],
     "department_abbr": "TMIT",
     "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "TMIT",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "TMIT",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMBPBTL04-00": {
-    "name": "Témalaboratórium",
-    "programs": [],
-    "department_abbr": "TMIT",
-    "credit": 4,
     "active": true,
     "has_datasheet": true
   },
@@ -16732,14 +12566,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VITMBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "TMIT",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
   },
   "VITMBV17": {
     "name": "Webfejlesztés villámgyorsan Ruby on Rails alapokon",
@@ -17281,26 +13107,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMM298": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM299": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMM304": {
     "name": "Szolgáltatásminőség és- biztonság laboratórium",
     "programs": [
@@ -17371,16 +13177,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMM330": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMM335": {
     "name": "Kognitív informatikai modellezés",
     "programs": [
@@ -17428,236 +13224,6 @@
     ],
     "department_abbr": "TMIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM376": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM377": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM378": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM379": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM380": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM381": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM382": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM384": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM385": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM388": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM389": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM805": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM807": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM811": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM855": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM857": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM861": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM905": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM907": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM911": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM955": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM957": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMM961": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -18051,86 +13617,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VITMML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "SZHVT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMS04": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMS07": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VITMMSMA001-00": {
     "name": "Alkalmazott MI a gyakorlatban",
     "programs": [
@@ -18170,56 +13656,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VITMMSZ3": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VITMMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "TMIT",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
   },
   "VITMPHDV005-00": {
     "name": "Kriptokooperáció",
@@ -18579,16 +14015,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIVEA026": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIVEA030": {
     "name": "Smart hálózatok üzemeltetése",
     "programs": [
@@ -18616,16 +14042,6 @@
     ],
     "department_abbr": "VET",
     "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEA033": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
     "active": true,
     "has_datasheet": true
   },
@@ -18671,16 +14087,6 @@
   },
   "VIVEA039": {
     "name": "Környezetkímélő elektromágneses rendszerek",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEA040": {
-    "name": "Önálló laboratórium",
     "programs": [
       "bsc"
     ],
@@ -18738,16 +14144,6 @@
     "credit": 2,
     "active": true,
     "has_datasheet": false
-  },
-  "VIVEA059": {
-    "name": "Szakdolgozat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
   },
   "VIVEA063": {
     "name": "Energiatárolók",
@@ -18866,26 +14262,6 @@
     ],
     "department_abbr": "VET",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEA338": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEA421": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -19129,96 +14505,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIVEAL00": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAL01": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAL02": {
-    "name": "Témalaboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAL03": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEASZ9": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEAT01": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [
-      "bsc"
-    ],
-    "department_abbr": "VET",
-    "credit": 15,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIVEAV00": {
     "name": "Nagyvárosok és haditechnika - kritikus infrastruktúrák energiaellátása",
     "programs": [],
@@ -19288,30 +14574,6 @@
     "programs": [],
     "department_abbr": "VET",
     "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEBL00": {
-    "name": "Önálló laboratórium",
-    "programs": [],
-    "department_abbr": "VET",
-    "credit": 16,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEBL01": {
-    "name": "Projektgyakorlat",
-    "programs": [],
-    "department_abbr": "VET",
-    "credit": 7,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEBT00": {
-    "name": "Szakdolgozat-készítés",
-    "programs": [],
-    "department_abbr": "VET",
-    "credit": 15,
     "active": true,
     "has_datasheet": true
   },
@@ -19486,26 +14748,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": true
-  },
-  "VIVEM033": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM034": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": false
   },
   "VIVEM061": {
     "name": "Épületvillamossági ismeretek",
@@ -19767,16 +15009,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIVEM406": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 2,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIVEM407": {
     "name": "Fogyasztói berendezések információtechnológiája",
     "programs": [
@@ -19797,16 +15029,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIVEM410": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 8,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIVEM502": {
     "name": "Energetikai rendszerek információtechnológiája",
     "programs": [
@@ -19824,96 +15046,6 @@
     ],
     "department_abbr": "VET",
     "credit": 3,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM504": {
-    "name": "Önálló laboratórium",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 8,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM819": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM820": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM869": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM870": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM919": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM920": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM969": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM970": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 20,
     "active": true,
     "has_datasheet": true
   },
@@ -20277,86 +15409,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIVEML00": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEML01": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEML02": {
-    "name": "Önálló laboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEML03": {
-    "name": "Önálló laboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMS00": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMS01": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMS02": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMS10": {
-    "name": "Szakmai gyakorlat",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 0,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIVEMSXA061-00": {
     "name": "Épületvillamossági ismeretek",
     "programs": [
@@ -20366,46 +15418,6 @@
     "credit": 4,
     "active": true,
     "has_datasheet": false
-  },
-  "VIVEMT00": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMT01": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMT02": {
-    "name": "Diplomatervezés 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 10,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEMT03": {
-    "name": "Diplomatervezés 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 20,
-    "active": true,
-    "has_datasheet": true
   },
   "VIVGD010": {
     "name": "Hajtások áramvektor-szabályozása",

@@ -1,19 +1,21 @@
 {
-  "scraped_at": "2026-11-10T21:36:20.648926Z",
+  "scraped_at": "2026-11-11T09:04:36.726694Z",
   "source": "https://portal.vik.bme.hu/kepzes/targyak/?department_id=vik&has_datasheet=all&active=1&program=all",
   "scraper_version": "0.1.0",
   "counts": {
     "listed_active": 2109,
     "listed_inactive": 0,
-    "bsc": 674,
-    "msc": 1014,
+    "excluded_individual": 507,
+    "bsc": 519,
+    "msc": 703,
     "phd": 115,
-    "with_datasheet": 1966,
+    "with_datasheet": 1499,
     "fetch_errors": 0,
-    "written": 2109
+    "written": 1602
   },
   "options": {
     "include_inactive": false,
+    "include_individual": false,
     "lang": [
       "hu",
       "en"

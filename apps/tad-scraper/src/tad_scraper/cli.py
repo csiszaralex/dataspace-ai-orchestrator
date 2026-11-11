@@ -16,6 +16,7 @@ from tad_scraper.listing import (
     ListingKey,
     ListingPage,
     SubjectStub,
+    is_individual_work,
     listing_url,
     merge_listings,
     parse_listing,
@@ -64,6 +65,11 @@ def _rate(value: str) -> float:
 def _build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--include-inactive", action="store_true", help="az inaktív tárgyak is")
+    common.add_argument(
+        "--include-individual",
+        action="store_true",
+        help="az egyéni munkára épülő tárgyak is (önálló labor, diplomatervezés stb.)",
+    )
     common.add_argument("--lang", type=_langs, default=_LANGS, help="nyelvek, vesszővel (hu,en)")
     common.add_argument("--no-persons", action="store_true", help="személynevek elhagyása")
     common.add_argument("--refresh", action="store_true", help="a gyorsítótár figyelmen kívül")
@@ -162,7 +168,10 @@ def _process_subject(
 
 
 def _build_meta(
-    args: argparse.Namespace, pages: dict[ListingKey, ListingPage], subjects: list[Subject]
+    args: argparse.Namespace,
+    pages: dict[ListingKey, ListingPage],
+    subjects: list[Subject],
+    excluded_individual: int,
 ) -> Meta:
     def listed(active: Literal[1, -1]) -> int:
         page = pages.get(("all", active))
@@ -172,6 +181,7 @@ def _build_meta(
     counts: dict[str, int] = {
         "listed_active": listed(1),
         "listed_inactive": listed(-1),
+        "excluded_individual": excluded_individual,
         **per_program,
         "with_datasheet": sum(s.has_datasheet for s in subjects),
         "fetch_errors": sum(s.fetch_error is not None for s in subjects),
@@ -184,6 +194,7 @@ def _build_meta(
         counts=counts,
         options={
             "include_inactive": args.include_inactive,
+            "include_individual": args.include_individual,
             "lang": list(args.lang),
             "no_persons": args.no_persons,
             "refresh": args.refresh,
@@ -242,10 +253,17 @@ def run(argv: list[str], transport: httpx.BaseTransport | None = None) -> int:
             for (program, active), page in pages.items():
                 print(f"{program} active={active}: {page.count}")
             return 0
-        stubs = merge_listings(pages)
+        merged = merge_listings(pages)
+        stubs = {
+            code: stub
+            for code, stub in merged.items()
+            if args.include_individual or not is_individual_work(stub.row.name)
+        }
+        excluded = len(merged) - len(stubs)
+        logger.info("Egyéni munkára épülő tárgy kihagyva: %d", excluded)
         subjects = _process_all(source, stubs, args)
         if args.command != "fetch":
-            write_outputs(args.out_dir, subjects, _build_meta(args, pages, subjects))
+            write_outputs(args.out_dir, subjects, _build_meta(args, pages, subjects, excluded))
         return 0
     finally:
         if fetcher is not None:

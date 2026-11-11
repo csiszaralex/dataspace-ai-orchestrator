@@ -23,6 +23,7 @@ A gyökérből: `pnpm run tad:run` vagy `make tad-run`. A `run` alapból az akt�
 | Kapcsoló | Alapérték | Jelentés |
 | --- | --- | --- |
 | `--include-inactive` | ki | az inaktív (`active=-1`) listákat is letölti |
+| `--include-individual` | ki | az egyéni munkára épülő tárgyakat is feldolgozza (lásd „Kihagyott tárgyak”) |
 | `--lang` | `hu,en` | nyelvek vesszővel; `--lang en` esetén a HU oldal nem készül, így `has_datasheet` hamis lesz |
 | `--no-persons` | ki | a `responsible`, `lecturers`, `authors` mezők kiürülnek |
 | `--refresh` | ki | a gyorsítótár figyelmen kívül hagyása, mindent újra letölt |
@@ -72,29 +73,34 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 - `scraped_at`: az írás UTC ideje.
 - `source`: az aktív `all` lista címe.
 - `scraper_version`: a csomag verziója.
-- `counts`: `listed_active` és `listed_inactive` (az `all` lista darabszáma, kapcsoló nélkül utóbbi 0), `bsc`, `msc`, `phd` (a kiírt tárgyak közül ennyi viseli a címkét), `with_datasheet`, `fetch_errors`, `written` (szintén a kiírt tárgyakra).
-- `options`: a futás kapcsolói (`include_inactive`, `lang`, `no_persons`, `refresh`, `limit`, `rate`).
+- `counts`: `listed_active` és `listed_inactive` (az `all` lista darabszáma, kapcsoló nélkül utóbbi 0), `excluded_individual` (a névszabály miatt kihagyott tárgyak száma, a `--limit` előtt számolva), `bsc`, `msc`, `phd` (a kiírt tárgyak közül ennyi viseli a címkét), `with_datasheet`, `fetch_errors`, `written` (szintén a kiírt tárgyakra).
+- `options`: a futás kapcsolói (`include_inactive`, `include_individual`, `lang`, `no_persons`, `refresh`, `limit`, `rate`).
+
+## Kihagyott tárgyak
+
+Az egyéni munkára épülő tárgyak alapból kimaradnak a letöltésből és a kimenetből, mert minden tanszéken külön kóddal futnak, és nincs érdemi tematikájuk. A szabály a tárgy listabeli nevére illeszkedik (`tad_scraper.listing.is_individual_work`), kis- és nagybetűtől függetlenül: „önálló laboratórium”, „önálló projekt”, „önálló munka”, „témalaboratórium”, „diplomatervezés”, „szakdolgozat”, „szakmai gyakorlat”, „projektgyakorlat”, valamint a „thesis” szó. A `--include-individual` kapcsoló visszateszi őket.
 
 ## Adat
 
-A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse` paranccsal készült (aktív tárgyak, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:
+A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse` paranccsal készült (aktív tárgyak az egyéni munkára épülők nélkül, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:
 
 | Mérőszám | Érték |
 | --- | --- |
-| listázott aktív tárgy (`listed_active`, `written`) | 2109 |
-| magyar adatlappal (`with_datasheet`) | 1966 |
-| angol adatlappal (`en` nem `null`) | 937 |
-| `bsc` / `msc` / `phd` címkével | 674 / 1014 / 115 |
-| képzési szint címke nélkül | 306 |
-| `subjects.json` / `index.json` mérete | 21,7 MB / 414 kB |
+| listázott aktív tárgy (`listed_active`) | 2109 |
+| kihagyott egyéni tárgy (`excluded_individual`) | 507 |
+| kiírt tárgy (`written`) | 1602 |
+| magyar adatlappal (`with_datasheet`) | 1499 |
+| angol adatlappal (`en` nem `null`) | 583 |
+| `bsc` / `msc` / `phd` címkével | 519 / 703 / 115 |
+| képzési szint címke nélkül | 265 |
+| `subjects.json` / `index.json` mérete | 14,9 MB / 319 kB |
 
 Tudnivalók az adatról:
 
 - A `has_datasheet` mezőt a scraper a tárgyoldal tartalmából állítja, nem a portál `has_datasheet` szűrőjéből; a kettő néhány tárgynál eltér.
-- A mezők kitöltöttsége a forrástól függ. Az 1966 magyar adatlapból célkitűzés 1956, tematika 1946, oktató 1914, irodalom 1917, óraterhelés-táblázat (`workload`) 1490, összóraszám (`total_hours`) 1877, előtanulmányi tárgykód 1095 adatlapon van.
+- A mezők kitöltöttsége a forrástól függ. Az 1499 magyar adatlapból célkitűzés 1490, tematika 1481, oktató 1474, irodalom 1454, óraterhelés-táblázat (`workload`) 1447, összóraszám (`total_hours`) 1417, előtanulmányi tárgykód 847 adatlapon van.
 - A `learning_outcomes` lista csak 7 adatlapon nem üres, mert a „képes lesz:” utáni felsorolás ritka forma. A tanulási eredmények a többi adatlapon az `objectives` szövegében maradnak.
-- 435 adatlapon van `extra_sections`, jellemzően „IMSc tematika és módszer”, „IMSc pontozás” és „Egyéb megjegyzések”.
-- A szakdolgozat és diplomaterv jellegű tárgyaknál a `lecturers` mező szabad szöveget tartalmaz, mert a forrásban is az áll ott.
+- 347 adatlapon van `extra_sections`, jellemzően „IMSc tematika és módszer”, „IMSc pontozás” és „Egyéb megjegyzések”.
 - A személynevek (felelős, oktatók, kidolgozók) az adatlapok hivatalos, nyilvános közlései.
 
 Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse` (kb. 2 perc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.

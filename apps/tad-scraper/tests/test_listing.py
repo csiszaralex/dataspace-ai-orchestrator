@@ -5,6 +5,7 @@ import pytest
 from tad_scraper.listing import (
     ListingPage,
     ListingRow,
+    is_individual_work,
     listing_url,
     merge_listings,
     parse_listing,
@@ -156,3 +157,36 @@ def test_listing_url():
         listing_url("bsc", 1)
         == "https://portal.vik.bme.hu/kepzes/targyak/?department_id=vik&has_datasheet=all&active=1&program=bsc"
     )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Önálló laboratórium 2",
+        "Témalaboratórium",
+        "Diplomatervezés 1",
+        "Innovációs és vállalkozási diplomatervezés",
+        "Szakdolgozat-készítés",
+        "Szakmai gyakorlat",
+        "Projektgyakorlat",
+        "Önálló projekt A",
+        "Önálló munka 1",
+        "Innovation & Entrepreneurship Thesis",
+    ],
+)
+def test_is_individual_work_matches_individual_subjects(name: str) -> None:
+    assert is_individual_work(name)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Integrációs és ellenőrzési technikák",
+        "Szoftver projekt laboratórium",
+        "Mikrokontroller laboratórium",
+        "Fordítóprogramok a gyakorlatban",
+        "Logic Synthesis",
+    ],
+)
+def test_is_individual_work_keeps_regular_subjects(name: str) -> None:
+    assert not is_individual_work(name)

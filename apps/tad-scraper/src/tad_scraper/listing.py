@@ -41,6 +41,21 @@ def listing_url(program: Program | Literal["all"], active: Literal[1, -1]) -> st
     )
 
 
+# Egyéni munkára épülő tárgyak (minden tanszéken külön kóddal futnak, tematikájuk nincs):
+# önálló laboratórium, témalaboratórium, diplomatervezés, szakdolgozat, szakmai gyakorlat,
+# projektgyakorlat és társaik.
+_INDIVIDUAL_WORK_RE = re.compile(
+    r"önálló (?:laboratórium|projekt|munka)|témalaboratórium|diplomatervezés|szakdolgozat"
+    r"|szakmai gyakorlat|projektgyakorlat|\bthesis\b",
+    re.IGNORECASE,
+)
+
+
+def is_individual_work(name: str) -> bool:
+    """Igaz, ha a tárgynév egyéni munkára épülő tárgyat jelöl (pl. "Önálló laboratórium 2")."""
+    return _INDIVIDUAL_WORK_RE.search(name) is not None
+
+
 def parse_listing(html: str) -> ListingPage:
     soup = make_soup(html)
     count_match = _COUNT_RE.search(soup.get_text())
