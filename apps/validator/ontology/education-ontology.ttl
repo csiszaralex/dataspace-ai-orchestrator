@@ -55,7 +55,7 @@ edu:status a owl:DatatypeProperty ;
 edu:CourseDescription a owl:Class ;
     rdfs:subClassOf edu:LearningResource ;
     rdfs:label "Course description" ;
-    rdfs:comment "Egy tárgy személyes adatot nem tartalmazó leírása (tárgyadatlap): kód, név, nyelv, kredit, tanszék, célkitűzés, tematika, tanulási eredmények, előfeltételek." .
+    rdfs:comment "Egy tárgy leírása (tárgyadatlap): kód, név, nyelv, kredit, tanszék, célkitűzés, tematika, tanulási eredmények, előfeltételek. Személyadat-mezője nincs. A szabad szövegben a tárgy saját, ismert oktatóinak neve [név] jelölésre cserélve áll, más név (például vendégelőadóé) felismeretlen maradhat." .
 
 edu:language a owl:DatatypeProperty ;
     rdfs:domain edu:CourseDescription ;

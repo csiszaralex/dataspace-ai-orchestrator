@@ -20,10 +20,7 @@
       "@id": "edu:totalHours",
       "@type": "http://www.w3.org/2001/XMLSchema#integer"
     },
-    "lastModified": {
-      "@id": "edu:lastModified",
-      "@type": "http://www.w3.org/2001/XMLSchema#date"
-    },
+    "lastModified": "edu:lastModified",
     "sourceUrl": "edu:sourceUrl"
   }
 }

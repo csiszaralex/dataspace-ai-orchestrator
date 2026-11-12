@@ -144,3 +144,113 @@ async def test_existing_seed_samples_keep_their_expected_verdict() -> None:
         assert got.overall_status.value == exp["status"], (rid, got.domain_profile)
         if exp["profile"] != "auto":
             assert got.domain_profile == exp["profile"], rid
+
+
+async def _detect(record: dict[str, Any]) -> ValidationResult:
+    loader = _loader()
+    multi = await validate_multi(
+        _aggregator(), loader, record, loader.profiles(kind="record"), "best-match", None
+    )
+    assert multi.best_match is not None
+    return multi.best_match
+
+
+def _without(field: str) -> dict[str, Any]:
+    record = _valid()
+    del record[field]
+    return record
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        pytest.param(_without("department"), id="missing-department"),
+        pytest.param(_without("sourceUrl"), id="missing-sourceUrl"),
+        pytest.param({**_valid(), "language": "de"}, id="language-de"),
+        pytest.param({**_valid(), "lastModified": "2026.09.24"}, id="malformed-lastModified"),
+    ],
+)
+async def test_auto_detection_keeps_a_broken_course_record_a_course_description(
+    record: dict[str, Any],
+) -> None:
+    # A broken course record ties with the grade profile (which always lacks only `term`); the
+    # profile whose JSON-LD context maps more of the payload decides, not the registry order.
+    best = await _detect(record)
+    assert best.domain_profile == PROFILE
+    assert best.overall_status is OverallStatus.INVALID_MISSING_REQUIRED
+
+
+async def test_auto_detection_of_the_grade_and_enrollment_fixtures_is_unchanged() -> None:
+    for name, profile in (
+        ("valid_course_grade.json", "edu:CourseGradeRecord"),
+        ("valid_enrollment.json", "edu:EnrollmentRecord"),
+    ):
+        record = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+        best = await _detect(record)
+        assert (best.domain_profile, best.overall_status) == (profile, OverallStatus.VALID), name
+
+
+async def test_warnings_do_not_count_against_a_profile_in_auto_detection() -> None:
+    # without objectives and syllabus there are two warnings; only Violations count in the rank
+    record = _valid()
+    del record["objectives"]
+    del record["syllabus"]
+    del record["department"]
+    best = await _detect(record)
+    assert best.domain_profile == PROFILE
+
+
+@pytest.mark.parametrize(
+    "url", ["http//portal.vik.bme.hu/x", "httpx://portal.vik.bme.hu/x", "https:/portal"]
+)
+async def test_source_url_needs_an_http_scheme(url: str) -> None:
+    result = await _validate({**_valid(), "sourceUrl": url})
+    assert result.overall_status is OverallStatus.INVALID_MISSING_REQUIRED
+    assert [v.path for v in result.shacl_violations] == ["edu:sourceUrl"]
+
+
+async def test_https_and_http_source_urls_are_valid() -> None:
+    for url in ("https://portal.vik.bme.hu/x", "http://portal.vik.bme.hu/x"):
+        result = await _validate({**_valid(), "sourceUrl": url})
+        assert result.overall_status is OverallStatus.VALID, url
+
+
+@pytest.mark.parametrize(
+    "value", ["2026-09-24T10:00:00", "2026-09-24T10:00:00Z", "2026-9-24", "2026-13-01"]
+)
+async def test_last_modified_must_be_a_plain_date(value: str) -> None:
+    result = await _validate({**_valid(), "lastModified": value})
+    assert result.overall_status is OverallStatus.INVALID_MISSING_REQUIRED
+    assert {v.path for v in result.shacl_violations} == {"edu:lastModified"}
+
+
+@pytest.mark.parametrize("field", ["courseCode", "courseName", "department"])
+async def test_empty_string_is_rejected(field: str) -> None:
+    result = await _validate({**_valid(), field: ""})
+    assert result.overall_status is OverallStatus.INVALID_MISSING_REQUIRED
+    assert [v.path for v in result.shacl_violations] == [f"edu:{field}"]
+
+
+_SCALAR_DUPLICATES: dict[str, list[Any]] = {
+    "courseCode": ["VIMIAC04", "VIMIAC05"],
+    "courseName": ["Egyik", "Másik"],
+    "language": ["hu", "en"],
+    "credits": [4, 5],
+    "department": ["MIT", "AUT"],
+    "sourceUrl": ["https://a.example/x", "https://b.example/y"],
+    "requirementCode": ["2/1/0/v", "2/0/0/f"],
+    "objectives": ["Egyik cél.", "Másik cél."],
+    "syllabus": ["Egyik tematika.", "Másik tematika."],
+    "totalHours": [120, 150],
+    "lastModified": ["2026-09-24", "2026-09-25"],
+}
+
+
+@pytest.mark.parametrize("field", sorted(_SCALAR_DUPLICATES))
+async def test_scalar_field_takes_one_value(field: str) -> None:
+    result = await _validate({**_valid(), field: _SCALAR_DUPLICATES[field]})
+    assert result.overall_status is OverallStatus.INVALID_MISSING_REQUIRED
+    violations = [v for v in result.shacl_violations if v.severity == "Violation"]
+    assert [(v.path, v.constraint) for v in violations] == [
+        (f"edu:{field}", "MaxCountConstraintComponent")
+    ]

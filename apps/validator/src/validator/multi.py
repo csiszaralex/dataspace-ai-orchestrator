@@ -1,8 +1,10 @@
 """Multi-profile validation: run every requested profile, rank, pick best match.
 
 Rank: status order (VALID > VALID_WITH_WARNING > INVALID_MISSING_REQUIRED >
-INVALID_SEMANTIC_MISMATCH > others) -> fewer SHACL violations -> higher AI confidence in a
-positive match. `mode="all"` reports the WORST status as overall (AND semantics).
+INVALID_SEMANTIC_MISMATCH > others) -> fewer SHACL results of severity Violation (warnings do
+not count) -> higher AI confidence in a positive match -> fewer payload keys left unmapped by the
+profile's JSON-LD context -> registry order. `mode="all"` reports the WORST status as overall
+(AND semantics).
 """
 
 from __future__ import annotations
@@ -24,10 +26,15 @@ STATUS_RANK: dict[OverallStatus, int] = {
 }
 
 
-def rank_key(result: ValidationResult) -> tuple[int, int, float]:
+def rank_key(result: ValidationResult, unmapped_keys: int = 0) -> tuple[int, int, float, int]:
+    """Sort key, smaller is better; ``unmapped_keys`` comes from ``OntologyLoader.unmapped_keys``.
+
+    Ties left after this key keep the registry order (``list.sort`` is stable).
+    """
     ai = result.ai_assessment
     positive_confidence = ai.confidence if ai is not None and ai.is_semantic_match else 0.0
-    return (STATUS_RANK[result.overall_status], len(result.shacl_violations), -positive_confidence)
+    violations = sum(v.severity == "Violation" for v in result.shacl_violations)
+    return (STATUS_RANK[result.overall_status], violations, -positive_confidence, unmapped_keys)
 
 
 async def validate_multi(
@@ -48,8 +55,13 @@ async def validate_multi(
     results = [await aggregator.validate(data_resource, p, resource_id) for p in names]
     if not results:
         raise ValueError("validate_multi: no profiles to validate")
-    results.sort(key=rank_key)
+    unmapped = {p: len(loader.unmapped_keys(p, data_resource)) for p in names}
+
+    def key(result: ValidationResult) -> tuple[int, int, float, int]:
+        return rank_key(result, unmapped[result.domain_profile])
+
+    results.sort(key=key)
     best = results[0]
-    overall = (max(results, key=rank_key) if mode == "all" else best).overall_status
+    overall = (max(results, key=key) if mode == "all" else best).overall_status
     return MultiValidationResult(results=results, best_match=best, mode=mode,
                                  overall_status=overall)

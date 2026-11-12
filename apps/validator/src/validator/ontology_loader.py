@@ -89,6 +89,15 @@ class OntologyLoader:
         with open(ONTOLOGY_DIR / self.entry(profile).context, encoding="utf-8") as fh:
             return json.load(fh)
 
+    def unmapped_keys(self, profile: str, payload: dict[str, Any]) -> list[str]:
+        """The payload's top-level keys (``@``-keywords aside) that the profile's JSON-LD context
+        does not map; an unknown profile maps none."""
+        try:
+            terms = self.context_for(profile)["@context"]
+        except KeyError:
+            terms = {}
+        return [key for key in payload if not key.startswith("@") and key not in terms]
+
     @lru_cache(maxsize=1)
     def ontology(self) -> Graph:
         """Union of every ``*-ontology.ttl`` under the ontology directory."""

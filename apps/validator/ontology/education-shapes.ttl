@@ -76,41 +76,50 @@ edu:CourseDescriptionShape a sh:NodeShape ;
     sh:property [
         sh:path edu:courseCode ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:message "A tárgyleírásnak tartalmaznia kell tárgykódot (courseCode)." ;
+        sh:minLength 1 ;
+        sh:message "A tárgyleírásnak pontosan egy, nem üres tárgykódot (courseCode) kell tartalmaznia." ;
     ] ;
     sh:property [
         sh:path edu:courseName ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:message "Hiányzik a tárgynév (courseName)." ;
+        sh:minLength 1 ;
+        sh:message "A tárgynév (courseName) kötelező: pontosan egy, nem üres szöveg." ;
     ] ;
     sh:property [
         sh:path edu:language ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:in ( "hu" "en" ) ;
-        sh:message "A nyelv (language) kötelező, értéke hu vagy en lehet." ;
+        sh:message "A nyelv (language) kötelező és egyetlen érték, hu vagy en lehet." ;
     ] ;
     sh:property [
         sh:path edu:credits ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:integer ;
         sh:minInclusive 0 ;
         sh:maxInclusive 30 ;
-        sh:message "A kreditszám (credits) kötelező, 0 és 30 közötti egész szám." ;
+        sh:message "A kreditszám (credits) kötelező, egyetlen 0 és 30 közötti egész szám." ;
     ] ;
     sh:property [
         sh:path edu:department ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:message "Hiányzik a tárgyat gondozó tanszék (department)." ;
+        sh:minLength 1 ;
+        sh:message "A tárgyat gondozó tanszék (department) kötelező: pontosan egy, nem üres szöveg." ;
     ] ;
     sh:property [
         sh:path edu:sourceUrl ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:pattern "^http" ;
-        sh:message "A forrás címe (sourceUrl) kötelező, és http-vel kell kezdődnie." ;
+        sh:pattern "^https?://" ;
+        sh:message "A forrás címe (sourceUrl) kötelező, egyetlen http:// vagy https:// kezdetű cím." ;
     ] ;
     sh:property [
         sh:path edu:objectives ;
@@ -120,11 +129,21 @@ edu:CourseDescriptionShape a sh:NodeShape ;
         sh:message "Hiányzik a tárgy célkitűzése (objectives), enélkül a leírás nehezen kereshető." ;
     ] ;
     sh:property [
+        sh:path edu:objectives ;
+        sh:maxCount 1 ;
+        sh:message "A célkitűzés (objectives) egyetlen szöveg lehet." ;
+    ] ;
+    sh:property [
         sh:path edu:syllabus ;
         sh:minCount 1 ;
         sh:datatype xsd:string ;
         sh:severity sh:Warning ;
         sh:message "Hiányzik a tárgy tematikája (syllabus), enélkül a leírás nehezen kereshető." ;
+    ] ;
+    sh:property [
+        sh:path edu:syllabus ;
+        sh:maxCount 1 ;
+        sh:message "A tematika (syllabus) egyetlen szöveg lehet." ;
     ] ;
     sh:property [
         sh:path edu:programmes ;
@@ -133,8 +152,9 @@ edu:CourseDescriptionShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path edu:requirementCode ;
+        sh:maxCount 1 ;
         sh:datatype xsd:string ;
-        sh:message "A követelménykód (requirementCode) szöveg kell legyen, ha jelen van." ;
+        sh:message "A követelménykód (requirementCode) egyetlen szöveg lehet, ha jelen van." ;
     ] ;
     sh:property [
         sh:path edu:learningOutcomes ;
@@ -148,12 +168,18 @@ edu:CourseDescriptionShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path edu:totalHours ;
+        sh:maxCount 1 ;
         sh:datatype xsd:integer ;
         sh:minInclusive 0 ;
-        sh:message "Az összóraszám (totalHours) nemnegatív egész szám kell legyen, ha jelen van." ;
+        sh:message "Az összóraszám (totalHours) egyetlen nemnegatív egész szám lehet, ha jelen van." ;
     ] ;
+    # A kontextus a lastModified mezőt szövegként emeli át: xsd:date típussal az rdflib a
+    # literált normalizálja ("2026-09-24T10:00:00" -> "2026-09-24"), és az időpont eltűnne.
+    # A naptári érvényességet (pl. 02-30) a minta nem ellenőrzi.
     sh:property [
         sh:path edu:lastModified ;
-        sh:datatype xsd:date ;
-        sh:message "Az utolsó módosítás dátuma (lastModified) ÉÉÉÉ-HH-NN formátumú dátum kell legyen, ha jelen van." ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" ;
+        sh:message "Az utolsó módosítás dátuma (lastModified) egyetlen ÉÉÉÉ-HH-NN formátumú dátum lehet, időpont nélkül, ha jelen van." ;
     ] .
