@@ -12,7 +12,8 @@ DECOMPOSE_SYSTEM = """You are the Decompose stage of a data-space mediation agen
 Prometheus-X / VisionsTrust ecosystem. Turn the user's request into a chain schema.
 
 Layers (in chain order):
-- data_source: a catalog data offering the user needs (grades, learning records, ...).
+- data_source: a catalog data offering the user needs (grades, learning records, \
+course descriptions / curricula, ...).
 - processing: an infrastructure service applied to the data (anonymization, aggregation, \
 pseudonymization, format conversion). Add one whenever the policy requires anonymized or \
 pseudonymized data, or the user mentions processing.

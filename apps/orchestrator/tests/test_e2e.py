@@ -11,6 +11,8 @@ import time
 import httpx
 import pytest
 
+from tests.test_tad_scenario import TAD_OFFERING, TAD_PROMPT
+
 pytestmark = pytest.mark.e2e
 
 ORCH = os.getenv("E2E_ORCHESTRATOR_URL", "http://localhost:8000")
@@ -167,3 +169,17 @@ def test_pipeline_on_stub_excludes_invalid_sources_and_executes_approved_steps()
         assert records["serviceofferings"] == offerings_before + 1
     again = httpx.post(execute_url, json={"approved_steps": approved}, timeout=30.0)
     assert again.status_code == 409
+
+
+@stub_only
+def test_pipeline_on_stub_finds_the_tad_offering() -> None:
+    r = httpx.post(f"{ORCH}/jobs", json={"message": TAD_PROMPT}, timeout=30.0)
+    assert r.status_code == 202
+    view = _wait_job(r.json()["job_id"])
+    assert view["status"] == "done", (view.get("response") or {}).get("reply", "")[:500]
+    stages = {s["name"]: s for s in view["trace"]["stages"]}
+    tad = [i for i in stages["policy"]["output"]["items"] if i["candidate"]["id"] == TAD_OFFERING]
+    assert tad, "the Search stage did not find the BME VIK course catalogue"
+    assert all(i["excluded"] is False for i in tad), [i["rationale"] for i in tad]
+    chain_ids = [link["candidate_id"] for link in view["response"]["proposal"]["chain"]]
+    assert TAD_OFFERING in chain_ids, chain_ids

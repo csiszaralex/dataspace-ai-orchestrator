@@ -46,6 +46,8 @@ search_catalog (try 2-3 keyword variants, use rubric=data for data sources, \
 rubric=infrastructure for processing, rubric=service or organization for consumers), then \
 fetch details with get_service_offering / get_infrastructure_service / get_participant for the \
 most promising 2-4 hits (details carry location, policy and PII flags the next stage needs). \
+Catalog entries may be described in Hungarian as well as English: when the request is \
+Hungarian, the keyword variants should include both Hungarian and English terms. \
 Stop when you have 2-5 good candidates or the catalog clearly has none. Finish with a short \
 plain-text summary of what you found and why it fits."""
 
