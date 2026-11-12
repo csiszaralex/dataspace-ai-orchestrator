@@ -68,6 +68,10 @@ PARTICIPANTS = [
 ]
 
 
+# Az ökoszisztéma-tag szerepe a résztvevő provider jelzőjéből adódik.
+DATA_PROVIDERS = {n for n, *_, (provider, _user, _interop) in PARTICIPANTS if provider}
+
+
 def participant(n: int, name: str, cc: str, desc: str, flags: tuple[bool, bool, bool]) -> dict[str, Any]:
     provider, user, interop = flags
     org = PARTICIPANT_DEFAULTS["associatedOrganisation"]
@@ -235,8 +239,10 @@ DATA: list[tuple[Any, ...]] = [
 ]
 
 # Soronkénti felülírások a `dataresource()` alapértékeihez (license CC-BY-NC-4.0, entries 0/1200).
+# A 11. sor `entries` értéke a magyar tárgyleírás-rekordok száma, azaz az
+# `apps/tad-scraper/data/meta.json` `counts.with_datasheet` értéke; a tests/test_seed.py egyezteti.
 DATA_OVERRIDES: dict[int, dict[str, Any]] = {
-    11: {"license": ["unspecified (public university portal)"], "entries": 1499},
+    11: {"license": ["unspecified (public university portal)"], "entries": 1492},
 }
 
 
@@ -385,7 +391,7 @@ def ecosystem(row: tuple[Any, ...]) -> dict[str, Any]:
         "_id": eid(n), "name": name, "description": desc, "detailedDescription": f"<p>{desc}</p>",
         "createdAt": TS, "updatedAt": TS, "__v": 0,
         "orchestrator": pid(orch), "administrator": pid(orch), "country_or_region": loc, "location": loc,
-        "useCases": [vid(3, 1)], "participants": [{"_id": f"ffffffffffffffffffff{n}9{m:02d}", "organization": f"aaaaaaaaaaaaaaaaaaaa1{m:03d}", "participant": pid(m), "roles": ["Data Provider" if m <= 3 or m == 13 else "Service Provider"], "offerings": []} for m in members],
+        "useCases": [vid(3, 1)], "participants": [{"_id": f"ffffffffffffffffffff{n}9{m:02d}", "organization": f"aaaaaaaaaaaaaaaaaaaa1{m:03d}", "participant": pid(m), "roles": ["Data Provider" if m in DATA_PROVIDERS else "Service Provider"], "offerings": []} for m in members],
         "searchedData": data, "searchedDataCategories": data, "searchedServices": [], "provides": data,
     }
 

@@ -78,7 +78,7 @@ def test_tad_offering_is_a_valid_looking_catalogue_entry() -> None:
     assert off["containsPII"] is False and off["category"] == ["course catalogue"]
     assert off["policy"][0]["uid"] == "non-commercial"
     dr = s.get("dataresources", off["dataResources"][0])
-    assert dr["entries"] == 1499 and dr["license"] == ["unspecified (public university portal)"]
+    assert dr["license"] == ["unspecified (public university portal)"]  # entries: test_tad_entries_equal_the_scraper_datasheet_count
     assert dr["category"] == build_seed.vid(1, 5)
     sample = dr["anonymized_extract"]
     assert sample["courseCode"] == "VIMIAC04" and sample["language"] == "hu"
@@ -124,3 +124,13 @@ def test_search_finds_the_tad_offering_by_hungarian_and_english_terms() -> None:
     assert s.search("skills", "all", limit=50, page=0)["offers"]["total"] >= 1
     ids = [o["_id"] for o in s.search("skills", "all", limit=50, page=0)["offers"]["data"]]
     assert build_seed.oid(11) not in ids
+
+
+def test_tad_entries_equal_the_scraper_datasheet_count() -> None:
+    # a magyar tárgyleírás-rekordok száma; a tad-scraper tesztje (test_data.py) ellenőrzi, hogy ez
+    # megegyezik a `with_datasheet` számmal
+    meta_path = SEED_DIR.parents[1] / "tad-scraper" / "data" / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    dr = Store(SEED_DIR / "seed.json").get("dataresources", build_seed.drid(11))
+    assert dr is not None
+    assert dr["entries"] == meta["counts"]["with_datasheet"]
