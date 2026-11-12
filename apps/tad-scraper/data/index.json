@@ -1285,16 +1285,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIAUM021": {
-    "name": "Projekt laboratórium",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 3,
-    "active": true,
-    "has_datasheet": false
-  },
   "VIAUM025": {
     "name": "Web technológiák",
     "programs": [
@@ -1362,16 +1352,6 @@
     ],
     "department_abbr": "AUT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIAUM039": {
-    "name": "Projektfeladat mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "AUT",
-    "credit": 6,
     "active": true,
     "has_datasheet": true
   },
@@ -5089,16 +5069,6 @@
     "active": true,
     "has_datasheet": false
   },
-  "VIHIM006": {
-    "name": "Médiakommunikációs rendszerek projektlaboratórium",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
-  },
   "VIHIM007": {
     "name": "Szolgáltatásnyújtási architektúrák és platformok",
     "programs": [
@@ -5788,36 +5758,6 @@
     "credit": 5,
     "active": true,
     "has_datasheet": false
-  },
-  "VIHIML04": {
-    "name": "Projektlaboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 5,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIML05": {
-    "name": "Projektlaboratórium 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIHIML06": {
-    "name": "Projektlaboratórium 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "HIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": true
   },
   "VIHIMSMB001-00": {
     "name": "MI alapú optimalizálás és anomália detekció",
@@ -7568,16 +7508,6 @@
     ],
     "department_abbr": "IIT",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIIIM023": {
-    "name": "Projektfeladat mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "IIT",
-    "credit": 6,
     "active": true,
     "has_datasheet": true
   },
@@ -9565,16 +9495,6 @@
     "active": true,
     "has_datasheet": true
   },
-  "VIMIM027": {
-    "name": "Projektfeladat mechatronikusoknak",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 6,
-    "active": true,
-    "has_datasheet": true
-  },
   "VIMIM100": {
     "name": "Formális módszerek",
     "programs": [
@@ -10394,16 +10314,6 @@
     "credit": 4,
     "active": true,
     "has_datasheet": true
-  },
-  "VIMIML04": {
-    "name": "Design Project",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "MIT",
-    "credit": 4,
-    "active": true,
-    "has_datasheet": false
   },
   "VIMIMSEV001-00": {
     "name": "Mesterséges intelligencia az orvosbiológiában",
@@ -14646,26 +14556,6 @@
     "programs": [],
     "department_abbr": "VET",
     "credit": 4,
-    "active": true,
-    "has_datasheet": true
-  },
-  "VIVEM000": {
-    "name": "Diplomamunka 1",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 12,
-    "active": true,
-    "has_datasheet": false
-  },
-  "VIVEM001": {
-    "name": "Diplomamunka 2",
-    "programs": [
-      "msc"
-    ],
-    "department_abbr": "VET",
-    "credit": 13,
     "active": true,
     "has_datasheet": true
   },

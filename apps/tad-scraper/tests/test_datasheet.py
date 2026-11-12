@@ -390,3 +390,19 @@ def test_duplicate_numbered_legends_do_not_overwrite(fixture_html):
     assert ds.workload["Kontakt óra"] == 42 and ds.total_hours == 120
     assert len(ds.learning_outcomes) == 6
     assert ds.prerequisites.subject_codes == ["VIMIA370"]
+
+
+def test_truncated_tag_does_not_pull_later_sections_into_the_syllabus(fixture_html):
+    # A portál néhány lapon a tematikát egy félbevágott címkével zárja ("<span st"), ezért az
+    # lxml a szakasz `</fieldset>` záróját elnyeli, és a további szakaszok beágyazódnak.
+    ds = _hu(fixture_html, "8. A tantárgy részletes tematikája", "<p>Tematika eleje</p><span st")
+    assert ds.syllabus == "Tematika eleje"
+    assert ds.authors
+    assert ds.literature
+
+
+def test_inner_fieldset_without_legend_stays_section_content(fixture_html):
+    # Word-ből beillesztett oldalon a szakasz tartalma egy címke nélküli belső fieldsetben ül.
+    body = "<fieldset><legend></legend><p>Dr. Minta Péter, docens, MIT</p></fieldset>"
+    ds = _hu(fixture_html, _HU_LECTURERS, body)
+    assert ds.lecturers == ["Dr. Minta Péter, docens, MIT"]

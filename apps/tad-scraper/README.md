@@ -74,15 +74,18 @@ A fájlok UTF-8, LF sorvégű, 2 szóközzel behúzott JSON-ok.
 - `source`: az aktív `all` lista címe.
 - `scraper_version`: a csomag verziója.
 - `counts`: `listed_active` és `listed_inactive` (az `all` lista darabszáma, kapcsoló nélkül utóbbi 0), `excluded_individual` (a névszabály miatt kihagyott tárgyak száma, a `--limit` előtt számolva), `bsc`, `msc`, `phd` (a kiírt tárgyak közül ennyi viseli a címkét), `with_datasheet`, `fetch_errors`, `written` (szintén a kiírt tárgyakra).
+- `excluded_individual_codes`: a névszabály miatt kihagyott tárgyak kódjai, rendezve (`--include-individual` mellett üres lista).
 - `options`: a futás kapcsolói (`include_inactive`, `include_individual`, `lang`, `no_persons`, `refresh`, `limit`, `rate`).
 
 ## Kihagyott tárgyak
 
-Az egyéni munkára épülő tárgyak alapból kimaradnak a letöltésből és a kimenetből, mert minden tanszéken külön kóddal futnak, és nincs érdemi tematikájuk. A szabály a tárgy listabeli nevére illeszkedik (`tad_scraper.listing.is_individual_work`), kis- és nagybetűtől függetlenül: „önálló laboratórium”, „önálló projekt”, „önálló munka”, „témalaboratórium”, „diplomatervezés”, „szakdolgozat”, „szakmai gyakorlat”, „projektgyakorlat”, valamint a „thesis” szó. A `--include-individual` kapcsoló visszateszi őket.
+Az egyéni munkára épülő tárgyak alapból kimaradnak a letöltésből és a kimenetből. Többségüknek van adatlapja, de ugyanaz a tárgy minden tanszéken külön kóddal fut, nagyrészt azonos sablonszöveggel, így tárgyi tartalom helyett ismétlődő tételeket adnának. A szabály a tárgy listabeli nevére illeszkedik (`tad_scraper.listing.is_individual_work`), kis- és nagybetűtől függetlenül: „önálló laboratórium”, „önálló projekt”, „önálló munka”, „témalaboratórium”, „diplomatervezés”, „diplomamunka”, „szakdolgozat”, „szakmai gyakorlat”, „projektgyakorlat”, „projektfeladat”, „projektlaboratórium” vagy „projekt laboratórium”, „design project”, valamint a „thesis” szó. Kivétel a „Szoftver projekt laboratórium”: ez csoportos labor saját, pontokba szedett tematikával, ezért marad. A kihagyott kódok listája a `meta.json` `excluded_individual_codes` mezőjében áll. A `--include-individual` kapcsoló visszateszi őket.
 
 ## Tárgyleírás-rekord
 
-A `tad_scraper.record.to_course_record(subject, lang)` egy tárgy egy nyelvi adatlapjából lapos rekordot (`CourseRecord`) készít, a `course_record_json` pedig camelCase kulcsú JSON-szótárrá alakítja, a `null` és az üres lista kulcsai nélkül. A rekord nem tartalmaz személynevet: a `responsible`, `lecturers` és `authors` mezőt nem olvassa.
+A `tad_scraper.record.to_course_record(subject, lang)` egy tárgy egy nyelvi adatlapjából lapos rekordot (`CourseRecord`) készít, a `course_record_json` pedig camelCase kulcsú JSON-szótárrá alakítja, a `null` és az üres lista kulcsai nélkül.
+
+Személynevek: a rekordnak nincs személynév-mezője, a `responsible`, `lecturers` és `authors` nem kerül bele. A szabad szövegben (`objectives`, `syllabus`, a `learningOutcomes` elemei) a tárgy saját, ugyanazon a nyelvi adatlapon felsorolt oktatóinak neve `[név]` lesz. A puszta nevet a `tad_scraper.record.bare_name` állítja elő: az első vessző utáni rész és a címek (Dr., Prof., PhD, DSc, habil. stb.) kimaradnak, a név a bejegyzés elején álló nagybetűs szavak sora az első beosztásszóig. Az egy szóból álló és a szabad szöveges bejegyzések (például „guest lecturers from …”) nem számítanak névnek. A csere kis- és nagybetűtől független, egész szavas, ezért a toldalékos alak („Minta Péternek”) és a más sorrendű alak megmarad. Más név, például egy vendégelőadóé, a szabad szövegben felismeretlen maradhat.
 
 | Kulcs | Forrás |
 | --- | --- |
@@ -100,7 +103,7 @@ A `tad_scraper.record.to_course_record(subject, lang)` egy tárgy egy nyelvi ada
 | `lastModified` | `last_modified` (`YYYY-MM-DD`) |
 | `sourceUrl` | a kért nyelvű tárgyoldal címe |
 
-Az üres szöveges mező hiányzónak számít. Nincs rekord (`None`), ha a kért nyelven nincs adatlap, vagy sem az adatlapnak, sem a tárgynak nincs kreditje; a 0 kredit érvényes. A teljes adaton (`data/subjects.json`) 1499 magyar és 583 angol rekord készül, kredit 0 és 13 között.
+Az üres szöveges mező hiányzónak számít. Nincs rekord (`None`), ha a kért nyelven nincs adatlap, vagy sem az adatlapnak, sem a tárgynak nincs kreditje; a 0 kredit érvényes. A teljes adaton (`data/subjects.json`) 1492 magyar és 583 angol rekord készül, kredit mindkét nyelven 0 és 7 között; 0 kredites 14 magyar és 5 angol rekord. A magyar rekordok száma egyenlő a `meta.json` `with_datasheet` értékével, ezt a `tests/test_data.py` ellenőrzi, a katalógus-stub `entries` értéke erre épül.
 
 ## Adat
 
@@ -109,23 +112,23 @@ A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-s
 | Mérőszám | Érték |
 | --- | --- |
 | listázott aktív tárgy (`listed_active`) | 2109 |
-| kihagyott egyéni tárgy (`excluded_individual`) | 507 |
-| kiírt tárgy (`written`) | 1602 |
-| magyar adatlappal (`with_datasheet`) | 1499 |
+| kihagyott egyéni tárgy (`excluded_individual`) | 518 |
+| kiírt tárgy (`written`) | 1591 |
+| magyar adatlappal (`with_datasheet`) | 1492 |
 | angol adatlappal (`en` nem `null`) | 583 |
-| `bsc` / `msc` / `phd` címkével | 519 / 703 / 115 |
+| `bsc` / `msc` / `phd` címkével | 519 / 692 / 115 |
 | képzési szint címke nélkül | 265 |
-| `subjects.json` / `index.json` mérete | 14,9 MB / 319 kB |
+| `subjects.json` / `index.json` mérete | 14,8 MB / 317 kB |
 
 Tudnivalók az adatról:
 
 - A `has_datasheet` mezőt a scraper a tárgyoldal tartalmából állítja, nem a portál `has_datasheet` szűrőjéből; a kettő néhány tárgynál eltér.
-- A mezők kitöltöttsége a forrástól függ. Az 1499 magyar adatlapból célkitűzés 1490, tematika 1481, oktató 1474, irodalom 1454, óraterhelés-táblázat (`workload`) 1447, összóraszám (`total_hours`) 1417, előtanulmányi tárgykód 847 adatlapon van.
+- A mezők kitöltöttsége a forrástól függ. Az 1492 magyar adatlapból célkitűzés 1483, tematika 1474, oktató 1467, irodalom 1447, óraterhelés-táblázat (`workload`) 1441, összóraszám (`total_hours`) 1410, előtanulmányi tárgykód 846 adatlapon van.
 - A `learning_outcomes` lista csak 7 adatlapon nem üres, mert a „képes lesz:” utáni felsorolás ritka forma. A tanulási eredmények a többi adatlapon az `objectives` szövegében maradnak.
 - 347 adatlapon van `extra_sections`, jellemzően „IMSc tematika és módszer”, „IMSc pontozás” és „Egyéb megjegyzések”.
 - A személynevek (felelős, oktatók, kidolgozók) az adatlapok hivatalos, nyilvános közlései.
 
-Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse` (kb. 2 perc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.
+Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse` (néhány perc, 2026-11-12-én 5 perc 26 másodperc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.
 
 ## A forrás szerkezete
 

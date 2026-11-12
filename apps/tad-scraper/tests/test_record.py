@@ -1,10 +1,12 @@
 import json
 
+import pytest
+
 from tad_scraper.datasheet import parse_datasheet
 from tad_scraper.export import build_subject
 from tad_scraper.listing import ListingRow, SubjectStub
 from tad_scraper.models import Datasheet, Department, Lang, Subject
-from tad_scraper.record import course_record_json, to_course_record
+from tad_scraper.record import bare_name, course_record_json, staff_names, to_course_record
 
 _FIXTURE_LANGS: tuple[Lang, ...] = ("hu", "en")
 
@@ -102,10 +104,11 @@ def test_no_person_name_reaches_the_record(fixture_html) -> None:
     subject = _subject("VIMIAC04", fixture_html)
     for lang, sheet in (("hu", subject.hu), ("en", subject.en)):
         assert sheet is not None
-        people = [sheet.responsible, *sheet.lecturers, *sheet.authors]
         assert sheet.responsible and sheet.lecturers and sheet.authors
+        names = staff_names(sheet)
+        assert names
         text = json.dumps(_record_json(subject, lang), ensure_ascii=False)
-        assert all(p and p not in text for p in people)
+        assert all(name not in text for name in names)
         assert "Mintavári" not in text and "Tesztházi" not in text and "Próbafalvi" not in text
 
 
@@ -154,3 +157,88 @@ def test_dump_drops_none_and_empty_lists(fixture_html) -> None:
         "programmes",
     ):
         assert dropped in full and dropped not in dumped
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ("Dr. Mintavári György", "Mintavári György"),
+        ("DR. Példaházy Márta Barbara", "Példaházy Márta Barbara"),
+        ("Dr. Sablonczy György, egyetemi docens, EET", "Sablonczy György"),
+        ("Kitaláthy Zsuzsanna PhD, Egyetemi docens, TMIT", "Kitaláthy Zsuzsanna"),
+        ("Dr. Mintafalvi Péter DSc, tudományos tanácsadó", "Mintafalvi Péter"),
+        ("Prof. Zár András, egyetemi tanár", "Zár András"),
+        ("dr. habil. Próbavári Béla egyetemi docens MIT", "Próbavári Béla"),
+        ("Dr. Gábor Testmann, associate professor", "Gábor Testmann"),
+        ("Példafalvy László - thyssenkrupp Components Kft.", "Példafalvy László"),
+        ("Gergely Mintai Associate Professor", "Gergely Mintai"),
+        ("Dr.Tesztházi István, egyetemi tanár, VET", "Tesztházi István"),
+        ("Bálint Próbaházy MTA SZTAKI", "Bálint Próbaházy"),
+        ("Mintainé Dr. Tesztvári Eszter, docens", "Mintainé Tesztvári Eszter"),
+        ("A Laboratórium oktatói", None),
+        ("Hungarian Academy of Sciences", None),
+        ("guest lecturers from Protecta Ltd", None),
+        ("Villamos Energetika Tanszék oktatói", None),
+        ("Dr. Mintavári", None),
+        ("", None),
+    ],
+)
+def test_bare_name(entry: str, expected: str | None) -> None:
+    assert bare_name(entry) == expected
+
+
+def _with_people(subject: Subject, **update: object) -> Subject:
+    assert subject.hu is not None
+    return subject.model_copy(update={"hu": subject.hu.model_copy(update=update)})
+
+
+def test_staff_name_in_the_syllabus_is_masked(fixture_html) -> None:
+    subject = _with_people(
+        _subject("VIMIAC04", fixture_html),
+        responsible="Dr. Minta Péter",
+        lecturers=["Dr. habil. Próba Anna, egyetemi docens, MIT"],
+        authors=[],
+        syllabus="1. hét: bevezető (Minta Péter)\n2. hét: tesztelés, vendég: dr. Próba Anna",
+        objectives="A tárgyat MINTA PÉTER gondozza.",
+        learning_outcomes=["Próba Anna módszerével tervez."],
+    )
+    record = to_course_record(subject, "hu")
+    assert record is not None
+    assert record.syllabus == "1. hét: bevezető ([név])\n2. hét: tesztelés, vendég: dr. [név]"
+    assert record.objectives == "A tárgyat [név] gondozza."
+    assert record.learning_outcomes == ["[név] módszerével tervez."]
+
+
+def test_free_text_lecturer_entry_masks_nothing(fixture_html) -> None:
+    subject = _with_people(
+        _subject("VIMIAC04", fixture_html),
+        responsible=None,
+        lecturers=["Villamos Energetika Tanszék oktatói", "guest lecturers from Protecta Ltd"],
+        authors=["Dr. Mintavári"],
+        syllabus="A Villamos Energetika Tanszék laborjában, Protecta Ltd eszközökkel. Mintavári.",
+    )
+    record = to_course_record(subject, "hu")
+    assert record is not None
+    assert record.syllabus == (
+        "A Villamos Energetika Tanszék laborjában, Protecta Ltd eszközökkel. Mintavári."
+    )
+
+
+def test_record_without_names_in_the_text_is_unchanged(fixture_html) -> None:
+    subject = _subject("VIMIAC04", fixture_html)
+    assert subject.hu is not None
+    plain = _with_people(subject, responsible=None, lecturers=[], authors=[])
+    assert _record_json(subject, "hu") == _record_json(plain, "hu")
+
+
+def test_name_inside_a_longer_word_is_not_masked(fixture_html) -> None:
+    subject = _with_people(
+        _subject("VIMIAC04", fixture_html),
+        responsible="Kis Ottó",
+        lecturers=[],
+        authors=[],
+        syllabus="Kis Ottóék módszere; Kis Ottó.",
+    )
+    record = to_course_record(subject, "hu")
+    assert record is not None
+    assert record.syllabus == "Kis Ottóék módszere; [név]."

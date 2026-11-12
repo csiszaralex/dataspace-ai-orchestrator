@@ -41,12 +41,15 @@ def listing_url(program: Program | Literal["all"], active: Literal[1, -1]) -> st
     )
 
 
-# Egyéni munkára épülő tárgyak (minden tanszéken külön kóddal futnak, tematikájuk nincs):
-# önálló laboratórium, témalaboratórium, diplomatervezés, szakdolgozat, szakmai gyakorlat,
-# projektgyakorlat és társaik.
+# Egyéni munkára épülő tárgyak: önálló laboratórium, témalaboratórium, diplomatervezés,
+# diplomamunka, szakdolgozat, szakmai gyakorlat, projektgyakorlat, projektfeladat,
+# projektlaboratórium és társaik. Ugyanaz a tárgy minden tanszéken külön kóddal fut, nagyrészt
+# azonos sablonszöveggel, ezért tárgyi tartalom helyett ismétlődő tételeket adna. A
+# „Szoftver projekt laboratórium” rendes, tematikus csoportos labor, ezért marad.
 _INDIVIDUAL_WORK_RE = re.compile(
-    r"önálló (?:laboratórium|projekt|munka)|témalaboratórium|diplomatervezés|szakdolgozat"
-    r"|szakmai gyakorlat|projektgyakorlat|\bthesis\b",
+    r"önálló (?:laboratórium|projekt|munka)|témalaboratórium|diplomatervezés|diplomamunka"
+    r"|szakdolgozat|szakmai gyakorlat|projektgyakorlat|projektfeladat"
+    r"|(?<!szoftver )projekt ?laboratórium|\bdesign project\b|\bthesis\b",
     re.IGNORECASE,
 )
 

@@ -63,7 +63,7 @@ class Subject(BaseModel):
 
 
 class CourseRecord(BaseModel):
-    """Lapos, személynév nélküli tárgyleírás-rekord; a JSON-kulcsok camelCase-ek."""
+    """Lapos tárgyleírás-rekord személynév-mező nélkül; a JSON-kulcsok camelCase-ek."""
 
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
@@ -97,4 +97,6 @@ class Meta(BaseModel):
     source: str
     scraper_version: str
     counts: dict[str, int]
+    # A névszabály miatt kihagyott tárgykódok, rendezve; `--include-individual` mellett üres.
+    excluded_individual_codes: list[str] = Field(default_factory=list)
     options: dict[str, object]

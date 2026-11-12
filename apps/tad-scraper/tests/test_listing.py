@@ -172,6 +172,12 @@ def test_listing_url():
         "Önálló projekt A",
         "Önálló munka 1",
         "Innovation & Entrepreneurship Thesis",
+        "Diplomamunka 1",
+        "Projektfeladat mechatronikusoknak",
+        "Projektlaboratórium 2",
+        "Médiakommunikációs rendszerek projektlaboratórium",
+        "Projekt laboratórium",
+        "Design Project",
     ],
 )
 def test_is_individual_work_matches_individual_subjects(name: str) -> None:
@@ -186,6 +192,10 @@ def test_is_individual_work_matches_individual_subjects(name: str) -> None:
         "Mikrokontroller laboratórium",
         "Fordítóprogramok a gyakorlatban",
         "Logic Synthesis",
+        "Szoftver Projekt Laboratórium",
+        "Projektmenedzsment",
+        "Tanköri foglalkozás",
+        "Smart Systems Design Laboratory",
     ],
 )
 def test_is_individual_work_keeps_regular_subjects(name: str) -> None:

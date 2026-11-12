@@ -321,6 +321,12 @@ def _store(fields: dict[str, object], key: str, value: object) -> None:
         fields[key] = f"{old}\n{value}"
 
 
+def _legend_text(fieldset: Tag) -> str:
+    """A fieldset első `legend` elemének szövege, üres, ha nincs."""
+    legend = fieldset.find("legend")
+    return clean_text(legend) if isinstance(legend, Tag) else ""
+
+
 def _parse_sections(main: Tag, own_code: str | None) -> dict[str, object]:
     fields: dict[str, object] = {}
     extra: dict[str, str] = {}
@@ -333,6 +339,12 @@ def _parse_sections(main: Tag, own_code: str | None) -> dict[str, object]:
         content_legend = content.select_one("legend")
         if content_legend is not None:
             content_legend.decompose()
+        # Félbevágott címke (pl. "<span st") után az lxml elnyeli a `</fieldset>` zárót, és a
+        # további szakaszok ebbe ágyazódnak. Azokat a ciklus külön is feldolgozza, ide nem valók.
+        # A címke nélküli belső fieldset (Word-ből beillesztett keret) a szakasz tartalma, marad.
+        for nested in content.find_all("fieldset"):
+            if _legend_text(nested):
+                nested.decompose()
         body = clean_text(content)
         number = _LEGEND_NUMBER_RE.match(legend_text)
         field = SECTION_FIELDS.get(int(number.group(1))) if number else None

@@ -171,7 +171,7 @@ def _build_meta(
     args: argparse.Namespace,
     pages: dict[ListingKey, ListingPage],
     subjects: list[Subject],
-    excluded_individual: int,
+    excluded_individual: list[str],
 ) -> Meta:
     def listed(active: Literal[1, -1]) -> int:
         page = pages.get(("all", active))
@@ -181,7 +181,7 @@ def _build_meta(
     counts: dict[str, int] = {
         "listed_active": listed(1),
         "listed_inactive": listed(-1),
-        "excluded_individual": excluded_individual,
+        "excluded_individual": len(excluded_individual),
         **per_program,
         "with_datasheet": sum(s.has_datasheet for s in subjects),
         "fetch_errors": sum(s.fetch_error is not None for s in subjects),
@@ -192,6 +192,7 @@ def _build_meta(
         source=listing_url("all", 1),
         scraper_version=__version__,
         counts=counts,
+        excluded_individual_codes=sorted(excluded_individual),
         options={
             "include_inactive": args.include_inactive,
             "include_individual": args.include_individual,
@@ -259,8 +260,8 @@ def run(argv: list[str], transport: httpx.BaseTransport | None = None) -> int:
             for code, stub in merged.items()
             if args.include_individual or not is_individual_work(stub.row.name)
         }
-        excluded = len(merged) - len(stubs)
-        logger.info("Egyéni munkára épülő tárgy kihagyva: %d", excluded)
+        excluded = sorted(set(merged) - set(stubs))
+        logger.info("Egyéni munkára épülő tárgy kihagyva: %d", len(excluded))
         subjects = _process_all(source, stubs, args)
         if args.command != "fetch":
             write_outputs(args.out_dir, subjects, _build_meta(args, pages, subjects, excluded))

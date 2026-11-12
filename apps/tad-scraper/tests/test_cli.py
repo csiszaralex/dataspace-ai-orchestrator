@@ -337,6 +337,7 @@ def test_individual_work_subjects_are_left_out_by_default(tmp_path: Path) -> Non
     assert isinstance(meta, dict)
     assert meta["counts"]["listed_active"] == 3
     assert meta["counts"]["excluded_individual"] == 2
+    assert meta["excluded_individual_codes"] == ["VIMIAL00", "VIMIAT00"]
     assert meta["counts"]["written"] == 1
     assert meta["options"]["include_individual"] is False
 
@@ -350,6 +351,7 @@ def test_include_individual_keeps_them(tmp_path: Path) -> None:
     meta = _read(tmp_path, "meta.json")
     assert isinstance(meta, dict)
     assert meta["counts"]["excluded_individual"] == 0
+    assert meta["excluded_individual_codes"] == []
     assert meta["options"]["include_individual"] is True
 
 
