@@ -220,7 +220,10 @@ async def test_pipeline_puts_the_tad_offering_into_the_chain() -> None:
     assert [link.candidate_id for link in source] == [TAD_OFFERING]
 
 
-async def test_pipeline_excludes_the_tad_offering_for_a_commercial_request() -> None:
+async def test_commercial_request_hard_excludes_the_tad_offering_and_compose_rejects_it() -> None:
+    """The hard rule excludes the TAD offering, and Compose rejects a chain naming an excluded id.
+    A live model may instead return an empty chain ("compose produced an empty chain"); either
+    way the job ends in error."""
     llm = _llm(commercial_use=True, compose_chain=CHAIN)
     with pytest.raises(PipelineError) as exc:
         await run_pipeline(TAD_PROMPT_COMMERCIAL, llm=llm, mcp=_mcp())

@@ -10,7 +10,7 @@ A seed (`apps/catalog-stub/seed/seed.json`) három új elemet tartalmaz:
 |---|---|---|
 | Szolgáltató (participant) | `aaaaaaaaaaaaaaaaaaaa0013` | BME VIK, székhely HU |
 | Ajánlat (service offering) | `dddddddddddddddddddd0011` | „BME VIK tárgykatalógus”, helye HU |
-| Adaterőforrás (data resource) | `bbbbbbbbbbbbbbbbbbbb0011` | egy tantárgy adatlapja mintaként, személyes adat nélkül (`containsPII: false`) |
+| Adaterőforrás (data resource) | `bbbbbbbbbbbbbbbbbbbb0011` | a magyar tárgyleírás-rekordok (számuk az `entries` mezőben), mintaként egy tantárgy rekordja; személynév-mező nincs benne, a szabad szövegben a tárgy saját oktatóinak neve `[név]` jelöléssel áll (`containsPII: false`) |
 
 A felhasználó oldalon a seed már korábban is tartalmazta az UpskillCorp céget: participant `aaaaaaaaaaaaaaaaaaaa0010` („UpskillCorp L&D Kft”), és az ő ajánlata `dddddddddddddddddddd0023` („UpskillCorp L&D dashboard”).
 
@@ -32,7 +32,7 @@ A felhasználó oldalon a seed már korábban is tartalmazta az UpskillCorp cég
 
 **1. kérés.** A Search lépcső megtalálja a `dddddddddddddddddddd0011` ajánlatot. A Policy lépcsőben a szabályok átengedik: a hely HU, tehát EU-n belüli, és kereskedelmi felhasználás nincs kérve. A validátor az adaterőforrást `VALID`-nak minősíti. A javasolt láncban az adatforrás (`data_source`) ez az ajánlat. A felhasználó várhatóan az UpskillCorp dashboard, de ezt a modell dönti el, ezt a teszt nem írja elő.
 
-**2. kérés.** A Policy lépcső a `commercial_use` kemény szabály alapján kizárja az ajánlatot, indoklása `prohibits commercialize`. Mivel ugyanez a policy van a dashboard ajánlaton is, azt is kizárja. Ilyenkor a Compose lépcső nem kap választható jelöltet. Ha a modell mégis kizárt azonosítót írna a láncba, vagy üres láncot adna, a lépcső hibával megáll, és a job `error` státuszú lesz. Ezt az élő futás során kell megnézni, hogy a valóságban melyik történik.
+**2. kérés.** A Policy lépcső a `commercial_use` kemény szabály alapján kizárja az ajánlatot, indoklása `prohibits commercialize`. Mivel ugyanez a policy van a dashboard ajánlaton is, azt is kizárja. Ilyenkor a Compose lépcső nem kap választható jelöltet. Ha a modell mégis kizárt azonosítót írna a láncba, vagy üres láncot adna, a lépcső hibával megáll, és a job `error` státuszú lesz. Az offline teszt (`test_commercial_request_hard_excludes_the_tad_offering_and_compose_rejects_it`) az előbbi esetet játssza le. Ezt az élő futás során kell megnézni, hogy a valóságban melyik történik.
 
 ## Mit bizonyítanak a tesztek
 
