@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 B = "http://localhost:8200/v1/catalog"
 
 
-def test_offering_links_its_resources_by_url(pdc: TestClient) -> None:  # F2
+def test_offering_links_its_resources_by_url(pdc: TestClient) -> None:  # docs/pdc-adatcsere.md, F2
     sd = pdc.get("/v1/catalog/serviceofferings/dddddddddddddddddddd0011").json()
     assert sd["dataResources"] == [f"{B}/dataresources/bbbbbbbbbbbbbbbbbbbb0011"]
     assert sd["providedBy"] == f"{B}/participants/aaaaaaaaaaaaaaaaaaaa0013"
@@ -20,7 +20,7 @@ def test_every_linked_url_resolves(pdc: TestClient) -> None:
             assert pdc.get(url.removeprefix("http://localhost:8200")).status_code == 200, url
 
 
-def test_representations_and_pii_flags(pdc: TestClient) -> None:  # F2, F4, M2
+def test_representations_and_pii_flags(pdc: TestClient) -> None:  # docs/pdc-adatcsere.md, F2, F4, M2
     data = pdc.get("/v1/catalog/dataresources/bbbbbbbbbbbbbbbbbbbb0011").json()
     assert data["representation"] == {"resourceID": "bbbbbbbbbbbbbbbbbbbb0011",
         "url": "http://tad-api:8400/v1/courses?lang=hu", "type": "REST", "method": "none", "credential": ""}
@@ -30,7 +30,7 @@ def test_representations_and_pii_flags(pdc: TestClient) -> None:  # F2, F4, M2
     assert soft["representation"]["type"] == "REST" and soft["usePII"] is False
 
 
-def test_participant_check_matches_by_endpoint(pdc: TestClient) -> None:  # F1
+def test_participant_check_matches_by_endpoint(pdc: TestClient) -> None:  # docs/pdc-adatcsere.md, F1
     ok = pdc.post("/v1/participants/check", json={"appKey": "k", "endpoint": "http://provider-pdc:3333/"},
                   headers={"Authorization": "Bearer t"})
     assert ok.status_code == 200 and ok.json()["dataspaceConnectorRegistered"] is True

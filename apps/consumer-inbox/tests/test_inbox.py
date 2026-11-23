@@ -33,7 +33,7 @@ def test_records_are_summarised_without_the_body(client: TestClient) -> None:
     assert client.get("/inbox/ex1/body").json() == ROWS
 
 
-def test_denied_exchange_stub_has_no_record_count(client: TestClient) -> None:  # M6
+def test_denied_exchange_stub_has_no_record_count(client: TestClient) -> None:  # docs/pdc-adatcsere.md, M6
     client.post(
         "/inbox", json={"providerDataExchange": "p1"}, headers={"x-ptx-dataExchangeId": "ex2"}
     )

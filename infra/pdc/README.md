@@ -113,8 +113,8 @@ Füstteszt (a repó gyökeréből, futó stack mellett, csak standard könyvtár
 python scripts/pdc_smoke.py gate
 ```
 
-Mért eredmény (2026-11-23, hideg indítás után, majd megismételve): kilépési kód 0, 1492 rekord,
-5 887 998 bájt, a csere indítása 0,4 s, illetve 0,2 s.
+A `gate`, a `lifecycle` és a `full` alparancs leírása és mért eredménye:
+[`docs/pdc-adatcsere.md`](../../docs/pdc-adatcsere.md) („Mért eredmény”).
 
 A `gate` kézzel írt szerződést tesz a szerződéskezelőbe, a fogyasztói PDC-n elindítja a cserét, megvárja
 a végét, és a `consumer-inbox`ban ellenőrzi az eredményt. Akkor sikeres, ha a cserén nincs `error`, és

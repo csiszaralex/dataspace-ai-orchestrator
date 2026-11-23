@@ -14,7 +14,7 @@ from .self_description import sd_url
 from .store import Doc, Store
 
 OPEN_STATUSES = ("Requested", "Authorized", "SignatureReady")
-# A PDC ebben az alakban értékeli a `dateTime` megkötést (mérve, spec M5).
+# A PDC ebben az alakban értékeli a `dateTime` megkötést (mérve: `docs/pdc-adatcsere.md`, M5).
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 TARGET_PLACEHOLDER = "@{target}"
 CONSUMER_POLICY_DESCRIPTION = "CAN use data without any restrictions"
@@ -70,7 +70,8 @@ def _ecosystem_of(store: Store, provider: str, consumer: str) -> str | None:
 def exchangeability(
     store: Store, provider: str, consumer: str, provider_offering: str, consumer_offering: str
 ) -> tuple[bool, str, str | None]:
-    """A spec öt feltétele sorrendben; az első hiányzó feltétel indokát adja vissza.
+    """Az öt feltétel sorrendben (`apps/catalog-stub/README.md`, „A tárgyalás életciklusa”); az
+    első hiányzó feltétel indokát adja vissza.
 
     Ismeretlen résztvevő vagy ajánlat a megfelelő feltétel hiányának számít.
     """
@@ -119,7 +120,8 @@ def _first_description(element: Doc) -> str:
 
 
 def build_terms(offering: Doc, target_url: str, valid_from: datetime, days: int) -> Doc:
-    """A szerződésbe kerülő ODRL: minden `use` engedély a két `dateTime` megkötéssel (M5, M7)."""
+    """A szerződésbe kerülő ODRL: minden `use` engedély a két `dateTime` megkötéssel
+    (mérve: `docs/pdc-adatcsere.md`, M5 és M7)."""
     start = stamp(valid_from)
     end = stamp(valid_from + timedelta(days=days))
     policies: list[Doc] = []
@@ -148,7 +150,7 @@ def with_window_end(policies: list[Doc], valid_until: str) -> list[Doc]:
 
 
 def contract_body(neg: Doc, store: Store, base_url: str) -> Doc:
-    """A szerződéskezelőnek küldött `contract` objektum (a mért M3 alak)."""
+    """A szerződéskezelőnek küldött `contract` objektum (mért alak: `docs/pdc-adatcsere.md`, M3)."""
     ecosystem = store.get("ecosystems", str(neg["ecosystem"])) or {}
     consumer_offering = sd_url(base_url, "serviceofferings", neg["consumerServiceOffering"])
     return {

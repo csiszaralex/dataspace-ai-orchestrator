@@ -83,7 +83,7 @@ def test_exchangeable_request_is_authorised_by_the_simulated_provider(
     p = n["terms"]["policies"][0]
     assert p["permission"][0]["target"] == PSO
     assert [(c["leftOperand"], c["operator"]) for c in p["permission"][0]["constraint"]] == [("dateTime", "gt"), ("dateTime", "lt")]
-    assert len(p["prohibition"]) == 2 and p["prohibition"][0]["constraint"] == []  # untouched, M7
+    assert len(p["prohibition"]) == 2 and p["prohibition"][0]["constraint"] == []  # untouched: docs/pdc-adatcsere.md, M7
     assert _time(n["terms"]["validUntil"]) - _time(n["terms"]["validFrom"]) == timedelta(days=30)
 
 
@@ -95,7 +95,7 @@ def test_other_offerings_stay_requested_with_a_reason(pdc: TestClient) -> None:
     assert n2["negotiationStatus"] == "Requested" and "consumer" in n2["notExchangeableReason"]
 
 
-def test_signing_writes_the_measured_contract_shape(pdc: TestClient, contracts: FakeContracts) -> None:  # M3
+def test_signing_writes_the_measured_contract_shape(pdc: TestClient, contracts: FakeContracts) -> None:  # docs/pdc-adatcsere.md, M3
     n = pdc.post("/v1/negotiation", json=TAD).json()
     s = pdc.put(f"/v1/negotiation/{n['_id']}/sign", json={"party": "consumer", "signer": "Test Signer"}).json()
     c = contracts.created[0]

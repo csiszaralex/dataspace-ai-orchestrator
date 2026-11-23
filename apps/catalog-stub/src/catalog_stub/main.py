@@ -112,7 +112,9 @@ def expire(negotiation_id: str) -> Any:
 
 
 def _write_expired_window(expired: Doc) -> None:
-    """A lejárt időablakot a meglévő szerződésbe írja (`PUT /contracts/{id}`, mérve: spec M3b)."""
+    """A lejárt időablakot a meglévő szerződésbe írja (`PUT /contracts/{id}`).
+
+    Mérve: `docs/pdc-adatcsere.md`, M3b."""
     if contracts is None:
         raise ContractManagerError(CONTRACTS_NOT_CONFIGURED)
     contract_id = str(expired["contract"]).rstrip("/").rsplit("/", 1)[-1]
