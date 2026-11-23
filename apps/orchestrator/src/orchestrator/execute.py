@@ -6,6 +6,7 @@ only when the mcp-server runs against the stub."""
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -20,6 +21,16 @@ log = get_logger("orchestrator.execute")
 
 class ExecutionOutput(BaseModel):
     results: list[ExecutionResult] = Field(default_factory=list)
+
+
+def _result_id(text: str) -> str | None:
+    """`_id` of a top-level JSON object (the record a write tool answered with), else None."""
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    rid = payload.get("_id") if isinstance(payload, dict) else None
+    return rid if isinstance(rid, str) and rid else None
 
 
 async def run_execute(
@@ -53,6 +64,7 @@ async def run_execute(
         writes += 1
         results.append(ExecutionResult(step=i, tool=write.tool, arguments=write.arguments,
                                        status="error" if is_error else "done",
-                                       detail=truncate(text, 300)))
+                                       detail=truncate(text, 300),
+                                       result_id=None if is_error else _result_id(text)))
     log.info("execute: %s", [(r.step, r.status) for r in results])
     return ExecutionOutput(results=results)

@@ -117,3 +117,26 @@ async def test_execute_refuses_invalid_or_unverifiable_mandate() -> None:
         await run_execute(
             _proposal(), None, down, StageRecord(name="execute", started_at="t"), MANDATE
         )
+
+
+async def test_result_id_is_taken_before_truncation() -> None:
+    long_record = json.dumps({"_id": "n-o1", "terms": {"note": "x" * 2000}})
+    mcp = _mcp(start_negotiation=lambda a: long_record)
+    out = await run_execute(
+        _proposal(), {0}, mcp, StageRecord(name="execute", started_at="t"), MANDATE
+    )
+    assert len(out.results[0].detail) < len(long_record)
+    assert out.results[0].result_id == "n-o1"
+
+
+async def test_result_id_is_none_without_a_top_level_id() -> None:
+    mcp = _mcp(
+        start_negotiation=lambda a: ToolError('{"error": "x", "_id": "n-o1"}'),
+        register_offering=lambda a: "not json",
+    )
+    out = await run_execute(
+        _proposal(), {0, 2}, mcp, StageRecord(name="execute", started_at="t"), MANDATE
+    )
+    assert [(r.status, r.result_id) for r in out.results if r.status != "skipped"] == [
+        ("error", None), ("done", None),
+    ]

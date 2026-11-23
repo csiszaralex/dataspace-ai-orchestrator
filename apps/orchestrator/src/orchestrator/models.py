@@ -217,6 +217,29 @@ class ExecutionResult(BaseModel):
     arguments: dict[str, str] = Field(default_factory=dict)
     status: Literal["done", "denied", "error", "skipped"]
     detail: str
+    result_id: str | None = None  # `_id` of the record the write tool answered with
+
+
+class ContractView(BaseModel):
+    """The negotiation as the human sees it before and after signing."""
+
+    negotiation_id: str
+    status: str
+    exchangeable: bool
+    not_exchangeable_reason: str
+    provider_id: str
+    provider_name: str
+    consumer_id: str
+    consumer_name: str
+    provider_offering_name: str
+    consumer_offering_name: str
+    valid_from: str | None
+    valid_until: str | None
+    permitted: list[str]
+    prohibited: list[str]
+    provider_decision_simulated: bool
+    signed_by: str | None
+    contract_url: str | None
 
 
 JobStatus = Literal["running", "done", "error"]
@@ -229,6 +252,7 @@ class PipelineResponse(BaseModel):
     executed: bool
     reply: str
     execution: list[ExecutionResult] = Field(default_factory=list)
+    contract: ContractView | None = None
 
 
 class JobView(BaseModel):

@@ -8,11 +8,13 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from .contract import load_contract
 from .execute import ExecutionOutput, run_execute
 from .logging_config import get_logger
 from .mandate import load_mandate, requires_approval
 from .models import (
     ChainProposal,
+    ContractView,
     ExecutionResult,
     PipelineResponse,
     StageRecord,
@@ -84,6 +86,17 @@ def _mandate(mandate: dict[str, Any] | None) -> dict[str, Any]:
         raise StageError(f"mandate unavailable: {exc}") from exc
 
 
+async def _contract_or_none(negotiation_id: str, mcp: McpLike,
+                            record: StageRecord) -> ContractView | None:
+    """The contract view, or None: reading it never fails the stage that asks for it (after
+    the execute stage's writes, a failure would invite a retry that repeats them)."""
+    try:
+        return await load_contract(negotiation_id, mcp, record)
+    except Exception as exc:
+        log.warning("contract view unavailable: %s: %s", type(exc).__name__, exc)
+        return None
+
+
 async def execute_proposal(
     response: PipelineResponse, *, mcp: McpLike, approved: set[int] | None,
     mandate: dict[str, Any] | None = None,
@@ -106,7 +119,15 @@ async def execute_proposal(
                 "approve steps with POST /jobs/{id}/execute"
             )
             return ExecutionOutput(results=[])
-        return await run_execute(proposal, approved, mcp, record, m)
+        output = await run_execute(proposal, approved, mcp, record, m)
+        negotiation_id = next((r.result_id for r in output.results
+                               if r.tool == "start_negotiation" and r.status == "done"
+                               and r.result_id), None)
+        if negotiation_id is not None:
+            # The writes are done: a failed read must not fail the stage, or a retry would
+            # repeat them. The read's tool calls stay visible in the record.
+            response.contract = await _contract_or_none(negotiation_id, mcp, record)
+        return output
 
     output = await _run_stage("execute", response.trace, stage, proposal=proposal)
     response.execution = output.results

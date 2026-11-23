@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -25,7 +26,16 @@ from orchestrator.models import (
     StageTrace,
 )
 from orchestrator.pipeline import PipelineError, execute_proposal, render_reply, run_pipeline
-from tests.fakes import FakeLlm, FakeMcp, fake_message, text_block, tool_use_block
+from tests.fakes import (
+    PRINCIPAL,
+    FakeLlm,
+    FakeMcp,
+    catalogue_read_handlers,
+    fake_message,
+    negotiation_record,
+    text_block,
+    tool_use_block,
+)
 
 TOOLS = [
     {"name": "search_catalog", "description": "", "input_schema": {"type": "object"}},
@@ -210,3 +220,64 @@ def test_render_reply_with_execution_block_and_heading() -> None:
         step=0, tool="register_offering", arguments={}, status="done", detail="ok")])
     assert "Végrehajtás / Execution:" in text and "0. register_offering → done: ok" in text
     assert "(not executed)" not in text and "Planned steps:" in text
+
+
+NEGOTIATION_MANDATE = {
+    "mandateId": "m", "version": "1", "status": "active", "principal": PRINCIPAL,
+    "validFrom": "2000-01-01", "validUntil": "2099-12-31",
+    "allowedActions": ["start_negotiation"], "prohibitedActions": [], "maxWritesPerRun": 3,
+    "requiresHumanApproval": True,
+}
+
+
+def _negotiation_response() -> PipelineResponse:
+    proposal = ChainProposal(
+        chain=[ChainLink(layer_role="data_source", candidate_id="a", name="A", why="w")],
+        justification="j",
+        negotiation_plan=[PlannedWrite(tool="start_negotiation", arguments={
+            "offeringId": "a", "consumerId": PRINCIPAL, "purpose": "p"})] * 2)
+    return PipelineResponse(proposal=proposal, trace=StageTrace(), mode="4stage",
+                            executed=False, reply="r")
+
+
+def _negotiation_mcp(handlers: dict[str, Any]) -> FakeMcp:
+    mcp = FakeMcp([], {})
+    for name, handler in handlers.items():
+        mcp.add_tool(name, handler)
+    mcp.add_tool("validate_offering", lambda a: json.dumps({"overallStatus": "VALID"}))
+    return mcp
+
+
+async def test_execute_loads_the_contract_of_the_first_started_negotiation() -> None:
+    ids = iter(["n1", "n2"])
+    handlers = catalogue_read_handlers(negotiation_record())
+    handlers["start_negotiation"] = lambda a: json.dumps({"_id": next(ids), "reused": True})
+    response = _negotiation_response()
+    await execute_proposal(response, mcp=_negotiation_mcp(handlers), approved={0, 1},
+                           mandate=NEGOTIATION_MANDATE)
+    assert [r.result_id for r in response.execution] == ["n1", "n2"]
+    assert response.contract is not None and response.contract.negotiation_id == "n1"
+    record = response.trace.stages[-1]
+    assert record.name == "execute" and "get_negotiation" in [t.name for t in record.tool_calls]
+
+
+async def test_execute_keeps_its_results_when_the_contract_cannot_be_read() -> None:
+    handlers = catalogue_read_handlers(negotiation_record())
+    handlers["start_negotiation"] = lambda a: json.dumps({"_id": "ghost"})
+    response = _negotiation_response()
+    await execute_proposal(response, mcp=_negotiation_mcp(handlers), approved={0},
+                           mandate=NEGOTIATION_MANDATE)
+    assert response.executed is True and response.contract is None
+    assert response.trace.stages[-1].status == "ok"
+
+
+async def test_execute_keeps_its_results_when_the_negotiation_record_is_malformed() -> None:
+    malformed = negotiation_record(terms={"policies": [{"permission": 5}]})
+    handlers = catalogue_read_handlers(malformed)
+    handlers["start_negotiation"] = lambda a: json.dumps({"_id": "n1"})
+    response = _negotiation_response()
+    await execute_proposal(response, mcp=_negotiation_mcp(handlers), approved={0},
+                           mandate=NEGOTIATION_MANDATE)
+    assert [r.status for r in response.execution] == ["done", "skipped"]
+    assert response.executed is True and response.contract is None
+    assert response.trace.stages[-1].status == "ok"
