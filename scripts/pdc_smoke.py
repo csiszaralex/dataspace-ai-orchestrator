@@ -1,16 +1,22 @@
 """PDC-adatcsere füstteszt a `stub` és `pdc` compose-profil ellen (infra/pdc/README.md).
 
 Alparancsok:
-  gate  kézzel írt szerződés a szerződéskezelőben, csere a fogyasztói PDC-n, az eredmény a
-        consumer-inboxban. Akkor sikeres, ha a cserén nincs `error`, és legalább egy rekord
-        megérkezett.
+  gate       kézzel írt szerződés a szerződéskezelőben, csere a fogyasztói PDC-n, az eredmény a
+             consumer-inboxban. Akkor sikeres, ha a cserén nincs `error`, és legalább egy rekord
+             megérkezett.
+  lifecycle  a catalog-stub tárgyalási életciklusa: tárgyalás, aláírás (a stub írja a
+             szerződést), a szerződés visszaolvasása, csere a tárgyalás `exchange` mezőjének
+             három URL-jével (rekordok várhatók), `POST /_expire`, majd újabb csere, amelyet a
+             szolgáltató PDC a lejárt időablak miatt elutasít. A lejáratáskor a stub a
+             közvetlenül írt szerződést `PUT /contracts/{id}` hívással módosítja; a script ezt a
+             szerződés visszaolvasásával ellenőrzi.
 
 A portokat és a helyi fejlesztői kulcsokat a `docker compose ... config --format json` kimenetéből
 olvassa, a `.env` fájlt nem nyitja meg. A kulcsokat soha nem írja ki: sem a kimenetbe, sem
 hibaüzenetbe.
 Csak a standard könyvtárat használja.
 
-Futtatás (a repó gyökeréből, futó stack mellett): python scripts/pdc_smoke.py gate
+Futtatás (a repó gyökeréből, futó stack mellett): python scripts/pdc_smoke.py gate|lifecycle
 """
 
 from __future__ import annotations
@@ -55,6 +61,8 @@ IN_PROGRESS = {"PENDING", "EXPORT_SUCCESS", "IMPORT_PENDING"}
 LOG_TAIL = 40
 
 POLICY_DESCRIPTION = "CAN use data without any restrictions"
+# Az elutasított csere ismertetőjele a PDC csererekordjában (spec M6).
+POLICY_DENIAL = "The policies can't be verified"
 
 
 class StepError(Exception):
@@ -217,7 +225,7 @@ def poll(check: Callable[[], Any], timeout: float, interval: float = 2.0) -> Any
         time.sleep(interval)
 
 
-# --- lépések (a későbbi `lifecycle` és `full` alparancs is ezeket hívja) ---------------------
+# --- lépések (a `lifecycle` és a későbbi `full` alparancs is ezeket hívja) -------------------
 
 
 def wait_for_services(stack: Stack, timeout: float) -> None:
@@ -290,13 +298,18 @@ def login(stack: Stack) -> str:
 
 
 def trigger_exchange(stack: Stack, token: str, contract_id: str) -> str:
-    """A csere indítása; a PDC legfeljebb az EXCHANGE_TIMEOUT idejéig (alapérték 30 s) blokkol,
-    és sikertelen cserénél is 200-zal válaszol, ezért itt csak a csere azonosítóját várjuk."""
-    body = {
+    """A kapu cseréje: a három URL-t a kézzel írt szerződéshez itt állítjuk össze."""
+    return trigger_exchange_with(stack, token, {
         "contract": stack.contract_url(contract_id),
         "purposeId": stack.catalog_url("serviceofferings", CONSUMER_OFFERING),
         "resourceId": stack.catalog_url("serviceofferings", PROVIDER_OFFERING),
-    }
+    })
+
+
+def trigger_exchange_with(stack: Stack, token: str, body: dict[str, Any]) -> str:
+    """A csere indítása `{contract, purposeId, resourceId}` törzzsel. A PDC legfeljebb az
+    EXCHANGE_TIMEOUT idejéig (alapérték 30 s) blokkol, és sikertelen cserénél is 200-zal válaszol,
+    ezért itt csak a csere azonosítóját várjuk."""
     status, resp = http_json(
         "POST", stack.local("consumer-pdc", "/consumer/exchange"), body, token=token, timeout=120,
     )
@@ -381,7 +394,19 @@ def run_gate(args: argparse.Namespace) -> None:
     )
     print(f"  exchange status: {record.get('status')}")
     summary = t.run("5 read inbox", lambda: read_inbox(stack, exchange_id, args.inbox_timeout))
+    received = expect_records(exchange_id, record, summary)
+    print(f"PASS recordCount={received['recordCount']} byteSize={received.get('byteSize')}")
+    print(f"  sample: {short(received.get('sample'), 300)}")
+    t.report()
 
+
+def expect_records(
+    exchange_id: str, record: dict[str, Any], summary: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Sikeres csere: nincs `error`, és az inboxba legalább egy rekord érkezett (nem a státusz).
+
+    Visszaadja az inbox-összegzést.
+    """
     error = record.get("error")
     if error:
         raise StepError(
@@ -399,23 +424,187 @@ def run_gate(args: argparse.Namespace) -> None:
             f"consumer-inbox entry for {exchange_id} has recordCount {count!r}",
             ["consumer-pdc", "provider-pdc", "tad-api", "consumer-inbox"], detail=summary,
         )
-    print(f"PASS recordCount={count} byteSize={summary.get('byteSize')}")
-    print(f"  sample: {short(summary.get('sample'), 300)}")
+    return summary
+
+
+def expect_denial(exchange_id: str, record: dict[str, Any], summary: dict[str, Any] | None) -> None:
+    """Elutasított csere (M6): a státusz ugyanúgy IMPORT_SUCCESS, a különbség az `error.message`
+    és az, hogy az inbox csak csonkot kap, rekordszám nélkül."""
+    error = record.get("error")
+    message = error.get("message") if isinstance(error, dict) else None
+    if message != POLICY_DENIAL:
+        raise StepError(
+            f"exchange {exchange_id} after _expire: expected error.message {POLICY_DENIAL!r}, "
+            f"got {message!r} (status {record.get('status')})",
+            ["consumer-pdc", "provider-pdc", "contract-manager"], detail=error,
+        )
+    if summary is None:
+        raise StepError(
+            f"consumer-inbox has no entry for the denied exchange {exchange_id}",
+            ["consumer-pdc", "consumer-inbox"],
+        )
+    if summary.get("recordCount") is not None:
+        raise StepError(
+            f"consumer-inbox entry for the denied exchange {exchange_id} has recordCount "
+            f"{summary.get('recordCount')!r}, expected null",
+            ["consumer-pdc", "provider-pdc", "consumer-inbox"], detail=summary,
+        )
+
+
+# --- a lifecycle alparancs lépései: a tárgyalás a catalog-stubon át -----------------------------
+
+LIFECYCLE_BODY = {
+    "provider": PROVIDER_PARTICIPANT,
+    "consumer": CONSUMER_PARTICIPANT,
+    "providerServiceOffering": PROVIDER_OFFERING,
+    "consumerServiceOffering": CONSUMER_OFFERING,
+    "purpose": "L&D",
+}
+
+
+def stub_call(stack: Stack, method: str, path: str, body: Any = None) -> dict[str, Any]:
+    status, resp = http_json(method, stack.local("catalog-stub", path), body)
+    if status != 200 or not isinstance(resp, dict):
+        raise StepError(
+            f"catalog-stub {method} {path} answered {status}: {short(resp)}",
+            ["catalog-stub", "contract-manager"],
+        )
+    return resp
+
+
+def contract_id_of(negotiation: dict[str, Any]) -> str:
+    """A szerződés azonosítója a tárgyalás `contract` URL-jének utolsó szakasza."""
+    return str(negotiation.get("contract") or "").rstrip("/").rsplit("/", 1)[-1]
+
+
+def read_contract(stack: Stack, contract_id: str) -> dict[str, Any]:
+    status, resp = http_json(
+        "GET", stack.local("contract-manager", f"/contracts/{contract_id}"),
+        headers={"x-ptx-catalog-key": stack.catalog_key},
+    )
+    if status != 200 or not isinstance(resp, dict):
+        raise StepError(
+            f"contract manager GET /contracts/{contract_id} answered {status}: {short(resp)}",
+            ["contract-manager"],
+        )
+    # A visszaolvasás alakját nem mértük: burkolt (`contract`) és csupasz választ is elfogadunk.
+    inner = resp.get("contract")
+    return inner if isinstance(inner, dict) else resp
+
+
+def window_of(contract: dict[str, Any]) -> tuple[str | None, str | None]:
+    """A szolgáltatói ajánlat első `use` engedélyének `gt` és `lt` `dateTime` megkötése."""
+    offerings = contract.get("serviceOfferings") or [{}]
+    for policy in offerings[0].get("policies") or []:
+        for permission in policy.get("permission") or []:
+            if permission.get("action") != "use":
+                continue
+            bounds = {c.get("operator"): c.get("rightOperand")
+                      for c in permission.get("constraint") or []
+                      if c.get("leftOperand") == "dateTime"}
+            return bounds.get("gt"), bounds.get("lt")
+    return None, None
+
+
+def check_contract(contract: dict[str, Any], negotiation: dict[str, Any]) -> None:
+    exchange = negotiation["exchange"]
+    offerings = [so.get("serviceOffering") for so in contract.get("serviceOfferings") or []]
+    expected = [exchange["resourceId"], exchange["purposeId"]]
+    if offerings != expected:
+        raise StepError(
+            f"contract serviceOfferings are {offerings}, expected {expected}", ["contract-manager"]
+        )
+    terms = negotiation["terms"]
+    window = window_of(contract)
+    if window != (terms["validFrom"], terms["validUntil"]):
+        raise StepError(
+            f"contract dateTime window is {window}, expected "
+            f"{(terms['validFrom'], terms['validUntil'])}",
+            ["contract-manager", "catalog-stub"], detail=contract.get("serviceOfferings"),
+        )
+
+
+
+def run_exchange(
+    stack: Stack, t: Timer, label: str, token: str, exchange: dict[str, Any],
+    args: argparse.Namespace,
+) -> tuple[str, dict[str, Any], dict[str, Any] | None]:
+    exchange_id = t.run(f"{label} trigger exchange",
+                        lambda: trigger_exchange_with(stack, token, exchange))
+    print(f"  dataExchangeId: {exchange_id}")
+    record = t.run(f"{label} exchange settles",
+                   lambda: wait_for_exchange(stack, exchange_id, args.exchange_timeout))
+    print(f"  exchange status: {record.get('status')}")
+    summary = t.run(f"{label} read inbox",
+                    lambda: read_inbox(stack, exchange_id, args.inbox_timeout))
+    return exchange_id, record, summary
+
+
+def run_lifecycle(args: argparse.Namespace) -> None:
+    t = Timer()
+    stack = t.run("1 read compose config", read_stack)
+    t.run("1 services answer", lambda: wait_for_services(stack, args.wait))
+    t.run("2 reset stub", lambda: stub_call(stack, "POST", "/_reset"))
+
+    neg = t.run("3 negotiate", lambda: stub_call(stack, "POST", "/v1/negotiation", LIFECYCLE_BODY))
+    print(f"  negotiation: {neg.get('_id')} {neg.get('negotiationStatus')}")
+    if neg.get("negotiationStatus") != "SignatureReady":
+        raise StepError(
+            f"negotiation is {neg.get('negotiationStatus')}, expected SignatureReady: "
+            f"{neg.get('notExchangeableReason')}",
+            ["catalog-stub"],
+        )
+    neg_id = str(neg["_id"])
+
+    signed = t.run("4 sign", lambda: stub_call(
+        stack, "PUT", f"/v1/negotiation/{neg_id}/sign",
+        {"party": "consumer", "signer": "pdc_smoke"},
+    ))
+    if signed.get("negotiationStatus") != "Signed" or not signed.get("exchange"):
+        raise StepError(f"sign answered {short(signed)}", ["catalog-stub"])
+    contract_id = contract_id_of(signed)
+    print(f"  contract: {signed.get('contract')}")
+
+    contract = t.run("5 read contract", lambda: read_contract(stack, contract_id))
+    check_contract(contract, signed)
+    print(f"  contract window: {window_of(contract)}")
+
+    token = t.run("6 consumer PDC login", lambda: login(stack))
+    first_id, record, summary = run_exchange(stack, t, "6", token, signed["exchange"], args)
+    count = expect_records(first_id, record, summary)["recordCount"]
+    print(f"  allowed exchange: recordCount={count}")
+
+    expired = t.run("7 expire", lambda: stub_call(stack, "POST", f"/_expire/{neg_id}"))
+    contract = t.run("7 read contract", lambda: read_contract(stack, contract_id_of(expired)))
+    check_contract(contract, expired)
+    print(f"  contract window after _expire: {window_of(contract)}")
+
+    second_id, record, summary = run_exchange(stack, t, "8", token, expired["exchange"], args)
+    expect_denial(second_id, record, summary)
+    print(f"  denied exchange: status={record.get('status')} error.message={POLICY_DENIAL!r} "
+          "recordCount=None")
+    print(f"PASS lifecycle: allowed recordCount={count}, denied after _expire; "
+          "the stub changed the contract with PUT /contracts/{id}")
     t.report()
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pdc_smoke", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    gate = sub.add_parser("gate", help="egy csere kézzel írt szerződéssel, az eredmény az inboxban")
-    gate.add_argument("--wait", type=float, default=180, help="várakozás a szolgáltatásokra (s)")
-    gate.add_argument(
-        "--exchange-timeout", type=float, default=90, help="várakozás a csere végére (s)"
+    commands = (
+        ("gate", "egy csere kézzel írt szerződéssel, az eredmény az inboxban", run_gate),
+        ("lifecycle", "tárgyalás, aláírás, csere, lejáratás, elutasított csere", run_lifecycle),
     )
-    gate.add_argument(
-        "--inbox-timeout", type=float, default=10, help="várakozás az inbox-bejegyzésre (s)"
-    )
-    gate.set_defaults(func=run_gate)
+    for name, help_text, func in commands:
+        cmd = sub.add_parser(name, help=help_text)
+        cmd.add_argument("--wait", type=float, default=180, help="várakozás a szolgáltatásokra (s)")
+        cmd.add_argument(
+            "--exchange-timeout", type=float, default=90, help="várakozás a csere végére (s)"
+        )
+        cmd.add_argument(
+            "--inbox-timeout", type=float, default=10, help="várakozás az inbox-bejegyzésre (s)"
+        )
+        cmd.set_defaults(func=func)
     return parser
 
 
