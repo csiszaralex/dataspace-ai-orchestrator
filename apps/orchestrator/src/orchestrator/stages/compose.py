@@ -32,11 +32,13 @@ candidate ids exactly as given; never use an excluded id. Write a justification 
 participant can act on. Propose a negotiation_plan using only these tools: register_offering \
 (arguments: name, description, basedOnOfferingId = the chosen data_source candidate id), \
 patch_quality_score (arguments: resourceId, score), \
-start_negotiation (arguments: offeringId, consumerId, purpose) — string values only. \
+start_negotiation (arguments: offeringId, consumerId, consumerOfferingId, purpose) — string \
+values only. \
 patch_quality_score.resourceId must be a DataResource _id taken from the chosen offering's \
 dataResources list (data_resource_ids in the candidate), never the offering id. \
 start_negotiation.consumerId must be the consumer PARTICIPANT id (the consumer offering's \
-providedBy, provided_by in the candidate); offeringId is the provider offering id. List \
+providedBy, provided_by in the candidate); offeringId is the provider offering id; \
+consumerOfferingId is the chosen consumer candidate id. List \
 rejected candidates with a short reason. Write why/justification/reason in the language of the \
 candidate summaries."""
 

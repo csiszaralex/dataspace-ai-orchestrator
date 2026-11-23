@@ -115,3 +115,9 @@ async def test_compose_input_carries_resource_and_provider_ids() -> None:
     assert fr["data_resource_ids"] == ["r1", "r2", "r3"] and fr["provided_by"] == "p1"
     uni = payload["candidates_by_layer"]["consumer"][0]
     assert uni["data_resource_ids"] == [] and uni["provided_by"] == "p2"
+
+
+def test_prompt_names_the_consumer_offering_argument() -> None:
+    assert "start_negotiation (arguments: offeringId, consumerId, consumerOfferingId, purpose)" \
+        in COMPOSE_SYSTEM
+    assert "consumerOfferingId is the chosen consumer candidate id" in COMPOSE_SYSTEM
