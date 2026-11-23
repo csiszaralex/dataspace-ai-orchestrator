@@ -52,10 +52,27 @@ export type StageTrace = { stages: StageRecord[] };
 export type ExecutionStatus = "done" | "denied" | "error" | "skipped";
 export type ExecutionResult = {
   step: number; tool: string; arguments: Record<string, string>; status: ExecutionStatus; detail: string;
+  result_id?: string | null;
+};
+
+// status is "Requested", "SignatureReady" or "Signed".
+export type ContractView = {
+  negotiation_id: string; status: string; exchangeable: boolean; not_exchangeable_reason: string;
+  provider_id: string; provider_name: string; consumer_id: string; consumer_name: string;
+  provider_offering_name: string; consumer_offering_name: string;
+  valid_from: string | null; valid_until: string | null; permitted: string[]; prohibited: string[];
+  provider_decision_simulated: boolean; signed_by: string | null; contract_url: string | null;
+};
+// "blocked": refused before anything was sent (mandate or principal check); "denied": refused by the provider's PDC.
+export type ExchangeVerdict = "delivered" | "denied" | "failed" | "pending" | "blocked";
+export type ExchangeResult = {
+  requested_at: string; data_exchange_id: string | null; verdict: ExchangeVerdict; pdc_status: string; reason: string;
+  record_count: number | null; byte_size: number | null; sample: Record<string, unknown>[];
 };
 export type PipelineResponse = {
   proposal: ChainProposal | null; trace: StageTrace; mode: "4stage" | "single-shot"; executed: boolean;
   reply: string; execution: ExecutionResult[];
+  contract?: ContractView | null; exchanges?: ExchangeResult[];
 };
 
 export type JobStatus = "running" | "done" | "error";
@@ -67,6 +84,6 @@ export type JobView = {
 export type JobAccepted = { job_id: string; status: string };
 export type MandateSummary = {
   mandateId?: string; version?: string; status?: string; requiresHumanApproval?: boolean;
-  maxWritesPerRun?: number; error?: string;
+  maxWritesPerRun?: number; humanApprover?: string; error?: string;
 };
 export type HealthInfo = { status: string; execute_allowed: boolean; mandate?: MandateSummary };
