@@ -93,7 +93,8 @@ async def health() -> dict[str, object]:
     try:
         m = load_mandate()
         mandate = {k: m.get(k) for k in ("mandateId", "version", "status",
-                                         "requiresHumanApproval", "maxWritesPerRun")}
+                                         "requiresHumanApproval", "maxWritesPerRun",
+                                         "humanApprover")}
     except (OSError, ValueError) as exc:
         mandate = {"error": str(exc)}
     return {"status": "ok", "execute_allowed": EXECUTE_ALLOWED, "mandate": mandate}

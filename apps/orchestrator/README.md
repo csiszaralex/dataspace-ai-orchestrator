@@ -11,7 +11,7 @@ uv run uvicorn orchestrator.main:app --reload
 
 ## Endpoints
 
-- `GET  /health` — `{ "status": "ok", "execute_allowed": false, "mandate": { mandateId, version, status, requiresHumanApproval, maxWritesPerRun } }`
+- `GET  /health` — `{ "status": "ok", "execute_allowed": false, "mandate": { mandateId, version, status, requiresHumanApproval, maxWritesPerRun, humanApprover } }`
 - `POST /chat` — `{ "message": "...", "execute": false }` → `PipelineResponse` (`proposal`, `trace`, `mode`, `executed`, `reply`); lépcső-hibánál HTTP 502 ugyanezzel a sémával (`proposal: null`, részleges `trace`)
 - `POST /chat/single-shot` — `{ "message": "..." }` → `{ "reply": "..." }` (az agentic loop)
 - `POST /jobs` — `{ "message": "...", "execute": false, "mode": "4stage" }` → 202 `{ job_id, status }`; a futás a háttérben megy

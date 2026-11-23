@@ -93,6 +93,7 @@ def test_single_shot_endpoint_and_health(
     assert h["status"] == "ok" and h["execute_allowed"] is False
     assert h["mandate"]["mandateId"].startswith("thesis-orchestrator")
     assert h["mandate"]["requiresHumanApproval"] is True
+    assert h["mandate"]["humanApprover"] == load_mandate()["humanApprover"]
 
 
 def test_jobs_endpoints_run_pipeline_in_background(
