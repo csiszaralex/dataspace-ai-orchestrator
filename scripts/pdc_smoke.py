@@ -10,18 +10,25 @@ Alparancsok:
              szolgáltató PDC a lejárt időablak miatt elutasít. A lejáratáskor a stub a
              közvetlenül írt szerződést `PUT /contracts/{id}` hívással módosítja; a script ezt a
              szerződés visszaolvasásával ellenőrzi.
+  full       előbb `gate`, majd `lifecycle`, utána ugyanez a folyamat az MCP-szerveren át
+             (`POST /mcp`): `start_negotiation`, aláírás a stub útvonalán (ahogy az orchestrator
+             emberi művelete teszi, nem MCP-eszközzel), `get_negotiation`,
+             `request_data_exchange`, `get_exchange_result` (`delivered`, a rekordszám annyi,
+             amennyit a `tad-api` kiszolgál), `POST /_expire`, újabb csere (`denied`). A végén
+             összesítő tábla a három szakasz minden lépésével, idővel és eredménnyel.
 
 A portokat és a helyi fejlesztői kulcsokat a `docker compose ... config --format json` kimenetéből
 olvassa, a `.env` fájlt nem nyitja meg. A kulcsokat soha nem írja ki: sem a kimenetbe, sem
 hibaüzenetbe.
 Csak a standard könyvtárat használja.
 
-Futtatás (a repó gyökeréből, futó stack mellett): python scripts/pdc_smoke.py gate|lifecycle
+Futtatás (a repó gyökeréből, futó stack mellett): python scripts/pdc_smoke.py gate|lifecycle|full
 """
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import subprocess
 import sys
@@ -53,15 +60,27 @@ PROBE_PATHS = {
     "provider-pdc": "/",
     "consumer-pdc": "/",
 }
-# A csere még folyamatban van, amíg ezek egyikében áll. A PENDING és az EXPORT_SUCCESS a connector
-# DataExchangeStatusEnum értéke (src/utils/enums/dataExchangeStatusEnum.ts); az IMPORT_PENDING ott
-# nem szerepel, a terv kérésére védelemként áll itt. A sikeres végállapot az IMPORT_SUCCESS, de a
-# sikert nem ez dönti el: elutasított csere is IMPORT_SUCCESS lesz, csak `error` mezővel (spec M6).
-IN_PROGRESS = {"PENDING", "EXPORT_SUCCESS", "IMPORT_PENDING"}
+# Az MCP-szerver (`full` alparancs). Profil nélküli szolgáltatás, ezért a compose-konfigban mindig
+# szerepel; a `gate` és a `lifecycle` csak a portját olvassa ki, nem várja meg.
+MCP_PROBE = {"mcp-server": "/health"}
+# A `full` MCP-szakaszának eszközei. A `request_data_exchange` és a `get_exchange_result` csak akkor
+# regisztrálódik, ha az MCP-szerver a PDC beállításaival indult (apps/mcp-server/src/server.ts,
+# registerAllTools), ezt a `make dev-pdc` adja meg.
+MCP_TOOLS = ("start_negotiation", "get_negotiation", "request_data_exchange", "get_exchange_result")
+# A Streamable HTTP szállítás mindkét választípust elfogadó Accept fejlécet vár.
+MCP_ACCEPT = "application/json, text/event-stream"
+# A `get_exchange_result` egy hívásban legfeljebb ennyit vár (az eszköz felső korlátja 60 s).
+MCP_WAIT_SECONDS = 20
+# A csere még folyamatban van, amíg ezek egyikében áll: a connector DataExchangeStatusEnum értékei
+# (src/utils/enums/dataExchangeStatusEnum.ts), ugyanazok, mint a PENDING_STATUSES halmaz
+# az apps/mcp-server/src/pdc-client.ts fájlban. A sikeres végállapot az IMPORT_SUCCESS, de a sikert
+# nem ez dönti el: elutasított csere is IMPORT_SUCCESS lesz, csak `error` mezővel
+# (mérve: docs/pdc-adatcsere.md, M6).
+IN_PROGRESS = {"PENDING", "EXPORT_SUCCESS"}
 LOG_TAIL = 40
 
 POLICY_DESCRIPTION = "CAN use data without any restrictions"
-# Az elutasított csere ismertetőjele a PDC csererekordjában (spec M6).
+# Az elutasított csere ismertetőjele a PDC csererekordjában (mérve: docs/pdc-adatcsere.md, M6).
 POLICY_DENIAL = "The policies can't be verified"
 
 
@@ -123,12 +142,13 @@ def read_stack() -> Stack:
             f"run `{' '.join(COMPOSE)} config --quiet` to see why"
         )
     services = json.loads(proc.stdout)["services"]
-    missing = [s for s in PROBE_PATHS if s not in services]
+    wanted = {**PROBE_PATHS, **MCP_PROBE}
+    missing = [s for s in wanted if s not in services]
     if missing:
         raise StepError(f"services missing from the compose config: {', '.join(missing)}")
 
     ports: dict[str, int] = {}
-    for name in PROBE_PATHS:
+    for name in wanted:
         ports_of = services[name].get("ports", [])
         published = [p.get("published") for p in ports_of if p.get("published")]
         if not published:
@@ -228,8 +248,8 @@ def poll(check: Callable[[], Any], timeout: float, interval: float = 2.0) -> Any
 # --- lépések (a `lifecycle` és a későbbi `full` alparancs is ezeket hívja) -------------------
 
 
-def wait_for_services(stack: Stack, timeout: float) -> None:
-    pending = dict(PROBE_PATHS)
+def wait_for_services(stack: Stack, timeout: float, paths: dict[str, str] = PROBE_PATHS) -> None:
+    pending = dict(paths)
 
     def check() -> bool | None:
         for name, path in list(pending.items()):
@@ -244,7 +264,9 @@ def wait_for_services(stack: Stack, timeout: float) -> None:
 
 
 def contract_body(stack: Stack) -> dict[str, Any]:
-    """A spec 6.3 szerinti szerződéstörzs; a szolgáltatói policy feltétel nélküli `use` engedély."""
+    """A kézzel írt szerződés törzse a mért alakban (docs/pdc-adatcsere.md, M3), a stub
+    contract_body függvényével (apps/catalog-stub/src/catalog_stub/negotiation.py) azonos
+    szerkezetben. A szolgáltatói policy itt feltétel nélküli `use` engedély."""
     provider_offering = stack.catalog_url("serviceofferings", PROVIDER_OFFERING)
     consumer_offering = stack.catalog_url("serviceofferings", CONSUMER_OFFERING)
 
@@ -364,24 +386,40 @@ def read_inbox(stack: Stack, exchange_id: str, timeout: float) -> dict[str, Any]
 # --- alparancsok ------------------------------------------------------------------------------
 
 
-class Timer:
-    def __init__(self) -> None:
-        self.steps: list[tuple[str, float]] = []
+@dataclass
+class Step:
+    phase: str
+    label: str
+    seconds: float
+    result: str  # "ok", a `describe` által adott rövid szöveg, vagy "FAIL"
 
-    def run(self, label: str, fn: Callable[[], Any]) -> Any:
+
+class Timer:
+    """Egy szakasz (alparancs) lépései: időtartam és eredmény lépésenként."""
+
+    def __init__(self, phase: str = "") -> None:
+        self.phase = phase
+        self.steps: list[Step] = []
+
+    def run(
+        self, label: str, fn: Callable[[], Any], describe: Callable[[Any], str] | None = None
+    ) -> Any:
         start = time.monotonic()
+        result = "FAIL"
         try:
-            return fn()
+            value = fn()
+            result = describe(value) if describe else "ok"
+            return value
         finally:
-            self.steps.append((label, time.monotonic() - start))
-            print(f"  {label}: {self.steps[-1][1]:.1f} s", flush=True)
+            self.steps.append(Step(self.phase, label, time.monotonic() - start, result))
+            print(f"  {label}: {self.steps[-1].seconds:.1f} s", flush=True)
 
     def report(self) -> None:
-        print("durations: " + ", ".join(f"{label} {sec:.1f} s" for label, sec in self.steps))
+        print("durations: " + ", ".join(f"{s.label} {s.seconds:.1f} s" for s in self.steps))
 
 
-def run_gate(args: argparse.Namespace) -> None:
-    t = Timer()
+def run_gate(args: argparse.Namespace, t: Timer | None = None) -> None:
+    t = t or Timer("gate")
     stack = t.run("1 read compose config", read_stack)
     t.run("1 services answer", lambda: wait_for_services(stack, args.wait))
     contract_id = t.run("2 write contract", lambda: create_contract(stack, contract_body(stack)))
@@ -428,8 +466,8 @@ def expect_records(
 
 
 def expect_denial(exchange_id: str, record: dict[str, Any], summary: dict[str, Any] | None) -> None:
-    """Elutasított csere (M6): a státusz ugyanúgy IMPORT_SUCCESS, a különbség az `error.message`
-    és az, hogy az inbox csak csonkot kap, rekordszám nélkül."""
+    """Elutasított csere (docs/pdc-adatcsere.md, M6): a státusz ugyanúgy IMPORT_SUCCESS, a
+    különbség az `error.message` és az, hogy az inbox csak csonkot kap, rekordszám nélkül."""
     error = record.get("error")
     message = error.get("message") if isinstance(error, dict) else None
     if message != POLICY_DENIAL:
@@ -540,8 +578,8 @@ def run_exchange(
     return exchange_id, record, summary
 
 
-def run_lifecycle(args: argparse.Namespace) -> None:
-    t = Timer()
+def run_lifecycle(args: argparse.Namespace, t: Timer | None = None) -> None:
+    t = t or Timer("lifecycle")
     stack = t.run("1 read compose config", read_stack)
     t.run("1 services answer", lambda: wait_for_services(stack, args.wait))
     t.run("2 reset stub", lambda: stub_call(stack, "POST", "/_reset"))
@@ -588,12 +626,235 @@ def run_lifecycle(args: argparse.Namespace) -> None:
     t.report()
 
 
+# --- a full alparancs: ugyanez a folyamat az MCP-szerveren át -----------------------------------
+
+_rpc_ids = itertools.count(1)
+MCP_SERVICES = ["mcp-server", "catalog-stub", "consumer-pdc", "consumer-inbox"]
+
+
+def _rpc_message(raw: bytes, content_type: str) -> Any:
+    """A JSON-RPC válasz: sima JSON, vagy SSE-folyam, amelynek egy `data:` sora hordozza."""
+    if "text/event-stream" not in content_type:
+        return _parse(raw)
+    for line in raw.decode("utf-8", errors="replace").splitlines():
+        if not line.startswith("data:"):
+            continue
+        message = _parse(line[len("data:"):].strip().encode("utf-8"))
+        if isinstance(message, dict) and ("result" in message or "error" in message):
+            return message
+    return None
+
+
+def mcp_rpc(stack: Stack, method: str, params: dict[str, Any], timeout: float = 60) -> Any:
+    """Egy JSON-RPC kérés az MCP-szerver `POST /mcp` végpontjára; a `result` mezőt adja vissza.
+
+    A szerver állapotmentes (apps/mcp-server/src/index.ts: `sessionIdGenerator: undefined`,
+    kérésenként új szerver), ezért munkamenet és `initialize` nélkül is hívható.
+    """
+    body = {"jsonrpc": "2.0", "id": next(_rpc_ids), "method": method, "params": params}
+    req = urllib.request.Request(
+        stack.local("mcp-server", "/mcp"), data=json.dumps(body).encode("utf-8"), method="POST",
+        headers={"Content-Type": "application/json", "Accept": MCP_ACCEPT},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            message = _rpc_message(resp.read(), resp.headers.get("Content-Type", ""))
+    except urllib.error.HTTPError as e:
+        raise StepError(
+            f"mcp-server {method} answered HTTP {e.code}: {short(_parse(e.read()))}", MCP_SERVICES
+        ) from None
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        reason = getattr(e, "reason", e)
+        raise StepError(f"mcp-server {method}: no response: {reason}", MCP_SERVICES) from None
+    if not isinstance(message, dict):
+        raise StepError(f"mcp-server {method} answered no JSON-RPC message", MCP_SERVICES)
+    if "error" in message:
+        raise StepError(f"mcp-server {method} answered {short(message['error'])}", MCP_SERVICES)
+    return message.get("result")
+
+
+def mcp_tool(stack: Stack, name: str, arguments: dict[str, Any], timeout: float = 60) -> Any:
+    """Eszközhívás (`tools/call`). Az eredmény a `content[0].text` JSON-szövege; `isError` esetén
+    StepError az eszköz hibaüzenetével."""
+    result = mcp_rpc(stack, "tools/call", {"name": name, "arguments": arguments}, timeout)
+    items = result.get("content") if isinstance(result, dict) else None
+    first = items[0] if isinstance(items, list) and items else None
+    text = first.get("text") if isinstance(first, dict) else None
+    if not isinstance(text, str):
+        raise StepError(f"MCP tool {name} answered without text content: {short(result)}",
+                        MCP_SERVICES)
+    if result.get("isError"):
+        raise StepError(f"MCP tool {name} answered an error: {short(text)}", MCP_SERVICES)
+    return _parse(text.encode("utf-8"))
+
+
+def check_mcp_tools(stack: Stack) -> list[str]:
+    result = mcp_rpc(stack, "tools/list", {})
+    tools = result.get("tools") if isinstance(result, dict) else None
+    names = [str(x.get("name")) for x in tools or [] if isinstance(x, dict)]
+    absent = [n for n in MCP_TOOLS if n not in names]
+    if absent:
+        raise StepError(
+            f"the MCP server does not offer {', '.join(absent)}. Start the stack with "
+            "`make dev-pdc`: it sets CATALOG_API_URL, CATALOG_WRITE_ENABLED, "
+            "PIPELINE_EXECUTE_ALLOWED, CONTRACT_MANAGER_URL, CONSUMER_PDC_URL and "
+            "CONSUMER_INBOX_URL (infra/pdc/README.md)",
+            ["mcp-server"],
+        )
+    return names
+
+
+def provider_record_count(stack: Stack) -> int:
+    """Ennyi rekordot ad a szolgáltató adat-API-ja azon a címen, amelyet a seed a TAD
+    adaterőforrás `representation` mezőjébe ír (TAD_REPRESENTATION_URL,
+    apps/catalog-stub/seed/build_seed.py): ez a sikeres csere elvárt rekordszáma."""
+    status, resp = http_json("GET", stack.local("tad-api", "/v1/courses?lang=hu"), timeout=60)
+    if status != 200 or not isinstance(resp, list):
+        raise StepError(f"tad-api GET /v1/courses?lang=hu answered {status}: {short(resp)}",
+                        ["tad-api"])
+    return len(resp)
+
+
+def expect_status(negotiation: Any, expected: str, source: str) -> dict[str, Any]:
+    status = negotiation.get("negotiationStatus") if isinstance(negotiation, dict) else None
+    if status != expected:
+        reason = negotiation.get("notExchangeableReason") if isinstance(negotiation, dict) else None
+        raise StepError(f"{source}: negotiation is {status}, expected {expected} ({reason})",
+                        MCP_SERVICES, detail=negotiation)
+    return negotiation
+
+
+def request_exchange(stack: Stack, negotiation_id: str) -> str:
+    # A PDC a cserét a saját időkorlátjáig blokkolhatja, az MCP-szerver PDC_TIMEOUT_MS-ig vár.
+    answer = mcp_tool(stack, "request_data_exchange", {"negotiationId": negotiation_id},
+                      timeout=120)
+    exchange_id = answer.get("dataExchangeId") if isinstance(answer, dict) else None
+    if not exchange_id:
+        raise StepError(f"request_data_exchange answered {short(answer)}", MCP_SERVICES)
+    return str(exchange_id)
+
+
+def exchange_result(stack: Stack, exchange_id: str, timeout: float) -> dict[str, Any]:
+    """`get_exchange_result`, amíg a verdikt `pending`, legfeljebb `timeout` másodpercig."""
+    deadline = time.monotonic() + timeout
+    while True:
+        wait = max(0, min(MCP_WAIT_SECONDS, int(deadline - time.monotonic())))
+        result = mcp_tool(stack, "get_exchange_result",
+                          {"dataExchangeId": exchange_id, "waitSeconds": wait}, timeout=wait + 60)
+        if not isinstance(result, dict):
+            raise StepError(f"get_exchange_result answered {short(result)}", MCP_SERVICES)
+        if result.get("verdict") != "pending" or time.monotonic() >= deadline:
+            return result
+
+
+def expect_verdict(
+    result: dict[str, Any], verdict: str, record_count: int | None
+) -> dict[str, Any]:
+    if result.get("verdict") != verdict or result.get("recordCount") != record_count:
+        raise StepError(
+            f"get_exchange_result: verdict {result.get('verdict')!r} with recordCount "
+            f"{result.get('recordCount')!r}, expected {verdict!r} with {record_count!r}",
+            MCP_SERVICES + ["provider-pdc", "tad-api"], detail=result,
+        )
+    return result
+
+
+def verdict_text(result: dict[str, Any]) -> str:
+    return f"{result.get('verdict')} recordCount={result.get('recordCount')}"
+
+
+def run_mcp(args: argparse.Namespace, t: Timer | None = None) -> None:
+    t = t or Timer("mcp")
+    stack = t.run("1 read compose config", read_stack)
+    t.run("1 MCP server answers", lambda: wait_for_services(stack, args.wait, MCP_PROBE))
+    t.run("2 MCP tools", lambda: check_mcp_tools(stack), lambda names: f"{len(names)} tools")
+    t.run("2 reset stub", lambda: stub_call(stack, "POST", "/_reset"))
+    expected = t.run("2 provider records", lambda: provider_record_count(stack), str)
+    print(f"  tad-api serves {expected} records")
+
+    neg = t.run("3 start_negotiation", lambda: expect_status(mcp_tool(stack, "start_negotiation", {
+        "offeringId": PROVIDER_OFFERING,
+        "consumerId": CONSUMER_PARTICIPANT,
+        "purpose": "L&D",
+        "consumerOfferingId": CONSUMER_OFFERING,
+    }), "SignatureReady", "start_negotiation"), lambda n: n["negotiationStatus"])
+    neg_id = str(neg["_id"])
+    print(f"  negotiation: {neg_id} reused={bool(neg.get('reused'))}")
+
+    # Az aláírás emberi művelet, nem MCP-eszköz: az orchestrator POST /jobs/{id}/sign végpontja
+    # (human_actions.sign_negotiation) pontosan ezt a stub-útvonalat hívja ezzel a törzzsel.
+    t.run("4 sign (stub route, not MCP)", lambda: expect_status(stub_call(
+        stack, "PUT", f"/v1/negotiation/{neg_id}/sign",
+        {"party": "consumer", "signer": "pdc_smoke full"},
+    ), "Signed", "sign"), lambda n: n["negotiationStatus"])
+
+    signed = t.run("5 get_negotiation", lambda: expect_status(
+        mcp_tool(stack, "get_negotiation", {"negotiationId": neg_id}), "Signed", "get_negotiation",
+    ), lambda n: n["negotiationStatus"])
+    print(f"  contract: {signed.get('contract')}")
+
+    first_id = t.run("6 request_data_exchange", lambda: request_exchange(stack, neg_id))
+    print(f"  dataExchangeId: {first_id}")
+    delivered = t.run("6 get_exchange_result", lambda: expect_verdict(
+        exchange_result(stack, first_id, args.exchange_timeout), "delivered", expected,
+    ), verdict_text)
+    print(f"  delivered: recordCount={delivered.get('recordCount')} "
+          f"byteSize={delivered.get('byteSize')} pdcStatus={delivered.get('pdcStatus')}")
+    print(f"  sample: {short(delivered.get('sample'), 300)}")
+
+    t.run("7 expire", lambda: stub_call(stack, "POST", f"/_expire/{neg_id}"),
+          lambda n: f"validUntil={(n.get('terms') or {}).get('validUntil')}")
+
+    second_id = t.run("8 request_data_exchange", lambda: request_exchange(stack, neg_id))
+    print(f"  dataExchangeId: {second_id}")
+    # A `denied` verdiktet az MCP-szerver csak a PDC policy-elutasító üzenetére adja (verdictOf,
+    # apps/mcp-server/src/pdc-client.ts), ezért az üzenetet itt nem kell újra összevetni.
+    denied = t.run("8 get_exchange_result", lambda: expect_verdict(
+        exchange_result(stack, second_id, args.exchange_timeout), "denied", None,
+    ), verdict_text)
+    print(f"  denied: pdcStatus={denied.get('pdcStatus')} reason={denied.get('reason')!r}")
+    print(f"PASS mcp: delivered recordCount={delivered.get('recordCount')} (tad-api serves "
+          f"{expected}), denied after _expire")
+    t.report()
+
+
+def print_summary(timers: list[Timer]) -> None:
+    steps = [s for t in timers for s in t.steps]
+    if not steps:
+        return
+    phase_w = max(len("phase"), *(len(s.phase) for s in steps))
+    label_w = max(len("step"), *(len(s.label) for s in steps))
+    print("summary")
+    print(f"  {'phase':<{phase_w}}  {'step':<{label_w}}  {'seconds':>7}  result")
+    for s in steps:
+        print(f"  {s.phase:<{phase_w}}  {s.label:<{label_w}}  {s.seconds:>7.1f}  {s.result}")
+
+
+def run_full(args: argparse.Namespace) -> None:
+    timers: list[Timer] = []
+    try:
+        for phase, func in (("gate", run_gate), ("lifecycle", run_lifecycle), ("mcp", run_mcp)):
+            print(f"== {phase}", flush=True)
+            timers.append(Timer(phase))
+            func(args, timers[-1])
+    except StepError:
+        # Egy lépés utáni ellenőrzés bukott el (nem maga a lépés): ez is kerüljön a táblába.
+        last = timers[-1]
+        if not last.steps or last.steps[-1].result != "FAIL":
+            last.steps.append(Step(last.phase, "check after the last step", 0.0, "FAIL"))
+        raise
+    finally:
+        print_summary(timers)
+    print("PASS full: gate, lifecycle and the MCP flow")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pdc_smoke", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     commands = (
         ("gate", "egy csere kézzel írt szerződéssel, az eredmény az inboxban", run_gate),
         ("lifecycle", "tárgyalás, aláírás, csere, lejáratás, elutasított csere", run_lifecycle),
+        ("full", "gate, lifecycle, majd ugyanez az MCP-szerveren át, összesítő táblával", run_full),
     )
     for name, help_text, func in commands:
         cmd = sub.add_parser(name, help=help_text)
