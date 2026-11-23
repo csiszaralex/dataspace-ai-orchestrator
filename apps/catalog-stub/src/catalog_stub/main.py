@@ -3,23 +3,44 @@
 from __future__ import annotations
 
 import os
+import threading
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from . import contract_client
+from .contract_client import ContractManager, ContractManagerError
 from .live_defaults import OFFERING_DEFAULTS
-from .self_description import offering_sd
-from .store import Store
+from .negotiation import (
+    build_terms,
+    contract_body,
+    exchangeability,
+    is_open,
+    stamp,
+    with_window_end,
+)
+from .self_description import offering_sd, sd_url
+from .store import Doc, Store
 
 APP_DIR = Path(__file__).resolve().parent.parent.parent
 SEED_FILE = Path(os.getenv("STUB_SEED_FILE", str(APP_DIR / "seed" / "seed.json")))
 BASE_URL = os.getenv("STUB_BASE_URL", "http://localhost:8200/v1").rstrip("/")
+CONTRACT_VALIDITY_DAYS = int(os.getenv("STUB_CONTRACT_VALIDITY_DAYS") or "30")
 
 app = FastAPI(title="catalog-stub", version="0.1.0")
 store = Store(SEED_FILE)
+# A tesztek hamisítványt tesznek a helyére; `None`, ha a CONTRACT_MANAGER_URL üres.
+contracts: ContractManager | None = contract_client.from_env()
+# Az aláírás és a lejáratás "ellenőrzés, írás, állapotváltás" lépéssora egyszerre egy szálon fut.
+_contract_lock = threading.Lock()
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 @app.middleware("http")
@@ -41,6 +62,17 @@ def _doc_or_404(collection: str, id: str, what: str) -> Any:
     return doc if doc is not None else _not_found(what, id)
 
 
+def _conflict(message: str) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"message": message})
+
+
+def _unavailable(message: str) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"message": message})
+
+
+CONTRACTS_NOT_CONFIGURED = "contract manager is not configured (CONTRACT_MANAGER_URL is empty)"
+
+
 # --- admin ----------------------------------------------------------------------------
 
 
@@ -53,6 +85,39 @@ async def health() -> dict[str, Any]:
 async def reset() -> dict[str, Any]:
     store.reset()
     return {"ok": True, "records": store.counts()}
+
+
+@app.post("/_expire/{negotiation_id}")
+def expire(negotiation_id: str) -> Any:
+    """Csak a demó és a füstteszt elutasítási esetéhez: a szerződés időablaka a múltban végződik."""
+    with _contract_lock:
+        neg = store.get("negotiations", negotiation_id)
+        if neg is None:
+            return _not_found("negotiation", negotiation_id)
+        if neg.get("negotiationStatus") != "Signed":
+            return _conflict(f"negotiation is {neg.get('negotiationStatus')}, not Signed")
+        now = _now()
+        valid_until = stamp(now - timedelta(hours=1))
+        terms = {**neg["terms"], "validUntil": valid_until,
+                 "policies": with_window_end(neg["terms"]["policies"], valid_until)}
+        expired = {**neg, "terms": terms}
+        try:
+            _write_expired_window(expired)
+        except ContractManagerError as e:
+            return _unavailable(str(e))
+        entry = _history_entry("Signed", "admin", now) | {"note": "expired for demo"}
+        return store.patch("negotiations", negotiation_id, {
+            "terms": terms, "history": [*neg["history"], entry],
+        })
+
+
+def _write_expired_window(expired: Doc) -> None:
+    """A lejárt időablakot a meglévő szerződésbe írja (`PUT /contracts/{id}`, mérve: spec M3b)."""
+    if contracts is None:
+        raise ContractManagerError(CONTRACTS_NOT_CONFIGURED)
+    contract_id = str(expired["contract"]).rstrip("/").rsplit("/", 1)[-1]
+    offerings = contract_body(expired, store, BASE_URL)["serviceOfferings"]
+    contracts.replace_offerings(contract_id, offerings)
 
 
 # --- read (live VisionsTrust shapes) -------------------------------------------------------
@@ -236,23 +301,84 @@ async def update_dataresource(id: str, body: dict[str, Any]) -> Any:
     return doc if doc is not None else _not_found("dataresource", id)
 
 
+class SignIn(BaseModel):
+    party: Literal["consumer"]  # a szolgáltató aláírása szimulált, nem ezen az úton jön
+    signer: str
+
+
+def _history_entry(status: str, actor: str, at: datetime, *, simulated: bool = False) -> Doc:
+    return {"status": status, "at": stamp(at), "actor": actor, "simulated": simulated}
+
+
 @app.post("/v1/negotiation")
 async def create_negotiation(body: NegotiationIn) -> Any:
-    existing = store.find(
+    now = _now()
+    same = store.find(
         "negotiations", provider=body.provider, consumer=body.consumer,
         providerServiceOffering=body.providerServiceOffering,
         consumerServiceOffering=body.consumerServiceOffering,
     )
+    existing = [n for n in same if is_open(n, now)]
     if existing:
         return JSONResponse(status_code=409, content={
             "message": "negotiation already exists", "_id": existing[0]["_id"],
         })
+    ok, reason, ecosystem = exchangeability(
+        store, body.provider, body.consumer,
+        body.providerServiceOffering, body.consumerServiceOffering,
+    )
     doc = body.model_dump()
-    doc.update({"negotiationStatus": "Requested", "signatures": {"consumer": "", "provider": ""},
-                "contract": None})
+    doc.update({
+        "negotiationStatus": "Requested", "signatures": {"consumer": "", "provider": ""},
+        "contract": None, "exchangeable": ok, "notExchangeableReason": reason or None,
+        "ecosystem": ecosystem, "terms": None,
+        "history": [_history_entry("Requested", "consumer", now)], "exchange": None,
+    })
+    if ok:
+        # A szolgáltató elfogadása szimulált: célt nem értékel, a közvetítő Policy lépcsője
+        # ezt már ellenőrizte.
+        offering = store.get("serviceofferings", body.providerServiceOffering) or {}
+        target = sd_url(BASE_URL, "serviceofferings", body.providerServiceOffering)
+        doc["terms"] = build_terms(offering, target, now, CONTRACT_VALIDITY_DAYS)
+        doc["history"] += [
+            _history_entry("Authorized", "provider", now, simulated=True),
+            _history_entry("SignatureReady", "catalogue", now),
+        ]
+        doc["negotiationStatus"] = "SignatureReady"
     return store.insert("negotiations", doc)
 
 
 @app.get("/v1/negotiation/{id}")
 async def negotiation(id: str) -> Any:
     return _doc_or_404("negotiations", id, "negotiation")
+
+
+@app.put("/v1/negotiation/{id}/sign")
+def sign_negotiation(id: str, body: SignIn) -> Any:
+    # Szinkron route: a szerződéskezelő hívása szálon fut, az eseményhurok közben szabad marad.
+    with _contract_lock:
+        neg = store.get("negotiations", id)
+        if neg is None:
+            return _not_found("negotiation", id)
+        if neg.get("negotiationStatus") != "SignatureReady":
+            return _conflict(f"negotiation is {neg.get('negotiationStatus')}, not SignatureReady")
+        if contracts is None:
+            return _unavailable(CONTRACTS_NOT_CONFIGURED)
+        # Előbb az írás, utána az állapotváltás: hibánál a tárolt tárgyalás változatlan.
+        try:
+            contract_url = contracts.url_of(contracts.create(contract_body(neg, store, BASE_URL)))
+        except ContractManagerError as e:
+            return _unavailable(str(e))
+        provider = store.get("participants", neg["provider"]) or {}
+        return store.patch("negotiations", id, {
+            "negotiationStatus": "Signed",
+            "signatures": {"consumer": body.signer,
+                           "provider": f"{provider.get('legalName', neg['provider'])} (simulated)"},
+            "history": [*neg["history"], _history_entry("Signed", "consumer", _now())],
+            "contract": contract_url,
+            "exchange": {
+                "contract": contract_url,
+                "purposeId": sd_url(BASE_URL, "serviceofferings", neg["consumerServiceOffering"]),
+                "resourceId": sd_url(BASE_URL, "serviceofferings", neg["providerServiceOffering"]),
+            },
+        })
