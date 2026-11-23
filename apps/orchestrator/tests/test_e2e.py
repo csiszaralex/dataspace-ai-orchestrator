@@ -183,3 +183,39 @@ def test_pipeline_on_stub_finds_the_tad_offering() -> None:
     assert all(i["excluded"] is False for i in tad), [i["rationale"] for i in tad]
     chain_ids = [link["candidate_id"] for link in view["response"]["proposal"]["chain"]]
     assert TAD_OFFERING in chain_ids, chain_ids
+
+
+@stub_only
+def test_exchange_endpoints_on_the_pdc_stack() -> None:
+    """A referencia-kérés a jóváhagyástól a cseréig. A stub és a pdc profil kell hozzá
+    (`make dev-pdc`), és élő modell: a normál `uv run pytest` kihagyja."""
+    httpx.post(f"{STUB}/_reset", timeout=10.0)
+    r = httpx.post(f"{ORCH}/jobs", json={"message": TAD_PROMPT, "execute": True}, timeout=30.0)
+    assert r.status_code == 202
+    view = _wait_job(r.json()["job_id"])
+    assert view["status"] == "done", (view.get("response") or {}).get("reply", "")[:500]
+    job_url = f"{ORCH}/jobs/{view['job_id']}"
+    plan = view["response"]["proposal"]["negotiation_plan"]
+    neg = [i for i, w in enumerate(plan) if w["tool"] == "start_negotiation"][:1]
+    assert neg, "the plan has no start_negotiation step"
+
+    ex = httpx.post(f"{job_url}/execute", json={"approved_steps": neg}, timeout=300.0)
+    assert ex.status_code == 200, ex.text[:800]
+    contract = ex.json()["response"]["contract"]
+    assert contract is not None and contract["status"] == "SignatureReady", contract
+
+    signed = httpx.post(f"{job_url}/sign", timeout=60.0)
+    assert signed.status_code == 200, signed.text[:800]
+    assert signed.json()["response"]["contract"]["status"] == "Signed"
+
+    exchanged = httpx.post(f"{job_url}/exchange", timeout=180.0)
+    assert exchanged.status_code == 200, exchanged.text[:800]
+    entry = exchanged.json()["response"]["exchanges"][-1]
+    deadline = time.monotonic() + 120.0
+    while entry["verdict"] == "pending" and time.monotonic() < deadline:
+        refreshed = httpx.get(f"{job_url}/exchange/{entry['data_exchange_id']}", timeout=120.0)
+        assert refreshed.status_code == 200, refreshed.text[:800]
+        entry = next(e for e in refreshed.json()["response"]["exchanges"]
+                     if e["data_exchange_id"] == entry["data_exchange_id"])
+    assert entry["verdict"] == "delivered", entry
+    assert entry["record_count"] and entry["record_count"] >= 1 and entry["sample"], entry
