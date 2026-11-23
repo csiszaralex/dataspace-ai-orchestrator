@@ -101,26 +101,73 @@ describe("write tools", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("start_negotiation resolves the provider from the offering and reports 409 as isError", async () => {
+  const POST_BODY = { provider: "p1", consumer: "c1", providerServiceOffering: "o1", purpose: "research" };
+
+  it("start_negotiation resolves the provider from the offering and forwards consumerOfferingId", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ _id: "o1", providedBy: "p1" }))
-      .mockResolvedValueOnce(jsonResponse({ _id: "n1", negotiationStatus: "Requested" }));
+      .mockResolvedValueOnce(jsonResponse({ _id: "n1", negotiationStatus: "SignatureReady" }));
     vi.stubGlobal("fetch", fetchMock);
-    const out = await tools().get("start_negotiation")!({ offeringId: "o1", consumerId: "c1", purpose: "research" });
-    expect(JSON.parse(out.content[0].text).negotiationStatus).toBe("Requested");
+    const out = await tools().get("start_negotiation")!({
+      offeringId: "o1", consumerId: "c1", purpose: "research", consumerOfferingId: "co1",
+    });
+    expect(JSON.parse(out.content[0].text).negotiationStatus).toBe("SignatureReady");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0][0])).toBe("http://catalog-stub:8200/v1/serviceofferings/o1");
     const [url, init] = fetchMock.mock.calls[1];
     expect(String(url)).toBe("http://catalog-stub:8200/v1/negotiation");
-    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
-      provider: "p1", consumer: "c1", providerServiceOffering: "o1", consumerServiceOffering: "", purpose: "research",
-    });
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({ ...POST_BODY, consumerServiceOffering: "co1" });
+  });
 
+  it("start_negotiation picks the consumer's single software offering when none is given", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ _id: "o1", providedBy: "p1" }))
+      .mockResolvedValueOnce(jsonResponse([
+        { _id: "co-data", softwareResources: [] },
+        { _id: "co-soft", softwareResources: ["sw1"] },
+      ]))
+      .mockResolvedValueOnce(jsonResponse({ _id: "n1", negotiationStatus: "SignatureReady" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await tools().get("start_negotiation")!({ offeringId: "o1", consumerId: "c1", purpose: "research" });
+    expect(String(fetchMock.mock.calls[1][0])).toBe("http://catalog-stub:8200/v1/serviceofferings/participant/c1");
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string).consumerServiceOffering).toBe("co-soft");
+  });
+
+  it("start_negotiation treats a blank consumerOfferingId as absent", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ _id: "o1", providedBy: "p1" }))
+      .mockResolvedValueOnce(jsonResponse([{ _id: "co-soft", softwareResources: ["sw1"] }]))
+      .mockResolvedValueOnce(jsonResponse({ _id: "n1", negotiationStatus: "SignatureReady" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await tools().get("start_negotiation")!({
+      offeringId: "o1", consumerId: "c1", purpose: "research", consumerOfferingId: " ",
+    });
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string).consumerServiceOffering).toBe("co-soft");
+  });
+
+  it("start_negotiation sends an empty consumer offering when the choice is not unique", async () => {
+    for (const offerings of [[], [{ _id: "a", softwareResources: ["s"] }, { _id: "b", softwareResources: ["t"] }]]) {
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(jsonResponse({ _id: "o1", providedBy: "p1" }))
+        .mockResolvedValueOnce(jsonResponse(offerings))
+        .mockResolvedValueOnce(jsonResponse({ _id: "n1", negotiationStatus: "Requested" }));
+      vi.stubGlobal("fetch", fetchMock);
+      await tools().get("start_negotiation")!({ offeringId: "o1", consumerId: "c1", purpose: "research" });
+      expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string).consumerServiceOffering).toBe("");
+    }
+  });
+
+  it("start_negotiation returns the existing record with reused: true on a 409", async () => {
+    const record = { _id: "n1", negotiationStatus: "SignatureReady" };
     const dup = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ _id: "o1", providedBy: { _id: "p1" } }))
-      .mockResolvedValueOnce(jsonResponse({ message: "negotiation already exists", _id: "n1" }, 409));
+      .mockResolvedValueOnce(jsonResponse([]))
+      .mockResolvedValueOnce(jsonResponse({ message: "negotiation already exists", _id: "n1" }, 409))
+      .mockResolvedValueOnce(jsonResponse(record));
     vi.stubGlobal("fetch", dup);
     const again = await tools().get("start_negotiation")!({ offeringId: "o1", consumerId: "c1", purpose: "x" });
-    expect(again.isError).toBe(true);
-    expect(JSON.parse(again.content[0].text)).toMatchObject({ error: "negotiation-exists", _id: "n1" });
+    expect(again.isError).toBeUndefined();
+    expect(JSON.parse(again.content[0].text)).toEqual({ ...record, reused: true });
+    expect(String(dup.mock.calls[3][0])).toBe("http://catalog-stub:8200/v1/negotiation/n1");
   });
 });

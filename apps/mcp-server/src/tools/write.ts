@@ -95,31 +95,48 @@ export function registerWriteTools(server: McpServer) {
       title: "Start a negotiation for an offering (stub only)",
       description:
         "Tárgyalás (exchange configuration) indítása egy ajánlatra egy consumer nevében; a provider " +
-        "az ajánlatból oldódik fel. Eredmény: negotiationStatus=Requested.",
+        "az ajánlatból oldódik fel. Csereképes ajánlatnál az eredmény negotiationStatus=SignatureReady " +
+        "(a szerződés aláírásra kész), egyébként Requested. A consumerOfferingId a consumer saját " +
+        "ajánlata (a cserében ez a purpose); ha hiányzik vagy üres, a consumer egyetlen szoftvererőforrásos " +
+        "ajánlata kerül be, több vagy nulla találatnál üres. Ha ugyanerre már van nyitott tárgyalás, " +
+        "azt adja vissza reused: true jelzéssel.",
       inputSchema: {
         offeringId: z.string().describe("A provider ServiceOffering azonosítója."),
         consumerId: z.string().describe("A consumer participant azonosítója."),
         purpose: z.string().describe("A felhasználás célja (szabad szöveg)."),
+        consumerOfferingId: z.string().optional().describe("A consumer ServiceOffering azonosítója (opcionális)."),
       },
     },
-    async ({ offeringId, consumerId, purpose }) => {
+    async ({ offeringId, consumerId, purpose, consumerOfferingId }) => {
       const offering = await catalogFetch<{ providedBy?: string | { _id?: string } }>(
         `/serviceofferings/${encodeURIComponent(offeringId)}`,
       );
       const provider = typeof offering.providedBy === "string"
         ? offering.providedBy : offering.providedBy?._id ?? "";
       const body = { provider, consumer: consumerId, providerServiceOffering: offeringId,
-        consumerServiceOffering: "", purpose };
+        consumerServiceOffering: consumerOfferingId?.trim() || await soleSoftwareOffering(consumerId), purpose };
       try {
         return jsonResult(await catalogFetch("/negotiation", undefined, { method: "POST", body }));
       } catch (err) {
         const msg = (err as Error).message;
         if (msg.includes("Catalog API 409")) {
-          const idMatch = msg.match(/"_id":\s*"([^"]+)"/);
-          return errorResult({ error: "negotiation-exists", _id: idMatch?.[1] ?? null, message: msg });
+          const existingId = msg.match(/"_id":\s*"([^"]+)"/)?.[1];
+          if (existingId) {
+            const record = await catalogFetch<Record<string, unknown>>(`/negotiation/${encodeURIComponent(existingId)}`);
+            return jsonResult({ ...record, reused: true });
+          }
         }
         throw err;
       }
     },
   );
+}
+
+/** A consumer egyetlen szoftvererőforrásos ajánlatának azonosítója; ha nincs vagy több van, üres. */
+async function soleSoftwareOffering(consumerId: string): Promise<string> {
+  const offerings = await catalogFetch<{ _id: string; softwareResources?: unknown[] }[]>(
+    `/serviceofferings/participant/${encodeURIComponent(consumerId)}`,
+  );
+  const withSoftware = offerings.filter((o) => (o.softwareResources ?? []).length > 0);
+  return withSoftware.length === 1 ? withSoftware[0]._id : "";
 }
