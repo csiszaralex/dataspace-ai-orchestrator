@@ -1,0 +1,306 @@
+\chapter{Szemantikus validáció SHACL-lel}
+\label{chap:shacl}
+
+Az adattér katalógusa sémaszinten ellenőrzi a bejegyzéseket: megvan-e a kötelező mező, megfelelő-e a
+típusa. Azt viszont senki nem ellenőrzi, hogy a meghirdetett adat tartalmilag az-e, aminek a
+szolgáltató mondja. Egy ,,tanulmányi eredmények'' néven meghirdetett adatforrás mögött állhat
+hiányos, hibás értéktartományú vagy egészen más tárgyú adat, és ez csak a szerződéskötés után, az
+első adatcserénél derül ki. Ez a fejezet azt a komponenst mutatja be, amely ezt a hézagot tölti ki:
+a validátor a szolgáltató által közzétett anonimizált mintát egy tartományi profil alakzataihoz
+méri, és gépi verdiktet, valamint emberi nyelvű visszajelzést ad.
+
+A fejezet a SHACL-re épülő rétegre összpontosít, mert a rendszerben ez az egyetlen réteg, amely
+érvénytelenné nyilváníthat egy adatforrást. A nyelvi modell csak kételyt jelezhet, döntést nem hoz.
+
+\section{Miért SHACL}
+\label{sec:shacl-miert}
+
+A feladat zárt világú ellenőrzés: ami a mintában nincs benne, azt hiányként kell kezelni. Három
+kézenfekvő eszköz jöhetett szóba.
+
+\begin{itemize}
+  \item \textbf{JSON Schema.} A katalógus adatmodelljéhez ez áll a legközelebb, és a szerkezeti
+  ellenőrzésre elegendő volna. A sémák azonban dokumentumokhoz kötődnek, nem fogalmakhoz: két
+  szolgáltató eltérő kulcsnevekkel leírt, azonos jelentésű adata két külön sémát igényelne.
+  \item \textbf{OWL.} Az ontológia leírja a fogalmakat és a kapcsolataikat, de nyílt világú
+  szemantikával dolgozik. Egy hiányzó tárgykódból a következtető nem hibát állapít meg, hanem azt,
+  hogy a tárgykód létezik, csak nem ismert. Adatminőség-ellenőrzésre ezért önmagában nem alkalmas.
+  \item \textbf{SHACL.} A W3C ajánlása \cite{shacl} RDF-gráfok ellenőrzésére készült, zárt világú
+  szemantikával. A megszorításokat maga is RDF-ben írja le, és az eredménye szabványos, gépileg
+  feldolgozható riport.
+\end{itemize}
+
+A rendszer a kettőt együtt használja: az ontológia adja a szókincset (osztályok és tulajdonságok),
+a SHACL-alakzatok pedig azt mondják meg, hogy egy adott osztály példányának mit kell tartalmaznia.
+A JSON-LD \cite{jsonld} a híd: a katalógus sima JSON-rekordját a profilhoz tartozó kontextus emeli
+RDF-gráffá. Így a jelentés a fogalomhoz kötődik, nem a kulcsnévhez, és egy új szolgáltató eltérő
+kulcsneveit elég egy új kontextussal leképezni, az alakzat változatlan marad.
+
+\section{A SHACL alapfogalmai}
+\label{sec:shacl-alap}
+
+A SHACL-ellenőrzés két gráfot kap. Az \emph{adatgráf} az ellenőrzött adat, az \emph{alakzatgráf} a
+megszorítások leírása. Az alakzatgráf építőelemei:
+
+\begin{itemize}
+  \item \textbf{Csomópont-alakzat} (\code{sh:NodeShape}): megadja, hogy az adatgráf mely csomópontjaira
+  vonatkozik (\emph{fókuszcsomópontok}), és milyen megszorításokat kell teljesíteniük. A rendszer
+  minden alakzata osztály szerint céloz (\code{sh:targetClass}).
+  \item \textbf{Tulajdonság-alakzat} (\code{sh:property}): egy tulajdonság-útvonal
+  (\code{sh:path}) értékeire ad megszorításokat.
+  \item \textbf{Megszorítás-komponens}: a megszorítás fajtája. A rendszer a
+  \autoref{tab:shacl-komponensek} komponenseit használja.
+  \item \textbf{Súlyosság} (\code{sh:severity}): \code{sh:Violation} (alapértelmezés),
+  \code{sh:Warning} vagy \code{sh:Info}.
+\end{itemize}
+
+Az eredmény a \emph{validációs riport}: egy logikai \code{sh:conforms} érték, és minden megsértett
+megszorításhoz egy \code{sh:ValidationResult} csomópont, amely megnevezi a fókuszcsomópontot, az
+útvonalat, a megsértett komponenst, a súlyosságot, az érintett értéket és az alakzatban megadott
+üzenetet.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Komponens & Mit ír elő & Példa a rendszerből \\
+\midrule
+\code{sh:minCount} & kötelező mező & tárgykód a tárgyleírásban \\
+\code{sh:maxCount} & egyértékű mező & egyetlen kreditszám \\
+\code{sh:datatype} & literál típusa & \code{xsd:integer} kredit \\
+\code{sh:minInclusive}, \code{sh:maxInclusive} & értéktartomány & érdemjegy 1 és 5 között \\
+\code{sh:minLength} & nem üres szöveg & tanszék neve \\
+\code{sh:pattern} & reguláris kifejezés & pszeudonim azonosító, URL, dátum \\
+\code{sh:in} & zárt értékkészlet & beiratkozás állapota, jogalap \\
+\code{sh:hasValue} & előírt érték & nincs közvetlen azonosító a rekordban \\
+\bottomrule
+\end{tabular}
+\caption{A rendszerben használt SHACL megszorítás-komponensek}
+\label{tab:shacl-komponensek}
+\end{table}
+
+\section{A JSON-rekordtól az RDF-gráfig}
+\label{sec:shacl-emeles}
+
+A szolgáltatótól nem várható el, hogy ismerje a JSON-LD-t. A struktúra-réteg ezért a profilhoz
+tartozó kontextust maga illeszti a rekordhoz, és ebből készít RDF-gráfot. A
+\ref{lst:shacl-context}.~kód a tárgyleírás-profil kontextusának részlete: a kulcsnevek az ontológia
+tulajdonságaira képeződnek, a számértékek típust kapnak.
+
+\begin{lstlisting}[caption={A tárgyleírás-profil JSON-LD kontextusának részlete},label={lst:shacl-context}]
+{ "@context": {
+    "edu": "https://thesis.example.org/edu#",
+    "courseCode": "edu:courseCode",
+    "credits": { "@id": "edu:credits",
+                 "@type": "http://www.w3.org/2001/XMLSchema#integer" },
+    "sourceUrl": "edu:sourceUrl" } }
+\end{lstlisting}
+
+Három tervezési döntés határozza meg ezt a lépést.
+
+\paragraph{A profil hipotézis.} A réteg a rekord típusát mindig a vizsgált profil IRI-jére
+állítja, akkor is, ha a rekord más típust hozott magával. A SHACL ugyanis csak a megcélzott
+osztály példányait vizsgálja: ha a rekord idegen típusú maradna, az alakzatnak nem lenne
+fókuszcsomópontja, és a riport megszorítás-sértés nélkül, megfelelőként zárulna. Az ellenőrzés
+kérdése ezért nem az, hogy ,,milyen típusú ez a rekord'', hanem az, hogy ,,ha ez a rekord a profil
+szerinti típusú volna, megfelelne-e''.
+
+\paragraph{Távoli kontextus nem töltődik be.} Ha a rekord kontextusa nem beágyazott objektum,
+hanem hivatkozás, a réteg a profil saját kontextusára cseréli. Enélkül a validátor a szolgáltató
+által megadott címről töltene le tartalmat, és a szolgáltató a kontextus átírásával
+befolyásolhatná, mely mezők jutnak el az alakzatig.
+
+\paragraph{Dokumentum-profiloknál a szolgáltató kontextusa nem számít.} A katalógus-bejegyzést, a
+felhasználási feltételeket és a mandátumot leíró profiloknál a réteg minden JSON-LD kulcsszót
+eltávolít a bemenetből, és kizárólag a profil kontextusát alkalmazza.
+
+\section{A profilok}
+\label{sec:shacl-profilok}
+
+Egy profil három állományból áll: az alakzatokból, a kontextusból és az ontológia egy osztályából.
+A profilokat egy fájl alapú regiszter tartja nyilván, új profil felvételéhez a kódhoz nem kell
+nyúlni. A regiszter kétféle profilt különböztet meg. A \emph{rekordprofil} egy adatforrás
+mintarekordját írja le, a \emph{dokumentumprofil} magát a katalógus valamelyik dokumentumát. Az
+utóbbiak megszorításai a DS4Skills Rulebook szabályaiból származnak, és az üzenetük megnevezi a
+szabály azonosítóját.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Profil & Fajta & Mit ír le \\
+\midrule
+\code{edu:CourseGradeRecord} & rekord & tárgyteljesítés érdemjeggyel \\
+\code{edu:EnrollmentRecord} & rekord & beiratkozás pszeudonim hallgatóval \\
+\code{edu:CourseDescription} & rekord & tantárgyi adatlap \\
+\code{pii:PersonalDataRecord} & rekord & pszeudonimizált személyes adat \\
+\code{ds4s:CatalogueEntry} & dokumentum & katalógus-bejegyzés \\
+\code{ds4s:QualityDeclaration} & dokumentum & minőségi nyilatkozat \\
+\code{ds4s:UsageConditions} & dokumentum & felhasználási feltételek \\
+\code{ds4s:AgentMandate} & dokumentum & az ágens mandátuma \\
+\bottomrule
+\end{tabular}
+\caption{A validátor nyolc profilja}
+\label{tab:shacl-profilok}
+\end{table}
+
+A három alakzatállomány összesen 11 csomópont-alakzatot és 89 tulajdonság-alakzatot tartalmaz,
+ezek közül 13 figyelmeztető súlyosságú.
+
+\section{Az alakzatok tervezési mintái}
+\label{sec:shacl-mintak}
+
+A \ref{lst:shacl-shape}.~kód a tárgyleírás-profil alakzatának részlete. A minták, amelyek a többi
+alakzatban is visszatérnek, a következők.
+
+\begin{lstlisting}[caption={A tárgyleírás-profil alakzatának részlete},label={lst:shacl-shape}]
+edu:CourseDescriptionShape a sh:NodeShape ;
+    sh:targetClass edu:CourseDescription ;
+    sh:property [
+        sh:path edu:courseCode ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ;
+        sh:message "A tárgyleírásnak pontosan egy, nem üres tárgykódot kell tartalmaznia." ] ;
+    sh:property [
+        sh:path edu:credits ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:maxInclusive 30 ;
+        sh:message "A kreditszám kötelező, egyetlen 0 és 30 közötti egész szám." ] ;
+    sh:property [
+        sh:path edu:sourceUrl ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:pattern "^https?://" ;
+        sh:message "A forrás címe kötelező, egyetlen http:// vagy https:// kezdetű cím." ] ;
+    sh:property [
+        sh:path edu:objectives ;
+        sh:minCount 1 ; sh:datatype xsd:string ;
+        sh:severity sh:Warning ;
+        sh:message "Hiányzik a tárgy célkitűzése, enélkül a leírás nehezen kereshető." ] .
+\end{lstlisting}
+
+\paragraph{Az üzenet a szolgáltatónak szól.} Minden tulajdonság-alakzat magyar nyelvű
+\code{sh:message} szöveget hordoz, amely megmondja, mi a teendő. A riport így közvetlenül
+visszajelzéssé alakítható, külön fordítótábla nélkül.
+
+\paragraph{Kardinalitás mindkét irányból.} A JSON-ban egy mező értéke lista is lehet, és az RDF-ben
+ebből több állítás lesz. A \code{sh:maxCount 1} nélkül egy két kreditszámot hordozó rekord
+megfelelne. A szigorúbb alakzatok ezért a kötelező skalár mezőkre mindkét korlátot kimondják.
+
+\paragraph{Az üres szöveg nem érték.} A \code{sh:minCount} csak az állítás meglétét vizsgálja, egy
+üres szöveg kielégíti. A névjellegű mezőknél ezért \code{sh:minLength 1} is szerepel.
+
+\paragraph{Pszeudonim azonosító mintával.} A beiratkozási és a személyesadat-profil a
+hallgató-azonosítóra reguláris kifejezést ír elő, amelybe név vagy e-mail-cím nem fér bele. A
+személyesadat-profil emellett \code{sh:hasValue false} megszorítással követeli meg, hogy a rekord
+maga jelentse ki: nem tartalmaz közvetlen azonosítót.
+
+\paragraph{Hiba és figyelmeztetés.} Ami nélkül az adat nem használható, az hiba. Ami nélkül csak
+rosszabbul használható vagy nehezebben kereshető, az figyelmeztetés (\code{sh:Warning}). A
+figyelmeztetés bekerül a riportba és a visszajelzésbe, de a rekord megfelelő marad.
+
+\paragraph{Egy tanulság: a típus megválasztása nem mellékes.} A tárgyleírás utolsó módosításának
+dátumát először \code{xsd:date} típussal írtam le. Az RDF-könyvtár azonban a típusos literált
+betöltéskor normalizálja: egy időpontot is tartalmazó érték időpont nélküli dátummá vált, és a
+hibás bemenet megfelelt. A mezőt ezért a kontextus szövegként emeli át, és az alakzat mintával
+ellenőrzi a formátumot. A minta a naptári érvényességet (például február 30.) nem vizsgálja.
+
+\section{A riporttól a verdiktig}
+\label{sec:shacl-verdikt}
+
+A SHACL-réteg a pySHACL motort következtetés és SHACL-SPARQL kiterjesztés nélkül futtatja, és
+minden futás előtt magát az alakzatgráfot is ellenőrzi (\ref{sec:shacl-verify}.~szakasz). A
+riportból minden eredményre öt adatot emel ki: az útvonalat rövidített alakban, az üzenetet, a
+súlyosságot, a megsértett komponens nevét és az érintett értéket. Ebből az aggregátor
+determinisztikus szabályokkal képez státuszt (\autoref{tab:shacl-statusz}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lp{9.2cm}}
+\toprule
+Státusz & Mikor \\
+\midrule
+\code{VALID} & a riport megfelelő; figyelmeztetések lehetnek \\
+\code{VALID\_WITH\_WARNING} & a riport megfelelő, de a nyelvi modell legalább 0{,}8 bizonyossággal
+úgy ítéli, hogy a tartalom nem illik a profilhoz \\
+\code{INVALID\_MISSING\_REQUIRED} & van hiba súlyosságú sértés \\
+\code{INVALID\_SEMANTIC\_MISMATCH} & rekordprofilnál legalább három különböző kötelező mező
+hiányzik \\
+\code{INVALID\_STRUCTURE} & a rekordból nem készíthető RDF-gráf \\
+\code{INVALID\_UNKNOWN\_PROFILE} & a kért profil nincs a regiszterben \\
+\code{NO\_SAMPLE} & az adatforráshoz nincs közzétett minta \\
+\bottomrule
+\end{tabular}
+\caption{A validátor státuszai}
+\label{tab:shacl-statusz}
+\end{table}
+
+Két szabály érdemel indoklást.
+
+\paragraph{Tartalmi eltérés a hiányzó mezők számából.} Ha egy rekordból a profil kötelező mezői
+közül legalább három hiányzik, az adat valószínűleg nem hiányos, hanem más tárgyú: egy
+időjárás-mérésből a tárgykód, a tárgynév, a kredit és a félév egyszerre hiányzik. A számlálás csak
+a hiba súlyosságú \code{sh:minCount} sértéseket veszi figyelembe, útvonalanként egyszer. A
+küszöb heurisztika, az érzékenységét a kiértékelés vizsgálja. Dokumentumprofilnál ez a szabály
+nem él, mert ott a profil nem hipotézis, hanem adottság.
+
+\paragraph{A nyelvi modell csak lefokozhat.} A harmadik réteg egyetlen esetben változtat a
+státuszon: megfelelő riportot figyelmeztetésre ronthat. Érvénytelen rekordot nem tehet érvényessé,
+és érvényeset nem tehet érvénytelenné. A verdikt így mindig visszavezethető egy megnevezett
+megszorításra.
+
+\subsection{Több profil, legjobb egyezés}
+
+Ha a hívó nem ad meg profilt, a validátor minden rekordprofil szerint ellenőriz, és rangsorol. A
+rangsor kulcsa sorrendben: a státusz, a hiba súlyosságú sértések száma, a nyelvi modell
+bizonyossága pozitív egyezés esetén, végül az, hogy a rekord hány kulcsát nem ismeri a profil
+kontextusa. Az utolsó szempont döntetlent old fel: egy hibás tárgyleírás két profil szerint is
+ugyanannyi sértést adhat, de a saját profiljának kontextusa minden kulcsát ismeri, az idegené nem.
+A figyelmeztetések a rangsorba nem számítanak bele.
+
+\subsection{Visszajelzés a szolgáltatónak}
+
+A visszajelzés a megsértett komponens fajtájából készül sablonnal: hiányzó mezőnél a pótlandó mezőt
+nevezi meg, tartomány-, típus-, minta- és értékkészlet-sértésnél a kapott értéket is közli, a
+teendőt pedig az alakzat üzenete adja. A nyelvi modell javaslatai ehhez külön listában
+csatlakoznak, a sablonos tételeket nem írják felül.
+
+\section{A validátor validálása}
+\label{sec:shacl-verify}
+
+Egy hibás alakzat csendben rossz verdiktet ad: egy elírt útvonalra írt megszorítás soha nem sérül,
+egy ellentmondó tartomány mindig. Az alakzatok ezért maguk is ellenőrzés tárgyai, három szinten. Az
+ellenőrzés parancssorból futtatható, a kimenete profilonkénti riport, és bármely szint hibája esetén
+nem nulla kilépési kóddal áll meg, így automatikus ellenőrzésbe köthető.
+
+\begin{enumerate}
+  \item \textbf{Meta-SHACL.} Az alakzatgráf megfelel-e a SHACL saját alakzatainak. Ez a szintaktikai
+  és típushibákat fogja meg, például szövegként megadott számkorlátot.
+  \item \textbf{Kielégíthetőség.} Van-e olyan tulajdonság-alakzat, amelyet egyetlen érték sem
+  teljesíthet: az alsó korlát nagyobb a felsőnél (értékre, darabszámra, hosszra), vagy ugyanarra
+  az útvonalra két különböző adattípus van előírva.
+  \item \textbf{Illeszkedés és lefedettség.} Minden megcélzott osztály és minden útvonal létezik-e
+  az ontológiában, és az ontológia minden érintett osztályára van-e alakzat. Az előbbi az
+  elírásokat fogja meg, az utóbbi azt, ha egy új osztály alakzat nélkül marad.
+\end{enumerate}
+
+A második szint nem teljes kielégíthetőség-vizsgálat. Csak az egy tulajdonság-alakzaton belüli
+korlátpárokat és az útvonalankénti típusütközést ismeri fel. Nem veszi észre például, ha egy minta
+és egy értékkészlet zárja ki egymást.
+
+\section{Korlátok}
+\label{sec:shacl-korlatok}
+
+\begin{itemize}
+  \item \textbf{Egyetlen mintából nyilatkozik.} A verdikt a közzétett mintarekordra vonatkozik, nem
+  a teljes adatállományra. Az élő katalógus adatforrásai ma nem hordoznak mintát, ott a státusz
+  \code{NO\_SAMPLE}.
+  \item \textbf{Az alakzatok nyitottak.} A profil nem tiltja az általa nem ismert mezőket
+  (\code{sh:closed} nincs használatban), így egy tárgyleírás mellé csomagolt idegen mező nem hiba.
+  \item \textbf{Nincs rekordok közötti megszorítás.} Az alakzatok egy rekordot vizsgálnak. Azt,
+  hogy egy előtanulmányi kód létező tárgyra mutat-e, nem ellenőrzik.
+  \item \textbf{A formátum nem jelentés.} A minta a pszeudonim alakját ellenőrzi, nem azt, hogy az
+  azonosító valóban visszafejthetetlen.
+\end{itemize}
