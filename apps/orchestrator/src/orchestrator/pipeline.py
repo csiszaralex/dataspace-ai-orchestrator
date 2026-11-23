@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable, Sequence
-from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel
@@ -18,6 +17,7 @@ from .models import (
     PipelineResponse,
     StageRecord,
     StageTrace,
+    now_stamp,
 )
 from .stages import LlmLike, McpLike, StageError
 from .stages.compose import run_compose
@@ -36,15 +36,11 @@ class PipelineError(RuntimeError):
         self.response = response
 
 
-def _now() -> str:
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 async def _run_stage[T: BaseModel](
     name: str, trace: StageTrace, fn: Callable[[StageRecord], Awaitable[T]],
     proposal: ChainProposal | None = None,
 ) -> T:
-    record = StageRecord(name=name, started_at=_now())
+    record = StageRecord(name=name, started_at=now_stamp())
     trace.stages.append(record)
     started = time.monotonic()
     log.info("=== stage %s ===", name)
@@ -81,6 +77,13 @@ def render_reply(proposal: ChainProposal, execution: Sequence[ExecutionResult] =
     return "\n".join(lines)
 
 
+def _mandate(mandate: dict[str, Any] | None) -> dict[str, Any]:
+    try:
+        return mandate if mandate is not None else load_mandate()
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        raise StageError(f"mandate unavailable: {exc}") from exc
+
+
 async def execute_proposal(
     response: PipelineResponse, *, mcp: McpLike, approved: set[int] | None,
     mandate: dict[str, Any] | None = None,
@@ -96,10 +99,7 @@ async def execute_proposal(
         stages.pop()
 
     async def stage(record: StageRecord) -> ExecutionOutput:
-        try:
-            m = mandate if mandate is not None else load_mandate()
-        except (FileNotFoundError, ValueError, OSError) as exc:
-            raise StageError(f"mandate unavailable: {exc}") from exc
+        m = _mandate(mandate)
         if approved is None and requires_approval(m):
             record.input_summary = (
                 "human approval required (mandate.requiresHumanApproval=true): "

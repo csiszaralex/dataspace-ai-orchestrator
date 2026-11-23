@@ -10,6 +10,7 @@ Two families live here:
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -20,6 +21,12 @@ WriteTool = Literal["register_offering", "patch_quality_score", "start_negotiati
 WRITE_TOOLS: frozenset[str] = frozenset(
     {"register_offering", "patch_quality_score", "start_negotiation"}
 )
+TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def now_stamp() -> str:
+    """The current UTC time in the form of every timestamp field of these models."""
+    return datetime.now(UTC).strftime(TIMESTAMP_FORMAT)
 
 
 # --- Stage 1: Decompose ---------------------------------------------------------------
