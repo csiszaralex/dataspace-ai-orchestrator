@@ -1,10 +1,11 @@
-.PHONY: help install install-val dev dev-val dev-stub tad-run down build lint lint-val test test-val verify-shapes clean
+.PHONY: help install install-val dev dev-pdc dev-val dev-stub tad-run down build lint lint-val test test-val verify-shapes clean
 
 help:
 	@echo "Targets:"
 	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator + catalog-stub + tad-scraper + consumer-inbox)"
 	@echo "  install-val - Csak a validator Python függőségeit telepíti"
 	@echo "  dev         - Indítja az egész stack-et docker-compose-zal"
+	@echo "  dev-pdc     - Stack a catalog-stubbal és a valódi PDC-kkel (stub + pdc profil, infra/pdc/README.md)"
 	@echo "  dev-val     - Validator service indítása lokálisan (uvicorn, 8100)"
 	@echo "  dev-stub    - catalog-stub indítása lokálisan (uvicorn, 8200)"
 	@echo "  tad-run     - tad-scraper teljes futtatása (a portal.vik.bme.hu-ra kér, udvariasan)"
@@ -27,6 +28,15 @@ install:
 
 dev:
 	docker compose up --build
+
+dev-pdc:
+	CATALOG_API_URL=http://catalog-stub:8200/v1 \
+	CATALOG_WRITE_ENABLED=true \
+	PIPELINE_EXECUTE_ALLOWED=true \
+	CONTRACT_MANAGER_URL=http://contract-manager:8888 \
+	CONSUMER_PDC_URL=http://consumer-pdc:3335 \
+	CONSUMER_INBOX_URL=http://consumer-inbox:8500 \
+	docker compose --profile stub --profile pdc up --build
 
 down:
 	docker compose down
