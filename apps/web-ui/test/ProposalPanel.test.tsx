@@ -13,7 +13,7 @@ const PROPOSAL: ChainProposal = {
   ],
   rejected: [{ candidate_id: "o4", name: "Legacy export", reason: "validator: INVALID_MISSING_REQUIRED" }],
 };
-const MANDATE = { mandateId: "thesis-orchestrator-mandate-2026-10", version: "1.0", status: "active", requiresHumanApproval: true, maxWritesPerRun: 3 };
+const MANDATE = { mandateId: "thesis-orchestrator-mandate-2026-11", version: "1.1", status: "active", requiresHumanApproval: true, maxWritesPerRun: 6 };
 
 describe("ProposalPanel", () => {
   it("labels the proposal as AI-generated and advisory, and explains it", () => {
@@ -23,7 +23,7 @@ describe("ProposalPanel", () => {
     expect(screen.getByRole("heading", { name: /Magyarázat/ })).toBeInTheDocument();
     expect(screen.getByText(/EU-s, anonimizált lánc/)).toBeInTheDocument();
     expect(screen.getByText(/Emberi jóváhagyás szükséges/)).toBeInTheDocument();
-    expect(screen.getByText(/thesis-orchestrator-mandate-2026-10/)).toBeInTheDocument();
+    expect(screen.getByText(/thesis-orchestrator-mandate-2026-11/)).toBeInTheDocument();
   });
 
   it("disables execution when the backend forbids it, and explains why", () => {

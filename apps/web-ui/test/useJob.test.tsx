@@ -88,3 +88,56 @@ describe("useJob.execute", () => {
     expect(result.current.busy).toBe(false);
   });
 });
+
+describe("useJob contract actions", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  const setup = async (routes: Record<string, Response>) => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === "/api/jobs") return json({ job_id: "j1", status: "running" }, 202);
+      return routes[url] ?? json(view("j1", "done"));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const hook = renderHook(() => useJob());
+    await act(async () => { await hook.result.current.start("hi", true); });
+    return { ...hook, fetchMock };
+  };
+
+  it("replaces the job with the JobView of sign, exchange and refreshExchange", async () => {
+    const signed = { ...view("j1", "done"), message: "signed" };
+    const exchanged = { ...view("j1", "done"), message: "exchanged" };
+    const refreshed = { ...view("j1", "done"), message: "refreshed" };
+    const { result, fetchMock } = await setup({
+      "/api/jobs/j1/sign": json(signed), "/api/jobs/j1/exchange": json(exchanged),
+      "/api/jobs/j1/exchange/de1": json(refreshed),
+    });
+    await act(async () => { await result.current.sign(); });
+    expect(result.current.job?.message).toBe("signed");
+    await act(async () => { await result.current.exchange(); });
+    expect(result.current.job?.message).toBe("exchanged");
+    await act(async () => { await result.current.refreshExchange("de1"); });
+    expect(result.current.job?.message).toBe("refreshed");
+    expect(result.current.actionError).toBeNull();
+    expect(result.current.busy).toBe(false);
+    expect(fetchMock.mock.calls.map((c) => c[0])).toContain("/api/jobs/j1/exchange/de1");
+  });
+
+  it("keeps the job and shows a 502 JobView without an action error", async () => {
+    const failed = { ...view("j1", "done"), message: "failed stage" };
+    const { result } = await setup({ "/api/jobs/j1/sign": json(failed, 502) });
+    await act(async () => { await result.current.sign(); });
+    expect(result.current.job?.message).toBe("failed stage");
+    expect(result.current.actionError).toBeNull();
+  });
+
+  it("stores the detail of a 409 as the action error and clears it on the next action", async () => {
+    const { result } = await setup({ "/api/jobs/j1/sign": json({ detail: "contract is Signed" }, 409) });
+    await act(async () => { await result.current.sign(); });
+    expect(result.current.actionError).toBe("contract is Signed");
+    expect(result.current.error).toBeNull();
+    expect(result.current.busy).toBe(false);
+    await act(async () => { await result.current.exchange(); });
+    expect(result.current.actionError).toBeNull();
+  });
+});

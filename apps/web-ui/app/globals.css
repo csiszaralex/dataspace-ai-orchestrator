@@ -15,7 +15,7 @@ code, pre { font-family: var(--font-mono); font-size: .9em; }
 .app-header h1 { margin: 0; font-size: 1.3rem; } .chips { display: flex; gap: .4rem; flex-wrap: wrap; }
 .layout { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 1.5rem; padding: 1.5rem 2rem; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 1rem; } .stage, .proposal { overflow-x: auto; } .app-header { flex-direction: column; align-items: flex-start; } }
-.chat, .proposal, .stage { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.25rem; }
+.chat, .proposal, .contract, .exchange, .stage { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.25rem; }
 .chat form { display: grid; gap: .6rem; } .chat textarea { width: 100%; resize: vertical; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
 button { padding: .55rem 1rem; border: 0; border-radius: var(--radius); background: var(--info); color: #fff; cursor: pointer; } button:disabled { opacity: .5; cursor: not-allowed; }
 .timeline { display: grid; gap: .75rem; } .stage { position: relative; } .stage header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; } .stage h3 { margin: 0; font-size: 1.05rem; }
@@ -43,7 +43,11 @@ details summary { cursor: pointer; color: var(--muted); } pre { white-space: pre
 fieldset.mode { display: grid; gap: .25rem; margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
 textarea, button { font: inherit; }
 .timeline-panel h2 { margin-top: 0; }
-.stage, .proposal, .chat { min-width: 0; }
+.stage, .proposal, .chat, .contract, .exchange { min-width: 0; }
+.contract, .exchange { margin-top: 1rem; }
+.contract header { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; } .contract h2, .exchange h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .5rem 0; } .facts dt { color: var(--muted); font-weight: 600; } .facts dd { margin: 0; }
+.exchange-row + .exchange-row { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .5rem; } .sample { padding-left: 1.2rem; }
 @media (prefers-color-scheme: dark) {
   .badge-ok, .badge-warn, .badge-info, button { color: #0d1117; }
 }
