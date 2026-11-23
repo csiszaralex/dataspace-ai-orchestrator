@@ -21,6 +21,8 @@ WriteTool = Literal["register_offering", "patch_quality_score", "start_negotiati
 WRITE_TOOLS: frozenset[str] = frozenset(
     {"register_offering", "patch_quality_score", "start_negotiation"}
 )
+# Requested by the orchestrator after a human signed the contract; the model never plans it.
+EXCHANGE_TOOL = "request_data_exchange"
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 
@@ -242,6 +244,21 @@ class ContractView(BaseModel):
     contract_url: str | None
 
 
+# "blocked": refused before anything was sent (principal or mandate check).
+ExchangeVerdict = Literal["delivered", "denied", "failed", "pending", "blocked"]
+
+
+class ExchangeResult(BaseModel):
+    requested_at: str
+    data_exchange_id: str | None
+    verdict: ExchangeVerdict
+    pdc_status: str
+    reason: str
+    record_count: int | None
+    byte_size: int | None
+    sample: list[dict[str, Any]]
+
+
 JobStatus = Literal["running", "done", "error"]
 
 
@@ -253,6 +270,7 @@ class PipelineResponse(BaseModel):
     reply: str
     execution: list[ExecutionResult] = Field(default_factory=list)
     contract: ContractView | None = None
+    exchanges: list[ExchangeResult] = Field(default_factory=list)
 
 
 class JobView(BaseModel):

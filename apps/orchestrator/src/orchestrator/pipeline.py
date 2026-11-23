@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable, Sequence
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from .contract import load_contract
+from .contract import is_principal_party, load_contract, optional_str
+from .exchange import refresh_exchange, run_exchange, writes_sent
 from .execute import ExecutionOutput, run_execute
+from .human_actions import SignError, sign_negotiation
 from .logging_config import get_logger
 from .mandate import load_mandate, requires_approval
 from .models import (
     ChainProposal,
     ContractView,
+    ExchangeResult,
     ExecutionResult,
     PipelineResponse,
     StageRecord,
@@ -133,6 +136,104 @@ async def execute_proposal(
     response.execution = output.results
     response.executed = any(r.status == "done" for r in output.results)
     response.reply = render_reply(proposal, output.results)
+    return response
+
+
+class SignOutput(BaseModel):
+    actor: Literal["human"] = "human"
+    signer: str
+    negotiation_id: str
+    status: str
+
+
+async def sign_contract_for(
+    response: PipelineResponse, *, mcp: McpLike, mandate: dict[str, Any] | None = None,
+) -> PipelineResponse:
+    """Append the `sign` stage: the human approver's signature of the contract, a direct call
+    to the catalogue (human_actions.sign_negotiation) with no model and no MCP tool involved.
+    The contract view is then refreshed through the read tools. Raises PipelineError (502)
+    when signing fails; the stored negotiation is then unchanged and signing may be retried.
+    A 409 from the catalogue may mean an earlier signature whose answer was lost, so the view
+    is refreshed before the stage fails and then shows the real status. An earlier errored
+    sign record is superseded, so a trace holds at most one sign record."""
+    contract = response.contract
+    assert contract is not None
+    stages = response.trace.stages
+    stages[:] = [s for s in stages if not (s.name == "sign" and s.status == "error")]
+
+    async def stage(record: StageRecord) -> SignOutput:
+        m = _mandate(mandate)
+        if not is_principal_party(contract, m):
+            raise StageError(f"consumer {contract.consumer_id} is not the mandate principal")
+        signer = str(m.get("humanApprover") or "")
+        record.input_summary = f"human signature of negotiation {contract.negotiation_id}"
+        try:
+            signed = await sign_negotiation(contract.negotiation_id, signer, m)
+        except SignError as exc:
+            if exc.status == 409:
+                current = await _contract_or_none(contract.negotiation_id, mcp, record)
+                response.contract = current or response.contract
+            raise StageError(f"signing failed: {exc}") from exc
+        signatures = signed.get("signatures")
+        consumer_signature = signatures.get("consumer") if isinstance(signatures, dict) else None
+        response.contract = contract.model_copy(update={
+            "status": str(signed.get("negotiationStatus") or contract.status),
+            "signed_by": optional_str(consumer_signature) or signer,
+            "contract_url": optional_str(signed.get("contract")),
+        })
+        # The signature stands even if this refresh fails: a retry would meet a Signed record.
+        refreshed = await _contract_or_none(contract.negotiation_id, mcp, record)
+        response.contract = refreshed or response.contract
+        return SignOutput(signer=signer, negotiation_id=contract.negotiation_id,
+                          status=response.contract.status)
+
+    await _run_stage("sign", response.trace, stage, proposal=response.proposal)
+    return response
+
+
+async def exchange_for(
+    response: PipelineResponse, *, mcp: McpLike, mandate: dict[str, Any] | None = None,
+) -> PipelineResponse:
+    """Append one `exchange` stage and its result to `response.exchanges`; every attempt keeps
+    its own record. Raises PipelineError (502) when the stage fails."""
+    contract = response.contract
+    assert contract is not None
+
+    async def stage(record: StageRecord) -> ExchangeResult:
+        return await run_exchange(contract, writes_sent(response), mcp, record,
+                                  _mandate(mandate))
+
+    result = await _run_stage("exchange", response.trace, stage, proposal=response.proposal)
+    response.exchanges.append(result)
+    return response
+
+
+def _refreshes(record: StageRecord, data_exchange_id: str) -> bool:
+    """An `exchange_refresh` record of this exchange: by its output, or (for an errored
+    record without output) by the id its tool call was made with."""
+    if record.name != "exchange_refresh":
+        return False
+    if (record.output or {}).get("data_exchange_id") == data_exchange_id:
+        return True
+    return any(t.arguments.get("dataExchangeId") == data_exchange_id for t in record.tool_calls)
+
+
+async def refresh_exchange_for(
+    response: PipelineResponse, data_exchange_id: str, *, mcp: McpLike,
+) -> PipelineResponse:
+    """Re-read the outcome of one exchange in an `exchange_refresh` stage record (a read, not
+    a write) and replace that entry of `response.exchanges`. The previous refresh record of
+    the same exchange is superseded, so the trace holds at most one per exchange."""
+    index = next(i for i, e in enumerate(response.exchanges)
+                 if e.data_exchange_id == data_exchange_id)
+    stages = response.trace.stages
+    stages[:] = [s for s in stages if not _refreshes(s, data_exchange_id)]
+
+    async def stage(record: StageRecord) -> ExchangeResult:
+        return await refresh_exchange(response.exchanges[index], mcp, record)
+
+    response.exchanges[index] = await _run_stage("exchange_refresh", response.trace, stage,
+                                                 proposal=response.proposal)
     return response
 
 

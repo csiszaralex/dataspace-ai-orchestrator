@@ -23,6 +23,7 @@ from orchestrator.models import (
     PolicyRanking,
     RankedItem,
     RejectedCandidate,
+    StageRecord,
     StageTrace,
 )
 from orchestrator.pipeline import PipelineError, execute_proposal, render_reply, run_pipeline
@@ -269,6 +270,34 @@ async def test_execute_keeps_its_results_when_the_contract_cannot_be_read() -> N
                            mandate=NEGOTIATION_MANDATE)
     assert response.executed is True and response.contract is None
     assert response.trace.stages[-1].status == "ok"
+
+
+async def test_signature_stands_when_the_contract_refresh_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestrator import pipeline
+    from orchestrator.contract import load_contract
+
+    neg = negotiation_record()
+    mcp = _negotiation_mcp(catalogue_read_handlers(neg))
+    response = _negotiation_response()
+    response.contract = await load_contract("n1", mcp, StageRecord(name="execute", started_at="t"))
+
+    async def sign(negotiation_id: str, signer: str, mandate: dict[str, Any]) -> dict[str, Any]:
+        neg["_id"] = "gone"   # the refresh after the signature cannot read the negotiation
+        return negotiation_record(negotiationStatus="Signed", contract="http://cm/c1",
+                                  signatures={"consumer": signer, "provider": "P"})
+
+    monkeypatch.setattr(pipeline, "sign_negotiation", sign)
+    mandate = {**NEGOTIATION_MANDATE, "humanApprover": "Approver"}
+    await pipeline.sign_contract_for(response, mcp=mcp, mandate=mandate)
+    assert response.contract is not None
+    assert (response.contract.status, response.contract.signed_by,
+            response.contract.contract_url) == ("Signed", "Approver", "http://cm/c1")
+    (record,) = response.trace.stages
+    assert record.name == "sign" and record.status == "ok"
+    assert record.output == {"actor": "human", "signer": "Approver", "negotiation_id": "n1",
+                             "status": "Signed"}
 
 
 async def test_execute_keeps_its_results_when_the_negotiation_record_is_malformed() -> None:

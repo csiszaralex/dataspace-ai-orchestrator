@@ -1,6 +1,7 @@
 """Az ágens gépi olvasható mandátuma (DS4Skills UC-16): betöltés és determinisztikus ellenőrzés.
-A formális (SHACL) ellenőrzést a validátor ds4s:AgentMandate profilja végzi az execute lépcső
-elején (assert_mandate_valid); a tartalmi döntés akciónként a check_write-ban születik."""
+A formális (SHACL) ellenőrzést a validátor ds4s:AgentMandate profilja végzi az execute és az
+exchange lépcső elején (assert_mandate_valid); a tartalmi döntés akciónként a check_write-ban
+születik."""
 
 from __future__ import annotations
 
