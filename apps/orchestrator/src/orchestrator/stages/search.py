@@ -1,6 +1,6 @@
 """Stage 2: ChainSchema -> CandidatePool.
 
-Per layer: an agentic loop (Opus 5 by default) over the *read-only* MCP tools, then one
+Per layer: an agentic loop (Opus 5.5 by default) over the *read-only* MCP tools, then one
 structured call that names the candidates from what the tools actually returned. Every
 tool result is indexed by `_id` so the final Candidate carries the real catalog document
 (`raw`) and a kind derived from the tool that returned it — never from the model's memory.

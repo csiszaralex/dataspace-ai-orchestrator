@@ -1,4 +1,4 @@
-"""Layer 3: semantic assessment with Claude (Sonnet 5 by default).
+"""Layer 3: semantic assessment with Claude (Sonnet 5.5 by default).
 
 The model sees the record, the profile's rdfs:comment and the SHACL violations, and returns a
 structured AiAssessment via `client.beta.messages.parse`. It never overrides the SHACL verdict
@@ -21,7 +21,7 @@ from ..models import AiAssessment, ShaclViolation
 
 log = get_logger("validator.ai")
 
-DEFAULT_MODEL = "claude-sonnet-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 MAX_TOKENS = 1500
 
 SYSTEM = """You are the semantic layer of a data-space domain validator. A JSON record was \

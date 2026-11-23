@@ -160,11 +160,11 @@ def test_stage_models_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in ("ANTHROPIC_MODEL_DECOMPOSE", "ANTHROPIC_MODEL_SEARCH",
                 "ANTHROPIC_MODEL_POLICY", "ANTHROPIC_MODEL_COMPOSE"):
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-opus-5")  # must NOT leak into stages
+    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-opus-5-5")  # must NOT leak into stages
     models = StageModels.from_env()
-    assert models.decompose == "claude-fable-5-1" and models.search == "claude-opus-5"
-    assert models.policy == "claude-fable-5-1" and models.compose == "claude-fable-5-1"
-    monkeypatch.setenv("ANTHROPIC_MODEL_SEARCH", "claude-sonnet-5")
-    assert StageModels.from_env().for_stage("search") == "claude-sonnet-5"
+    assert models.decompose == "claude-fable-5-2" and models.search == "claude-opus-5-5"
+    assert models.policy == "claude-fable-5-2" and models.compose == "claude-fable-5-2"
+    monkeypatch.setenv("ANTHROPIC_MODEL_SEARCH", "claude-sonnet-5-5")
+    assert StageModels.from_env().for_stage("search") == "claude-sonnet-5-5"
     with pytest.raises(KeyError):
         models.for_stage("execute")

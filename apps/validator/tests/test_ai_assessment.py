@@ -26,14 +26,14 @@ def _client(parse: _Parse) -> Any:
 
 
 def _msg(draft: AiAssessmentDraft, stop: str = "end_turn") -> Any:
-    return SimpleNamespace(parsed_output=draft, stop_reason=stop, model="claude-sonnet-5",
+    return SimpleNamespace(parsed_output=draft, stop_reason=stop, model="claude-sonnet-5-5",
                            usage=SimpleNamespace(input_tokens=1, output_tokens=1))
 
 
 async def test_assess_returns_clamped_assessment_and_sends_context() -> None:
     parse = _Parse(_msg(AiAssessmentDraft(is_semantic_match=False, confidence=1.4,
                                           rationale="időjárás", suggestions=["Nevezd át."])))
-    layer = AiLayer(client=_client(parse), model="claude-sonnet-5")
+    layer = AiLayer(client=_client(parse), model="claude-sonnet-5-5")
     v = [ShaclViolation(path="edu:courseCode", message="m", severity="Violation",
                         constraint="MinCountConstraintComponent")]
     result, err = await layer.assess({"city": "Budapest"}, "edu:CourseGradeRecord",
@@ -42,7 +42,7 @@ async def test_assess_returns_clamped_assessment_and_sends_context() -> None:
     assert result.is_semantic_match is False and result.confidence == 1.0
     assert result.suggestions == ["Nevezd át."]
     kw = parse.calls[0]
-    assert kw["model"] == "claude-sonnet-5" and kw["output_format"] is AiAssessmentDraft
+    assert kw["model"] == "claude-sonnet-5-5" and kw["output_format"] is AiAssessmentDraft
     user = kw["messages"][0]["content"]
     assert "Budapest" in user and "Egy hallgató eredménye." in user and "edu:courseCode" in user
     assert "thinking" not in kw and "fallbacks" not in kw
@@ -97,4 +97,4 @@ def test_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VALIDATOR_AI_MODEL", "claude-x")
     assert AiLayer(client=_client(_Parse(None))).model == "claude-x"
     monkeypatch.delenv("VALIDATOR_AI_MODEL")
-    assert AiLayer(client=_client(_Parse(None))).model == "claude-sonnet-5"
+    assert AiLayer(client=_client(_Parse(None))).model == "claude-sonnet-5-5"

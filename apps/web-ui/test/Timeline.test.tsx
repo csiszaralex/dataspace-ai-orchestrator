@@ -20,7 +20,7 @@ describe("Timeline", () => {
     render(<Timeline trace={TRACE} />);
     const search = screen.getByTestId("stage-search");
     expect(within(search).getByText("search_catalog")).toBeInTheDocument();
-    expect(within(search).getByText("claude-opus-5")).toBeInTheDocument();
+    expect(within(search).getByText("claude-opus-5-5")).toBeInTheDocument();
     const policy = screen.getByTestId("stage-policy");
     const table = within(policy).getByRole("table", { name: /jelöltek/i });
     expect(within(table).getByText("BME kurzusjegyek (anonimizált)")).toBeInTheDocument();

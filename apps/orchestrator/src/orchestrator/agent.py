@@ -12,7 +12,7 @@ from .models import WRITE_TOOLS
 
 log = get_logger("orchestrator.agent")
 
-MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-5")
+MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
 MAX_TURNS = int(os.getenv("MAX_TURNS", "10"))
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "16000"))
 SYSTEM_PROMPT = (

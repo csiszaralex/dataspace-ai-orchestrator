@@ -38,10 +38,10 @@ T = TypeVar("T", bound=BaseModel)
 
 SERVER_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 DEFAULT_MODELS = {
-    "decompose": "claude-fable-5-1",
-    "search": "claude-opus-5",
-    "policy": "claude-fable-5-1",
-    "compose": "claude-fable-5-1",
+    "decompose": "claude-fable-5-2",
+    "search": "claude-opus-5-5",
+    "policy": "claude-fable-5-2",
+    "compose": "claude-fable-5-2",
 }
 
 
