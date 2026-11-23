@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .live_defaults import OFFERING_DEFAULTS
+from .self_description import offering_sd
 from .store import Store
 
 APP_DIR = Path(__file__).resolve().parent.parent.parent
@@ -134,6 +135,48 @@ async def catalog_dataresource(id: str) -> Any:
     if doc is None:
         return _not_found("dataresource", id)
     return {"@context": f"{BASE_URL}/dataresource", "@type": "DataResource", **doc}
+
+
+# --- PDC-nek szóló önleírások és résztvevő-ellenőrzés (README) -------------------------------
+
+
+def _sd_or_404(collection: str, id: str, what: str, kind: str) -> Any:
+    doc = store.get(collection, id)
+    if doc is None:
+        return _not_found(what, id)
+    return {"@context": f"{BASE_URL}/{kind.lower()}", "@type": kind, **doc}
+
+
+@app.get("/v1/catalog/participants/{id}")
+async def catalog_participant(id: str) -> Any:
+    return _sd_or_404("participants", id, "participant", "Participant")
+
+
+@app.get("/v1/catalog/serviceofferings/{id}")
+async def catalog_offering(id: str) -> Any:
+    doc = store.get("serviceofferings", id)
+    return offering_sd(doc, BASE_URL) if doc is not None else _not_found("serviceoffering", id)
+
+
+@app.get("/v1/catalog/softwareresources/{id}")
+async def catalog_softwareresource(id: str) -> Any:
+    return _sd_or_404("softwareresources", id, "softwareresource", "SoftwareResource")
+
+
+@app.get("/v1/catalog/ecosystems/{id}")
+async def catalog_ecosystem(id: str) -> Any:
+    return _sd_or_404("ecosystems", id, "ecosystem", "Ecosystem")
+
+
+@app.post("/v1/participants/check")
+async def participants_check(body: dict[str, Any]) -> Any:
+    # Hitelesítés nincs: az `appKey`-t és az Authorization fejlécet a stub figyelmen kívül hagyja.
+    endpoint = body.get("endpoint")
+    if isinstance(endpoint, str) and endpoint:
+        for doc in store.list("participants"):
+            if doc.get("dataspaceEndpoint") == endpoint:
+                return {"dataspaceConnectorRegistered": True, "participant": doc}
+    return _not_found("participant with endpoint", str(endpoint))
 
 
 @app.get("/v1/dataresources/{id}")

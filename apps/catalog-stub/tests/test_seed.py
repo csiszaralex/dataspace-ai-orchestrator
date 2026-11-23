@@ -2,6 +2,8 @@ import json
 import sys
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from catalog_stub.store import Store
 
 SEED_DIR = Path(__file__).parent.parent / "seed"
@@ -134,3 +136,16 @@ def test_tad_entries_equal_the_scraper_datasheet_count() -> None:
     dr = Store(SEED_DIR / "seed.json").get("dataresources", build_seed.drid(11))
     assert dr is not None
     assert dr["entries"] == meta["counts"]["with_datasheet"]
+
+
+def test_only_the_two_pdc_participants_have_a_dataspace_endpoint() -> None:
+    endpoints = {p["_id"]: p["dataspaceEndpoint"] for p in _seed()["participants"] if p["dataspaceEndpoint"]}
+    assert endpoints == {build_seed.pid(13): "http://provider-pdc:3333/",
+                         build_seed.pid(10): "http://consumer-pdc:3335/"}
+
+
+def test_legacy_offering_route_still_returns_resource_ids(pdc: TestClient) -> None:
+    # a régi olvasó útvonal azonosítókat ad, nem URL-eket
+    r = pdc.get("/v1/serviceofferings/dddddddddddddddddddd0011")
+    assert r.status_code == 200
+    assert r.json()["dataResources"] == [build_seed.drid(11)]

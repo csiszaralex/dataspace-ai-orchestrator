@@ -20,6 +20,20 @@ ACTION = "https://w3id.org/ds4skills/action/"
 LEFT = "https://w3id.org/ds4skills/leftOperand/"
 
 
+# A két PDC (Prometheus-X Dataspace Connector) címe, résztvevő-sorszám szerint. A PDC a saját beállított
+# `endpoint`-ját sztring-egyenlőséggel (záró perjellel együtt) veti össze a résztvevő
+# `dataspaceEndpoint`-jával, ezért ezeknek karakterre egyezniük kell az `infra/pdc` PDC-konfigurációjával.
+PDC_ENDPOINTS = {13: "http://provider-pdc:3333/", 10: "http://consumer-pdc:3335/"}
+# A provider PDC a TAD-címről GET-tel olvas (`type: "REST"`), a consumer PDC az inbox-címre POST-ol.
+# Mindkét szolgáltatás a compose-hálón belül érhető el ezen a néven.
+TAD_REPRESENTATION_URL = "http://tad-api:8400/v1/courses?lang=hu"
+INBOX_REPRESENTATION_URL = "http://consumer-inbox:8500/inbox"
+
+
+def _representation(resource_id: str, url: str) -> dict[str, str]:
+    return {"resourceID": resource_id, "url": url, "type": "REST", "method": "none", "credential": ""}
+
+
 def pid(n: int) -> str:
     return f"aaaaaaaaaaaaaaaaaaaa{n:04d}"
 
@@ -78,6 +92,7 @@ def participant(n: int, name: str, cc: str, desc: str, flags: tuple[bool, bool, 
     return {
         **PARTICIPANT_DEFAULTS,
         "_id": pid(n), "legalName": name, "createdAt": TS, "updatedAt": TS, "__v": 0,
+        "dataspaceEndpoint": PDC_ENDPOINTS.get(n, ""),
         "legalPerson": {**PARTICIPANT_DEFAULTS["legalPerson"], "registrationNumber": f"{cc}-{n:03d}",
                         "headquartersAddress": {"countryCode": cc}, "legalAddress": {"countryCode": cc}},
         "associatedOrganisation": {
@@ -293,6 +308,7 @@ def dataresource(row: tuple[Any, ...]) -> dict[str, Any]:
         "containsPII": pii, "anonymized_extract": extract,
         "category": vid(1, cat), "country_or_region": cc, "entries": 0 if extract == "" else 1200,
         **DATA_OVERRIDES.get(n, {}),
+        **({"representation": _representation(drid(n), TAD_REPRESENTATION_URL)} if n == 11 else {}),
     }
 
 
@@ -361,7 +377,8 @@ def software(row: tuple[Any, ...]) -> dict[str, Any]:
             "aggregationOf": [], "copyrightOwnedBy": [pid(prov)], "license": ["proprietary"],
             "policy": [], "category": "analytics", "locationAddress": [{"countryCode": cc}],
             "users_clients": 10, "isAPI": True, "usePII": False, "schema_version": "1.1.0",
-            "createdAt": TS, "updatedAt": TS, "__v": 0}
+            "createdAt": TS, "updatedAt": TS, "__v": 0,
+            **({"representation": _representation(sid(n), INBOX_REPRESENTATION_URL)} if n == 3 else {})}
 
 
 def consumer_offering(row: tuple[Any, ...]) -> dict[str, Any]:
