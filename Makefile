@@ -2,7 +2,7 @@
 
 help:
 	@echo "Targets:"
-	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator + catalog-stub + tad-scraper)"
+	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator + catalog-stub + tad-scraper + consumer-inbox)"
 	@echo "  install-val - Csak a validator Python függőségeit telepíti"
 	@echo "  dev         - Indítja az egész stack-et docker-compose-zal"
 	@echo "  dev-val     - Validator service indítása lokálisan (uvicorn, 8100)"
@@ -10,9 +10,9 @@ help:
 	@echo "  tad-run     - tad-scraper teljes futtatása (a portal.vik.bme.hu-ra kér, udvariasan)"
 	@echo "  down        - Megállítja a stack-et"
 	@echo "  build       - Buildeli az összes app-ot"
-	@echo "  lint        - Lintel mindent (TS + Python + validator + catalog-stub + tad-scraper)"
+	@echo "  lint        - Lintel mindent (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox)"
 	@echo "  lint-val    - Csak a validator lintelése"
-	@echo "  test        - Tesztek futtatása (TS + Python + validator + catalog-stub + tad-scraper)"
+	@echo "  test        - Tesztek futtatása (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox)"
 	@echo "  test-val    - Csak a validator tesztek futtatása"
 	@echo "  verify-shapes - Validator SHACL shapes + ontológia ellenőrzése (CLI)"
 	@echo "  clean       - Build artifaktok törlése"
@@ -23,6 +23,7 @@ install:
 	cd apps/validator && uv sync
 	cd apps/catalog-stub && uv sync
 	cd apps/tad-scraper && uv sync
+	cd apps/consumer-inbox && uv sync
 
 dev:
 	docker compose up --build
@@ -40,6 +41,7 @@ lint:
 	cd apps/validator && uv run ruff check .
 	cd apps/catalog-stub && uv run ruff check .
 	cd apps/tad-scraper && uv run ruff check .
+	cd apps/consumer-inbox && uv run ruff check .
 
 test:
 	pnpm -r test
@@ -47,6 +49,7 @@ test:
 	cd apps/validator && uv run pytest -v
 	cd apps/catalog-stub && uv run pytest -q
 	cd apps/tad-scraper && uv run pytest -q
+	cd apps/consumer-inbox && uv run pytest -q
 
 install-val:
 	cd apps/validator && uv sync
