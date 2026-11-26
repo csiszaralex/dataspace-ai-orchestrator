@@ -181,6 +181,9 @@ async def execute_job(job_id: str, req: ExecuteRequest) -> JSONResponse:
         raise HTTPException(status_code=404, detail="unknown job")
     if job.status not in ("done", "error") or job.response is None or job.response.proposal is None:
         raise HTTPException(status_code=409, detail="job has no finished proposal to execute")
+    if not job.response.proposal.chain:
+        raise HTTPException(
+            status_code=409, detail="proposal has an empty chain, nothing to execute")
     if job.executing or job.response.execution:
         raise HTTPException(status_code=409, detail="job was already executed")
     job.executing = True  # set before the first await: closes the double-execute race

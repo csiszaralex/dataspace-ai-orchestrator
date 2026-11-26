@@ -26,7 +26,7 @@ Az aláírás, a megtagadás és az adatcsere végpontjaira is igaz: 403 `PIPELI
 
 ## Pipeline
 
-`stages/decompose.py` → `ChainSchema` · `stages/search.py` → `CandidatePool` (olvasó MCP-eszközök, rétegenkénti hurok, `MAX_TURNS`) · `stages/policy.py` → `ScoredCandidates` (`rules.py` + `validate_offering` az offering `dataResources` erőforrásaira, `resourceId`-vel; hidratálás `get_service_offering`-gel; `UNAVAILABLE`/`NO_SAMPLE`/`NO_RESOURCES` informatív) · `stages/compose.py` → `ChainProposal`. LLM-réteg: `llm.py` (`client.beta.messages.parse`, adaptív thinking, `fallbacks="default"`). Host-oldali futtatásnál: `MCP_SERVER_URL=http://localhost:4000/mcp`.
+`stages/decompose.py` → `ChainSchema` · `stages/search.py` → `CandidatePool` (olvasó MCP-eszközök, rétegenkénti hurok, `MAX_TURNS`) · `stages/policy.py` → `ScoredCandidates` (`rules.py` + `validate_offering` az offering `dataResources` erőforrásaira, `resourceId`-vel; hidratálás `get_service_offering`-gel; `UNAVAILABLE`/`NO_SAMPLE`/`NO_RESOURCES` informatív) · `stages/compose.py` → `ChainProposal` (ha a sémában van `data_source` réteg, de nincs hozzá szabályos jelölt, a lépcső modellhívás nélkül üres láncot ad az elutasított jelöltekkel és indokaikkal; a futás `done`, végrehajtás nincs). LLM-réteg: `llm.py` (`client.beta.messages.parse`, adaptív thinking, `fallbacks="default"`). Host-oldali futtatásnál: `MCP_SERVER_URL=http://localhost:4000/mcp`.
 
 ## Execute út (DS4Skills UC-16)
 

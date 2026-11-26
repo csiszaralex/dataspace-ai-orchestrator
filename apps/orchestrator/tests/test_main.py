@@ -161,6 +161,21 @@ def test_execute_job_requires_flag_and_finished_proposal(
     assert client.post(f"/jobs/{job.id}/execute", json={"approved_steps": [0]}).status_code == 409
 
 
+def test_execute_job_refuses_an_empty_chain(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestrator.models import ChainProposal
+
+    monkeypatch.setattr(main, "EXECUTE_ALLOWED", True)
+    job = main._jobs.create("x", False)  # noqa: SLF001
+    job.status = "done"
+    job.response = PipelineResponse(
+        proposal=ChainProposal(chain=[], justification="none"),
+        trace=job.trace, mode="4stage", executed=False, reply="r")
+    r = client.post(f"/jobs/{job.id}/execute", json={"approved_steps": []})
+    assert r.status_code == 409 and "empty chain" in r.json()["detail"]
+
+
 def test_execute_job_runs_execute_proposal(
     client: TestClient, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

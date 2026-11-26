@@ -1,7 +1,10 @@
 """Stage 4: ChainSchema + ScoredCandidates -> ChainProposal (one structured call, no tools).
 
 The negotiation_plan names write tools. This stage never executes it: execute.py does, and only
-the steps that a human approved."""
+the steps that a human approved.
+
+When the schema asks for a data source and none is eligible, the stage makes no model call and
+returns an empty chain (the refusal point of a request no catalogue entry can serve)."""
 
 from __future__ import annotations
 
@@ -24,6 +27,8 @@ from . import LlmLike, StageError
 log = get_logger("orchestrator.stages.compose")
 
 TOP_PER_LAYER = 5
+DATA_SOURCE_ROLE = "data_source"
+NO_ELIGIBLE_SOURCE = "No eligible data source under the requested conditions."
 
 COMPOSE_SYSTEM = """You are the Compose stage of a data-space mediation agent. Build the final \
 service chain: pick exactly one candidate per layer of the schema when a suitable, non-excluded \
@@ -86,11 +91,32 @@ def _compose_input(schema: ChainSchema, scored: ScoredCandidates) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
+def _rejected(scored: ScoredCandidates, listed: set[str]) -> list[RejectedCandidate]:
+    """The excluded candidates not already listed, each with its policy rationale."""
+    return [
+        RejectedCandidate(candidate_id=s.candidate.id, name=s.candidate.name, reason=s.rationale)
+        for s in scored.items if s.excluded and s.candidate.id not in listed
+    ]
+
+
+def has_no_eligible_source(schema: ChainSchema, scored: ScoredCandidates) -> bool:
+    """The schema asks for a data source layer and no non-excluded candidate was found for it."""
+    wanted = any(layer.role == DATA_SOURCE_ROLE for layer in schema.layers)
+    return wanted and not any(s.layer_role == DATA_SOURCE_ROLE and not s.excluded
+                              for s in scored.items)
+
+
 async def run_compose(
     schema: ChainSchema, scored: ScoredCandidates, llm: LlmLike, record: StageRecord,
 ) -> ChainProposal:
     allowed = {s.candidate.id for s in scored.items if not s.excluded}
     record.input_summary = f"{len(allowed)} eligible / {len(scored.items)} candidates"
+    if has_no_eligible_source(schema, scored):
+        record.input_summary += ": short-circuited, no eligible data_source candidate"
+        rejected = _rejected(scored, set())
+        log.info("compose: short-circuited, no eligible data source (%d rejected)", len(rejected))
+        return ChainProposal(chain=[], justification=NO_ELIGIBLE_SOURCE, negotiation_plan=[],
+                             rejected=rejected)
     draft = await llm.parse("compose", system=COMPOSE_SYSTEM,
                             messages=[{"role": "user", "content": _compose_input(schema,
                                                                                    scored)}],
@@ -103,11 +129,7 @@ async def run_compose(
             raise StageError(msg)
 
     listed = {r.candidate_id for r in draft.rejected}
-    rejected = list(draft.rejected) + [
-        RejectedCandidate(candidate_id=s.candidate.id, name=s.candidate.name,
-                          reason=s.rationale)
-        for s in scored.items if s.excluded and s.candidate.id not in listed
-    ]
+    rejected = list(draft.rejected) + _rejected(scored, listed)
     plan = [PlannedWrite(tool=w.tool, arguments={a.key: a.value for a in w.arguments})
             for w in draft.negotiation_plan]
     log.info("compose: %d links, %d planned writes, %d rejected", len(draft.chain),

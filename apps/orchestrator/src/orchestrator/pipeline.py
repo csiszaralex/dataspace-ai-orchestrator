@@ -65,10 +65,14 @@ async def _run_stage[T: BaseModel](
 
 
 def render_reply(proposal: ChainProposal, execution: Sequence[ExecutionResult] = ()) -> str:
-    lines = ["Javasolt lánc / Proposed chain:"]
-    lines += [f"  {i}. [{link.layer_role}] {link.name} ({link.candidate_id}) — {link.why}"
-              for i, link in enumerate(proposal.chain, 1)]
-    lines += ["", proposal.justification]
+    if proposal.chain:
+        lines = ["Javasolt lánc / Proposed chain:"]
+        lines += [f"  {i}. [{link.layer_role}] {link.name} ({link.candidate_id}) — {link.why}"
+                  for i, link in enumerate(proposal.chain, 1)]
+        lines += ["", proposal.justification]
+    else:   # no eligible data source: nothing to propose, only the reason and the exclusions
+        lines = ["Nincs a feltételeknek megfelelő adatforrás / No eligible data source:",
+                 proposal.justification]
     if proposal.negotiation_plan:
         heading = "Planned steps:" if execution else "Planned steps (not executed):"
         lines += ["", f"Tervezett lépések / {heading}"]
@@ -288,6 +292,6 @@ async def run_pipeline(
     proposal = await _run_stage("compose", trace, lambda r: run_compose(schema, scored, llm, r))
     response = PipelineResponse(proposal=proposal, trace=trace, mode="4stage", executed=False,
                                 reply=render_reply(proposal))
-    if execute:
+    if execute and proposal.chain:   # an empty chain has nothing to execute
         await execute_proposal(response, mcp=mcp, approved=None, mandate=mandate)
     return response

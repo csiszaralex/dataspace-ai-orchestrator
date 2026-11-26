@@ -16,7 +16,7 @@ from orchestrator.models import (
     StageRecord,
 )
 from orchestrator.stages import StageError
-from orchestrator.stages.compose import COMPOSE_SYSTEM, run_compose
+from orchestrator.stages.compose import COMPOSE_SYSTEM, NO_ELIGIBLE_SOURCE, run_compose
 from tests.fakes import FakeLlm
 
 
@@ -89,6 +89,54 @@ async def test_compose_rejects_empty_chain() -> None:
     ))
     with pytest.raises(StageError, match="empty chain"):
         await run_compose(schema, scored, llm, _record())
+
+
+async def test_compose_short_circuits_without_an_eligible_data_source() -> None:
+    schema, _ = _inputs()
+    scored = ScoredCandidates(items=[
+        _scored("us", "data_source", 0.0, excluded=True), _scored("uni", "consumer", 0.7),
+    ])
+    llm = FakeLlm()
+    record = _record()
+    proposal = await run_compose(schema, scored, llm, record)
+    assert llm.parse_calls == [] and record.llm_calls == []
+    assert proposal.chain == [] and proposal.negotiation_plan == []
+    assert proposal.justification == NO_ELIGIBLE_SOURCE
+    assert proposal.rejected == [RejectedCandidate(candidate_id="us", name="US",
+                                                   reason="bad region")]
+    assert "short-circuited" in record.input_summary
+
+
+async def test_compose_short_circuits_when_the_layer_has_no_candidate_at_all() -> None:
+    schema, _ = _inputs()
+    scored = ScoredCandidates(items=[_scored("uni", "consumer", 0.7)])
+    llm = FakeLlm()
+    proposal = await run_compose(schema, scored, llm, _record())
+    assert llm.parse_calls == [] and proposal.chain == [] and proposal.rejected == []
+
+
+async def test_compose_still_asks_the_model_when_only_another_layer_is_empty() -> None:
+    schema, _ = _inputs()
+    scored = ScoredCandidates(items=[
+        _scored("fr", "data_source", 0.9), _scored("uni", "consumer", 0.0, excluded=True),
+    ])
+    llm = FakeLlm()
+    llm.parse_queue.append(ChainProposalDraft(
+        chain=[ChainLink(layer_role="data_source", candidate_id="fr", name="FR", why="w")],
+        justification="j", negotiation_plan=[], rejected=[]))
+    proposal = await run_compose(schema, scored, llm, _record())
+    assert len(llm.parse_calls) == 1 and [x.candidate_id for x in proposal.chain] == ["fr"]
+
+
+async def test_compose_without_a_data_source_layer_in_the_schema_is_unchanged() -> None:
+    schema = ChainSchema(layers=[LayerRequirement(role="consumer", description="c")])
+    scored = ScoredCandidates(items=[_scored("uni", "consumer", 0.7)])
+    llm = FakeLlm()
+    llm.parse_queue.append(ChainProposalDraft(
+        chain=[ChainLink(layer_role="consumer", candidate_id="uni", name="UNI", why="w")],
+        justification="j", negotiation_plan=[], rejected=[]))
+    proposal = await run_compose(schema, scored, llm, _record())
+    assert len(llm.parse_calls) == 1 and len(proposal.chain) == 1
 
 
 def test_compose_system_prompt_pins_write_argument_ids() -> None:

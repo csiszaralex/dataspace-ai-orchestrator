@@ -158,6 +158,18 @@ def test_render_reply_lists_chain_and_rejections() -> None:
     assert "Because." in text and "B" in text and "US" in text
 
 
+def test_render_reply_for_an_empty_chain_has_no_chain_list() -> None:
+    proposal = ChainProposal(
+        chain=[], justification="No eligible data source under the requested conditions.",
+        rejected=[RejectedCandidate(candidate_id="b", name="B", reason="prohibits commercialize")],
+    )
+    text = render_reply(proposal)
+    assert "Javasolt lánc" not in text and "Tervezett" not in text
+    assert text.startswith("Nincs a feltételeknek megfelelő adatforrás")
+    assert "No eligible data source under the requested conditions." in text
+    assert "B (b): prohibits commercialize" in text
+
+
 async def test_pipeline_fills_a_caller_supplied_trace() -> None:
     from orchestrator.models import StageTrace
 

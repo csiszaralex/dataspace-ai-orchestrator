@@ -16,8 +16,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from orchestrator.models import (
     Candidate,
     CandidateDraft,
@@ -31,7 +29,7 @@ from orchestrator.models import (
     RankedItem,
     ScoredCandidates,
 )
-from orchestrator.pipeline import PipelineError, run_pipeline
+from orchestrator.pipeline import run_pipeline
 from orchestrator.rules import evaluate_rules, has_hard_violation
 from orchestrator.stages.decompose import DECOMPOSE_SYSTEM
 from orchestrator.stages.search import SEARCH_SYSTEM
@@ -220,14 +218,12 @@ async def test_pipeline_puts_the_tad_offering_into_the_chain() -> None:
     assert [link.candidate_id for link in source] == [TAD_OFFERING]
 
 
-async def test_commercial_request_hard_excludes_the_tad_offering_and_compose_rejects_it() -> None:
-    """The hard rule excludes the TAD offering, and Compose rejects a chain naming an excluded id.
-    A live model may instead return an empty chain ("compose produced an empty chain"); either
-    way the job ends in error."""
+async def test_commercial_request_excludes_the_tad_offering_and_ends_without_a_source() -> None:
+    """The hard rule excludes the TAD offering, so the data_source layer has no eligible
+    candidate: Compose makes no model call and the job ends with an empty chain and the
+    exclusions. The scripted compose chain below must stay unused."""
     llm = _llm(commercial_use=True, compose_chain=CHAIN)
-    with pytest.raises(PipelineError) as exc:
-        await run_pipeline(TAD_PROMPT_COMMERCIAL, llm=llm, mcp=_mcp())
-    resp = exc.value.response
+    resp = await run_pipeline(TAD_PROMPT_COMMERCIAL, llm=llm, mcp=_mcp(), execute=True)
 
     items = _policy_items(resp.trace.stages)
     tad = items[TAD_OFFERING]
@@ -240,17 +236,20 @@ async def test_commercial_request_hard_excludes_the_tad_offering_and_compose_rej
     # the consumer offering carries the same non-commercial policy in the seed
     assert items[CONSUMER_OFFERING].excluded is True
 
-    # Compose gets no eligible candidate at all, only the exclusions ...
-    sent = _compose_input(llm)
-    assert sent["candidates_by_layer"] == {}
-    assert {e["id"] for e in sent["excluded"]} == {TAD_OFFERING, CONSUMER_OFFERING}
-    # ... and a chain that names the excluded offering anyway is rejected by the stage
-    assert resp.proposal is None
+    assert all(c["stage"] != "compose" for c in llm.parse_calls)
+    assert resp.proposal is not None
+    assert resp.proposal.chain == [] and resp.proposal.negotiation_plan == []
+    assert {r.candidate_id: r.reason for r in resp.proposal.rejected} == {
+        TAD_OFFERING: "prohibits commercialize",
+        CONSUMER_OFFERING: items[CONSUMER_OFFERING].rationale,
+    }
     compose = resp.trace.stages[-1]
-    assert compose.name == "compose" and compose.status == "error"
-    assert compose.error == (
-        f"StageError: compose referenced unknown or excluded candidate {TAD_OFFERING}"
-    )
+    assert compose.name == "compose" and compose.status == "ok"
+    assert "short-circuited" in compose.input_summary and compose.llm_calls == []
+    # nothing to execute, even though the request asked for execution
+    assert resp.executed is False and resp.execution == []
+    assert [s.name for s in resp.trace.stages] == ["decompose", "search", "policy", "compose"]
+    assert "Javasolt lánc" not in resp.reply and "prohibits commercialize" in resp.reply
 
 
 def test_prompts_name_course_descriptions() -> None:
