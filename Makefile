@@ -11,9 +11,9 @@ help:
 	@echo "  tad-run     - tad-scraper teljes futtatása (a portal.vik.bme.hu-ra kér, udvariasan)"
 	@echo "  down        - Megállítja a stack-et"
 	@echo "  build       - Buildeli az összes app-ot"
-	@echo "  lint        - Lintel mindent (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox)"
+	@echo "  lint        - Lintel mindent (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox + eval)"
 	@echo "  lint-val    - Csak a validator lintelése"
-	@echo "  test        - Tesztek futtatása (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox)"
+	@echo "  test        - Tesztek futtatása (TS + Python + validator + catalog-stub + tad-scraper + consumer-inbox + eval)"
 	@echo "  test-val    - Csak a validator tesztek futtatása"
 	@echo "  verify-shapes - Validator SHACL shapes + ontológia ellenőrzése (CLI)"
 	@echo "  clean       - Build artifaktok törlése"
@@ -52,6 +52,7 @@ lint:
 	cd apps/catalog-stub && uv run ruff check .
 	cd apps/tad-scraper && uv run ruff check .
 	cd apps/consumer-inbox && uv run ruff check .
+	cd apps/eval && uv run ruff check .
 
 test:
 	pnpm -r test
@@ -60,6 +61,7 @@ test:
 	cd apps/catalog-stub && uv run pytest -q
 	cd apps/tad-scraper && uv run pytest -q
 	cd apps/consumer-inbox && uv run pytest -q
+	cd apps/eval && uv run pytest -q
 
 install-val:
 	cd apps/validator && uv sync
