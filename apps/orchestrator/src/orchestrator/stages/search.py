@@ -26,7 +26,7 @@ from ..models import (
     StageRecord,
     ToolCall,
 )
-from . import LlmLike, McpLike
+from . import LlmLike, McpLike, unavailable_tool_text
 
 log = get_logger("orchestrator.stages.search")
 
@@ -134,7 +134,7 @@ async def _run_tool(
     if block.name not in READ_TOOLS:
         # Never forwarded: the stage offers only READ_TOOLS, so the model asked for a tool it
         # was not given (a write or exchange tool the mcp-server may also register).
-        is_error, content = True, f"[error] tool {block.name} is not available"
+        is_error, content = True, unavailable_tool_text(block.name)
         log.warning("tool %s refused: not offered to the search stage", block.name)
     else:
         try:
