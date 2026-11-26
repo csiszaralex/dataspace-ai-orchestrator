@@ -25,6 +25,16 @@ describe("ExchangePanel", () => {
     expect(screen.queryByRole("button", { name: "Frissítés" })).toBeNull();
   });
 
+  it("joins only the facts it has, without a leading separator", () => {
+    const stub: ExchangeResult = { ...DENIED, pdc_status: "IMPORT_SUCCESS", byte_size: 51 };
+    const { container } = render(<ExchangePanel exchanges={[stub, DELIVERED]} busy={false} onRefresh={() => {}} />);
+    const lines = [...container.querySelectorAll(".exchange-row > p:first-child")].map((p) => p.textContent);
+    expect(lines).toEqual([
+      "elutasítva (szolgáltató PDC) 51 B · PDC: IMPORT_SUCCESS",
+      "átadva 1492 rekord · 47.1 KB · PDC: Completed",
+    ]);
+  });
+
   it("shows a delivered exchange with the record count, size and every sample row", () => {
     render(<ExchangePanel exchanges={[DELIVERED]} busy={false} onRefresh={() => {}} />);
     expect(screen.getByText("átadva")).toBeInTheDocument();

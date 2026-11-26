@@ -27,7 +27,7 @@ button { padding: .55rem 1rem; border: 0; border-radius: var(--radius); backgrou
 .muted { color: var(--muted); } .error { color: var(--bad); }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; } th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--line); } th { color: var(--muted); font-weight: 600; }
 tr.excluded { opacity: .55; } table.mini { width: auto; }
-.tool-calls, .plan, .rejected, .approve, .execution { padding-left: 1.2rem; } .tool-calls li.is-error { color: var(--bad); }
+.tool-calls, .plan, .rejected, .approve, .execution { padding-left: 1.2rem; overflow-wrap: anywhere; } .tool-calls li.is-error { color: var(--bad); }
 details summary { cursor: pointer; color: var(--muted); } pre { white-space: pre-wrap; background: var(--bg); padding: .5rem; border-radius: var(--radius); }
 .notice { padding: .55rem .8rem; border-radius: var(--radius); border: 1px solid var(--line); } .notice-info { border-color: var(--info); } .notice-warn { border-color: var(--warn); } .notice-error { border-color: var(--bad); }
 .reply { white-space: pre-wrap; } footer { padding: 1rem 2rem; border-top: 1px solid var(--line); font-size: .85rem; }

@@ -23,13 +23,15 @@ export function ExchangePanel({ exchanges, busy, onRefresh }: Props) {
       <h2>Adatcsere</h2>
       {exchanges.map((e, i) => {
         const verdict = VERDICTS[e.verdict];
+        const facts = [
+          e.record_count !== null ? `${e.record_count} rekord` : null,
+          e.byte_size !== null ? formatBytes(e.byte_size) : null,
+          e.pdc_status ? `PDC: ${e.pdc_status}` : null,
+        ].filter((fact): fact is string => fact !== null);
         return (
           <div className="exchange-row" key={e.data_exchange_id ?? `${e.requested_at}-${i}`}>
             <p>
-              <Badge tone={verdict.tone}>{verdict.label}</Badge>
-              {e.record_count !== null && <> {e.record_count} rekord</>}
-              {e.byte_size !== null && <> · {formatBytes(e.byte_size)}</>}
-              {e.pdc_status && <> · <span className="muted">PDC: {e.pdc_status}</span></>}
+              <Badge tone={verdict.tone}>{verdict.label}</Badge> {facts.join(" · ")}
             </p>
             {e.reason && <p className="muted">{e.reason}</p>}
             {e.sample.length > 0 && (
