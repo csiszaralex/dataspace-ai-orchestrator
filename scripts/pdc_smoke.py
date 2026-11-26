@@ -565,6 +565,20 @@ def count_limit_of(contract: dict[str, Any]) -> Any:
     return None
 
 
+def _without_ids(value: Any) -> Any:
+    """Másolat a `_id` kulcsok nélkül: a szerződéskezelő tárolás közben adhat ilyet az elemeknek."""
+    if isinstance(value, dict):
+        return {k: _without_ids(v) for k, v in value.items() if k != "_id"}
+    if isinstance(value, list):
+        return [_without_ids(v) for v in value]
+    return value
+
+
+def prohibitions_of(policies: list[dict[str, Any]]) -> list[Any]:
+    """Policynként a `prohibition` lista, `_id` kulcsok nélkül."""
+    return [_without_ids(p.get("prohibition") or []) for p in policies]
+
+
 def check_contract(contract: dict[str, Any], negotiation: dict[str, Any]) -> None:
     exchange = negotiation["exchange"]
     offerings = [so.get("serviceOffering") for so in contract.get("serviceOfferings") or []]
@@ -585,6 +599,19 @@ def check_contract(contract: dict[str, Any], negotiation: dict[str, Any]) -> Non
     if limit != terms.get("maxAccess"):
         raise StepError(
             f"contract count limit is {limit!r}, expected {terms.get('maxAccess')!r}",
+            ["contract-manager", "catalog-stub"], detail=contract.get("serviceOfferings"),
+        )
+    # docs/pdc-adatcsere.md, M7: a szolgáltatói ajánlat tiltásai változatlanul a szerződésben.
+    expected_prohibitions = prohibitions_of(terms["policies"])
+    if not any(expected_prohibitions):
+        raise StepError("the negotiated terms carry no prohibition, M7 cannot be checked",
+                        ["catalog-stub"], detail=terms["policies"])
+    stored_policies = ((contract.get("serviceOfferings") or [{}])[0].get("policies")) or []
+    stored_prohibitions = prohibitions_of(stored_policies)
+    if stored_prohibitions != expected_prohibitions:
+        raise StepError(
+            f"contract prohibitions are {short(stored_prohibitions)}, expected "
+            f"{short(expected_prohibitions)}",
             ["contract-manager", "catalog-stub"], detail=contract.get("serviceOfferings"),
         )
 
