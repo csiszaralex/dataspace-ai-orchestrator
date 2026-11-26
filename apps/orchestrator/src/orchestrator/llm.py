@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any, TypeVar, cast
 
 from anthropic import APIError, AsyncAnthropic
@@ -63,17 +63,19 @@ class StageModels:
     search: str
     policy: str
     compose: str
+    single_shot: str = "claude-opus-5-5"   # the single-shot agent (agent.py), not a stage
 
     @classmethod
     def from_env(cls) -> StageModels:
         # ANTHROPIC_MODEL is the single-shot agent's model and does NOT override stages.
-        return cls(**{
-            stage: os.getenv(f"ANTHROPIC_MODEL_{stage.upper()}", default)
-            for stage, default in DEFAULT_MODELS.items()
-        })
+        return cls(
+            **{stage: os.getenv(f"ANTHROPIC_MODEL_{stage.upper()}", default)
+               for stage, default in DEFAULT_MODELS.items()},
+            single_shot=os.getenv("ANTHROPIC_MODEL", cls.single_shot),
+        )
 
     def for_stage(self, stage: str) -> str:
-        if stage not in DEFAULT_MODELS:
+        if stage not in {f.name for f in fields(self)}:
             raise KeyError(f"unknown stage: {stage}")
         return str(getattr(self, stage))
 

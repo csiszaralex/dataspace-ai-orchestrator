@@ -131,7 +131,8 @@ def test_jobs_execute_flag_requires_env(client: TestClient) -> None:
 def test_jobs_single_shot_mode_wraps_agent(
     client: TestClient, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def fake_agent(message: str, url: str) -> str:
+    async def fake_agent(message: str, url: str, record: StageRecord | None = None) -> str:
+        assert record is not None and record.name == "single-shot"   # the job's own record
         return f"echo {message}"
 
     monkeypatch.setattr(main, "run_agent", fake_agent)

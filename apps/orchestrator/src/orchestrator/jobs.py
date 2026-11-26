@@ -12,13 +12,23 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .logging_config import get_logger
-from .models import JobStatus, JobView, PipelineResponse, StageRecord, StageTrace, now_stamp
+from .models import (
+    SINGLE_SHOT_RECORD,
+    JobStatus,
+    JobView,
+    PipelineResponse,
+    StageRecord,
+    StageTrace,
+    now_stamp,
+)
 from .pipeline import PipelineError, run_pipeline
 
 log = get_logger("orchestrator.jobs")
 
 Runner = Callable[..., Awaitable[PipelineResponse]]
-SingleShot = Callable[[str], Awaitable[str]]
+# The single-shot runner gets the job's `single-shot` record and fills it with its model and
+# tool calls (agent.run_agent).
+SingleShot = Callable[[str, StageRecord], Awaitable[str]]
 Mode = Literal["4stage", "single-shot"]
 
 
@@ -63,11 +73,11 @@ class JobStore:
 
 
 async def _run_single_shot(job: Job, single_shot: SingleShot) -> PipelineResponse:
-    record = StageRecord(name="single-shot", started_at=now_stamp())
+    record = StageRecord(name=SINGLE_SHOT_RECORD, started_at=now_stamp())
     job.trace.stages.append(record)
     started = time.monotonic()
     try:
-        reply = await single_shot(job.message)
+        reply = await single_shot(job.message, record)
     except Exception as exc:
         record.status, record.error = "error", f"{type(exc).__name__}: {exc}"
         record.duration_ms = int((time.monotonic() - started) * 1000)
@@ -83,7 +93,7 @@ async def run_job(job: Job, *, llm: Any, mcp: Any, runner: Runner = run_pipeline
         if job.mode == "single-shot":
             if single_shot is None:
                 job.trace.stages.append(StageRecord(
-                    name="single-shot", status="error", started_at=now_stamp(),
+                    name=SINGLE_SHOT_RECORD, status="error", started_at=now_stamp(),
                     error="RuntimeError: single-shot runner not configured"))
                 raise RuntimeError("single-shot runner not configured")
             job.response = await _run_single_shot(job, single_shot)
