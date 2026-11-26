@@ -9,6 +9,8 @@ POST /jobs/{id}/execute human-approved steps ({approved_steps}) -> JobView
                         (403 without flag, 404, 409, 502 with JobView)
 POST /jobs/{id}/sign    the human approver signs the contract -> JobView
                         (same codes, and 503 when the mandate cannot be read)
+POST /jobs/{id}/decline the human approver declines to sign: Declined, no contract -> JobView
+                        (the same codes as /sign)
 POST /jobs/{id}/exchange
                         the agent requests the data exchange of the signed contract -> JobView
 GET  /jobs/{id}/exchange/{data_exchange_id}
@@ -38,6 +40,7 @@ from .mcp_client import HttpMcpTools
 from .models import ContractView, JobView, PipelineResponse
 from .pipeline import (
     PipelineError,
+    decline_contract_for,
     exchange_for,
     execute_proposal,
     refresh_exchange_for,
@@ -192,8 +195,9 @@ async def execute_job(job_id: str, req: ExecuteRequest) -> JSONResponse:
 
 
 def _contract_job(job_id: str) -> tuple[Job, PipelineResponse, ContractView]:
-    """The job, its response and its contract for a sign or exchange action: 403 without the
-    flag, 404 for an unknown job, 409 without a contract or while another action runs."""
+    """The job, its response and its contract for a sign, decline or exchange action: 403
+    without the flag, 404 for an unknown job, 409 without a contract or while another action
+    runs."""
     _require_execute_allowed()
     job = _jobs.get(job_id)
     if job is None:
@@ -217,8 +221,10 @@ async def _run_action(job: Job, action: Awaitable[PipelineResponse]) -> JSONResp
     return JSONResponse(status_code=200, content=job.view().model_dump(mode="json"))
 
 
-@app.post("/jobs/{job_id}/sign", response_model=JobView, responses={502: {"model": JobView}})
-async def sign_job(job_id: str) -> JSONResponse:
+def _signature_ready_job(job_id: str, action: str) -> tuple[Job, PipelineResponse]:
+    """The job and its response for a human sign or decline: _contract_job's codes, 503 when
+    the mandate cannot be read, 409 unless the contract is SignatureReady with the mandate
+    principal as the consumer."""
     job, response, contract = _contract_job(job_id)
     try:
         mandate = load_mandate()
@@ -226,9 +232,21 @@ async def sign_job(job_id: str) -> JSONResponse:
         raise HTTPException(status_code=503, detail=f"mandate unavailable: {exc}") from exc
     if contract.status != "SignatureReady" or not is_principal_party(contract, mandate):
         raise HTTPException(status_code=409, detail=(
-            f"contract is {contract.status}: signing needs SignatureReady with the mandate "
+            f"contract is {contract.status}: {action} needs SignatureReady with the mandate "
             "principal as the consumer"))
+    return job, response
+
+
+@app.post("/jobs/{job_id}/sign", response_model=JobView, responses={502: {"model": JobView}})
+async def sign_job(job_id: str) -> JSONResponse:
+    job, response = _signature_ready_job(job_id, "signing")
     return await _run_action(job, sign_contract_for(response, mcp=get_mcp()))
+
+
+@app.post("/jobs/{job_id}/decline", response_model=JobView, responses={502: {"model": JobView}})
+async def decline_job(job_id: str) -> JSONResponse:
+    job, response = _signature_ready_job(job_id, "declining")
+    return await _run_action(job, decline_contract_for(response, mcp=get_mcp()))
 
 
 @app.post("/jobs/{job_id}/exchange", response_model=JobView, responses={502: {"model": JobView}})

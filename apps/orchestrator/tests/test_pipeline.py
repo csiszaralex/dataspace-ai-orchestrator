@@ -300,6 +300,33 @@ async def test_signature_stands_when_the_contract_refresh_fails(
                              "status": "Signed"}
 
 
+async def test_decline_stands_when_the_contract_refresh_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestrator import pipeline
+    from orchestrator.contract import load_contract
+
+    neg = negotiation_record()
+    mcp = _negotiation_mcp(catalogue_read_handlers(neg))
+    response = _negotiation_response()
+    response.contract = await load_contract("n1", mcp, StageRecord(name="execute", started_at="t"))
+
+    async def decline(negotiation_id: str, signer: str, mandate: dict[str, Any]) -> dict[str, Any]:
+        neg["_id"] = "gone"   # the refresh after the decline cannot read the negotiation
+        return negotiation_record(negotiationStatus="Declined", declinedBy=signer)
+
+    monkeypatch.setattr(pipeline, "decline_negotiation", decline)
+    mandate = {**NEGOTIATION_MANDATE, "humanApprover": "Approver"}
+    await pipeline.decline_contract_for(response, mcp=mcp, mandate=mandate)
+    assert response.contract is not None
+    assert (response.contract.status, response.contract.signed_by,
+            response.contract.contract_url) == ("Declined", None, None)
+    (record,) = response.trace.stages
+    assert record.name == "decline" and record.status == "ok"
+    assert record.output == {"actor": "human", "signer": "Approver", "negotiation_id": "n1",
+                             "status": "Declined"}
+
+
 async def test_execute_keeps_its_results_when_the_negotiation_record_is_malformed() -> None:
     malformed = negotiation_record(terms={"policies": [{"permission": 5}]})
     handlers = catalogue_read_handlers(malformed)

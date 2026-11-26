@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from .contract import is_principal_party, load_contract, optional_str
 from .exchange import refresh_exchange, run_exchange, writes_sent
 from .execute import ExecutionOutput, run_execute
-from .human_actions import SignError, sign_negotiation
+from .human_actions import SignError, decline_negotiation, sign_negotiation
 from .logging_config import get_logger
 from .mandate import load_mandate, requires_approval
 from .models import (
@@ -139,56 +139,94 @@ async def execute_proposal(
     return response
 
 
-class SignOutput(BaseModel):
+class HumanActionOutput(BaseModel):
     actor: Literal["human"] = "human"
     signer: str
     negotiation_id: str
     status: str
 
 
-async def sign_contract_for(
-    response: PipelineResponse, *, mcp: McpLike, mandate: dict[str, Any] | None = None,
+HumanCall = Callable[[str, str, dict[str, Any]], Awaitable[dict[str, Any]]]
+ApplyAnswer = Callable[[ContractView, dict[str, Any], str], ContractView]
+
+
+async def _human_action_for(
+    response: PipelineResponse, name: str, doing: str, call: HumanCall, apply: ApplyAnswer, *,
+    mcp: McpLike, mandate: dict[str, Any] | None,
 ) -> PipelineResponse:
-    """Append the `sign` stage: the human approver's signature of the contract, a direct call
-    to the catalogue (human_actions.sign_negotiation) with no model and no MCP tool involved.
-    The contract view is then refreshed through the read tools. Raises PipelineError (502)
-    when signing fails; the stored negotiation is then unchanged and signing may be retried.
-    A 409 from the catalogue may mean an earlier signature whose answer was lost, so the view
-    is refreshed before the stage fails and then shows the real status. An earlier errored
-    sign record is superseded, so a trace holds at most one sign record."""
+    """Append the `name` stage: a human action on the contract (sign or decline), a direct
+    call to the catalogue (human_actions) with no model and no MCP tool involved. The
+    catalogue's answer is applied to the view first, then the view is refreshed through the
+    read tools. Raises PipelineError (502) when the action fails; the stored negotiation is
+    then unchanged and the action may be retried. A 409 from the catalogue may mean an earlier
+    action whose answer was lost, so the view is refreshed before the stage fails and then
+    shows the real status. An earlier errored record of the same stage is superseded, so a
+    trace holds at most one such record."""
     contract = response.contract
     assert contract is not None
     stages = response.trace.stages
-    stages[:] = [s for s in stages if not (s.name == "sign" and s.status == "error")]
+    stages[:] = [s for s in stages if not (s.name == name and s.status == "error")]
 
-    async def stage(record: StageRecord) -> SignOutput:
+    async def stage(record: StageRecord) -> HumanActionOutput:
         m = _mandate(mandate)
         if not is_principal_party(contract, m):
             raise StageError(f"consumer {contract.consumer_id} is not the mandate principal")
         signer = str(m.get("humanApprover") or "")
-        record.input_summary = f"human signature of negotiation {contract.negotiation_id}"
+        record.input_summary = f"human {doing}: negotiation {contract.negotiation_id}"
         try:
-            signed = await sign_negotiation(contract.negotiation_id, signer, m)
+            answer = await call(contract.negotiation_id, signer, m)
         except SignError as exc:
             if exc.status == 409:
                 current = await _contract_or_none(contract.negotiation_id, mcp, record)
                 response.contract = current or response.contract
-            raise StageError(f"signing failed: {exc}") from exc
-        signatures = signed.get("signatures")
-        consumer_signature = signatures.get("consumer") if isinstance(signatures, dict) else None
-        response.contract = contract.model_copy(update={
-            "status": str(signed.get("negotiationStatus") or contract.status),
-            "signed_by": optional_str(consumer_signature) or signer,
-            "contract_url": optional_str(signed.get("contract")),
-        })
-        # The signature stands even if this refresh fails: a retry would meet a Signed record.
+            raise StageError(f"{doing} failed: {exc}") from exc
+        response.contract = apply(contract, answer, signer)
+        # The action stands even if this refresh fails: a retry would meet a closed record.
         refreshed = await _contract_or_none(contract.negotiation_id, mcp, record)
         response.contract = refreshed or response.contract
-        return SignOutput(signer=signer, negotiation_id=contract.negotiation_id,
-                          status=response.contract.status)
+        return HumanActionOutput(signer=signer, negotiation_id=contract.negotiation_id,
+                                 status=response.contract.status)
 
-    await _run_stage("sign", response.trace, stage, proposal=response.proposal)
+    await _run_stage(name, response.trace, stage, proposal=response.proposal)
     return response
+
+
+def _status_of(contract: ContractView, answer: dict[str, Any]) -> str:
+    return str(answer.get("negotiationStatus") or contract.status)
+
+
+def _signed(contract: ContractView, answer: dict[str, Any], signer: str) -> ContractView:
+    signatures = answer.get("signatures")
+    consumer_signature = signatures.get("consumer") if isinstance(signatures, dict) else None
+    return contract.model_copy(update={
+        "status": _status_of(contract, answer),
+        "signed_by": optional_str(consumer_signature) or signer,
+        "contract_url": optional_str(answer.get("contract")),
+    })
+
+
+def _declined(contract: ContractView, answer: dict[str, Any], signer: str) -> ContractView:
+    # No signature and no contract: signed_by and contract_url stay as SignatureReady left them.
+    return contract.model_copy(update={"status": _status_of(contract, answer)})
+
+
+async def sign_contract_for(
+    response: PipelineResponse, *, mcp: McpLike, mandate: dict[str, Any] | None = None,
+) -> PipelineResponse:
+    """Append the `sign` stage: the human approver signs the contract
+    (human_actions.sign_negotiation); see _human_action_for."""
+    return await _human_action_for(response, "sign", "signing", sign_negotiation, _signed,
+                                   mcp=mcp, mandate=mandate)
+
+
+async def decline_contract_for(
+    response: PipelineResponse, *, mcp: McpLike, mandate: dict[str, Any] | None = None,
+) -> PipelineResponse:
+    """Append the `decline` stage: the human approver declines to sign, the negotiation
+    becomes Declined and no contract is written (human_actions.decline_negotiation); see
+    _human_action_for."""
+    return await _human_action_for(response, "decline", "declining", decline_negotiation,
+                                   _declined, mcp=mcp, mandate=mandate)
 
 
 async def exchange_for(
