@@ -348,6 +348,7 @@ dependencies = [
     { name = "orchestrator" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "rdflib" },
     { name = "tad-scraper" },
     { name = "validator" },
 ]
@@ -367,6 +368,7 @@ requires-dist = [
     { name = "orchestrator", editable = "../orchestrator" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "rdflib", specifier = ">=7.6.0" },
     { name = "tad-scraper", editable = "../tad-scraper" },
     { name = "validator", editable = "../validator" },
 ]

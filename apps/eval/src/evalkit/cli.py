@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 
 from evalkit import APP_DIR
+from evalkit.formal import run_formal
 from evalkit.ledger import DEFAULT_BUDGET_USD
 
-# Subcommand name -> one-line help. Each is a stub until its measurement block exists.
+# Subcommand name -> one-line help. Each, except `formal`, is a stub until its block exists.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -45,5 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "formal":
+        return run_formal(args.results_dir / "formal")
     print(f"{args.command}: not implemented", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT

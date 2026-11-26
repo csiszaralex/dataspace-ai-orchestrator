@@ -18,9 +18,8 @@ A repó gyökeréből: `pnpm run test:eval` és `pnpm run lint:eval`. A tesztek 
 
 A belépési pont a `thesis-eval` (`uv run thesis-eval <parancs>`). Közös kapcsolók: `--paid` (modellhívás csak ezzel engedélyezett), `--budget-usd` (alapértéke 50), `--results-dir` (alapértéke az `apps/eval/results`, az app könyvtárához képest, nem az aktuális könyvtárhoz).
 
-Egyik parancs sincs még megvalósítva, mind a `not implemented` üzenettel és 2-es kilépési kóddal áll le:
+A `formal` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
 
-- `formal`
 - `validator`
 - `ai-layer`
 - `scenarios`
@@ -29,6 +28,16 @@ Egyik parancs sincs még megvalósítva, mind a `not implemented` üzenettel és
 - `injection`
 - `inputs`
 - `summary`
+
+### `formal`
+
+Az A blokk: a validátor SHACL-alakzatainak formális verifikációja (`validator.verify_shapes`, három szint: meta-SHACL, kielégíthetőség, illesztés az ontológiához). Először minden regisztrált profilt lefuttat mutálatlanul (A1), majd minden alakzatfájlba egyenként egy hibát visz be (`evalkit/shape_mutation.py`, az operátorok és a szintjük ott vannak rögzítve), és megmondja, hogy a hibáért felelős szint elkapta-e. A mutáns várt szintje az operátor szintje, nem a verifikátor válasza. A pontszámot az előre rögzített hibaosztályok adják (`in_scope=True`). Az `in_scope=False` operátorok két további kielégíthetetlen kényszert visznek be, amelyeket a kielégíthetőségi szint megvalósítása nem vizsgál. Ezek külön táblába kerülnek a verifikátor korlátjaként, és nem számítanak a pontszámba.
+
+```sh
+uv run thesis-eval formal
+```
+
+Nem hív modellt, offline fut, kb. 3 percig tart (mutánsonként egy meta-SHACL futás). Kimenet a `results/formal/` alatt: `rows.jsonl` és `summary.md`, mindkettő bájtra azonos újrafuttatáskor (nincs időbélyeg), és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy mutálatlan profil megbukik valamelyik szinten (ekkor mutációs pontszám nem készül), vagy ha egy ellenőrzés hibával állt le.
 
 ## Árak és költségnapló
 
