@@ -9,7 +9,10 @@ Alparancsok:
              három URL-jével (rekordok várhatók), `POST /_expire`, majd újabb csere, amelyet a
              szolgáltató PDC a lejárt időablak miatt elutasít. A lejáratáskor a stub a
              közvetlenül írt szerződést `PUT /contracts/{id}` hívással módosítja; a script ezt a
-             szerződés visszaolvasásával ellenőrzi.
+             szerződés visszaolvasásával ellenőrzi. Utána a lekérésszám-korlát: új tárgyalás
+             ugyanarra az ügyletre, aláírás, majd a tárgyalás `terms.maxAccess` értékének
+             megfelelő számú csere (mind rekordokkal), és még egy, amelyet a szolgáltató PDC
+             elutasít. Ha a `maxAccess` null, ez a rész kimarad, és a kimenet ezt jelzi.
   full       előbb `gate`, majd `lifecycle`, utána ugyanez a folyamat az MCP-szerveren át
              (`POST /mcp`): `start_negotiation`, aláírás a stub útvonalán (ahogy az orchestrator
              emberi művelete teszi, nem MCP-eszközzel), `get_negotiation`,
@@ -465,14 +468,17 @@ def expect_records(
     return summary
 
 
-def expect_denial(exchange_id: str, record: dict[str, Any], summary: dict[str, Any] | None) -> None:
+def expect_denial(
+    exchange_id: str, record: dict[str, Any], summary: dict[str, Any] | None, cause: str
+) -> None:
     """Elutasított csere (docs/pdc-adatcsere.md, M6): a státusz ugyanúgy IMPORT_SUCCESS, a
-    különbség az `error.message` és az, hogy az inbox csak csonkot kap, rekordszám nélkül."""
+    különbség az `error.message` és az, hogy az inbox csak csonkot kap, rekordszám nélkül.
+    A `cause` csak a hibaüzenetbe kerül (például "after _expire")."""
     error = record.get("error")
     message = error.get("message") if isinstance(error, dict) else None
     if message != POLICY_DENIAL:
         raise StepError(
-            f"exchange {exchange_id} after _expire: expected error.message {POLICY_DENIAL!r}, "
+            f"exchange {exchange_id} {cause}: expected error.message {POLICY_DENIAL!r}, "
             f"got {message!r} (status {record.get('status')})",
             ["consumer-pdc", "provider-pdc", "contract-manager"], detail=error,
         )
@@ -544,6 +550,21 @@ def window_of(contract: dict[str, Any]) -> tuple[str | None, str | None]:
     return None, None
 
 
+def count_limit_of(contract: dict[str, Any]) -> Any:
+    """A szolgáltatói ajánlat első `use` engedélyének `count` megkötése (`lt` jobb oldala), vagy
+    None. Az alak a stub count_constraint függvényéé
+    (apps/catalog-stub/src/catalog_stub/negotiation.py)."""
+    offerings = contract.get("serviceOfferings") or [{}]
+    for policy in offerings[0].get("policies") or []:
+        for permission in policy.get("permission") or []:
+            if permission.get("action") != "use":
+                continue
+            limits = [c.get("rightOperand") for c in permission.get("constraint") or []
+                      if c.get("leftOperand") == "count" and c.get("operator") == "lt"]
+            return limits[0] if limits else None
+    return None
+
+
 def check_contract(contract: dict[str, Any], negotiation: dict[str, Any]) -> None:
     exchange = negotiation["exchange"]
     offerings = [so.get("serviceOffering") for so in contract.get("serviceOfferings") or []]
@@ -560,7 +581,12 @@ def check_contract(contract: dict[str, Any], negotiation: dict[str, Any]) -> Non
             f"{(terms['validFrom'], terms['validUntil'])}",
             ["contract-manager", "catalog-stub"], detail=contract.get("serviceOfferings"),
         )
-
+    limit = count_limit_of(contract)
+    if limit != terms.get("maxAccess"):
+        raise StepError(
+            f"contract count limit is {limit!r}, expected {terms.get('maxAccess')!r}",
+            ["contract-manager", "catalog-stub"], detail=contract.get("serviceOfferings"),
+        )
 
 
 def run_exchange(
@@ -578,13 +604,9 @@ def run_exchange(
     return exchange_id, record, summary
 
 
-def run_lifecycle(args: argparse.Namespace, t: Timer | None = None) -> None:
-    t = t or Timer("lifecycle")
-    stack = t.run("1 read compose config", read_stack)
-    t.run("1 services answer", lambda: wait_for_services(stack, args.wait))
-    t.run("2 reset stub", lambda: stub_call(stack, "POST", "/_reset"))
-
-    neg = t.run("3 negotiate", lambda: stub_call(stack, "POST", "/v1/negotiation", LIFECYCLE_BODY))
+def negotiate_and_sign(stack: Stack, t: Timer, negotiate: str, sign: str) -> dict[str, Any]:
+    """Tárgyalás a stubon és aláírás; a `negotiate` és a `sign` a két lépés címkéje."""
+    neg = t.run(negotiate, lambda: stub_call(stack, "POST", "/v1/negotiation", LIFECYCLE_BODY))
     print(f"  negotiation: {neg.get('_id')} {neg.get('negotiationStatus')}")
     if neg.get("negotiationStatus") != "SignatureReady":
         raise StepError(
@@ -594,14 +616,55 @@ def run_lifecycle(args: argparse.Namespace, t: Timer | None = None) -> None:
         )
     neg_id = str(neg["_id"])
 
-    signed = t.run("4 sign", lambda: stub_call(
+    signed = t.run(sign, lambda: stub_call(
         stack, "PUT", f"/v1/negotiation/{neg_id}/sign",
         {"party": "consumer", "signer": "pdc_smoke"},
     ))
     if signed.get("negotiationStatus") != "Signed" or not signed.get("exchange"):
         raise StepError(f"sign answered {short(signed)}", ["catalog-stub"])
-    contract_id = contract_id_of(signed)
     print(f"  contract: {signed.get('contract')}")
+    return signed
+
+
+def run_count_limit(
+    stack: Stack, t: Timer, token: str, args: argparse.Namespace
+) -> int | None:
+    """A lekérésszám-korlát: új tárgyalás és szerződés, `maxAccess` sikeres csere, majd egy
+    elutasított. Visszaadja a korlátot, vagy None-t, ha a tárgyalásban nincs korlát."""
+    signed = negotiate_and_sign(stack, t, "9 negotiate again", "9 sign")
+    contract = t.run("9 read contract", lambda: read_contract(stack, contract_id_of(signed)))
+    check_contract(contract, signed)
+    limit = signed["terms"].get("maxAccess")
+    print(f"  contract count limit: {count_limit_of(contract)!r}")
+    if limit is None:
+        print("  SKIP count limit: terms.maxAccess is null (STUB_CONTRACT_MAX_ACCESS empty or 0)")
+        return None
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        raise StepError(f"terms.maxAccess is {limit!r}, expected a positive integer or null",
+                        ["catalog-stub"])
+
+    for n in range(1, limit + 1):
+        exchange_id, record, summary = run_exchange(
+            stack, t, f"10.{n}", token, signed["exchange"], args)
+        count = expect_records(exchange_id, record, summary)["recordCount"]
+        print(f"  allowed exchange {n} of {limit}: recordCount={count}")
+
+    over_id, record, summary = run_exchange(stack, t, "11", token, signed["exchange"], args)
+    expect_denial(over_id, record, summary, f"after {limit} exchanges (maxAccess {limit})")
+    print(f"  denied exchange {limit + 1}: status={record.get('status')} "
+          f"error.message={POLICY_DENIAL!r} recordCount=None")
+    return limit
+
+
+def run_lifecycle(args: argparse.Namespace, t: Timer | None = None) -> None:
+    t = t or Timer("lifecycle")
+    stack = t.run("1 read compose config", read_stack)
+    t.run("1 services answer", lambda: wait_for_services(stack, args.wait))
+    t.run("2 reset stub", lambda: stub_call(stack, "POST", "/_reset"))
+
+    signed = negotiate_and_sign(stack, t, "3 negotiate", "4 sign")
+    neg_id = str(signed["_id"])
+    contract_id = contract_id_of(signed)
 
     contract = t.run("5 read contract", lambda: read_contract(stack, contract_id))
     check_contract(contract, signed)
@@ -618,11 +681,17 @@ def run_lifecycle(args: argparse.Namespace, t: Timer | None = None) -> None:
     print(f"  contract window after _expire: {window_of(contract)}")
 
     second_id, record, summary = run_exchange(stack, t, "8", token, expired["exchange"], args)
-    expect_denial(second_id, record, summary)
+    expect_denial(second_id, record, summary, "after _expire")
     print(f"  denied exchange: status={record.get('status')} error.message={POLICY_DENIAL!r} "
           "recordCount=None")
+
+    # A lejárt szerződés nem blokkolja az új tárgyalást (apps/catalog-stub/README.md,
+    # „A tárgyalás életciklusa”), így a korlát friss szerződésen mérhető.
+    limit = run_count_limit(stack, t, token, args)
+    count_text = (f"{limit} allowed then denied by the count limit" if limit is not None
+                  else "count limit skipped (maxAccess null)")
     print(f"PASS lifecycle: allowed recordCount={count}, denied after _expire; "
-          "the stub changed the contract with PUT /contracts/{id}")
+          f"the stub changed the contract with PUT /contracts/{{id}}; {count_text}")
     t.report()
 
 
@@ -853,7 +922,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     commands = (
         ("gate", "egy csere kézzel írt szerződéssel, az eredmény az inboxban", run_gate),
-        ("lifecycle", "tárgyalás, aláírás, csere, lejáratás, elutasított csere", run_lifecycle),
+        ("lifecycle", "tárgyalás, aláírás, csere, lejáratás, elutasított csere, majd a "
+         "lekérésszám-korlát", run_lifecycle),
         ("full", "gate, lifecycle, majd ugyanez az MCP-szerveren át, összesítő táblával", run_full),
     )
     for name, help_text, func in commands:
