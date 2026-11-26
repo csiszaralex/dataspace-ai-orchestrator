@@ -13,13 +13,15 @@ Olvasó (11): `ping`, `search_catalog`, `get_participant`, `list_participant_off
 (katalógus DataResource) vagy `offeringId` (service offering bejegyzése + policyk,
 `/validate/offering/{id}`).
 
-Író (3, kapu mögött): `register_offering` (a `basedOnOfferingId` ajánlatból örökli a
+Író eszközök (`WRITE_TOOLS`, `src/server.ts`), mind az író kapu mögött. A katalógust írók:
+`register_offering` (a `basedOnOfferingId` ajánlatból örökli a
 policy/category/location mezőket; előtte `ds4s:CatalogueEntry` validáció, INVALID nem íródik be),
 `patch_quality_score` (`agentQualityScore`/`agentScoredAt`/`agentScoreSource`; a validátor
 qualityScore/qualityDeclaration mezőit nem írja felül), `start_negotiation` (csereképes ajánlatnál
 `SignatureReady` az eredmény; a `consumerOfferingId` elhagyásakor a consumer egyetlen
 szoftvererőforrásos ajánlata kerül be; nyitott duplikátumnál a meglévő rekordot adja vissza
 `reused: true` jelzéssel). Az argumentumok string-értékek is lehetnek (a Compose `negotiation_plan` ilyet ad).
+A `request_data_exchange` is író eszköz, a PDC-változókat is igényli (lásd lent).
 
 ## Adatcsere eszközei
 

@@ -24,7 +24,7 @@ export function registerNegotiationReadTool(server: McpServer) {
       title: "Get a negotiation",
       description:
         "Egy tárgyalás (exchange configuration) rekordja a katalógusból: negotiationStatus " +
-        "(Requested, SignatureReady vagy Signed), a szerződés és az exchange mező. Az exchange csak " +
+        "(Requested, SignatureReady, Signed vagy Declined), a szerződés és az exchange mező. Az exchange csak " +
         "aláírás után töltődik ki.",
       inputSchema: { negotiationId: z.string().describe("A tárgyalás azonosítója.") },
     },
@@ -35,12 +35,7 @@ export function registerNegotiationReadTool(server: McpServer) {
 
 /** Az adatcsere eszközei. A szerződést az ügynök sosem írja alá, az adat pedig sosem halad át az
  *  MCP szerveren: a csere a két PDC között megy, az eszközök csak az eredmény összegzését olvassák.
- *  A két eszköz külön kapu mögött van (server.ts), ezért külön is regisztrálhatók. */
-export function registerExchangeTools(server: McpServer) {
-  registerRequestExchangeTool(server);
-  registerExchangeResultTool(server);
-}
-
+ *  A két eszköz külön kapu mögött van (`registerAllTools`, server.ts), ezért külön regisztrálódik. */
 export function registerRequestExchangeTool(server: McpServer) {
   server.registerTool(
     "request_data_exchange",
@@ -83,10 +78,13 @@ export function registerExchangeResultTool(server: McpServer) {
       description:
         "Egy adatcsere eredménye: verdict (delivered, denied, failed vagy pending), a PDC állapota, " +
         "az indoklás és az inbox összegzése (rekordszám, bájtméret, minta). Pending esetén legfeljebb " +
-        "waitSeconds másodpercig, 2 másodpercenként újra olvas. A nyers adat nem jön vissza, csak a minta.",
+        `waitSeconds másodpercig, ${POLL_INTERVAL_MS / 1000} másodpercenként újra olvas.` +
+        " A nyers adat nem jön vissza, csak a minta.",
       inputSchema: {
         dataExchangeId: z.string().describe("A request_data_exchange által adott csere-azonosító."),
-        waitSeconds: z.number().optional().describe("Meddig várjon pending esetén (alap 20, 0 és 60 közé szorítva)."),
+        waitSeconds: z.number().optional().describe(
+          `Meddig várjon pending esetén (alap ${DEFAULT_WAIT_SECONDS}, 0 és ${MAX_WAIT_SECONDS} közé szorítva).`,
+        ),
       },
     },
     async ({ dataExchangeId, waitSeconds }) => {

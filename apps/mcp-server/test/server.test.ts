@@ -26,7 +26,7 @@ describe("registerAllTools", () => {
     expect(n.filter((x) => WRITE_TOOLS.has(x))).toEqual([]);
   });
 
-  it("adds the 3 write tools only with the flag AND a stub catalogue URL", () => {
+  it("adds the catalogue write tools only with the flag AND a stub catalogue URL", () => {
     vi.stubEnv("CATALOG_WRITE_ENABLED", "true");
     vi.stubEnv("CATALOG_API_URL", "https://api.visionstrust.com/v1");
     expect(names().filter((x) => WRITE_TOOLS.has(x))).toEqual([]);

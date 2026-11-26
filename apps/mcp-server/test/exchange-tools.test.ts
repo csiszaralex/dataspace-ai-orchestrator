@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { registerExchangeTools, registerNegotiationReadTool } from "../src/tools/exchange.js";
+import {
+  registerExchangeResultTool, registerNegotiationReadTool, registerRequestExchangeTool,
+} from "../src/tools/exchange.js";
 import { POLICY_DENIED_MESSAGE } from "../src/pdc-client.js";
 import { captureTools, jsonResponse } from "./helpers.js";
 
@@ -14,7 +16,11 @@ const SECRETS = ["service-key-value", "secret-key-value", "token-value"];
 const SIGNED = { _id: "n1", negotiationStatus: "Signed", exchange: { contract: C, purposeId: P, resourceId: R } };
 
 function tools() {
-  return captureTools((s) => { registerNegotiationReadTool(s); registerExchangeTools(s); });
+  return captureTools((s) => {
+    registerNegotiationReadTool(s);
+    registerRequestExchangeTool(s);
+    registerExchangeResultTool(s);
+  });
 }
 
 /** URL alapú fetch-mock: a kérések sorrendje nem számít, a kapott kéréseket rögzíti. */

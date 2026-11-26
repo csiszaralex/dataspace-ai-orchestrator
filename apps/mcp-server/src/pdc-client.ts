@@ -5,6 +5,10 @@ import { envMillis } from "./catalog-client.js";
 const PDC_HOSTS = new Set(["consumer-pdc", "localhost", "127.0.0.1"]);
 /** Olvasó hívások (csererekord, inbox) időkorlátja; a csere indítása a PDC_TIMEOUT_MS-t használja. */
 const READ_TIMEOUT_MS = 10000;
+/** A bejelentkezés és a csere indításának időkorlátja, ha a PDC_TIMEOUT_MS nincs megadva. */
+const DEFAULT_PDC_TIMEOUT_MS = 45000;
+
+function pdcTimeoutMs(): number { return envMillis("PDC_TIMEOUT_MS", DEFAULT_PDC_TIMEOUT_MS); }
 
 /** A connector ezt az üzenetet adja, ha a policyk ellenőrzése elbukik (több helyen is, például az
  *  `exportDataService`, az `importDataService` és a `ProviderExportService` függvényben), és ez
@@ -66,7 +70,7 @@ async function login(): Promise<string> {
     body: JSON.stringify({
       serviceKey: process.env.CONSUMER_PDC_SERVICE_KEY, secretKey: process.env.CONSUMER_PDC_SECRET_KEY,
     }),
-  }, envMillis("PDC_TIMEOUT_MS", 45000));
+  }, pdcTimeoutMs());
   // A törzset szándékosan nem idézzük: a hibaüzenet nem hordozhat kulcsot vagy tokent.
   if (!res.ok) throw new PdcError("rejected", `PDC login answered HTTP ${res.status}`);
   const token = contentOf(await jsonBody(res)).token;
@@ -85,7 +89,7 @@ export async function triggerExchange(
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify({ contract: x.contract, purposeId: x.purposeId, resourceId: x.resourceId }),
-  }, envMillis("PDC_TIMEOUT_MS", 45000));
+  }, pdcTimeoutMs());
   const content = contentOf(await jsonBody(res));
   if (!res.ok) {
     const message = typeof content.message === "string" ? content.message.slice(0, 200) : `HTTP ${res.status}`;
