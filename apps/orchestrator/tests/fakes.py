@@ -1,119 +1,29 @@
-"""In-memory doubles shared by the stage/pipeline tests.
-
-FakeLlm mirrors LlmClient's public surface (parse/create) and returns queued objects.
-FakeMcp mirrors McpTools (list_tools/call_tool) with per-tool handlers.
+"""Test doubles: the generic fakes live in `orchestrator.testing` and are re-exported here, so
+the test files import every double from one module; the catalogue stub world below is
+specific to the contract, sign and exchange tests.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
-from types import SimpleNamespace
-from typing import Any, TypeVar
-
-from pydantic import BaseModel
+from typing import Any
 
 from orchestrator.mcp_client import ToolError
-from orchestrator.models import LlmCall
+from orchestrator.testing import (
+    FakeLlm,
+    FakeMcp,
+    Handler,
+    fake_message,
+    fallback_block,
+    text_block,
+    tool_use_block,
+)
 
-T = TypeVar("T", bound=BaseModel)
-
-
-def text_block(text: str) -> SimpleNamespace:
-    return SimpleNamespace(type="text", text=text)
-
-
-def tool_use_block(name: str, input: dict[str, Any], id: str = "tu_1") -> SimpleNamespace:
-    return SimpleNamespace(type="tool_use", name=name, input=input, id=id)
-
-
-def fallback_block(from_model: str, to_model: str) -> SimpleNamespace:
-    return SimpleNamespace(
-        type="fallback", **{"from": {"model": from_model}}, to={"model": to_model}
-    )
-
-
-def fake_message(
-    *blocks: SimpleNamespace,
-    stop_reason: str = "end_turn",
-    model: str = "fake",
-    parsed_output: Any = None,
-    stop_details: Any = None,
-) -> SimpleNamespace:
-    return SimpleNamespace(
-        content=list(blocks),
-        stop_reason=stop_reason,
-        model=model,
-        usage=SimpleNamespace(input_tokens=10, output_tokens=5),
-        parsed_output=parsed_output,
-        stop_details=stop_details,
-    )
-
-
-def _record(stage: str, calls: list[LlmCall], stop_reason: str = "end_turn") -> None:
-    calls.append(
-        LlmCall(stage=stage, requested_model="fake", model="fake", input_tokens=10,
-                output_tokens=5, duration_ms=1, fallback_used=False, stop_reason=stop_reason)
-    )
-
-
-class FakeLlm:
-    """Queue-driven stand-in for LlmClient."""
-
-    def __init__(self) -> None:
-        self.parse_queue: list[Any] = []
-        self.create_queue: list[Any] = []
-        self.parse_calls: list[dict[str, Any]] = []
-        self.create_calls: list[dict[str, Any]] = []
-
-    async def parse(self, stage: str, *, system: str, messages: list[dict[str, Any]],
-                    output_format: type[T], calls: list[LlmCall]) -> T:
-        self.parse_calls.append({"stage": stage, "system": system, "messages": list(messages),
-                                 "output_format": output_format})
-        item = self.parse_queue.pop(0)
-        if isinstance(item, Exception):
-            _record(stage, calls, stop_reason=f"exception:{type(item).__name__}")
-            raise item
-        _record(stage, calls)
-        assert isinstance(item, output_format), f"queued {type(item)} for {output_format}"
-        return item
-
-    async def create(self, stage: str, *, system: str, messages: list[dict[str, Any]],
-                     tools: list[dict[str, Any]], calls: list[LlmCall]) -> Any:
-        self.create_calls.append({"stage": stage, "system": system, "messages": list(messages),
-                                  "tools": tools})
-        item = self.create_queue.pop(0)
-        if isinstance(item, Exception):
-            _record(stage, calls, stop_reason=f"exception:{type(item).__name__}")
-            raise item
-        _record(stage, calls, stop_reason=item.stop_reason)
-        return item
-
-
-Handler = Callable[[dict[str, Any]], Any]
-
-
-class FakeMcp:
-    """Queue-free MCP double: each tool has a handler returning text or raising."""
-
-    def __init__(self, tools: list[dict[str, Any]], handlers: dict[str, Handler]) -> None:
-        self._tools = list(tools)
-        self._handlers = dict(handlers)
-        self.calls: list[tuple[str, dict[str, Any]]] = []
-
-    def add_tool(self, name: str, handler: Handler) -> None:
-        self._tools.append({"name": name, "description": "", "input_schema": {"type": "object"}})
-        self._handlers[name] = handler
-
-    async def list_tools(self) -> list[dict[str, Any]]:
-        return self._tools
-
-    async def call_tool(self, name: str, arguments: dict[str, Any]) -> str:
-        self.calls.append((name, arguments))
-        result = self._handlers[name](arguments)
-        if isinstance(result, Exception):
-            raise result
-        return str(result)
+__all__ = [
+    "CONSUMER_OFFERING", "NAMES", "PRINCIPAL", "PROVIDER", "PROVIDER_OFFERING", "FakeLlm",
+    "FakeMcp", "Handler", "catalogue_read_handlers", "fake_message", "fallback_block",
+    "negotiation_record", "text_block", "tool_use_block",
+]
 
 
 # --- catalogue stub world for the contract, sign and exchange tests -------------------------
