@@ -45,7 +45,7 @@ textarea, button { font: inherit; }
 .timeline-panel h2 { margin-top: 0; }
 .stage, .proposal, .chat, .contract, .exchange { min-width: 0; }
 .contract, .exchange { margin-top: 1rem; }
-.contract header { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; } .contract h2, .exchange h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.contract header { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; } .contract-actions { display: flex; gap: .5rem; flex-wrap: wrap; } .contract h2, .exchange h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .5rem 0; } .facts dt { color: var(--muted); font-weight: 600; } .facts dd { margin: 0; }
 .exchange-row + .exchange-row { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .5rem; } .sample { padding-left: 1.2rem; }
 @media (prefers-color-scheme: dark) {

@@ -46,6 +46,7 @@ export const executeJob = (id: string, approvedSteps: number[]) =>
     body: JSON.stringify({ approved_steps: approvedSteps }),
   });
 export const signJob = (id: string) => callJobAction(`${jobPath(id)}/sign`, { method: "POST" });
+export const declineJob = (id: string) => callJobAction(`${jobPath(id)}/decline`, { method: "POST" });
 export const requestExchange = (id: string) => callJobAction(`${jobPath(id)}/exchange`, { method: "POST" });
 export const refreshExchange = (id: string, dataExchangeId: string) =>
   callJobAction(`${jobPath(id)}/exchange/${encodeURIComponent(dataExchangeId)}`, { method: "GET" });

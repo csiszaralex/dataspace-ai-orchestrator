@@ -13,7 +13,7 @@ import { isExecuted, lastContractError, lastExecuteError } from "../lib/format";
 import { useJob } from "../lib/useJob";
 
 export default function Page() {
-  const { job, error, actionError, busy, start, execute, sign, exchange, refreshExchange } = useJob();
+  const { job, error, actionError, busy, start, execute, sign, decline, exchange, refreshExchange } = useJob();
   const [health, setHealth] = useState<HealthInfo | null>(null);
   useEffect(() => { getHealth().then(setHealth).catch(() => setHealth(null)); }, []);
   return (
@@ -45,6 +45,7 @@ export default function Page() {
               busy={busy}
               lastError={actionError ?? lastContractError(job)}
               onSign={sign}
+              onDecline={decline}
               onExchange={exchange}
             />
             {(job.response.exchanges ?? []).length > 0 && (

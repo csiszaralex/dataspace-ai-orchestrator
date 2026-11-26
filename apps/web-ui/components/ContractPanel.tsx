@@ -9,13 +9,14 @@ type Props = {
   busy: boolean;
   lastError: string | null;
   onSign: () => void;
+  onDecline: () => void;
   onExchange: () => void;
 };
 
 const party = (name: string, offering: string) => (offering ? `${name} (${offering})` : name);
 const list = (items: string[]) => (items.length > 0 ? items.join(", ") : "nincs");
 
-export function ContractPanel({ contract, signer, executeAllowed, busy, lastError, onSign, onExchange }: Props) {
+export function ContractPanel({ contract, signer, executeAllowed, busy, lastError, onSign, onDecline, onExchange }: Props) {
   const { status } = contract;
   const disabled = !executeAllowed || busy;
   const validity = contract.valid_from || contract.valid_until
@@ -25,7 +26,7 @@ export function ContractPanel({ contract, signer, executeAllowed, busy, lastErro
     <section className="contract">
       <header>
         <h2>Szerződés</h2>
-        <Badge tone={status === "Signed" ? "ok" : "info"}>{status}</Badge>
+        <Badge tone={status === "Signed" ? "ok" : status === "Declined" ? "warn" : "info"}>{status}</Badge>
       </header>
       <dl className="facts">
         <dt>Szolgáltató</dt><dd>{party(contract.provider_name, contract.provider_offering_name)}</dd>
@@ -43,9 +44,13 @@ export function ContractPanel({ contract, signer, executeAllowed, busy, lastErro
         <>
           <p>Aláíró: {signerName ?? "ismeretlen"}</p>
           <Notice kind="info">Az ágens nem írhat alá: az aláírás emberi művelet, a mandátum a sign_contract műveletet tiltja.</Notice>
-          <button type="button" disabled={disabled} onClick={onSign}>Szerződés aláírása</button>
+          <div className="contract-actions">
+            <button type="button" disabled={disabled} onClick={onSign}>Szerződés aláírása</button>
+            <button type="button" disabled={disabled} onClick={onDecline}>Nem írom alá</button>
+          </div>
         </>
       )}
+      {status === "Declined" && <p>Az aláírást megtagadtad, szerződés nem jött létre.</p>}
       {status === "Requested" && !contract.exchangeable && (
         <Notice kind="warn">Ez az ügylet nem cserélhető: {contract.not_exchangeable_reason}</Notice>
       )}

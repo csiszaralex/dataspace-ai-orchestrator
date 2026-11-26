@@ -104,16 +104,19 @@ describe("useJob contract actions", () => {
     return { ...hook, fetchMock };
   };
 
-  it("replaces the job with the JobView of sign, exchange and refreshExchange", async () => {
+  it("replaces the job with the JobView of sign, decline, exchange and refreshExchange", async () => {
     const signed = { ...view("j1", "done"), message: "signed" };
+    const declined = { ...view("j1", "done"), message: "declined" };
     const exchanged = { ...view("j1", "done"), message: "exchanged" };
     const refreshed = { ...view("j1", "done"), message: "refreshed" };
     const { result, fetchMock } = await setup({
-      "/api/jobs/j1/sign": json(signed), "/api/jobs/j1/exchange": json(exchanged),
-      "/api/jobs/j1/exchange/de1": json(refreshed),
+      "/api/jobs/j1/sign": json(signed), "/api/jobs/j1/decline": json(declined),
+      "/api/jobs/j1/exchange": json(exchanged), "/api/jobs/j1/exchange/de1": json(refreshed),
     });
     await act(async () => { await result.current.sign(); });
     expect(result.current.job?.message).toBe("signed");
+    await act(async () => { await result.current.decline(); });
+    expect(result.current.job?.message).toBe("declined");
     await act(async () => { await result.current.exchange(); });
     expect(result.current.job?.message).toBe("exchanged");
     await act(async () => { await result.current.refreshExchange("de1"); });

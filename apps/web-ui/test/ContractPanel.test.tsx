@@ -12,12 +12,12 @@ const CONTRACT: ContractView = {
 };
 
 type Over = Partial<{ contract: Partial<ContractView>; executeAllowed: boolean; busy: boolean; lastError: string | null;
-  signer: string | null; onSign: () => void; onExchange: () => void }>;
+  signer: string | null; onSign: () => void; onDecline: () => void; onExchange: () => void }>;
 function renderPanel(over: Over = {}) {
   const props = {
     contract: { ...CONTRACT, ...over.contract }, signer: over.signer === undefined ? "Approver (L&D lead)" : over.signer,
     executeAllowed: over.executeAllowed ?? true, busy: over.busy ?? false, lastError: over.lastError ?? null,
-    onSign: over.onSign ?? (() => {}), onExchange: over.onExchange ?? (() => {}),
+    onSign: over.onSign ?? (() => {}), onDecline: over.onDecline ?? (() => {}), onExchange: over.onExchange ?? (() => {}),
   };
   return render(<ContractPanel {...props} />);
 }
@@ -65,6 +65,27 @@ describe("ContractPanel", () => {
     unmount();
     renderPanel({ contract: { status: "Signed", signed_by: "Approver", contract_url: "http://c/1" } });
     expect(screen.queryByRole("button", { name: "Szerződés aláírása" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Nem írom alá" })).toBeNull();
+    expect(screen.queryByText(/nem írhat alá/)).toBeNull();
+  });
+
+  it("offers declining beside the signature for SignatureReady, calling onDecline", () => {
+    const onDecline = vi.fn();
+    const onSign = vi.fn();
+    renderPanel({ onDecline, onSign });
+    fireEvent.click(screen.getByRole("button", { name: "Nem írom alá" }));
+    expect(onDecline).toHaveBeenCalledTimes(1);
+    expect(onSign).not.toHaveBeenCalled();
+  });
+
+  it("for Declined shows the facts and the declined sentence, with no button and no signer", () => {
+    renderPanel({ contract: { status: "Declined" } });
+    expect(screen.getByRole("heading", { name: "Szerződés" })).toBeInTheDocument();
+    expect(screen.getByText("Declined")).toBeInTheDocument();
+    expect(screen.getByText("Szolgáltató")).toBeInTheDocument();
+    expect(screen.getByText("Az aláírást megtagadtad, szerződés nem jött létre.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByText(/Aláíró:/)).toBeNull();
     expect(screen.queryByText(/nem írhat alá/)).toBeNull();
   });
 
@@ -86,7 +107,12 @@ describe("ContractPanel", () => {
   it("disables the buttons while busy or when execution is not allowed", () => {
     const { unmount } = renderPanel({ busy: true });
     expect(screen.getByRole("button", { name: "Szerződés aláírása" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Nem írom alá" })).toBeDisabled();
     unmount();
+    const { unmount: u1 } = renderPanel({ executeAllowed: false });
+    expect(screen.getByRole("button", { name: "Szerződés aláírása" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Nem írom alá" })).toBeDisabled();
+    u1();
     const signed = { status: "Signed", signed_by: "A", contract_url: "u" };
     const { unmount: u2 } = renderPanel({ contract: signed, executeAllowed: false });
     expect(screen.getByRole("button", { name: "Adatcsere kérése" })).toBeDisabled();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, getJob, refreshExchange, requestExchange, signJob, startJob } from "../lib/api";
+import { ApiError, declineJob, getJob, refreshExchange, requestExchange, signJob, startJob } from "../lib/api";
 
 describe("api client", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -44,6 +44,15 @@ describe("contract and exchange actions", () => {
     expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
   });
 
+  it("posts the decline to the job's route without a body", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(jobBody), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await declineJob("j 1")).toEqual(jobBody);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/jobs/j%201/decline");
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("POST");
+    expect((fetchMock.mock.calls[0][1] as RequestInit).body).toBeUndefined();
+  });
+
   it("reads one exchange with GET", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(jobBody), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -55,6 +64,7 @@ describe("contract and exchange actions", () => {
   it("returns the JobView of a 502 instead of throwing", async () => {
     respond(jobBody, 502);
     expect(await signJob("j1")).toEqual(jobBody);
+    expect(await declineJob("j1")).toEqual(jobBody);
     expect(await requestExchange("j1")).toEqual(jobBody);
     expect(await refreshExchange("j1", "d")).toEqual(jobBody);
   });

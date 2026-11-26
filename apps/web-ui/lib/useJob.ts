@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JobStatus, JobView, PipelineMode } from "@thesis/shared-types";
 import {
-  ApiError, executeJob, getJob, refreshExchange as refreshExchangeCall, requestExchange, signJob, startJob,
+  ApiError, declineJob, executeJob, getJob, refreshExchange as refreshExchangeCall, requestExchange, signJob, startJob,
 } from "./api";
 
 const POLL_MS = 2000;
@@ -89,7 +89,7 @@ export function useJob() {
     }
   }, []);
 
-  // Sign and exchange actions: like execute(), but their error is kept apart (`actionError`) for the contract panel.
+  // Sign, decline and exchange actions: like execute(), but their error is kept apart (`actionError`) for the contract panel.
   const runAction = useCallback(async (call: (id: string) => Promise<JobView>) => {
     const id = jobId.current;
     if (!id) return;
@@ -109,9 +109,10 @@ export function useJob() {
   }, []);
 
   const sign = useCallback(() => runAction(signJob), [runAction]);
+  const decline = useCallback(() => runAction(declineJob), [runAction]);
   const exchange = useCallback(() => runAction(requestExchange), [runAction]);
   const refreshExchange = useCallback(
     (dataExchangeId: string) => runAction((id) => refreshExchangeCall(id, dataExchangeId)), [runAction]);
 
-  return { job, error, actionError, busy, start, execute, sign, exchange, refreshExchange, refresh, setJob };
+  return { job, error, actionError, busy, start, execute, sign, decline, exchange, refreshExchange, refresh, setJob };
 }

@@ -55,7 +55,7 @@ export type ExecutionResult = {
   result_id?: string | null;
 };
 
-// status is "Requested", "SignatureReady" or "Signed".
+// status is "Requested", "SignatureReady", "Signed" or "Declined".
 export type ContractView = {
   negotiation_id: string; status: string; exchangeable: boolean; not_exchangeable_reason: string;
   provider_id: string; provider_name: string; consumer_id: string; consumer_name: string;

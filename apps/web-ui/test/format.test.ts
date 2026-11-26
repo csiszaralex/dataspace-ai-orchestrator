@@ -44,6 +44,7 @@ describe("formatBytes", () => {
 describe("STAGE_LABELS", () => {
   it("labels the human and exchange stages", () => {
     expect(STAGE_LABELS.sign).toBe("Aláírás (ember)");
+    expect(STAGE_LABELS.decline).toBe("Aláírás megtagadva (ember)");
     expect(STAGE_LABELS.exchange).toBe("Adatcsere (PDC)");
     expect(STAGE_LABELS.exchange_refresh).toBe("Adatcsere frissítése");
   });
@@ -54,6 +55,8 @@ describe("lastContractError", () => {
     const failedSign = stage({ name: "sign", status: "error", error: "StageError: signing failed: 503" });
     expect(lastContractError(job([stage({}), failedSign]))).toBe("StageError: signing failed: 503");
     expect(lastContractError(job([failedSign, stage({ name: "sign" })]))).toBeNull();
+    const failedDecline = stage({ name: "decline", status: "error", error: "StageError: declining failed: 409" });
+    expect(lastContractError(job([stage({}), failedDecline]))).toBe("StageError: declining failed: 409");
     expect(lastContractError(job([stage({ name: "exchange", status: "error", error: null })]))).toBe("ismeretlen hiba");
   });
 

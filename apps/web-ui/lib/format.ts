@@ -5,7 +5,7 @@ export type Tone = "ok" | "warn" | "bad" | "muted" | "info";
 export const STAGE_LABELS: Record<string, string> = {
   decompose: "1. Lebontás", search: "2. Keresés", policy: "3. Szabályok és validálás",
   compose: "4. Lánc-javaslat", execute: "5. Végrehajtás", "single-shot": "Egylövetű ágens",
-  sign: "Aláírás (ember)", exchange: "Adatcsere (PDC)", exchange_refresh: "Adatcsere frissítése",
+  sign: "Aláírás (ember)", decline: "Aláírás megtagadva (ember)", exchange: "Adatcsere (PDC)", exchange_refresh: "Adatcsere frissítése",
 };
 
 export function formatBytes(n: number): string {
@@ -46,9 +46,9 @@ export function lastExecuteError(job: JobView): string | null {
   return stage?.status === "error" ? (stage.error ?? "ismeretlen hiba") : null;
 }
 
-const CONTRACT_STAGES = new Set(["sign", "exchange", "exchange_refresh"]);
+const CONTRACT_STAGES = new Set(["sign", "decline", "exchange", "exchange_refresh"]);
 
-/** Error text of the newest stage when it is a failed sign or exchange step, else null. */
+/** Error text of the newest stage when it is a failed sign, decline or exchange step, else null. */
 export function lastContractError(job: JobView): string | null {
   const stage = job.trace.stages.at(-1);
   if (!stage || !CONTRACT_STAGES.has(stage.name) || stage.status !== "error") return null;
