@@ -147,6 +147,46 @@ def test_sign_guards(pdc: TestClient, contracts: FakeContracts) -> None:
     assert pdc.put("/v1/negotiation/ffffffffffffffffffffffff/sign", json=SIGN).status_code == 404
 
 
+def test_declining_closes_the_negotiation_without_a_contract(pdc: TestClient) -> None:
+    original = main.contracts
+    main.contracts = None  # az elutasítás nem hívja a szerződéskezelőt
+    try:
+        n = pdc.post("/v1/negotiation", json=TAD).json()
+        d = pdc.put(f"/v1/negotiation/{n['_id']}/decline", json={"party": "consumer", "signer": "Test Signer"})
+        assert d.status_code == 200
+        body = d.json()
+        assert body["negotiationStatus"] == "Declined" and body["declinedBy"] == "Test Signer"
+        assert body["signatures"] == {"consumer": "", "provider": ""}  # nem néz ki aláírtnak
+        assert body["contract"] is None and body["exchange"] is None
+        assert {k: body["history"][-1][k] for k in ("status", "actor", "simulated")} == {
+            "status": "Declined", "actor": "consumer", "simulated": False}
+        assert len(body["history"]) == len(n["history"]) + 1
+        assert pdc.get(f"/v1/negotiation/{n['_id']}").json() == body
+        # ugyanaz az üzlet újra tárgyalható
+        fresh = pdc.post("/v1/negotiation", json=TAD)
+        assert fresh.status_code == 200 and fresh.json()["_id"] != n["_id"]
+    finally:
+        main.contracts = original
+
+
+def test_decline_guards(pdc: TestClient, contracts: FakeContracts) -> None:
+    # not SignatureReady -> 409; party "provider" -> 422; second decline -> 409; sign after decline -> 409
+    requested = pdc.post("/v1/negotiation", json=NOT_EXCHANGEABLE).json()
+    assert pdc.put(f"/v1/negotiation/{requested['_id']}/decline", json=SIGN).status_code == 409
+
+    n = pdc.post("/v1/negotiation", json=TAD).json()
+    assert pdc.put(f"/v1/negotiation/{n['_id']}/decline", json={**SIGN, "party": "provider"}).status_code == 422
+    assert pdc.put(f"/v1/negotiation/{n['_id']}/decline", json=SIGN).status_code == 200
+    assert pdc.put(f"/v1/negotiation/{n['_id']}/decline", json=SIGN).status_code == 409
+    assert pdc.put(f"/v1/negotiation/{n['_id']}/sign", json=SIGN).status_code == 409
+    assert contracts.created == []
+    assert pdc.put("/v1/negotiation/ffffffffffffffffffffffff/decline", json=SIGN).status_code == 404
+
+    signed = pdc.post("/v1/negotiation", json=TAD).json()
+    pdc.put(f"/v1/negotiation/{signed['_id']}/sign", json=SIGN)
+    assert pdc.put(f"/v1/negotiation/{signed['_id']}/decline", json=SIGN).status_code == 409
+
+
 def test_expired_negotiation_does_not_block_a_new_one(pdc: TestClient, contracts: FakeContracts) -> None:
     n = pdc.post("/v1/negotiation", json=TAD).json()
     assert pdc.post("/v1/negotiation", json=TAD).status_code == 409
@@ -296,6 +336,12 @@ def test_is_open_treats_an_unreadable_expiry_as_closed() -> None:
     assert is_open({**signed, "terms": {"validUntil": "not a date"}}, now) is False
     assert is_open({**signed, "terms": {}}, now) is False
     assert is_open({**signed, "terms": None}, now) is False
+
+
+def test_is_open_treats_a_declined_negotiation_as_closed() -> None:
+    now = datetime.now(UTC)
+    terms = {"validUntil": "2999-01-01T00:00:00Z"}
+    assert is_open({"negotiationStatus": "Declined", "terms": terms}, now) is False
 
 
 def test_unreadable_expiry_does_not_break_a_new_negotiation(pdc: TestClient) -> None:

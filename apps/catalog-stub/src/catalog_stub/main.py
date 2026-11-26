@@ -49,7 +49,8 @@ app = FastAPI(title="catalog-stub", version="0.1.0")
 store = Store(SEED_FILE)
 # A tesztek hamisítványt tesznek a helyére; `None`, ha a CONTRACT_MANAGER_URL üres.
 contracts: ContractManager | None = contract_client.from_env()
-# Az aláírás és a lejáratás "ellenőrzés, írás, állapotváltás" lépéssora egyszerre egy szálon fut.
+# Az aláírás, az elutasítás és a lejáratás "ellenőrzés, írás, állapotváltás" lépéssora egyszerre
+# egy szálon fut.
 _contract_lock = threading.Lock()
 
 
@@ -399,4 +400,24 @@ def sign_negotiation(id: str, body: SignIn) -> Any:
                 "purposeId": sd_url(BASE_URL, "serviceofferings", neg["consumerServiceOffering"]),
                 "resourceId": sd_url(BASE_URL, "serviceofferings", neg["providerServiceOffering"]),
             },
+        })
+
+
+@app.put("/v1/negotiation/{id}/decline")
+def decline_negotiation(id: str, body: SignIn) -> Any:
+    """Az ember megtagadja az aláírást: szerződés nem jön létre, a szerződéskezelőt nem hívja.
+
+    A `Declined` tárgyalás nem nyitott (`is_open`), így ugyanaz az üzlet újra tárgyalható.
+    Az elutasító neve a `declinedBy` mezőbe kerül; a `signatures` üres marad, hogy a rekord
+    ne nézzen ki aláírtnak."""
+    with _contract_lock:
+        neg = store.get("negotiations", id)
+        if neg is None:
+            return _not_found("negotiation", id)
+        if neg.get("negotiationStatus") != "SignatureReady":
+            return _conflict(f"negotiation is {neg.get('negotiationStatus')}, not SignatureReady")
+        return store.patch("negotiations", id, {
+            "negotiationStatus": "Declined",
+            "declinedBy": body.signer,
+            "history": [*neg["history"], _history_entry("Declined", "consumer", _now())],
         })
