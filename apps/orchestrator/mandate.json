@@ -14,5 +14,5 @@
   "validUntil": "2027-02-28",
   "status": "active",
   "legalBasisReference": "DS4S-POL-03 negotiation record; GDPR Art. 6(1)(b) for the consumer's own L&D contract",
-  "loggingDuty": "StageTrace execute, sign, exchange and exchange_refresh records + ToolCall list, retained with the job"
+  "loggingDuty": "StageTrace execute, sign, decline, exchange and exchange_refresh records + ToolCall list, retained with the job"
 }
