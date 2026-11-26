@@ -34,6 +34,7 @@ def contract(**overrides: Any) -> ContractView:
         "not_exchangeable_reason": "", "provider_id": "p", "provider_name": "P",
         "consumer_id": PRINCIPAL, "consumer_name": "C", "provider_offering_name": "PO",
         "consumer_offering_name": "CO", "valid_from": None, "valid_until": None,
+        "max_access": None,
         "permitted": ["use"], "prohibited": [], "provider_decision_simulated": True,
         "signed_by": "S", "contract_url": "http://cm/c1",
     }

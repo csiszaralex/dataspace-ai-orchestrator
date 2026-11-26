@@ -135,6 +135,7 @@ def negotiation_record(**overrides: Any) -> dict[str, Any]:
         "notExchangeableReason": None, "ecosystem": "e1",
         "terms": {
             "validFrom": "2026-11-23T10:00:00Z", "validUntil": "2026-12-23T10:00:00Z",
+            "maxAccess": 2,
             "policies": [{
                 "description": "CAN use data",
                 "permission": [{"action": "use", "target": "t", "constraint": []}],

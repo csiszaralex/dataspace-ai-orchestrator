@@ -32,6 +32,7 @@ async def test_contract_view_shows_parties_terms_and_the_simulated_provider_deci
     assert (view.provider_offering_name, view.consumer_offering_name) == (
         "Grades API", "Skills Dashboard")
     assert (view.valid_from, view.valid_until) == ("2026-11-23T10:00:00Z", "2026-12-23T10:00:00Z")
+    assert view.max_access == 2
     assert view.permitted == ["use"] and view.prohibited == ["distribute"]
     assert view.provider_decision_simulated is True
     assert view.signed_by is None and view.contract_url is None
@@ -48,6 +49,18 @@ async def test_signed_contract_shows_signer_and_url() -> None:
         "Signed", "Approver", "http://cm/contracts/c1")
 
 
+@pytest.mark.parametrize("terms_patch", [{"maxAccess": None}, {"maxAccess": "2"}, {"maxAccess": 0},
+                                         {"maxAccess": True}, {}])
+async def test_max_access_is_none_unless_the_terms_carry_a_positive_number(
+    terms_patch: dict[str, object],
+) -> None:
+    neg = negotiation_record()
+    terms = {k: v for k, v in neg["terms"].items() if k != "maxAccess"} | terms_patch
+    mcp = FakeMcp(TOOLS, catalogue_read_handlers({**neg, "terms": terms}))
+    view = await load_contract("n1", mcp, _record())
+    assert view.max_access is None
+
+
 async def test_not_exchangeable_negotiation_without_terms() -> None:
     neg = negotiation_record(negotiationStatus="Requested", exchangeable=False,
                              notExchangeableReason="consumer has no dataspaceEndpoint",
@@ -57,6 +70,7 @@ async def test_not_exchangeable_negotiation_without_terms() -> None:
     assert view.exchangeable is False
     assert view.not_exchangeable_reason == "consumer has no dataspaceEndpoint"
     assert view.valid_from is None and view.permitted == [] and view.prohibited == []
+    assert view.max_access is None
     assert view.provider_decision_simulated is False
 
 

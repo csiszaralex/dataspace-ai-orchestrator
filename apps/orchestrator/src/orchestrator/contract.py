@@ -67,6 +67,11 @@ def optional_str(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+def _positive_int(value: Any) -> int | None:
+    """A positive integer (not a bool), else None."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+
+
 async def load_contract(negotiation_id: str, mcp: McpLike, record: StageRecord) -> ContractView:
     neg = await _read_object("get_negotiation", {"negotiationId": negotiation_id}, mcp, record)
     if neg is None:
@@ -98,6 +103,7 @@ async def load_contract(negotiation_id: str, mcp: McpLike, record: StageRecord) 
             mcp, record),
         valid_from=optional_str(terms.get("validFrom")),
         valid_until=optional_str(terms.get("validUntil")),
+        max_access=_positive_int(terms.get("maxAccess")),
         permitted=_actions(policies, "permission"),
         prohibited=_actions(policies, "prohibition"),
         provider_decision_simulated=bool(provider_entry.get("simulated")),

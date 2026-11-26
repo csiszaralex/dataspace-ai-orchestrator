@@ -237,6 +237,7 @@ class ContractView(BaseModel):
     consumer_offering_name: str
     valid_from: str | None
     valid_until: str | None
+    max_access: int | None  # at most this many exchanges; None: no count limit in the terms
     permitted: list[str]
     prohibited: list[str]
     provider_decision_simulated: bool
