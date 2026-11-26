@@ -109,6 +109,7 @@ services:
   # A catalog-stub a stub profilban van, ezért a pdc profil a stubbal együtt indul:
   #   docker compose --profile stub --profile pdc up --build
   # A dev-... alapértékek helyi fejlesztői értékek, csak ezen a hálón érvényesek, nem titkok.
+  # Ezek a szolgáltatások azonosítás nélküliek, ezért a hoszt portjaikat csak a 127.0.0.1-en adják ki.
 
   tad-api:
     build:
@@ -116,7 +117,7 @@ services:
     container_name: thesis-tad-api
     profiles: ["pdc"]
     ports:
-      - "8400:8400"
+      - "127.0.0.1:8400:8400"
     networks:
       - thesis
 
@@ -126,7 +127,7 @@ services:
     container_name: thesis-consumer-inbox
     profiles: ["pdc"]
     ports:
-      - "8500:8500"
+      - "127.0.0.1:8500:8500"
     networks:
       - thesis
 
@@ -160,7 +161,7 @@ services:
       SECRET_AUTH_KEY: ${CONTRACT_MANAGER_AUTH_SECRET:-dev-contract-manager-auth-secret}
       SECRET_SESSION_KEY: ${CONTRACT_MANAGER_SESSION_SECRET:-dev-contract-manager-session-secret}
     ports:
-      - "8888:8888"
+      - "127.0.0.1:8888:8888"
     depends_on:
       pdc-mongodb:
         condition: service_healthy
@@ -199,7 +200,7 @@ services:
       PDC_SERVICE_KEY: ${PROVIDER_PDC_SERVICE_KEY:-dev-provider-pdc-service-key}
       PDC_SECRET_KEY: ${PROVIDER_PDC_SECRET_KEY:-dev-provider-pdc-secret-key}
     ports:
-      - "3333:3333"
+      - "127.0.0.1:3333:3333"
 
   consumer-pdc:
     <<: *pdc-connector
@@ -214,7 +215,7 @@ services:
       PDC_SERVICE_KEY: ${CONSUMER_PDC_SERVICE_KEY:-dev-consumer-pdc-service-key}
       PDC_SECRET_KEY: ${CONSUMER_PDC_SECRET_KEY:-dev-consumer-pdc-secret-key}
     ports:
-      - "3335:3335"
+      - "127.0.0.1:3335:3335"
 
 networks:
   thesis:

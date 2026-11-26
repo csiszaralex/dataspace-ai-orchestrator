@@ -14,6 +14,9 @@ szolgáltatásaink mellett. A katalógus szerepét a `catalog-stub` játssza (a 
 | `provider-pdc` | a BME VIK PDC-je | 3333 | `connector.Dockerfile` |
 | `consumer-pdc` | az UpskillCorp PDC-je | 3335 | `connector.Dockerfile` (ugyanaz a kép) |
 
+A `pdc` profil hoszt-portjai csak a `127.0.0.1` címen érhetők el, mert a szolgáltatások azonosítás
+nélküliek, és fejlesztői kulcsokkal futnak. A `catalog-stub` portja a `stub` profilé, azt ez nem érinti.
+
 A `pdc-mongodb` egy példány, három adatbázissal: `contract-manager`, `provider-pdc`, `consumer-pdc`.
 Nevesített kötet nincs. A `stop` és a `start` megtartja az adatbázist, a `down` után a következő `up`
 üres adatbázissal indul. A `mongo` kép névtelen kötetet hoz létre, ezt a `down -v` törli.
@@ -114,14 +117,11 @@ python scripts/pdc_smoke.py gate
 ```
 
 A `gate`, a `lifecycle` és a `full` alparancs leírása és mért eredménye:
-[`docs/pdc-adatcsere.md`](../../docs/pdc-adatcsere.md) („Mért eredmény”).
+[`docs/pdc-adatcsere.md`](../../docs/pdc-adatcsere.md) („Indítás”, „Mért eredmény”).
 
-A `gate` kézzel írt szerződést tesz a szerződéskezelőbe, a fogyasztói PDC-n elindítja a cserét, megvárja
-a végét, és a `consumer-inbox`ban ellenőrzi az eredményt. Akkor sikeres, ha a cserén nincs `error`, és
-legalább egy rekord megérkezett. A PDC állapota önmagában nem dönt: elutasított csere is
-`IMPORT_SUCCESS` lesz, csak `error` mezővel. A portokat és a kulcsokat a
-`docker compose ... config --format json` kimenetéből veszi, a `.env` fájlt nem olvassa, és kulcsot
-nem ír ki. Hiba esetén kiírja a csere `error` mezőjét és az érintett szolgáltatások naplójának végét.
+Ami az infrastruktúrát érinti: a script a portokat és a kulcsokat a
+`docker compose ... config --format json` kimenetéből veszi (`read_stack`), a `.env` fájlt nem olvassa,
+és kulcsot nem ír ki. Hiba esetén az érintett szolgáltatások naplójának végét is kiírja.
 
 Leállítás (megtartja a konténereket és az adatbázist):
 
