@@ -33,6 +33,7 @@ python scripts/pdc_smoke.py full
 ```
 
 - `gate`: kézzel írt szerződés a szerződéskezelőben, csere a fogyasztói PDC-n, eredmény a `consumer-inbox`ban.
+  Akkor sikeres, ha a cserén nincs `error`, és legalább egy rekord megérkezett (`expect_records`, M6).
 - `lifecycle`: a `catalog-stub` tárgyalási életciklusa: tárgyalás, aláírás (a stub írja a szerződést),
   csere, `POST /_expire`, újabb csere, amelyet a szolgáltató PDC elutasít. Utána a lekérésszám-korlát:
   új tárgyalás és szerződés, a korlátnak megfelelő számú sikeres csere, majd egy elutasított.
@@ -71,11 +72,25 @@ ember: adatcsere kérése (POST /jobs/{id}/exchange)
   (`apps/orchestrator/mandate.json`). Az írások korlátja `maxWritesPerRun` (6), a végrehajtott lépések és
   az elküldött cserekérések együtt számítanak (`apps/orchestrator/src/orchestrator/exchange.py`,
   `writes_sent`).
-- Az aláírás és a csere szakaszában az orchestrator nem hív modellt. A mandátum formális ellenőrzése a
-  validátoron fut; a validátor AI-rétege a compose alapértéke szerint ki van kapcsolva
-  (`VALIDATOR_AI_ENABLED=false`).
+- Az aláírás, a megtagadás és a csere lépcsőjében az orchestrator nem hív modellt: a rekordjuk
+  `llm_calls` listája üres. A csere lépcsője viszont hívja a validátort (`validate_offering` a mandátumra,
+  `assert_mandate_valid`). A validátor AI-rétege a 2026-11-26-i futásokban ki volt kapcsolva: aznap, a
+  futásokéval azonos beállítással, a `GET http://localhost:8100/health` válasza `ai_enabled: false`. A
+  2026-11-23-i futásnál ezt nem mértük. A compose alapértéke `VALIDATOR_AI_ENABLED=false`. Bekapcsolt
+  AI-réteggel a validátor a mandátum minden formális ellenőrzésénél modellnek küldené a mandátumot
+  (`Aggregator.validate`, 3. réteg, `apps/validator/src/validator/aggregator.py`).
+- Az egyfordulós összehasonlító mód (`POST /chat/single-shot`, `POST /jobs` `mode: "single-shot"`) csak
+  a katalógus olvasó eszközeit, a `ping`-et és a `validate_offering`-et látja, író, tárgyalási és
+  adatcsere-eszközt soha (`SINGLE_SHOT_TOOLS`, `apps/orchestrator/src/orchestrator/agent.py`).
 - A sikert nem a PDC állapota dönti el (M6). A verdikt szabályai egy helyen vannak: `verdictOf`,
   `apps/mcp-server/src/pdc-client.ts`.
+- Az ember az aláírást meg is tagadhatja (`POST /jobs/{id}/decline`, `decline_negotiation` ugyanabban a
+  modulban, ugyanazzal a host-ellenőrzéssel). A tárgyalás ekkor `Declined`, a szerződéskezelőbe semmi
+  nem kerül, és ugyanarra az ügyletre új tárgyalás indítható. A megtagadás sem MCP-eszköz, és nem számít
+  az ágens írásai közé.
+- Ha a Policy lépcső szabályai minden adatforrás-jelöltet kizárnak, a compose lépcső modellhívás nélkül,
+  üres lánccal zárul (`has_no_eligible_source`, `apps/orchestrator/src/orchestrator/stages/compose.py`).
+  A futás sikeres, tervezett lépés és szerződés nincs, a weboldal a kizárt jelölteket mutatja az okukkal.
 - A `consumer-pdc` és a `provider-pdc` közötti lépések (export, PEP, továbbítás) a connector forrásából
   vannak (F2, F4), a végpontokon mért eredmény a `gate` és a `lifecycle` kimenete.
 
@@ -110,20 +125,20 @@ contract-manager 2.4.0, commit `fe4b4a2`; részletek: [`infra/pdc/README.md`](..
 
 | # | Tény | Mi méri, mi igazolja |
 |---|---|---|
-| M2 | A nyílt forrású katalógus `representation` sémája csak a `resourceID`, `url`, `credential` mezőt tárolja, a `type` és a `method` elvész. A szolgáltató PDC a `representation.type` szerint választja az olvasás módját (`REST` esetén `GET representation.url`), `type` nélkül egyik ág sem fut. A stub ezért maga adja a teljes mezőt. | forrás: `catalog-api` (`125a1c3`) `src/models/Representation/Representation.model.ts`, `representationSchema`; connector `src/services/public/v1/provider.public.service.ts`, `ProviderExportService`. Teszt: `apps/catalog-stub/tests/test_self_description.py`, `test_representations_and_pii_flags` |
 | M3 | Ha a szerződést közvetlenül a szerződéskezelőbe írjuk (`POST /contracts`, `x-ptx-catalog-key` fejléccel, kész ODRL-lel, ökoszisztéma-típusú törzzsel), a csere végigmegy, és a TAD-rekordok megérkeznek a fogadó végpontra. A stub ugyanebben az alakban ír (`contract_body`, `apps/catalog-stub/src/catalog_stub/negotiation.py`). | `scripts/pdc_smoke.py gate` (2. és 3. lépés); a stub írását a `lifecycle` 4. lépése. Teszt: `apps/catalog-stub/tests/test_negotiation.py`, `test_signing_writes_the_measured_contract_shape` |
 | M3b | Meglévő, közvetlenül írt szerződés `serviceOfferings` listája felülírható: `PUT /contracts/{id}`, `{"serviceOfferings": [...]}` törzzsel. A stub `/_expire` útvonala így teszi a múltba az időablak végét. | `scripts/pdc_smoke.py lifecycle`, 7. lépés: a szerződés visszaolvasása a lejáratás után (`check_contract`, `window_of`) |
 | M4 | A PDC nem nézi az aláírásokat: aláírás nélkül írt szerződéssel is cserél. | `scripts/pdc_smoke.py gate`: a `contract_body` törzsében nincs aláírás, és a csere rekordokat ad |
 | M5 | A policy valódi kapu: lejárt időablak (`dateTime` `gt`/`lt` megkötés, `TIME_FORMAT` alakban) esetén a szolgáltató PDC nem adja ki az adatot. Ugyanígy a lekérésszám-korlátnál (`count` `lt` megkötés): a korlátnak megfelelő számú csere átmegy, a következőt a PDC elutasítja, az időablakkal és a két tiltással egy szerződésben is. | időablak: `scripts/pdc_smoke.py lifecycle`, 8. lépés (`expect_denial`); `scripts/pdc_smoke.py full`, MCP-szakasz 8. lépés. Lekérésszám: `lifecycle`, 10. és 11. lépés (`run_count_limit`) |
 | M6 | Elutasított cserénél is `IMPORT_SUCCESS` a végállapot. A különbség: `error.message: "The policies can't be verified"`, és a fogyasztó végpontja rekordok helyett csonkot kap (`{"providerDataExchange": "<id>"}`), az inbox-összefoglaló `recordCount` értéke `null`. | `scripts/pdc_smoke.py lifecycle` (`expect_denial`, `POLICY_DENIAL`). Teszt: `apps/consumer-inbox/tests/test_inbox.py`, `test_denied_exchange_stub_has_no_record_count`. A connectorban: `ProviderExportService` |
-| M7 | A PDC elfogadja a TAD-ajánlat saját ODRL-policyját a két tiltással (`commercialize`, `trainAIModel` egyedi `leftOperand`-dal): tiltásokkal és érvényes időablakkal a csere átmegy, tiltásokkal és lejárt ablakkal elutasítás jön. | `scripts/pdc_smoke.py lifecycle`: a tárgyalt ajánlat (`dddddddddddddddddddd0011`) policyja a seed `POL_NONCOMMERCIAL` eleme (`apps/catalog-stub/seed/build_seed.py`), a stub a tiltásokat változatlanul viszi át (`build_terms`; teszt: `test_negotiation.py`, „untouched” sor) |
+| M7 | A PDC elfogadja a TAD-ajánlat saját ODRL-policyját a két tiltással (`commercialize`, `trainAIModel` egyedi `leftOperand`-dal): tiltásokkal és érvényes időablakkal a csere átmegy, tiltásokkal és lejárt ablakkal elutasítás jön. | `scripts/pdc_smoke.py lifecycle`: a tárgyalt ajánlat (`dddddddddddddddddddd0011`) policyja a seed `POL_NONCOMMERCIAL` eleme (`apps/catalog-stub/seed/build_seed.py`), a stub a tiltásokat változatlanul viszi át (`build_terms`; teszt: `test_negotiation.py`, `test_exchangeable_request_is_authorised_by_the_simulated_provider`) |
 | M8 | A PDC a fogyasztó végpontjának küldött kérésben `x-ptx-dataExchangeId` fejlécként adja a fogyasztói PDC saját csereazonosítóját. | `scripts/pdc_smoke.py gate`: az inbox-bejegyzést a fogyasztói PDC csereazonosítójával olvassuk vissza (`read_inbox`). Az inbox kulcsa: `EXCHANGE_ID_HEADER` (`apps/consumer-inbox/src/consumer_inbox/main.py`) |
 | M9 | A magyar tárgyrekordok teljes listája egy cserében átmegy a PDC-ken. A PDC-k testméret-korlátja nálunk 25 MB (`expressLimitSize`). | `scripts/pdc_smoke.py gate` (rekordszám és bájtméret: „Mért eredmény”). A korlát: `infra/pdc/connector-entrypoint.sh` (`PDC_EXPRESS_LIMIT_SIZE`, alapérték `25mb`) |
 
-**Forrásolvasásból, nem mérésből** (`dataspace-connector`, commit `639448a`):
+**Forrásolvasásból, nem mérésből** (`dataspace-connector`, commit `639448a`; az M2-ben a `catalog-api` is):
 
 | # | Tény | Hol |
 |---|---|---|
+| M2 | A nyílt forrású katalógus `representation` sémája csak a `resourceID`, `url`, `credential` mezőt tárolja, a `type` és a `method` elvész. A szolgáltató PDC a `representation.type` szerint választja az olvasás módját (`REST` esetén `GET representation.url`), `type` nélkül egyik ág sem fut. A stub ezért maga adja a teljes mezőt. A 2026-11-22-i sandbox-mérés ebben a repóban nem ismételhető meg (lásd M1). | forrás: `catalog-api` (`125a1c3`) `src/models/Representation/Representation.model.ts`, `representationSchema`; connector `src/services/public/v1/provider.public.service.ts`, `ProviderExportService`. A stub oldala (saját tesztünk, nem a katalógusé): `apps/catalog-stub/tests/test_self_description.py`, `test_representations_and_pii_flags` |
 | F1 | A PDC induláskor `POST {catalogUri}/participants/check` hívást küld `{appKey, endpoint}` törzzsel. Ha a válaszban nincs `dataspaceConnectorRegistered: true`, `POST {catalogUri}/participants` következik. A hibát elnyeli, a PDC ettől még elindul. | `src/libs/loaders/configuration.ts`, `registerSelfDescription`. A stub oldala: `apps/catalog-stub/tests/test_self_description.py`, `test_participant_check_matches_by_endpoint`. Futás közben: a `catalog-stub` naplójának `POST /v1/participants/check` sora ([`infra/pdc/README.md`](../infra/pdc/README.md), „Mire figyelj induláskor”) |
 | F2 | Az ökoszisztéma-ágban (a `contract` URL-je tartalmazza a `contracts` szót) a fogyasztó PDC lekéri a szerződést, a `resourceId` és a `purposeId` URL-t (ajánlat-önleírás, benne `dataResources`, illetve `softwareResources` URL-listaként), a résztvevők önleírását (`dataspaceEndpoint`), és minden erőforrás URL-jét (`containsPII`, `usePII`, `representation`). | `src/services/public/v1/consumer.public.service.ts`, `triggerEcosystemFlow`, `resourcesMapper`, `verifyPII`; `src/controllers/public/v1/consumer.public.controller.ts`, `consumerExchange`. A stub oldala: `test_self_description.py`, `test_offering_links_its_resources_by_url`, `test_representations_and_pii_flags` |
 | F3 | A fogyasztó PDC a katalógusból kapott `dataspaceEndpoint` értéket pontos sztringegyezéssel veti össze a saját `endpoint` beállításával (a záró perjel is számít). | `triggerEcosystemFlow` (`getEndpoint` összevetések). Nálunk: a seed `PDC_ENDPOINTS` konstansa és a compose `PDC_ENDPOINT` sorai ([`infra/pdc/README.md`](../infra/pdc/README.md), „A PDC-k beállításai”) |
@@ -209,10 +224,35 @@ rekordjából valók (`GET http://localhost:8000/jobs/{id}`), a panelek szövege
 | A terv | három lépés: `register_offering`, `patch_quality_score`, `start_negotiation` (`dddddddddddddddddddd0011`, a fogyasztó `aaaaaaaaaaaaaaaaaaaa0010`, `consumerOfferingId`: `dddddddddddddddddddd0023`) |
 | Jóváhagyás | csak a `start_negotiation` lépés: `done`, a másik kettő `skipped`. A „Szerződés” panel `SignatureReady`, a 30 napos időablakkal és a „Szolgáltatói válasz: elfogadva (szimulált)” sorral |
 | Aláírás | a `sign` lépcső `ok` (0,3 s), modellhívás nélkül. A rekordban csak az öt olvasó eszközhívás áll. A panel `Signed`, a szerződés címe `http://contract-manager:8888/contracts/<id>` |
-| Adatcsere | az `exchange` lépcső `ok` (1,1 s), modellhívás nélkül, eszközhívásai: `validate_offering`, `request_data_exchange`, `get_exchange_result`. Verdikt: `delivered`, 1492 rekord, 5 887 998 bájt, három mintasor. A panelen: „átadva”, „1492 rekord”, „5.6 MB”, „PDC: IMPORT_SUCCESS” |
+| Adatcsere | az `exchange` lépcső `ok` (1,1 s), az orchestrator modellhívása nélkül (a validátor AI-rétegének állapotát ennél a futásnál nem mértük), eszközhívásai: `validate_offering`, `request_data_exchange`, `get_exchange_result`. Verdikt: `delivered`, 1492 rekord, 5 887 998 bájt, három mintasor. A panelen: „átadva”, „1492 rekord”, „5.6 MB”, „PDC: IMPORT_SUCCESS” |
 | `POST /_expire/{id}`, majd újabb adatcsere | második `exchange` lépcső, verdikt: `denied`, `pdc_status`: `IMPORT_SUCCESS`, `record_count`: `null`, 51 bájt (a csonk), minta nélkül. A panelen: „elutasítva (szolgáltató PDC)” |
 
 A lejáratás után a „Szerződés” panel a régi időablakot mutatta, ahogy a demó leírása is jelzi.
+
+### 2026-11-26, a nem sikeres utak a weboldalról
+
+Három futás a `http://localhost:3001` oldalról, újraépített képekkel, a stub visszaállítása után. A
+számok a futások rekordjából valók (`GET http://localhost:8000/jobs/{id}`), a panelek szövege a
+böngészőből. A lépések: [`docs/demo-pdc-adatcsere.md`](demo-pdc-adatcsere.md), 4., 5. és 6. lépés.
+
+| Futás | Eredmény |
+|---|---|
+| Kereskedelmi célú kérés | a futás `done`. A Policy lépcső mindkét jelöltet kizárta (`prohibits commercialize`). A compose lépcső `ok`, 0 modellhívással, az összefoglalója: `0 eligible / 2 candidates: short-circuited, no eligible data_source candidate`. A panelen: „Nincs a feltételeknek megfelelő adatforrás.”, alatta a két kizárt jelölt. Tervezett lépés, végrehajtási űrlap és szerződés nincs. 13 modellhívás, 80 304 bemeneti és 5 349 kimeneti token |
+| Rendes kérés, a `start_negotiation` jóváhagyása, majd „Nem írom alá” | a `decline` lépcső `ok` (0,1 s), modellhívás nélkül, a kimenetében `actor: "human"` és `status: "Declined"`. A panel `Declined`, „Lekérések: legfeljebb 2” sorral, gombok nélkül, a mondattal: „Az aláírást megtagadtad, szerződés nem jött létre.” Utána a `POST /jobs/{id}/sign`, a `/decline` és az `/exchange` is 409. 15 modellhívás, 95 379 bemeneti és 7 063 kimeneti token |
+| Rendes kérés, mindhárom tervezett lépés jóváhagyása, aláírás, majd négy „Adatcsere kérése” | a három lépés `done` (3 írás). Az 1. és a 2. csere `delivered`, 1492 rekord, 5 887 998 bájt. A 3. `denied` (`IMPORT_SUCCESS`, `record_count`: `null`, 51 bájt): a lekérésszám-korlát. A 4. `blocked`, az indok `maxWritesPerRun=6 reached`, az `exchange` lépcsőben csak a `validate_offering` hívás áll, `request_data_exchange` nincs. 13 modellhívás, 67 852 bemeneti és 7 662 kimeneti token |
+
+Az aláírás, a megtagadás és a csere lépcsőiben az orchestrator egyik futásban sem hívott modellt, a
+validátor AI-rétege ki volt kapcsolva (`ai_enabled: false`, lásd „A folyamat”). A sorok a panelen:
+„átadva 1492 rekord · 5.6 MB · PDC: IMPORT_SUCCESS”, „elutasítva (szolgáltató PDC) 51 B · PDC:
+IMPORT_SUCCESS”, „megtagadva (mandátum)”.
+
+### 2026-11-26, `full` a tiltások ellenőrzésével
+
+`python scripts/pdc_smoke.py full`, újraépített képekkel: mindhárom szakasz `PASS`. Ebben a futásban a
+`check_contract` már a tiltásokat is összevetette: a szerződéskezelőből visszaolvasott szerződés
+szolgáltatói ajánlatán a tiltások megegyeztek a tárgyalás `terms.policies` tiltásaival. Az új
+szolgáltatások hoszt portjai ekkor már csak a `127.0.0.1` címen voltak kiadva, a füstteszt így is elérte
+őket.
 
 ## Nem mért / nem ellenőrzött
 
@@ -227,9 +267,10 @@ A lejáratás után a „Szerződés” panel a régi időablakot mutatta, ahogy
 - **A `rule-access-4` szabály szövege.** A megkötés alakját a nyilvános
   `Prometheus-X-association/reference-models` repó fájljából vettük, a weben olvasva. A sandbox
   regiszterének saját példányával nem vetettük össze.
-- **M7, tárolás.** Hogy a szerződéskezelő a tiltásokat változatlanul tárolja-e, a füstteszt nem
-  ellenőrzi: a `check_contract` csak az ajánlatokat és az időablakot veti össze. Azt sem vizsgáltuk, hogy
-  a PDC a tiltásokat egyáltalán kiértékeli-e.
+- **M7, tárolás.** A `lifecycle` füstteszt `check_contract` lépése a visszaolvasott szerződésben a
+  szolgáltatói ajánlat tiltásait is összeveti a tárgyalás `terms.policies` tiltásaival (`prohibitions_of`,
+  a `_id` kulcsok nélkül). Ez az ellenőrzés 2026-11-26-án átment (lásd „Mért eredmény”), a tárolás tehát
+  mért. Azt továbbra sem vizsgáltuk, hogy a PDC a tiltásokat egyáltalán kiértékeli-e.
 - **M8, további fejlécek.** A PDC a sandbox-mérés szerint `x-ptx-contractURL`, `x-ptx-contractId` és
   `x-ptx-incomingDataspaceConnectorURI` fejlécet is küld. Az inbox az `x-ptx-contractURL` értékét tárolja
   (`CONTRACT_URL_HEADER`), de a füstteszt egyiket sem ellenőrzi.
@@ -238,3 +279,7 @@ A lejáratás után a „Szerződés” panel a régi időablakot mutatta, ahogy
 - **A csere frissítése.** A `GET /jobs/{id}/exchange/{data_exchange_id}` végpont és a weboldal
   „Frissítés” gombja a valódi stacken nem futott, mert a csere egyik mérésben sem maradt `pending`.
   Ezt csak a tesztek fedik.
+- **Az orchestrator PDC-s E2E tesztje.** A `test_exchange_endpoints_on_the_pdc_stack`
+  (`apps/orchestrator/tests/test_e2e.py`) a jóváhagyás, az aláírás és a csere végpontjait járná végig a
+  `make dev-pdc` stacken, élő modellel (`E2E=1`, `E2E_CATALOG_MODE=stub`). Még egyszer sem futott, a
+  normál `uv run pytest` kihagyja.
