@@ -26,6 +26,23 @@ describe("ProposalPanel", () => {
     expect(screen.getByText(/thesis-orchestrator-mandate-2026-11/)).toBeInTheDocument();
   });
 
+  it("states that no data source is eligible and offers no execution for an empty chain", () => {
+    const empty: ChainProposal = {
+      chain: [], justification: "No eligible data source under the requested conditions.", negotiation_plan: [],
+      rejected: [{ candidate_id: "o1", name: "BME VIK tárgykatalógus", reason: "prohibits commercialize" }],
+    };
+    render(<ProposalPanel proposal={empty} mandate={MANDATE} executeAllowed={true} executed={false} busy={false} onExecute={() => {}} />);
+    const notice = screen.getByText("Nincs a feltételeknek megfelelő adatforrás.");
+    const rejected = screen.getByText(/prohibits commercialize/);
+    expect(notice.compareDocumentPosition(rejected) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/BME VIK tárgykatalógus/)).toBeInTheDocument();
+    expect(document.querySelector(".chain-links")).toBeNull();
+    expect(screen.queryByText(/Tervezett lépések/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /végrehajtása/i })).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByText(/No eligible data source/)).toBeNull();
+  });
+
   it("disables execution when the backend forbids it, and explains why", () => {
     render(<ProposalPanel proposal={PROPOSAL} mandate={MANDATE} executeAllowed={false} executed={false} busy={false} onExecute={() => {}} />);
     const button = screen.getByRole("button", { name: /végrehajtása/i });

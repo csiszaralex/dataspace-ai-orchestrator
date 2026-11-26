@@ -1,14 +1,21 @@
 import type { ChainProposal } from "@thesis/shared-types";
+import { Notice } from "./Notice";
 
 export function ChainView({ proposal }: { proposal: ChainProposal }) {
   return (
     <div className="chain">
-      <ol className="chain-links">
-        {proposal.chain.map((l) => (
-          <li key={`${l.layer_role}:${l.candidate_id}`}><strong>{l.layer_role}</strong>: {l.name} <span className="muted">— {l.why}</span></li>
-        ))}
-      </ol>
-      <p>{proposal.justification}</p>
+      {proposal.chain.length > 0 ? (
+        <>
+          <ol className="chain-links">
+            {proposal.chain.map((l) => (
+              <li key={`${l.layer_role}:${l.candidate_id}`}><strong>{l.layer_role}</strong>: {l.name} <span className="muted">— {l.why}</span></li>
+            ))}
+          </ol>
+          <p>{proposal.justification}</p>
+        </>
+      ) : (
+        <Notice kind="warn">Nincs a feltételeknek megfelelő adatforrás.</Notice>
+      )}
       {proposal.negotiation_plan.length > 0 && (
         <>
           <h4>Tervezett lépések (nem hajtódtak végre)</h4>
