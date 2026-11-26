@@ -7,7 +7,7 @@ const CONTRACT: ContractView = {
   negotiation_id: "n1", status: "SignatureReady", exchangeable: true, not_exchangeable_reason: "",
   provider_id: "p1", provider_name: "BME Egyetem", consumer_id: "c1", consumer_name: "Acme Learning",
   provider_offering_name: "Kurzusjegyek", consumer_offering_name: "L&D elemzés",
-  valid_from: "2026-11-01", valid_until: "2027-11-01", permitted: ["analytics"], prohibited: ["resale", "profiling"],
+  valid_from: "2026-11-01", valid_until: "2027-11-01", max_access: 2, permitted: ["analytics"], prohibited: ["resale", "profiling"],
   provider_decision_simulated: true, signed_by: null, contract_url: null,
 };
 
@@ -35,6 +35,16 @@ describe("ContractPanel", () => {
     expect(screen.getByText(/2026-11-01/)).toBeInTheDocument();
     expect(screen.getByText(/analytics/)).toBeInTheDocument();
     expect(screen.getByText(/resale, profiling/)).toBeInTheDocument();
+  });
+
+  it("shows the access limit row only when max_access is a number", () => {
+    const { unmount } = renderPanel();
+    expect(screen.getByText("Lekérések")).toBeInTheDocument();
+    expect(screen.getByText("legfeljebb 2")).toBeInTheDocument();
+    unmount();
+    renderPanel({ contract: { max_access: null } });
+    expect(screen.queryByText("Lekérések")).toBeNull();
+    expect(screen.queryByText(/legfeljebb/)).toBeNull();
   });
 
   it("labels the provider's acceptance as simulated, only when it is", () => {

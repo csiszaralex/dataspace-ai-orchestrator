@@ -31,6 +31,9 @@ export function ContractPanel({ contract, signer, executeAllowed, busy, lastErro
         <dt>Szolgáltató</dt><dd>{party(contract.provider_name, contract.provider_offering_name)}</dd>
         <dt>Fogyasztó</dt><dd>{party(contract.consumer_name, contract.consumer_offering_name)}</dd>
         <dt>Érvényes</dt><dd>{validity}</dd>
+        {typeof contract.max_access === "number" && (
+          <><dt>Lekérések</dt><dd>legfeljebb {contract.max_access}</dd></>
+        )}
         <dt>Engedett</dt><dd>{list(contract.permitted)}</dd>
         <dt>Tiltott</dt><dd>{list(contract.prohibited)}</dd>
       </dl>

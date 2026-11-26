@@ -60,7 +60,10 @@ export type ContractView = {
   negotiation_id: string; status: string; exchangeable: boolean; not_exchangeable_reason: string;
   provider_id: string; provider_name: string; consumer_id: string; consumer_name: string;
   provider_offering_name: string; consumer_offering_name: string;
-  valid_from: string | null; valid_until: string | null; permitted: string[]; prohibited: string[];
+  valid_from: string | null; valid_until: string | null;
+  // at most this many exchanges; null: no count limit in the terms
+  max_access: number | null;
+  permitted: string[]; prohibited: string[];
   provider_decision_simulated: boolean; signed_by: string | null; contract_url: string | null;
 };
 // "blocked": refused before anything was sent (mandate or principal check); "denied": refused by the provider's PDC.
