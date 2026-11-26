@@ -132,6 +132,10 @@ class LlmClient:
             model=str(getattr(response, "model", None) or requested),
             input_tokens=int(getattr(usage, "input_tokens", 0) or 0),
             output_tokens=int(getattr(usage, "output_tokens", 0) or 0),
+            cache_read_input_tokens=int(getattr(usage, "cache_read_input_tokens", 0) or 0),
+            cache_creation_input_tokens=int(
+                getattr(usage, "cache_creation_input_tokens", 0) or 0
+            ),
             duration_ms=int((time.monotonic() - started) * 1000),
             fallback_used=fallback_used,
             stop_reason=str(getattr(response, "stop_reason", "unknown")),
