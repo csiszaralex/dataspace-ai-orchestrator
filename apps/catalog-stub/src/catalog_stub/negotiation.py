@@ -119,9 +119,27 @@ def _first_description(element: Doc) -> str:
     return str(description or "")
 
 
-def build_terms(offering: Doc, target_url: str, valid_from: datetime, days: int) -> Doc:
+def count_constraint(max_access: int) -> Doc:
+    """A lekérésszám-korlát a Prometheus-X `rule-access-4` („Count”, „MUST not use data for more
+    than n times”) szabály alakjában, `@{value}` helyén a korláttal. Forrás: a
+    Prometheus-X-association/reference-models repó `src/references/rules/rule-access-4.json`
+    fájlja (a `main` ágon, a weben olvasva):
+    `{"leftOperand": "count", "operator": "lt", "rightOperand": "@{value}"}`.
+
+    A szolgáltató PDC a `count` értékét a saját belső végpontjáról kéri, szerződésenként és
+    erőforrásonként (dataspace-connector, `pepVerification`), és a fogyasztói import sikeres
+    hívása után eggyel növeli (`triggerGenericFlow`, `processLeftOperands`). A kódból levezetve:
+    `count < max_access` mellett pontosan `max_access` csere megy át, a következőt elutasítja.
+    """
+    return {"leftOperand": "count", "operator": "lt", "rightOperand": max_access}
+
+
+def build_terms(
+    offering: Doc, target_url: str, valid_from: datetime, days: int, max_access: int | None
+) -> Doc:
     """A szerződésbe kerülő ODRL: minden `use` engedély a két `dateTime` megkötéssel
-    (mérve: `docs/pdc-adatcsere.md`, M5 és M7)."""
+    (mérve: `docs/pdc-adatcsere.md`, M5 és M7), és ha `max_access` szám, a lekérésszám-korláttal
+    (`count_constraint`). A korlát a szimulált szolgáltató feltétele."""
     start = stamp(valid_from)
     end = stamp(valid_from + timedelta(days=days))
     policies: list[Doc] = []
@@ -132,14 +150,16 @@ def build_terms(offering: Doc, target_url: str, valid_from: datetime, days: int)
                 *permission.get("constraint", []),
                 {"leftOperand": "dateTime", "operator": "gt", "rightOperand": start},
                 {"leftOperand": "dateTime", "operator": "lt", "rightOperand": end},
+                *([count_constraint(max_access)] if max_access is not None else []),
             ]
         # A blokk saját `description` kulcsa nem írhatja felül az elem első leírását.
         policies.append({**block, "description": _first_description(element)})
-    return {"validFrom": start, "validUntil": end, "policies": policies}
+    return {"validFrom": start, "validUntil": end, "maxAccess": max_access, "policies": policies}
 
 
 def with_window_end(policies: list[Doc], valid_until: str) -> list[Doc]:
-    """Másolat, amelyben minden `use` engedély `lt` `dateTime` megkötése `valid_until`."""
+    """Másolat, amelyben minden `use` engedély `lt` `dateTime` megkötése `valid_until`; a többi
+    megkötés (a lekérésszám-korlát is) változatlan."""
     out = deepcopy(policies)
     for policy in out:
         for permission in _use_permissions(policy):

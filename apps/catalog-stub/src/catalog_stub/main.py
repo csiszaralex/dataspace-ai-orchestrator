@@ -30,6 +30,20 @@ APP_DIR = Path(__file__).resolve().parent.parent.parent
 SEED_FILE = Path(os.getenv("STUB_SEED_FILE", str(APP_DIR / "seed" / "seed.json")))
 BASE_URL = os.getenv("STUB_BASE_URL", "http://localhost:8200/v1").rstrip("/")
 CONTRACT_VALIDITY_DAYS = int(os.getenv("STUB_CONTRACT_VALIDITY_DAYS") or "30")
+DEFAULT_MAX_ACCESS = 2
+
+
+def parse_max_access(raw: str | None) -> int | None:
+    """A lekérésszám-korlát: beállítatlanul `DEFAULT_MAX_ACCESS`, üresen vagy 0-val nincs korlát."""
+    if raw is None:
+        return DEFAULT_MAX_ACCESS
+    value = int(raw or "0")
+    if value < 0:
+        raise ValueError(f"STUB_CONTRACT_MAX_ACCESS must not be negative, got {value}")
+    return value or None
+
+
+CONTRACT_MAX_ACCESS = parse_max_access(os.getenv("STUB_CONTRACT_MAX_ACCESS"))
 
 app = FastAPI(title="catalog-stub", version="0.1.0")
 store = Store(SEED_FILE)
@@ -341,7 +355,9 @@ async def create_negotiation(body: NegotiationIn) -> Any:
         # ezt már ellenőrizte.
         offering = store.get("serviceofferings", body.providerServiceOffering) or {}
         target = sd_url(BASE_URL, "serviceofferings", body.providerServiceOffering)
-        doc["terms"] = build_terms(offering, target, now, CONTRACT_VALIDITY_DAYS)
+        doc["terms"] = build_terms(
+            offering, target, now, CONTRACT_VALIDITY_DAYS, CONTRACT_MAX_ACCESS
+        )
         doc["history"] += [
             _history_entry("Authorized", "provider", now, simulated=True),
             _history_entry("SignatureReady", "catalogue", now),

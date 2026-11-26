@@ -37,6 +37,7 @@ services:
       # helyi fejlesztői érték, nem titok; ugyanez az alapérték áll a contract-manager CATALOG_AUTHORIZATION_KEY sorában
       - CONTRACT_CATALOG_KEY=${CONTRACT_CATALOG_KEY:-dev-contract-catalog-key}
       - STUB_CONTRACT_VALIDITY_DAYS=${STUB_CONTRACT_VALIDITY_DAYS:-30}
+      - STUB_CONTRACT_MAX_ACCESS=${STUB_CONTRACT_MAX_ACCESS:-2}
     ports:
       - "${CATALOG_STUB_PORT:-8200}:8200"
     networks:

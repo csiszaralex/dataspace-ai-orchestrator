@@ -75,6 +75,7 @@ def test_exchangeable_request_is_authorised_by_the_simulated_provider(
     pdc: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(main, "CONTRACT_VALIDITY_DAYS", 30)  # független a shell környezetétől
+    monkeypatch.setattr(main, "CONTRACT_MAX_ACCESS", 2)
     n = pdc.post("/v1/negotiation", json=TAD).json()
     assert n["negotiationStatus"] == "SignatureReady" and n["exchangeable"] is True
     assert n["ecosystem"] == "ffffffffffffffffffff0001"
@@ -82,8 +83,12 @@ def test_exchangeable_request_is_authorised_by_the_simulated_provider(
     assert n["history"][1]["actor"] == "provider" and n["history"][1]["simulated"] is True
     p = n["terms"]["policies"][0]
     assert p["permission"][0]["target"] == PSO
-    assert [(c["leftOperand"], c["operator"]) for c in p["permission"][0]["constraint"]] == [("dateTime", "gt"), ("dateTime", "lt")]
+    assert [(c["leftOperand"], c["operator"]) for c in p["permission"][0]["constraint"]] == [
+        ("dateTime", "gt"), ("dateTime", "lt"), ("count", "lt")]
+    assert p["permission"][0]["constraint"][2] == {"leftOperand": "count", "operator": "lt", "rightOperand": 2}
     assert len(p["prohibition"]) == 2 and p["prohibition"][0]["constraint"] == []  # untouched: docs/pdc-adatcsere.md, M7
+    assert not [c for x in p["prohibition"] for c in x["constraint"] if c["leftOperand"] in ("count", "dateTime")]
+    assert n["terms"]["maxAccess"] == 2
     assert _time(n["terms"]["validUntil"]) - _time(n["terms"]["validFrom"]) == timedelta(days=30)
 
 
@@ -177,6 +182,36 @@ def test_expire_replaces_both_offerings_of_the_written_contract(pdc: TestClient,
     assert offerings[0]["policies"] == e["terms"]["policies"]
     assert e["history"][-1] == {**e["history"][-1], "status": "Signed", "note": "expired for demo"}
     assert e["contract"] == signed["contract"] and e["exchange"] == signed["exchange"]
+
+
+def test_expire_keeps_the_count_constraint(pdc: TestClient, contracts: FakeContracts,
+                                           monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "CONTRACT_MAX_ACCESS", 2)
+    n = pdc.post("/v1/negotiation", json=TAD).json()
+    pdc.put(f"/v1/negotiation/{n['_id']}/sign", json=SIGN)
+    e = pdc.post(f"/_expire/{n['_id']}").json()
+    for policies in (e["terms"]["policies"], contracts.replaced[0][1][0]["policies"]):
+        counts = [c for c in policies[0]["permission"][0]["constraint"] if c["leftOperand"] == "count"]
+        assert counts == [{"leftOperand": "count", "operator": "lt", "rightOperand": 2}]
+    assert e["terms"]["maxAccess"] == 2
+
+
+def test_disabled_max_access_adds_no_count_constraint(pdc: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "CONTRACT_MAX_ACCESS", None)
+    terms = pdc.post("/v1/negotiation", json=TAD).json()["terms"]
+    assert terms["maxAccess"] is None
+    constraints = terms["policies"][0]["permission"][0]["constraint"]
+    assert [c["leftOperand"] for c in constraints] == ["dateTime", "dateTime"]
+
+
+@pytest.mark.parametrize(("raw", "expected"), [(None, 2), ("", None), ("0", None), ("3", 3)])
+def test_max_access_setting(raw: str | None, expected: int | None) -> None:
+    assert main.parse_max_access(raw) == expected
+
+
+def test_max_access_setting_rejects_a_negative_value() -> None:
+    with pytest.raises(ValueError):
+        main.parse_max_access("-1")
 
 
 def test_validity_days_setting_sets_the_window(pdc: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -275,7 +310,7 @@ def test_build_terms_keeps_the_first_description_of_the_element() -> None:
         "policy": {"description": "inner", "permission": [
             {"action": "use", "target": "@{target}", "constraint": []}]},
     }]}
-    terms = build_terms(offering, "http://t", datetime(2026, 1, 1, tzinfo=UTC), 30)
+    terms = build_terms(offering, "http://t", datetime(2026, 1, 1, tzinfo=UTC), 30, None)
     policy = terms["policies"][0]
     assert policy["description"] == "first"
     assert policy["permission"][0]["target"] == "http://t"
