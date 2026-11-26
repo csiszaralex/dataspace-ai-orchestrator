@@ -34,7 +34,8 @@ python scripts/pdc_smoke.py full
 
 - `gate`: kézzel írt szerződés a szerződéskezelőben, csere a fogyasztói PDC-n, eredmény a `consumer-inbox`ban.
 - `lifecycle`: a `catalog-stub` tárgyalási életciklusa: tárgyalás, aláírás (a stub írja a szerződést),
-  csere, `POST /_expire`, újabb csere, amelyet a szolgáltató PDC elutasít.
+  csere, `POST /_expire`, újabb csere, amelyet a szolgáltató PDC elutasít. Utána a lekérésszám-korlát:
+  új tárgyalás és szerződés, a korlátnak megfelelő számú sikeres csere, majd egy elutasított.
 - `full`: előbb `gate`, majd `lifecycle`, utána ugyanez a folyamat az MCP-szerveren át
   (`start_negotiation`, aláírás a stub útvonalán, `get_negotiation`, `request_data_exchange`,
   `get_exchange_result`), a végén összesítő tábla minden lépés idejével és eredményével.
@@ -84,12 +85,13 @@ ember: adatcsere kérése (POST /jobs/{id}/exchange)
 |---|---|
 | Szerződéskezelő (Prometheus-X `contract-manager`): a szerződés és az ODRL tárolása | valódi, upstream kód a rögzített commiton. Csak a `contract-agent` függőség forrása más, mert az eredeti gazdája megszűnt ([`infra/pdc/README.md`](../infra/pdc/README.md)) |
 | Két PDC (Prometheus-X `dataspace-connector`): a szerződés letöltése, a policy kiértékelése, az adat lekérése és átadása | valódi, változatlan upstream kód a rögzített commiton. A beállításokat a `connector-entrypoint.sh` írja környezeti változókból |
-| Az időablak kikényszerítése futás közben | valódi: a szolgáltató PDC utasítja el a lejárt ablakú cserét (M5) |
+| Az időablak és a lekérésszám-korlát kikényszerítése futás közben | valódi: a szolgáltató PDC utasítja el a lejárt ablakú cserét és a korláton felüli cserét (M5). A lekérések számlálója a connector forrása szerint a szolgáltató PDC adatbázisában van, szerződésenként és ajánlatonként. A mérésben az új szerződés számlálása elölről indult |
 | Az adat útja | valódi: `tad-api`, a két PDC és a `consumer-inbox` között. Az MCP-szerver csak az inbox összefoglalóját kéri (`GET /inbox/{id}`, `getInboxSummary`), a törzset soha. A közvetítő a rekordszámot, a bájtméretet és három rekord `courseCode` és `courseName` mezőjét látja |
 | Katalógus | **szimulált**: a `catalog-stub` adja a PDC-nek az önleírásokat, és ő írja a szerződést a szerződéskezelőbe. A nyílt forrású katalógus használható szerződést nem adna (M1, nem mért ebben a repóban) |
 | A szolgáltató (BME VIK) válasza a tárgyalásra és az aláírása | **szimulált**: a stub elfogadja a kérést, célt nem értékel. A `history` bejegyzése `simulated: true`, a szolgáltatói aláírás `"<legalName> (simulated)"`. A weboldal kiírja: „Szolgáltatói válasz: elfogadva (szimulált)” |
 | Aláírás | feljegyzés a stubban (az aláíró neve), nem kriptográfiai aláírás. A PDC nem ellenőrzi (M4). Nálunk a folyamat és a mandátum része: az ágensnek nincs aláíró eszköze |
 | Az érvényességi idő hossza (30 nap) | **szimulált** szolgáltatói feltétel (`STUB_CONTRACT_VALIDITY_DAYS`) |
+| A lekérések legnagyobb száma (2) | **szimulált** szolgáltatói feltétel (`STUB_CONTRACT_MAX_ACCESS`). A szerződésbe a Prometheus-X `rule-access-4` szabályának alakjában kerül (`count_constraint`, `apps/catalog-stub/src/catalog_stub/negotiation.py`) |
 | A „nem kereskedelmi” és az „AI-tanítás tilos” feltétel | a szerződésben szerepel, a csere a tiltások mellett átmegy (M7). A cél szerinti megfelelést a közvetítő Policy lépcsője ellenőrzi a szerződés előtt. Hogy a PDC a tiltásokat kiértékeli-e, nem vizsgáltuk |
 | A lejáratás (`POST /_expire/{id}`) | **tesztkapcsoló** a stubon a demó és a füstteszt elutasítási esetéhez, a weboldalon nincs hozzá gomb |
 | Azonosítás az adatvégpontokon | nincs (`method: "none"` a seed `representation` mezőiben), helyi hálózat |
@@ -112,7 +114,7 @@ contract-manager 2.4.0, commit `fe4b4a2`; részletek: [`infra/pdc/README.md`](..
 | M3 | Ha a szerződést közvetlenül a szerződéskezelőbe írjuk (`POST /contracts`, `x-ptx-catalog-key` fejléccel, kész ODRL-lel, ökoszisztéma-típusú törzzsel), a csere végigmegy, és a TAD-rekordok megérkeznek a fogadó végpontra. A stub ugyanebben az alakban ír (`contract_body`, `apps/catalog-stub/src/catalog_stub/negotiation.py`). | `scripts/pdc_smoke.py gate` (2. és 3. lépés); a stub írását a `lifecycle` 4. lépése. Teszt: `apps/catalog-stub/tests/test_negotiation.py`, `test_signing_writes_the_measured_contract_shape` |
 | M3b | Meglévő, közvetlenül írt szerződés `serviceOfferings` listája felülírható: `PUT /contracts/{id}`, `{"serviceOfferings": [...]}` törzzsel. A stub `/_expire` útvonala így teszi a múltba az időablak végét. | `scripts/pdc_smoke.py lifecycle`, 7. lépés: a szerződés visszaolvasása a lejáratás után (`check_contract`, `window_of`) |
 | M4 | A PDC nem nézi az aláírásokat: aláírás nélkül írt szerződéssel is cserél. | `scripts/pdc_smoke.py gate`: a `contract_body` törzsében nincs aláírás, és a csere rekordokat ad |
-| M5 | A policy valódi kapu: lejárt időablak (`dateTime` `gt`/`lt` megkötés, `TIME_FORMAT` alakban) esetén a szolgáltató PDC nem adja ki az adatot. | `scripts/pdc_smoke.py lifecycle`, 8. lépés (`expect_denial`); `scripts/pdc_smoke.py full`, MCP-szakasz 8. lépés |
+| M5 | A policy valódi kapu: lejárt időablak (`dateTime` `gt`/`lt` megkötés, `TIME_FORMAT` alakban) esetén a szolgáltató PDC nem adja ki az adatot. Ugyanígy a lekérésszám-korlátnál (`count` `lt` megkötés): a korlátnak megfelelő számú csere átmegy, a következőt a PDC elutasítja, az időablakkal és a két tiltással egy szerződésben is. | időablak: `scripts/pdc_smoke.py lifecycle`, 8. lépés (`expect_denial`); `scripts/pdc_smoke.py full`, MCP-szakasz 8. lépés. Lekérésszám: `lifecycle`, 10. és 11. lépés (`run_count_limit`) |
 | M6 | Elutasított cserénél is `IMPORT_SUCCESS` a végállapot. A különbség: `error.message: "The policies can't be verified"`, és a fogyasztó végpontja rekordok helyett csonkot kap (`{"providerDataExchange": "<id>"}`), az inbox-összefoglaló `recordCount` értéke `null`. | `scripts/pdc_smoke.py lifecycle` (`expect_denial`, `POLICY_DENIAL`). Teszt: `apps/consumer-inbox/tests/test_inbox.py`, `test_denied_exchange_stub_has_no_record_count`. A connectorban: `ProviderExportService` |
 | M7 | A PDC elfogadja a TAD-ajánlat saját ODRL-policyját a két tiltással (`commercialize`, `trainAIModel` egyedi `leftOperand`-dal): tiltásokkal és érvényes időablakkal a csere átmegy, tiltásokkal és lejárt ablakkal elutasítás jön. | `scripts/pdc_smoke.py lifecycle`: a tárgyalt ajánlat (`dddddddddddddddddddd0011`) policyja a seed `POL_NONCOMMERCIAL` eleme (`apps/catalog-stub/seed/build_seed.py`), a stub a tiltásokat változatlanul viszi át (`build_terms`; teszt: `test_negotiation.py`, „untouched” sor) |
 | M8 | A PDC a fogyasztó végpontjának küldött kérésben `x-ptx-dataExchangeId` fejlécként adja a fogyasztói PDC saját csereazonosítóját. | `scripts/pdc_smoke.py gate`: az inbox-bejegyzést a fogyasztói PDC csereazonosítójával olvassuk vissza (`read_inbox`). Az inbox kulcsa: `EXCHANGE_ID_HEADER` (`apps/consumer-inbox/src/consumer_inbox/main.py`) |
@@ -155,6 +157,15 @@ javítás itt nem kell; az oka a sandbox fájljában nincs rögzítve.
 `python scripts/pdc_smoke.py lifecycle`: kilépési kód 0. Az engedélyezett csere 1492 rekordot adott. A
 `POST /_expire` után a csere rekordja `IMPORT_SUCCESS` állapotú, `error.message` értéke
 `"The policies can't be verified"`, az inbox-bejegyzés `recordCount` értéke `null`.
+
+### 2026-11-23, `lifecycle` a lekérésszám-korláttal
+
+`python scripts/pdc_smoke.py lifecycle`, `STUB_CONTRACT_MAX_ACCESS` alapértékével (2): kilépési kód 0. A
+lejáratás ellenőrzése után új tárgyalás és új szerződés készült, a visszaolvasott szerződésben a korlát 2
+volt. Az első két csere 1492 rekordot adott, a harmadikat a szolgáltató PDC elutasította
+(`IMPORT_SUCCESS`, `error.message`: `"The policies can't be verified"`, `recordCount`: `null`). Ez az
+első mérés, amelyben a lekérésszám-korlát az időablakkal és a két tiltással egy szerződésben szerepel.
+Utána a `python scripts/pdc_smoke.py full` is `PASS` (kilépési kód 0).
 
 ### 2026-11-23, `full`
 
@@ -210,8 +221,12 @@ A lejáratás után a „Szerződés” panel a régi időablakot mutatta, ahogy
   ökoszisztéma-út szerződésében üres a `serviceOfferings`. Ezt 2026-11-22-én a sandboxon mértük, eldobható
   scriptekkel, amelyek nem részei a repónak. Ebben a repóban nem ismételhető meg. Ez az oka annak, hogy a
   katalógus szerepét a `catalog-stub` játssza.
-- **M5, hozzáférés-szám.** A sandbox-mérés szerint elfogyott hozzáférés-szám esetén is elutasítás jön. A
-  füstteszt ezt nem méri, a stub ilyen megkötést nem ír.
+- **A lekérések számlálása.** Hogy a szolgáltató PDC mit számol lekérésnek (például az elutasított
+  kérést is), a connector forrásából olvastuk ki, külön nem mértük. A füstteszt annyit mér, hogy a
+  korlátnak megfelelő számú sikeres csere után a következő elutasítás.
+- **A `rule-access-4` szabály szövege.** A megkötés alakját a nyilvános
+  `Prometheus-X-association/reference-models` repó fájljából vettük, a weben olvasva. A sandbox
+  regiszterének saját példányával nem vetettük össze.
 - **M7, tárolás.** Hogy a szerződéskezelő a tiltásokat változatlanul tárolja-e, a füstteszt nem
   ellenőrzi: a `check_contract` csak az ajánlatokat és az időablakot veti össze. Azt sem vizsgáltuk, hogy
   a PDC a tiltásokat egyáltalán kiértékeli-e.
