@@ -9,11 +9,10 @@ import uuid
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from typing import Any, Literal
 
 from .logging_config import get_logger
-from .models import JobStatus, JobView, PipelineResponse, StageRecord, StageTrace
+from .models import JobStatus, JobView, PipelineResponse, StageRecord, StageTrace, now_stamp
 from .pipeline import PipelineError, run_pipeline
 
 log = get_logger("orchestrator.jobs")
@@ -21,10 +20,6 @@ log = get_logger("orchestrator.jobs")
 Runner = Callable[..., Awaitable[PipelineResponse]]
 SingleShot = Callable[[str], Awaitable[str]]
 Mode = Literal["4stage", "single-shot"]
-
-
-def _now() -> str:
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @dataclass
@@ -53,8 +48,8 @@ class JobStore:
         self._max = max_jobs
 
     def create(self, message: str, execute: bool, mode: Mode = "4stage") -> Job:
-        job = Job(id=uuid.uuid4().hex[:12], message=message, execute=execute, created_at=_now(),
-                  mode=mode)
+        job = Job(id=uuid.uuid4().hex[:12], message=message, execute=execute,
+                  created_at=now_stamp(), mode=mode)
         self._jobs[job.id] = job
         while len(self._jobs) > self._max:
             oldest_done = next((k for k, j in self._jobs.items() if j.status != "running"), None)
@@ -68,7 +63,7 @@ class JobStore:
 
 
 async def _run_single_shot(job: Job, single_shot: SingleShot) -> PipelineResponse:
-    record = StageRecord(name="single-shot", started_at=_now())
+    record = StageRecord(name="single-shot", started_at=now_stamp())
     job.trace.stages.append(record)
     started = time.monotonic()
     try:
@@ -88,7 +83,7 @@ async def run_job(job: Job, *, llm: Any, mcp: Any, runner: Runner = run_pipeline
         if job.mode == "single-shot":
             if single_shot is None:
                 job.trace.stages.append(StageRecord(
-                    name="single-shot", status="error", started_at=_now(),
+                    name="single-shot", status="error", started_at=now_stamp(),
                     error="RuntimeError: single-shot runner not configured"))
                 raise RuntimeError("single-shot runner not configured")
             job.response = await _run_single_shot(job, single_shot)
@@ -111,4 +106,4 @@ async def run_job(job: Job, *, llm: Any, mcp: Any, runner: Runner = run_pipeline
                                         reply=f"[error] {type(exc).__name__}: {exc}")
         job.status = "error"
     finally:
-        job.finished_at = _now()
+        job.finished_at = now_stamp()

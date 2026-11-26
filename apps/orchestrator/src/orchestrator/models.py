@@ -10,6 +10,7 @@ Two families live here:
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -20,6 +21,25 @@ WriteTool = Literal["register_offering", "patch_quality_score", "start_negotiati
 WRITE_TOOLS: frozenset[str] = frozenset(
     {"register_offering", "patch_quality_score", "start_negotiation"}
 )
+# Requested by the orchestrator after a human signed the contract; the model never plans it.
+EXCHANGE_TOOL = "request_data_exchange"
+# The mcp-server's catalogue read tools: an allowlist, so a tool the server adds later
+# (a write tool, or a negotiation or exchange tool) is offered to no model until it is
+# added here on purpose. The Search stage offers exactly these; the single-shot agent
+# offers these plus `ping` and `validate_offering` (`agent.SINGLE_SHOT_TOOLS`).
+READ_TOOLS: frozenset[str] = frozenset(
+    {
+        "search_catalog", "get_service_offering", "get_participant",
+        "list_participant_offerings", "get_ecosystem", "get_infrastructure_service",
+        "list_global_datatypes", "list_global_purposes", "list_usecases",
+    }
+)
+TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def now_stamp() -> str:
+    """The current UTC time in the form of every timestamp field of these models."""
+    return datetime.now(UTC).strftime(TIMESTAMP_FORMAT)
 
 
 # --- Stage 1: Decompose ---------------------------------------------------------------
@@ -210,6 +230,47 @@ class ExecutionResult(BaseModel):
     arguments: dict[str, str] = Field(default_factory=dict)
     status: Literal["done", "denied", "error", "skipped"]
     detail: str
+    result_id: str | None = None  # `_id` of the record the write tool answered with
+
+
+class ContractView(BaseModel):
+    """The negotiation as the human sees it before and after signing."""
+
+    negotiation_id: str
+    status: str
+    exchangeable: bool
+    not_exchangeable_reason: str
+    provider_id: str
+    provider_name: str
+    consumer_id: str
+    consumer_name: str
+    provider_offering_name: str
+    consumer_offering_name: str
+    valid_from: str | None
+    valid_until: str | None
+    max_access: int | None  # at most this many exchanges; None: no count limit in the terms
+    permitted: list[str]
+    prohibited: list[str]
+    provider_decision_simulated: bool
+    signed_by: str | None
+    contract_url: str | None
+
+
+# The verdicts get_exchange_result returns (`verdictOf`, apps/mcp-server/src/pdc-client.ts).
+ExchangeToolVerdict = Literal["delivered", "denied", "failed", "pending"]
+# "blocked": refused before anything was sent (principal or mandate check).
+ExchangeVerdict = Literal[ExchangeToolVerdict, "blocked"]
+
+
+class ExchangeResult(BaseModel):
+    requested_at: str
+    data_exchange_id: str | None
+    verdict: ExchangeVerdict
+    pdc_status: str
+    reason: str
+    record_count: int | None
+    byte_size: int | None
+    sample: list[dict[str, Any]]
 
 
 JobStatus = Literal["running", "done", "error"]
@@ -222,6 +283,8 @@ class PipelineResponse(BaseModel):
     executed: bool
     reply: str
     execution: list[ExecutionResult] = Field(default_factory=list)
+    contract: ContractView | None = None
+    exchanges: list[ExchangeResult] = Field(default_factory=list)
 
 
 class JobView(BaseModel):

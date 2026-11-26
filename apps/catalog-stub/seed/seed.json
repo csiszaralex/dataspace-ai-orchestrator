@@ -1451,7 +1451,7 @@
       },
       "schema_version": "1",
       "dataspaceConnectorAppKey": "",
-      "dataspaceEndpoint": "",
+      "dataspaceEndpoint": "http://consumer-pdc:3335/",
       "logo": "",
       "permissions": [],
       "exchangeTriggerAPIKey": "",
@@ -1889,7 +1889,7 @@
       },
       "schema_version": "1",
       "dataspaceConnectorAppKey": "",
-      "dataspaceEndpoint": "",
+      "dataspaceEndpoint": "http://provider-pdc:3333/",
       "logo": "",
       "permissions": [],
       "exchangeTriggerAPIKey": "",
@@ -2325,7 +2325,14 @@
       "createdAt": "2026-10-01T10:00:00.000Z",
       "updatedAt": "2026-10-01T10:00:00.000Z",
       "__v": 0,
-      "policy": []
+      "policy": [],
+      "representation": {
+        "resourceID": "bbbbbbbbbbbbbbbbbbbb0011",
+        "url": "http://tad-api:8400/v1/courses?lang=hu",
+        "type": "REST",
+        "method": "none",
+        "credential": ""
+      }
     }
   ],
   "softwareresources": [
@@ -2408,7 +2415,14 @@
       "schema_version": "1.1.0",
       "createdAt": "2026-10-01T10:00:00.000Z",
       "updatedAt": "2026-10-01T10:00:00.000Z",
-      "__v": 0
+      "__v": 0,
+      "representation": {
+        "resourceID": "999999999999999999990003",
+        "url": "http://consumer-inbox:8500/inbox",
+        "type": "REST",
+        "method": "none",
+        "credential": ""
+      }
     },
     {
       "_id": "999999999999999999990004",

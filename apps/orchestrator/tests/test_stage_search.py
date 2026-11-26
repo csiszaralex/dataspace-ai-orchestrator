@@ -137,6 +137,27 @@ async def test_search_records_tool_error_and_continues() -> None:
     assert tool_result["is_error"] is True
 
 
+@pytest.mark.parametrize("tool", ["request_data_exchange", "register_offering"])
+async def test_search_refuses_a_tool_it_did_not_offer(tool: str) -> None:
+    llm = FakeLlm()
+    llm.create_queue += [
+        fake_message(tool_use_block(tool, {"negotiationId": "n1"}), stop_reason="tool_use"),
+        fake_message(text_block("done"), stop_reason="end_turn"),
+    ]
+    llm.parse_queue += [LayerCandidates(candidates=[])]
+    mcp = FakeMcp(TOOLS, {})
+    mcp.add_tool("request_data_exchange", lambda a: json.dumps({"dataExchangeId": "dx1"}))
+    schema = ChainSchema(layers=[LayerRequirement(role="data_source", description="d")])
+    record = _record()
+    await run_search(schema, llm, mcp, record)
+    assert mcp.calls == []
+    assert tool not in [t["name"] for t in llm.create_calls[0]["tools"]]
+    assert record.tool_calls[0].name == tool and record.tool_calls[0].is_error is True
+    tool_result = llm.create_calls[1]["messages"][-1]["content"][0]
+    assert tool_result == {"type": "tool_result", "tool_use_id": "tu_1", "is_error": True,
+                           "content": f"[error] tool {tool} is not available"}
+
+
 async def test_search_stops_at_max_turns_and_on_max_tokens(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(search_mod, "MAX_TURNS", 2)
     llm = FakeLlm()

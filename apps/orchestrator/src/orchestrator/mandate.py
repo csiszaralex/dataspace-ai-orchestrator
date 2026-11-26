@@ -1,6 +1,7 @@
 """Az ágens gépi olvasható mandátuma (DS4Skills UC-16): betöltés és determinisztikus ellenőrzés.
-A formális (SHACL) ellenőrzést a validátor ds4s:AgentMandate profilja végzi az execute lépcső
-elején; itt a tartalmi döntés születik akciónként."""
+A formális (SHACL) ellenőrzést a validátor ds4s:AgentMandate profilja végzi az execute és az
+exchange lépcső elején (assert_mandate_valid); a tartalmi döntés akciónként a check_write-ban
+születik."""
 
 from __future__ import annotations
 
@@ -12,7 +13,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .models import StageRecord
+from .stages import McpLike, StageError, call_recorded
+
 DEFAULT_MANDATE_FILE = Path(__file__).resolve().parent.parent.parent / "mandate.json"
+MANDATE_PROFILE = "ds4s:AgentMandate"
 
 
 @dataclass(frozen=True)
@@ -60,3 +65,19 @@ def check_write(mandate: dict[str, Any], tool: str, writes_so_far: int,
     return MandateDecision(
         True, f"within mandate {mandate.get('mandateId')} v{mandate.get('version')}",
     )
+
+
+async def assert_mandate_valid(mandate: dict[str, Any], mcp: McpLike, record: StageRecord) -> None:
+    """The formal check before any write: the validator's ds4s:AgentMandate profile must answer
+    VALID or VALID_WITH_WARNING, otherwise StageError."""
+    text, is_error = await call_recorded(
+        "validate_offering", {"dataResource": mandate, "profile": MANDATE_PROFILE}, mcp, record,
+    )
+    if is_error:
+        raise StageError(f"mandate could not be validated: {text}")
+    try:
+        status = str(json.loads(text)["overallStatus"])
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise StageError(f"mandate could not be validated: unparseable result ({exc})") from exc
+    if status not in ("VALID", "VALID_WITH_WARNING"):
+        raise StageError(f"mandate document is {status}: not executing")

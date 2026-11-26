@@ -125,6 +125,16 @@ async def test_agent_mandate_valid_and_bad(agg: Aggregator) -> None:
             "ds4s:humanApprover"} <= paths
 
 
+async def test_agent_mandate_allows_the_exchange_request_but_not_signing(agg: Aggregator) -> None:
+    valid = _load("agent_mandate_valid.json")
+    assert "request_data_exchange" in valid["allowedActions"]
+    signing = {**valid, "allowedActions": ["sign_contract"]}
+    r = await agg.validate(signing, "ds4s:AgentMandate", "m3")
+    assert r.overall_status == OverallStatus.INVALID_MISSING_REQUIRED
+    assert any(v.path == "ds4s:allowedActions" and v.severity == "Violation"
+               for v in r.shacl_violations)
+
+
 def test_document_profile_ignores_provider_context_record_profile_honours_it() -> None:
     raw = _load("usage_conditions_legacy.json")   # own dict @context intact
     c = TestClient(app)

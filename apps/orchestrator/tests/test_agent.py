@@ -171,6 +171,54 @@ def test_single_shot_agent_never_offers_write_tools() -> None:
     assert [t["name"] for t in read_only_tools(tools)] == ["search_catalog", "validate_offering"]
 
 
+# Every tool the mcp-server registers on the PDC stack (catalogue writes on, PDC configured).
+PDC_STACK_TOOLS = [
+    "ping", "search_catalog", "get_participant", "list_participant_offerings",
+    "get_service_offering", "get_ecosystem", "get_infrastructure_service",
+    "list_global_datatypes", "list_global_purposes", "list_usecases", "get_negotiation",
+    "validate_offering", "register_offering", "patch_quality_score", "start_negotiation",
+    "request_data_exchange", "get_exchange_result",
+]
+
+
+def test_single_shot_agent_offers_no_negotiation_or_exchange_tool_on_the_pdc_stack() -> None:
+    from orchestrator.agent import read_only_tools
+    from orchestrator.models import EXCHANGE_TOOL, WRITE_TOOLS
+
+    offered = {t["name"] for t in read_only_tools([{"name": n} for n in PDC_STACK_TOOLS])}
+    forbidden = {"get_negotiation", "get_exchange_result", EXCHANGE_TOOL} | WRITE_TOOLS
+    assert offered & forbidden == set()
+    assert offered == {
+        "ping", "search_catalog", "get_participant", "list_participant_offerings",
+        "get_service_offering", "get_ecosystem", "get_infrastructure_service",
+        "list_global_datatypes", "list_global_purposes", "list_usecases", "validate_offering",
+    }
+
+
+async def test_tool_use_of_an_unoffered_tool_is_refused_without_an_mcp_call(
+    monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
+) -> None:
+    fake = _install_claude(
+        monkeypatch,
+        [
+            _response(
+                _tool_use("request_data_exchange", {"negotiationId": "n-1"}),
+                stop_reason="tool_use",
+            ),
+            _response(_text("ok"), stop_reason="end_turn"),
+        ],
+    )
+
+    await agent.run_agent("hello", "http://mcp")
+
+    assert fake_mcp["tool_calls"] == []
+    tool_result = fake.messages.calls[1]["messages"][-1]["content"][0]
+    assert tool_result["type"] == "tool_result"
+    assert tool_result["tool_use_id"] == "tu_1"
+    assert tool_result["is_error"] is True
+    assert "request_data_exchange" in tool_result["content"]
+
+
 async def test_run_agent_passes_only_read_only_tools_to_claude(
     monkeypatch: pytest.MonkeyPatch, fake_mcp: dict[str, Any]
 ) -> None:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JobView, StageRecord } from "@thesis/shared-types";
-import { isExecuted, lastExecuteError } from "../lib/format";
+import { STAGE_LABELS, formatBytes, isExecuted, lastContractError, lastExecuteError } from "../lib/format";
 
 const stage = (over: Partial<StageRecord>): StageRecord => ({
   name: "execute", status: "ok", started_at: "t", duration_ms: 1, input_summary: "", output: null,
@@ -30,5 +30,38 @@ describe("isExecuted / lastExecuteError", () => {
     const j = job([stage({ output: { results } })], false);
     expect(isExecuted(j)).toBe(true);
     expect(lastExecuteError(j)).toBeNull();
+  });
+});
+
+describe("formatBytes", () => {
+  it("scales to B, KB and MB", () => {
+    expect(formatBytes(512)).toBe("512 B");
+    expect(formatBytes(48213)).toBe("47.1 KB");
+    expect(formatBytes(5 * 1024 * 1024)).toBe("5.0 MB");
+  });
+});
+
+describe("STAGE_LABELS", () => {
+  it("labels the human and exchange stages", () => {
+    expect(STAGE_LABELS.sign).toBe("Aláírás (ember)");
+    expect(STAGE_LABELS.decline).toBe("Aláírás megtagadva (ember)");
+    expect(STAGE_LABELS.exchange).toBe("Adatcsere (PDC)");
+    expect(STAGE_LABELS.exchange_refresh).toBe("Adatcsere frissítése");
+  });
+});
+
+describe("lastContractError", () => {
+  it("surfaces a failed sign or exchange step only while it is the newest stage", () => {
+    const failedSign = stage({ name: "sign", status: "error", error: "StageError: signing failed: 503" });
+    expect(lastContractError(job([stage({}), failedSign]))).toBe("StageError: signing failed: 503");
+    expect(lastContractError(job([failedSign, stage({ name: "sign" })]))).toBeNull();
+    const failedDecline = stage({ name: "decline", status: "error", error: "StageError: declining failed: 409" });
+    expect(lastContractError(job([stage({}), failedDecline]))).toBe("StageError: declining failed: 409");
+    expect(lastContractError(job([stage({ name: "exchange", status: "error", error: null })]))).toBe("ismeretlen hiba");
+  });
+
+  it("ignores other stages and an empty trace", () => {
+    expect(lastContractError(job([]))).toBeNull();
+    expect(lastContractError(job([stage({ status: "error", error: "stub down" })]))).toBeNull();
   });
 });

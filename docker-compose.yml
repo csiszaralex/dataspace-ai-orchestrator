@@ -11,6 +11,13 @@ services:
       - VALIDATOR_TIMEOUT_MS=${VALIDATOR_TIMEOUT_MS:-120000}
       - CATALOG_TIMEOUT_MS=${CATALOG_TIMEOUT_MS:-30000}
       - CATALOG_WRITE_ENABLED=${CATALOG_WRITE_ENABLED:-false}
+      - CONSUMER_PDC_URL=${CONSUMER_PDC_URL:-}
+      # helyi fejlesztői érték, nem titok; ugyanez az alapérték áll a consumer-pdc PDC_SERVICE_KEY sorában
+      - CONSUMER_PDC_SERVICE_KEY=${CONSUMER_PDC_SERVICE_KEY:-dev-consumer-pdc-service-key}
+      # helyi fejlesztői érték, nem titok; ugyanez az alapérték áll a consumer-pdc PDC_SECRET_KEY sorában
+      - CONSUMER_PDC_SECRET_KEY=${CONSUMER_PDC_SECRET_KEY:-dev-consumer-pdc-secret-key}
+      - CONSUMER_INBOX_URL=${CONSUMER_INBOX_URL:-}
+      - PDC_TIMEOUT_MS=${PDC_TIMEOUT_MS:-45000}
     ports:
       - "${MCP_SERVER_PORT:-4000}:4000"
     depends_on:
@@ -26,6 +33,11 @@ services:
     environment:
       - PORT=${CATALOG_STUB_PORT:-8200}
       - STUB_BASE_URL=http://catalog-stub:8200/v1
+      - CONTRACT_MANAGER_URL=${CONTRACT_MANAGER_URL:-}
+      # helyi fejlesztői érték, nem titok; ugyanez az alapérték áll a contract-manager CATALOG_AUTHORIZATION_KEY sorában
+      - CONTRACT_CATALOG_KEY=${CONTRACT_CATALOG_KEY:-dev-contract-catalog-key}
+      - STUB_CONTRACT_VALIDITY_DAYS=${STUB_CONTRACT_VALIDITY_DAYS:-30}
+      - STUB_CONTRACT_MAX_ACCESS=${STUB_CONTRACT_MAX_ACCESS:-2}
     ports:
       - "${CATALOG_STUB_PORT:-8200}:8200"
     networks:
@@ -66,6 +78,7 @@ services:
       - LLM_SERVER_FALLBACK=${LLM_SERVER_FALLBACK:-true}
       - PIPELINE_EXECUTE_ALLOWED=${PIPELINE_EXECUTE_ALLOWED:-false}
       - MCP_SERVER_URL=${MCP_SERVER_URL:-http://mcp-server:4000/mcp}
+      - CATALOG_API_URL=${CATALOG_API_URL:-https://api.visionstrust.com/v1}
       - MCP_TOOL_TIMEOUT=${MCP_TOOL_TIMEOUT:-180}
       - AGENT_MANDATE_FILE=${AGENT_MANDATE_FILE:-}
       - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
@@ -91,6 +104,118 @@ services:
       - orchestrator
     networks:
       - thesis
+
+  # --- pdc profil: valódi Prometheus-X komponensek (infra/pdc/README.md) ---------------------
+  # A catalog-stub a stub profilban van, ezért a pdc profil a stubbal együtt indul:
+  #   docker compose --profile stub --profile pdc up --build
+  # A dev-... alapértékek helyi fejlesztői értékek, csak ezen a hálón érvényesek, nem titkok.
+  # Ezek a szolgáltatások azonosítás nélküliek, ezért a hoszt portjaikat csak a 127.0.0.1-en adják ki.
+
+  tad-api:
+    build:
+      context: ./apps/tad-scraper
+    container_name: thesis-tad-api
+    profiles: ["pdc"]
+    ports:
+      - "127.0.0.1:8400:8400"
+    networks:
+      - thesis
+
+  consumer-inbox:
+    build:
+      context: ./apps/consumer-inbox
+    container_name: thesis-consumer-inbox
+    profiles: ["pdc"]
+    ports:
+      - "127.0.0.1:8500:8500"
+    networks:
+      - thesis
+
+  pdc-mongodb:
+    # a sandbox mérései a mongo 9.0.8-cal futottak
+    image: mongo:9.0
+    container_name: thesis-pdc-mongodb
+    profiles: ["pdc"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - thesis
+
+  contract-manager:
+    build:
+      context: ./infra/pdc
+      dockerfile: contract-manager.Dockerfile
+    container_name: thesis-contract-manager
+    profiles: ["pdc"]
+    environment:
+      # production: a nem-GET kérésekhez kell az x-ptx-catalog-key fejléc (upstream src/server.ts)
+      NODE_ENV: production
+      SERVER_PORT: "8888"
+      MONGO_URL: mongodb://pdc-mongodb:27017/contract-manager
+      # ugyanez az alapérték áll a catalog-stub CONTRACT_CATALOG_KEY sorában
+      CATALOG_AUTHORIZATION_KEY: ${CONTRACT_CATALOG_KEY:-dev-contract-catalog-key}
+      SECRET_AUTH_KEY: ${CONTRACT_MANAGER_AUTH_SECRET:-dev-contract-manager-auth-secret}
+      SECRET_SESSION_KEY: ${CONTRACT_MANAGER_SESSION_SECRET:-dev-contract-manager-session-secret}
+    ports:
+      - "127.0.0.1:8888:8888"
+    depends_on:
+      pdc-mongodb:
+        condition: service_healthy
+    networks:
+      - thesis
+
+  # A két PDC egy képből fut, a közös részt a provider-pdc horgonyai (&pdc-connector, &pdc-connector-env)
+  # adják, a consumer-pdc ezeket olvasztja be.
+  provider-pdc:
+    <<: &pdc-connector
+      build:
+        context: ./infra/pdc
+        dockerfile: connector.Dockerfile
+      image: thesis-pdc-connector:local
+      profiles: ["pdc"]
+      depends_on:
+        pdc-mongodb:
+          condition: service_healthy
+        catalog-stub:
+          condition: service_started
+      networks:
+        - thesis
+    container_name: thesis-provider-pdc
+    environment:
+      <<: &pdc-connector-env
+        NODE_ENV: production
+        JWT_INTERNAL_SECRET_KEY: ${PDC_INTERNAL_JWT_SECRET:-dev-pdc-internal-jwt-secret}
+        PDC_CATALOG_URI: http://catalog-stub:8200/v1/
+        PDC_CONTRACT_URI: http://contract-manager:8888/
+        # nem használt, de a connector nem üres értéket kér; a .invalid név sosem oldódik fel
+        PDC_CONSENT_URI: http://consent-manager.invalid/v1/
+      PORT: "3333"
+      MONGO_URI: mongodb://pdc-mongodb:27017/provider-pdc
+      # betűre egyezik a PDC_ENDPOINTS konstanssal (apps/catalog-stub/seed/build_seed.py), záró perjellel
+      PDC_ENDPOINT: http://provider-pdc:3333/
+      PDC_SERVICE_KEY: ${PROVIDER_PDC_SERVICE_KEY:-dev-provider-pdc-service-key}
+      PDC_SECRET_KEY: ${PROVIDER_PDC_SECRET_KEY:-dev-provider-pdc-secret-key}
+    ports:
+      - "127.0.0.1:3333:3333"
+
+  consumer-pdc:
+    <<: *pdc-connector
+    container_name: thesis-consumer-pdc
+    environment:
+      <<: *pdc-connector-env
+      PORT: "3335"
+      MONGO_URI: mongodb://pdc-mongodb:27017/consumer-pdc
+      # betűre egyezik a PDC_ENDPOINTS konstanssal (apps/catalog-stub/seed/build_seed.py), záró perjellel
+      PDC_ENDPOINT: http://consumer-pdc:3335/
+      # ugyanez az alapérték áll az mcp-server CONSUMER_PDC_SERVICE_KEY és CONSUMER_PDC_SECRET_KEY sorában
+      PDC_SERVICE_KEY: ${CONSUMER_PDC_SERVICE_KEY:-dev-consumer-pdc-service-key}
+      PDC_SECRET_KEY: ${CONSUMER_PDC_SECRET_KEY:-dev-consumer-pdc-secret-key}
+    ports:
+      - "127.0.0.1:3335:3335"
 
 networks:
   thesis:

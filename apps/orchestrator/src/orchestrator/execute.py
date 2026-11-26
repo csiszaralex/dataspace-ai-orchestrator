@@ -12,31 +12,25 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from .logging_config import get_logger, truncate
-from .mandate import check_write
+from .mandate import assert_mandate_valid, check_write
 from .models import WRITE_TOOLS, ChainProposal, ExecutionResult, StageRecord
 from .stages import McpLike, StageError, call_recorded
 
 log = get_logger("orchestrator.execute")
-
-MANDATE_PROFILE = "ds4s:AgentMandate"
 
 
 class ExecutionOutput(BaseModel):
     results: list[ExecutionResult] = Field(default_factory=list)
 
 
-async def _assert_mandate_valid(mandate: dict[str, Any], mcp: McpLike, record: StageRecord) -> None:
-    text, is_error = await call_recorded(
-        "validate_offering", {"dataResource": mandate, "profile": MANDATE_PROFILE}, mcp, record,
-    )
-    if is_error:
-        raise StageError(f"mandate could not be validated: {text}")
+def _result_id(text: str) -> str | None:
+    """`_id` of a top-level JSON object (the record a write tool answered with), else None."""
     try:
-        status = str(json.loads(text)["overallStatus"])
-    except (json.JSONDecodeError, KeyError, TypeError) as exc:
-        raise StageError(f"mandate could not be validated: unparseable result ({exc})") from exc
-    if status not in ("VALID", "VALID_WITH_WARNING"):
-        raise StageError(f"mandate document is {status}: not executing")
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    rid = payload.get("_id") if isinstance(payload, dict) else None
+    return rid if isinstance(rid, str) and rid else None
 
 
 async def run_execute(
@@ -51,7 +45,7 @@ async def run_execute(
     if missing:
         raise StageError(f"write tools unavailable: {sorted(missing)} "
                          "(CATALOG_WRITE_ENABLED=false or non-stub catalogue)")
-    await _assert_mandate_valid(mandate, mcp, record)
+    await assert_mandate_valid(mandate, mcp, record)
 
     results: list[ExecutionResult] = []
     writes = 0
@@ -70,6 +64,7 @@ async def run_execute(
         writes += 1
         results.append(ExecutionResult(step=i, tool=write.tool, arguments=write.arguments,
                                        status="error" if is_error else "done",
-                                       detail=truncate(text, 300)))
+                                       detail=truncate(text, 300),
+                                       result_id=None if is_error else _result_id(text)))
     log.info("execute: %s", [(r.step, r.status) for r in results])
     return ExecutionOutput(results=results)

@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Literal, get_args
 
 import httpx
+import uvicorn
 
 from tad_scraper import __version__
+from tad_scraper.api import create_app
 from tad_scraper.datasheet import parse_datasheet, subject_url
 from tad_scraper.export import build_subject, write_outputs
 from tad_scraper.http import Fetcher, FetchError
@@ -28,6 +30,7 @@ logger = logging.getLogger(__name__)
 _PROGRAMS: tuple[Program, ...] = get_args(Program)
 _LANGS: tuple[Lang, ...] = get_args(Lang)
 _PROGRESS_EVERY = 50
+_DEFAULT_OUT_DIR = Path("data")
 
 # (url, cache_key) -> HTML; a `parse` alparancsnál ez csak a gyorsítótárból olvas.
 Source = Callable[[str, str], str]
@@ -76,9 +79,16 @@ def _build_parser() -> argparse.ArgumentParser:
     common.add_argument("--limit", type=int, help="csak az első N tárgykód (rendezve)")
     common.add_argument("--rate", type=_rate, default=1.0, help="szünet a kérések közt (s)")
     common.add_argument("--cache-dir", type=Path, default=Path("cache"))
-    common.add_argument("--out-dir", type=Path, default=Path("data"))
+    common.add_argument("--out-dir", type=Path, default=_DEFAULT_OUT_DIR)
     common.add_argument(
         "--log-level", default="INFO", choices=["DEBUG", "INFO", "WARNING", "ERROR"]
+    )
+    # A `serve` csak az adatmappát olvassa, ezért a scraper-kapcsolók nem tartoznak hozzá.
+    serving = argparse.ArgumentParser(add_help=False)
+    serving.add_argument("--host", default="127.0.0.1", help="figyelt cím")
+    serving.add_argument("--port", type=int, default=8400, help="figyelt port")
+    serving.add_argument(
+        "--out-dir", type=Path, default=_DEFAULT_OUT_DIR, help="a subjects.json mappája"
     )
     parser = argparse.ArgumentParser(
         prog="tad-scraper", description="BME VIK tantárgyadatlap-scraper"
@@ -88,6 +98,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("fetch", parents=[common], help="tárgyoldalak letöltése a gyorsítótárba")
     sub.add_parser("parse", parents=[common], help="kimenet a gyorsítótárból, hálózat nélkül")
     sub.add_parser("run", parents=[common], help="list + fetch + parse + írás")
+    sub.add_parser("serve", parents=[serving], help="csak olvasható adat-API a kimeneti mappából")
     return parser
 
 
@@ -236,6 +247,9 @@ def _log_error_summary(subjects: list[Subject]) -> None:
 
 def run(argv: list[str], transport: httpx.BaseTransport | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.command == "serve":
+        uvicorn.run(create_app(args.out_dir), host=args.host, port=args.port)
+        return 0
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(name)s: %(message)s")
     keys = _list_keys(args.include_inactive)
     fetcher: Fetcher | None = None

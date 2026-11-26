@@ -30,13 +30,23 @@ export const startJob = (message: string, execute: boolean, mode: PipelineMode =
   call<JobAccepted>("/api/jobs", { method: "POST", body: JSON.stringify({ message, execute, mode }) });
 export const getJob = (id: string) => call<JobView>(`/api/jobs/${encodeURIComponent(id)}`);
 
-/** 502 carries a JobView with the failed execute stage: return it instead of throwing. */
-export async function executeJob(id: string, approvedSteps: number[]): Promise<JobView> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/execute`, {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ approved_steps: approvedSteps }),
-  });
+/** 502 carries a JobView with the failed stage: return it instead of throwing. */
+async function callJobAction(path: string, init: RequestInit): Promise<JobView> {
+  const res = await fetch(path, init);
   const body = await res.json().catch(() => ({}));
   if (res.ok || (res.status === 502 && typeof body === "object" && body !== null && "job_id" in body)) return body as JobView;
   throw new ApiError(res.status, body);
 }
+
+const jobPath = (id: string) => `/api/jobs/${encodeURIComponent(id)}`;
+
+export const executeJob = (id: string, approvedSteps: number[]) =>
+  callJobAction(`${jobPath(id)}/execute`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ approved_steps: approvedSteps }),
+  });
+export const signJob = (id: string) => callJobAction(`${jobPath(id)}/sign`, { method: "POST" });
+export const declineJob = (id: string) => callJobAction(`${jobPath(id)}/decline`, { method: "POST" });
+export const requestExchange = (id: string) => callJobAction(`${jobPath(id)}/exchange`, { method: "POST" });
+export const refreshExchange = (id: string, dataExchangeId: string) =>
+  callJobAction(`${jobPath(id)}/exchange/${encodeURIComponent(dataExchangeId)}`, { method: "GET" });

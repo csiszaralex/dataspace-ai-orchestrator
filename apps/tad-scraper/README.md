@@ -19,6 +19,7 @@ A gyökérből: `pnpm run tad:run` vagy `make tad-run`. A `run` alapból az akt�
 | `fetch` | a listák után letölti a tárgyoldalakat a gyorsítótárba, kimeneti fájlt nem ír |
 | `parse` | csak a gyorsítótárból dolgozik, hálózati kérés nélkül; hiányzó lista esetén hiba (kilépési kód 1), hiányzó tárgyoldalnál `fetch_error`: `<nyelv>: not cached` |
 | `run` | `list` + `fetch` + `parse` + a három kimeneti fájl írása |
+| `serve` | csak olvasható adat-API a kimeneti mappából (lásd „Adat-API”) |
 
 | Kapcsoló | Alapérték | Jelentés |
 | --- | --- | --- |
@@ -146,6 +147,24 @@ Létező fájlt a scraper nem tölt le újra, kivéve a `--refresh` kapcsolóval
 ## Udvariasság
 
 Két hálózati kérés között `--rate` másodperc a szünet. Hibás (5xx vagy átviteli hiba) kérést legfeljebb háromszor próbál újra, 1, 2, majd 4 másodperc várakozással; 4xx válasznál nem próbálkozik újra. A User-Agent: `dataspace-ai-orchestrator tad-scraper (BME VIK diplomamunka)`.
+
+## Adat-API
+
+A `serve` alparancs csak olvasható HTTP-API-ként kiszolgálja a `--out-dir` mappa `subjects.json` fájljának tárgyleírás-rekordjait. Ez a szolgáltatói végpont az adattér-csatlakozó (PDC) mögött: a csatlakozó innen kéri le a katalógust. A rekordot ugyanaz a `to_course_record` és `course_record_json` állítja elő, mint a fájlokban, így személynév-mező ebben sincs. A fájlt az API az indításkor egyszer tölti be.
+
+```
+uv run tad-scraper serve --host 127.0.0.1 --port 8400 --out-dir data
+```
+
+A `serve` kapcsolói: `--host` (alapérték `127.0.0.1`), `--port` (`8400`), `--out-dir` (`data`). A scraper-kapcsolók nem tartoznak hozzá. A `Dockerfile` a `data/` mappát az image-be másolja, és `0.0.0.0:8400` címen indítja.
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /health` | `{"status": "ok", "records": {"hu": <darab>, "en": <darab>}}` |
+| `GET /v1/courses?lang=hu&limit=&offset=` | rekordok JSON-tömbje; `lang`: `hu` (alapérték) vagy `en`; `limit` nélkül a teljes lista; `limit` legalább 1, `offset` legalább 0, hibás érték 422 |
+| `GET /v1/courses/{code}?lang=hu` | egy rekord; ismeretlen tárgykódra vagy a kért nyelven hiányzó rekordra 404 |
+
+A teljes magyar lista (`GET /v1/courses`) 1492 rekord, kb. 5,9 MB.
 
 ## Tesztek
 

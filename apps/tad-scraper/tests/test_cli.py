@@ -361,3 +361,28 @@ def test_individual_work_pages_are_not_fetched(tmp_path: Path) -> None:
     assert run(["fetch", *_args(tmp_path)], transport=server.transport) == 0
     assert server.requested("/VIMIAC04/")
     assert not server.requested("/VIMIAL00/")
+
+
+def test_serve_passes_its_options_to_uvicorn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: dict[str, object] = {}
+    monkeypatch.setattr("tad_scraper.cli.create_app", lambda data_dir: ("app", data_dir))
+    monkeypatch.setattr(
+        "tad_scraper.cli.uvicorn.run", lambda app, **kwargs: calls.update(app=app, **kwargs)
+    )
+    argv = ["serve", "--host", "0.0.0.0", "--port", "9000", "--out-dir", str(tmp_path)]
+    assert run(argv) == 0
+    assert calls == {"app": ("app", tmp_path), "host": "0.0.0.0", "port": 9000}
+
+
+def test_serve_defaults_and_no_scraper_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: dict[str, object] = {}
+    monkeypatch.setattr("tad_scraper.cli.create_app", lambda data_dir: data_dir)
+    monkeypatch.setattr(
+        "tad_scraper.cli.uvicorn.run", lambda app, **kwargs: calls.update(app=app, **kwargs)
+    )
+    assert run(["serve"]) == 0
+    assert calls == {"app": Path("data"), "host": "127.0.0.1", "port": 8400}
+    with pytest.raises(SystemExit):
+        run(["serve", "--rate", "0"])

@@ -28,7 +28,7 @@ def mandate() -> dict:  # type: ignore[type-arg]
 
 def test_allowed_action_within_window(mandate: dict) -> None:  # type: ignore[type-arg]
     d = check_write(mandate, "register_offering", 0, today=date(2026, 11, 1))
-    assert d.allowed and "thesis-orchestrator-mandate-2026-10" in d.reason
+    assert d.allowed and "thesis-orchestrator-mandate-2026-11 v1.1" in d.reason
 
 
 def test_denied_outside_validity_or_inactive(mandate: dict) -> None:  # type: ignore[type-arg]
@@ -56,9 +56,18 @@ def test_denied_prohibited_or_unlisted_action(mandate: dict) -> None:  # type: i
 
 
 def test_denied_when_max_writes_reached(mandate: dict) -> None:  # type: ignore[type-arg]
-    assert check_write(mandate, "start_negotiation", 2, today=date(2026, 11, 1)).allowed
-    d = check_write(mandate, "start_negotiation", 3, today=date(2026, 11, 1))
-    assert not d.allowed and "maxWritesPerRun=3" in d.reason
+    assert check_write(mandate, "start_negotiation", 5, today=date(2026, 11, 1)).allowed
+    d = check_write(mandate, "start_negotiation", 6, today=date(2026, 11, 1))
+    assert not d.allowed and "maxWritesPerRun=6" in d.reason
+
+
+def test_the_agent_may_request_an_exchange_but_never_sign(
+    mandate: dict,  # type: ignore[type-arg]
+) -> None:
+    assert check_write(mandate, "request_data_exchange", 0, today=date(2026, 11, 23)).allowed
+    for tool in ("sign_contract", "transfer_data"):
+        assert not check_write(mandate, tool, 0, today=date(2026, 11, 23)).allowed
+    assert mandate["maxWritesPerRun"] == 6
 
 
 def test_missing_file_raises_clear_error(tmp_path: Path) -> None:

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JobStatus, JobView, PipelineMode } from "@thesis/shared-types";
-import { ApiError, executeJob, getJob, startJob } from "./api";
+import {
+  ApiError, declineJob, executeJob, getJob, refreshExchange as refreshExchangeCall, requestExchange, signJob, startJob,
+} from "./api";
 
 const POLL_MS = 2000;
 const MAX_FAILURES = 5;
@@ -10,6 +12,7 @@ const MAX_FAILURES = 5;
 export function useJob() {
   const [job, setJob] = useState<JobView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const jobId = useRef<string | null>(null);
   const startSeq = useRef(0);
@@ -52,6 +55,7 @@ export function useJob() {
     failures.current = 0;
     lastStatus.current = null;
     setError(null);
+    setActionError(null);
     setJob(null);
     setBusy(true);
     try {
@@ -85,5 +89,30 @@ export function useJob() {
     }
   }, []);
 
-  return { job, error, busy, start, execute, refresh, setJob };
+  // Sign, decline and exchange actions: like execute(), but their error is kept apart (`actionError`) for the contract panel.
+  const runAction = useCallback(async (call: (id: string) => Promise<JobView>) => {
+    const id = jobId.current;
+    if (!id) return;
+    setActionError(null);
+    setBusy(true);
+    try {
+      const view = await call(id);
+      if (jobId.current !== id) return;
+      lastStatus.current = view.status;
+      setJob(view);
+      setBusy(false);
+    } catch (err) {
+      if (jobId.current !== id) return;
+      setActionError(err instanceof ApiError ? err.message : String(err));
+      setBusy(false);
+    }
+  }, []);
+
+  const sign = useCallback(() => runAction(signJob), [runAction]);
+  const decline = useCallback(() => runAction(declineJob), [runAction]);
+  const exchange = useCallback(() => runAction(requestExchange), [runAction]);
+  const refreshExchange = useCallback(
+    (dataExchangeId: string) => runAction((id) => refreshExchangeCall(id, dataExchangeId)), [runAction]);
+
+  return { job, error, actionError, busy, start, execute, sign, decline, exchange, refreshExchange, refresh, setJob };
 }
