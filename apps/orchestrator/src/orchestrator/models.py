@@ -256,8 +256,10 @@ class ContractView(BaseModel):
     contract_url: str | None
 
 
+# The verdicts get_exchange_result returns (`verdictOf`, apps/mcp-server/src/pdc-client.ts).
+ExchangeToolVerdict = Literal["delivered", "denied", "failed", "pending"]
 # "blocked": refused before anything was sent (principal or mandate check).
-ExchangeVerdict = Literal["delivered", "denied", "failed", "pending", "blocked"]
+ExchangeVerdict = Literal[ExchangeToolVerdict, "blocked"]
 
 
 class ExchangeResult(BaseModel):

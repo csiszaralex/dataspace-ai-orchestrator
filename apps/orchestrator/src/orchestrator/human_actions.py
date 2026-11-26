@@ -18,7 +18,8 @@ from urllib.parse import quote, urlparse
 import httpx
 
 DEFAULT_CATALOG_API_URL = "https://api.visionstrust.com/v1"
-# The stub calls the contract manager while signing, which may take up to 15 s.
+# The stub calls the contract manager while signing, bounded by the `timeout` of
+# `HttpContractManager` (apps/catalog-stub/src/catalog_stub/contract_client.py); this one is longer.
 SIGN_TIMEOUT_S = 30.0
 
 

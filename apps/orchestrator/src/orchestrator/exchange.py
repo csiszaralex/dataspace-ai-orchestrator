@@ -10,7 +10,7 @@ counts against the mandate's maxWritesPerRun together with the execute stage's w
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, get_args
 
 from .contract import is_principal_party
 from .logging_config import get_logger
@@ -19,6 +19,7 @@ from .models import (
     EXCHANGE_TOOL,
     ContractView,
     ExchangeResult,
+    ExchangeToolVerdict,
     ExchangeVerdict,
     PipelineResponse,
     StageRecord,
@@ -29,7 +30,7 @@ from .stages import McpLike, StageError, call_recorded
 log = get_logger("orchestrator.exchange")
 
 RESULT_TOOL = "get_exchange_result"
-_TOOL_VERDICTS = ("delivered", "denied", "failed", "pending")
+_TOOL_VERDICTS: frozenset[str] = frozenset(get_args(ExchangeToolVerdict))
 
 
 def writes_sent(response: PipelineResponse) -> int:
@@ -103,7 +104,8 @@ async def run_exchange(contract: ContractView, writes_so_far: int, mcp: McpLike,
     data_exchange_id = (_json_object(text, is_error) or {}).get("dataExchangeId")
     if not isinstance(data_exchange_id, str) or not data_exchange_id:
         return _without_summary("failed", text, requested_at)
-    # The tool waits for a final verdict (up to its default of 20 s).
+    # The tool waits for a final verdict, up to its own default (`DEFAULT_WAIT_SECONDS`,
+    # apps/mcp-server/src/tools/exchange.ts).
     result = await _read_result(data_exchange_id, requested_at, mcp, record, {})
     log.info("exchange %s: %s", data_exchange_id, result.verdict)
     return result
