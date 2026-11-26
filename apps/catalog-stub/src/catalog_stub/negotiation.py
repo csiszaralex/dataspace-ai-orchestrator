@@ -127,7 +127,8 @@ def count_constraint(max_access: int) -> Doc:
     `{"leftOperand": "count", "operator": "lt", "rightOperand": "@{value}"}`.
 
     A szolgáltató PDC a `count` értékét a saját belső végpontjáról kéri, szerződésenként és
-    erőforrásonként (dataspace-connector, `pepVerification`), és a fogyasztói import sikeres
+    ajánlatonként: a kulcs a szerződés URL-je és a PEP célerőforrásának utolsó útvonal-eleme, nálunk
+    az ajánlat URL-jéé (dataspace-connector, `pepVerification`), és a fogyasztói import sikeres
     hívása után eggyel növeli (`triggerGenericFlow`, `processLeftOperands`). A kódból levezetve:
     `count < max_access` mellett pontosan `max_access` csere megy át, a következőt elutasítja.
     """

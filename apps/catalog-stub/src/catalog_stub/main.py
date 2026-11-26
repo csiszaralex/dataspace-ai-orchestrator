@@ -29,8 +29,19 @@ from .store import Doc, Store
 APP_DIR = Path(__file__).resolve().parent.parent.parent
 SEED_FILE = Path(os.getenv("STUB_SEED_FILE", str(APP_DIR / "seed" / "seed.json")))
 BASE_URL = os.getenv("STUB_BASE_URL", "http://localhost:8200/v1").rstrip("/")
-CONTRACT_VALIDITY_DAYS = int(os.getenv("STUB_CONTRACT_VALIDITY_DAYS") or "30")
+DEFAULT_CONTRACT_VALIDITY_DAYS = 30
 DEFAULT_MAX_ACCESS = 2
+
+
+def parse_validity_days(raw: str | None) -> int:
+    """Az időablak hossza napban: beállítatlanul vagy üresen `DEFAULT_CONTRACT_VALIDITY_DAYS`."""
+    value = int(raw) if raw else DEFAULT_CONTRACT_VALIDITY_DAYS
+    if value <= 0:
+        raise ValueError(f"STUB_CONTRACT_VALIDITY_DAYS must be positive, got {value}")
+    return value
+
+
+CONTRACT_VALIDITY_DAYS = parse_validity_days(os.getenv("STUB_CONTRACT_VALIDITY_DAYS"))
 
 
 def parse_max_access(raw: str | None) -> int | None:

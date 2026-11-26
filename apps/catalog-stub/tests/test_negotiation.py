@@ -254,6 +254,17 @@ def test_max_access_setting_rejects_a_negative_value() -> None:
         main.parse_max_access("-1")
 
 
+@pytest.mark.parametrize(("raw", "expected"), [(None, 30), ("", 30), ("1", 1), ("7", 7)])
+def test_validity_days_setting(raw: str | None, expected: int) -> None:
+    assert main.parse_validity_days(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["0", "-1"])
+def test_validity_days_setting_rejects_zero_and_a_negative_value(raw: str) -> None:
+    with pytest.raises(ValueError):
+        main.parse_validity_days(raw)
+
+
 def test_validity_days_setting_sets_the_window(pdc: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(main, "CONTRACT_VALIDITY_DAYS", 7)
     terms = pdc.post("/v1/negotiation", json=TAD).json()["terms"]
