@@ -45,12 +45,18 @@ describe("registerAllTools", () => {
       vi.stubEnv("CONSUMER_INBOX_URL", "http://consumer-inbox:8300");
     }
 
-    it("never registers sign_contract, in any configuration", () => {
-      pdcEnv();
-      vi.stubEnv("CATALOG_WRITE_ENABLED", "true");
-      for (const url of ["https://api.visionstrust.com/v1", "http://catalog-stub:8200/v1"]) {
-        vi.stubEnv("CATALOG_API_URL", url);
-        expect(names()).not.toContain("sign_contract");
+    it("never registers a sign* or decline* tool, in any configuration (signing and declining are human actions)", () => {
+      for (const withPdc of [false, true]) {
+        if (withPdc) pdcEnv();
+        for (const write of ["false", "true"]) {
+          vi.stubEnv("CATALOG_WRITE_ENABLED", write);
+          for (const url of ["https://api.visionstrust.com/v1", "http://catalog-stub:8200/v1"]) {
+            vi.stubEnv("CATALOG_API_URL", url);
+            const n = names();
+            expect(n.length).toBeGreaterThan(0);
+            expect(n.filter((x) => x.startsWith("sign") || x.startsWith("decline"))).toEqual([]);
+          }
+        }
       }
     });
 
