@@ -23,6 +23,17 @@ WRITE_TOOLS: frozenset[str] = frozenset(
 )
 # Requested by the orchestrator after a human signed the contract; the model never plans it.
 EXCHANGE_TOOL = "request_data_exchange"
+# The mcp-server's catalogue read tools: an allowlist, so a tool the server adds later
+# (a write tool, or a negotiation or exchange tool) is offered to no model until it is
+# added here on purpose. The Search stage offers exactly these; the single-shot agent
+# offers these plus `ping` and `validate_offering` (`agent.SINGLE_SHOT_TOOLS`).
+READ_TOOLS: frozenset[str] = frozenset(
+    {
+        "search_catalog", "get_service_offering", "get_participant",
+        "list_participant_offerings", "get_ecosystem", "get_infrastructure_service",
+        "list_global_datatypes", "list_global_purposes", "list_usecases",
+    }
+)
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 

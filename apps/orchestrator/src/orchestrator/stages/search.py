@@ -16,6 +16,7 @@ from typing import Any
 from ..logging_config import get_logger, truncate
 from ..mcp_client import ToolError
 from ..models import (
+    READ_TOOLS,
     Candidate,
     CandidateKind,
     CandidatePool,
@@ -30,14 +31,8 @@ from . import LlmLike, McpLike
 log = get_logger("orchestrator.stages.search")
 
 MAX_TURNS = int(os.getenv("MAX_TURNS", "10"))
-# allowlist, not a denylist: only the mcp-server's read tools are offered to the Search
-# model; `ping` and `validate_offering` (a write-adjacent policy-stage tool) are
-# intentionally excluded, as is any future write tool added to the server.
-READ_TOOLS = {
-    "search_catalog", "get_service_offering", "get_participant",
-    "list_participant_offerings", "get_ecosystem", "get_infrastructure_service",
-    "list_global_datatypes", "list_global_purposes", "list_usecases",
-}
+# Only the read tools of `models.READ_TOOLS` are offered to the Search model; `ping` and
+# `validate_offering` (a write-adjacent policy-stage tool) are intentionally excluded.
 PREVIEW_CHARS = 300
 
 SEARCH_SYSTEM = """You are the Search stage of a data-space mediation agent. You look for \
@@ -136,13 +131,19 @@ async def _run_tool(
 ) -> dict[str, Any]:
     arguments = dict(block.input or {})
     started = time.monotonic()
-    try:
-        output = await mcp.call_tool(block.name, arguments)
-        index.add_from_tool_result(block.name, output)
-        is_error, content = False, output
-    except ToolError as exc:
-        is_error, content = True, f"[error] {exc}"
-        log.warning("tool %s failed: %s", block.name, exc)
+    if block.name not in READ_TOOLS:
+        # Never forwarded: the stage offers only READ_TOOLS, so the model asked for a tool it
+        # was not given (a write or exchange tool the mcp-server may also register).
+        is_error, content = True, f"[error] tool {block.name} is not available"
+        log.warning("tool %s refused: not offered to the search stage", block.name)
+    else:
+        try:
+            output = await mcp.call_tool(block.name, arguments)
+            index.add_from_tool_result(block.name, output)
+            is_error, content = False, output
+        except ToolError as exc:
+            is_error, content = True, f"[error] {exc}"
+            log.warning("tool %s failed: %s", block.name, exc)
     record.tool_calls.append(ToolCall(
         name=block.name, arguments=arguments, result_preview=truncate(content, PREVIEW_CHARS),
         duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,

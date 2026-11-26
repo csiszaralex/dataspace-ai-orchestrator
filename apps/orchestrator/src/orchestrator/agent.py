@@ -8,9 +8,15 @@ from anthropic import Anthropic
 
 from .logging_config import get_logger, truncate
 from .mcp_client import call_tool, list_tools
-from .models import WRITE_TOOLS
+from .models import READ_TOOLS
 
 log = get_logger("orchestrator.agent")
+
+# The single-shot agent is the evaluation baseline: it sees the catalogue read tools,
+# `ping` and `validate_offering`, and nothing else. An allowlist, so no write, negotiation
+# or exchange tool (`get_negotiation`, `request_data_exchange`, `get_exchange_result`)
+# reaches it, nor any tool the mcp-server adds later.
+SINGLE_SHOT_TOOLS: frozenset[str] = READ_TOOLS | {"ping", "validate_offering"}
 
 MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
 MAX_TURNS = int(os.getenv("MAX_TURNS", "10"))
@@ -22,8 +28,8 @@ SYSTEM_PROMPT = (
 
 
 def read_only_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The single-shot agent is the evaluation baseline: it never sees write tools."""
-    return [t for t in tools if t["name"] not in WRITE_TOOLS]
+    """The tools of `tools` the single-shot agent may see: those in `SINGLE_SHOT_TOOLS`."""
+    return [t for t in tools if t["name"] in SINGLE_SHOT_TOOLS]
 
 
 async def run_agent(user_message: str, mcp_server_url: str) -> str:
@@ -34,6 +40,7 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
     log.info("User message: %s", truncate(user_message, 300))
 
     tools = read_only_tools(await list_tools(mcp_server_url))
+    offered = {t["name"] for t in tools}
     log.info("MCP tools loaded (%d): %s", len(tools), ", ".join(t["name"] for t in tools))
 
     messages: list[Any] = [{"role": "user", "content": user_message}]
@@ -81,6 +88,18 @@ async def run_agent(user_message: str, mcp_server_url: str) -> str:
         tool_results: list[dict[str, Any]] = []
         for block in response.content:
             if block.type != "tool_use":
+                continue
+            if block.name not in offered:
+                # Never forwarded: the model asked for a tool it was not offered.
+                log.warning("✗ %s refused: not offered to the single-shot agent", block.name)
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": f"[error] tool {block.name} is not available",
+                        "is_error": True,
+                    }
+                )
                 continue
             log.info("→ Running tool: %s", block.name)
             started = time.monotonic()
