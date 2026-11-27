@@ -314,9 +314,9 @@ A kézi átnézésre szánt minta a `tad_sample.md` fájlban: 20 rekord a 24 leg
 | Bemenet | Darab | Helyes | Arány | Hiba |
 |---|---|---|---|---|
 | seed | 12 | 12 | 100,0% | 0 |
-| mutant | 213 | 198 | 93,0% | 0 |
+| mutant | 213 | 213 | 100,0% | 0 |
 | foreign | 5 | 5 | 100,0% | 0 |
-| összesen | 230 | 215 | 93,5% | 0 |
+| összesen | 230 | 230 | 100,0% | 0 |
 
 ### Tévesztési mátrix
 
@@ -324,32 +324,12 @@ Sorok: a várt osztály, oszlopok: a jósolt osztály.
 
 | Várt \ kapott | edu:CourseGradeRecord | edu:EnrollmentRecord | pii:PersonalDataRecord | edu:CourseDescription | none | Összesen |
 |---|---|---|---|---|---|---|
-| edu:CourseGradeRecord | 36 | 6 | 0 | 0 | 0 | 42 |
+| edu:CourseGradeRecord | 42 | 0 | 0 | 0 | 0 | 42 |
 | edu:EnrollmentRecord | 0 | 30 | 0 | 0 | 0 | 30 |
 | pii:PersonalDataRecord | 0 | 0 | 33 | 0 | 0 | 33 |
-| edu:CourseDescription | 9 | 0 | 0 | 111 | 0 | 120 |
+| edu:CourseDescription | 0 | 0 | 0 | 120 | 0 | 120 |
 | none | 0 | 0 | 0 | 0 | 5 | 5 |
-| Összesen | 45 | 36 | 33 | 111 | 5 | 230 |
-
-### Téves felismerések
-
-| Bemenet | Kiinduló rekord | Operátor | Útvonal | Várt | Jósolt | Státusz |
-|---|---|---|---|---|---|---|
-| mutant | fixture:valid_course_grade.json | wrong_datatype | edu:credits | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | fixture:valid_course_grade.json | wrong_datatype | edu:finalGrade | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | seed:bbbbbbbbbbbbbbbbbbbb0001 | wrong_datatype | edu:credits | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | seed:bbbbbbbbbbbbbbbbbbbb0001 | wrong_datatype | edu:finalGrade | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | seed:bbbbbbbbbbbbbbbbbbbb0002 | wrong_datatype | edu:credits | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | seed:bbbbbbbbbbbbbbbbbbbb0002 | wrong_datatype | edu:finalGrade | edu:CourseGradeRecord | edu:EnrollmentRecord | INVALID_MISSING_REQUIRED |
-| mutant | fixture:course_description_valid.json | wrong_datatype | edu:lastModified | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | fixture:course_description_valid.json | wrong_datatype | edu:sourceUrl | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | fixture:course_description_valid.json | wrong_datatype | edu:totalHours | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VIHIAC02 | wrong_datatype | edu:lastModified | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VIHIAC02 | wrong_datatype | edu:sourceUrl | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VIHIAC02 | wrong_datatype | edu:totalHours | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VISZAA04 | wrong_datatype | edu:lastModified | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VISZAA04 | wrong_datatype | edu:sourceUrl | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
-| mutant | tad:VISZAA04 | wrong_datatype | edu:totalHours | edu:CourseDescription | edu:CourseGradeRecord | INVALID_MISSING_REQUIRED |
+| Összesen | 42 | 30 | 33 | 120 | 5 | 230 |
 
 ## Hibával leállt validálások
 
