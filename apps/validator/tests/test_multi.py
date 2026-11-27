@@ -4,9 +4,21 @@ import pytest
 
 from tests.conftest import FakeAi
 from validator.aggregator import Aggregator
-from validator.models import AiAssessment, OverallStatus
+from validator.models import AiAssessment, OverallStatus, ShaclViolation, ValidationResult
 from validator.multi import rank_key, validate_multi
 from validator.ontology_loader import OntologyLoader
+
+
+def _result(*violations: ShaclViolation) -> ValidationResult:
+    return ValidationResult(
+        resource_id=None, domain_profile="edu:CourseGradeRecord", structurally_valid=True,
+        shacl_conforms=False, shacl_violations=list(violations),
+        overall_status=OverallStatus.INVALID_MISSING_REQUIRED)
+
+
+def _v(path: str, severity: str = "Violation",
+       constraint: str = "DatatypeConstraintComponent") -> ShaclViolation:
+    return ShaclViolation(path=path, message="", severity=severity, constraint=constraint)
 
 
 def _agg(ai: FakeAi | None = None) -> Aggregator:
@@ -90,3 +102,36 @@ async def test_rank_uses_ai_confidence_as_tiebreak(valid_course_grade: dict[str,
 async def test_empty_profiles_raises(valid_course_grade: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         await validate_multi(_agg(), OntologyLoader(), valid_course_grade, [], "best-match", "r1")
+
+
+def test_rank_counts_a_path_with_several_violations_once() -> None:
+    one_bad_value = _result(_v("edu:credits"), _v("edu:credits"), _v("edu:credits"))
+    two_missing = _result(_v("edu:a"), _v("edu:b"))
+    assert rank_key(one_bad_value) < rank_key(two_missing)
+
+
+def test_rank_still_prefers_fewer_violated_paths() -> None:
+    assert rank_key(_result(_v("edu:a"))) < rank_key(_result(_v("edu:a"), _v("edu:b")))
+
+
+def test_rank_ignores_warnings_when_counting_paths() -> None:
+    plain = _result(_v("edu:a"))
+    with_warnings = _result(_v("edu:a"), _v("edu:b", "Warning"), _v("edu:c", "Warning"))
+    assert rank_key(with_warnings) == rank_key(plain)
+
+
+def test_rank_counts_node_level_violations_without_a_path() -> None:
+    node_a = _v("", constraint="ClosedConstraintComponent")
+    node_b = _v("", constraint="NodeConstraintComponent")
+    assert rank_key(_result(node_a, node_a))[1] == 1
+    assert rank_key(_result(node_a, node_b))[1] == 2
+    assert rank_key(_result(node_a, _v("edu:a")))[1] == 2
+
+
+async def test_best_match_keeps_the_profile_of_a_record_with_one_ill_typed_value(
+    valid_course_grade: dict[str, Any],
+) -> None:
+    record = {**valid_course_grade, "credits": "not-a-integer"}
+    out = await validate_multi(_agg(), OntologyLoader(), record, "all", "best-match", None)
+    assert out.best_match is not None
+    assert out.best_match.domain_profile == "edu:CourseGradeRecord"
