@@ -1,0 +1,6 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix edu: <https://thesis.example.org/edu#> .
+
+edu:EnumPatternShape a sh:NodeShape ;
+    sh:targetClass edu:CourseGradeRecord ;
+    sh:property [ sh:path edu:status ; sh:in ( "active" "closed" ) ; sh:pattern "^[0-9]+$" ] .

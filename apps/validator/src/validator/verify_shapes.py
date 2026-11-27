@@ -10,13 +10,14 @@ Three deterministic levels:
 from __future__ import annotations
 
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 
 from pyshacl.entrypoints import meta_validate
 from rdflib import Graph, Namespace
-from rdflib.namespace import OWL, RDF, RDFS
-from rdflib.term import Literal, Node
+from rdflib.namespace import OWL, RDF, RDFS, XSD
+from rdflib.term import BNode, Literal, Node
 
 from .ontology_loader import OntologyLoader
 
@@ -74,7 +75,14 @@ def check_meta_shacl(shapes: Graph) -> LevelResult:
 
 
 def check_satisfiability(shapes: Graph) -> LevelResult:
-    """Level 2: no property shape may carry constraints that no value can satisfy."""
+    """Level 2: no property shape may carry constraints that no value can satisfy.
+
+    Checks, per property shape: the four minimum/maximum pairs (inclusive, exclusive, count,
+    length); conflicting ``sh:datatype`` values on one path of a node shape; and enumerations,
+    i.e. an empty ``sh:in``, or an ``sh:in`` none of whose members satisfies the datatype,
+    pattern, length and range constraints of the same property shape. This is not a general
+    SHACL satisfiability decision: other constraint combinations are not examined.
+    """
     findings: list[str] = []
     for node_shape in shapes.subjects(RDF.type, SH.NodeShape):
         by_path: dict[str, list[Node]] = {}  # keyed by FULL path IRI
@@ -87,6 +95,7 @@ def check_satisfiability(shapes: Graph) -> LevelResult:
                          strict=True)
             _check_range(shapes, pshape, path, SH.minCount, SH.maxCount, findings)
             _check_range(shapes, pshape, path, SH.minLength, SH.maxLength, findings)
+            _check_enumeration(shapes, pshape, path, findings)
         for path_iri, pshapes in by_path.items():
             datatypes = {str(shapes.value(p, SH.datatype)) for p in pshapes
                          if shapes.value(p, SH.datatype) is not None}
@@ -114,6 +123,126 @@ def _check_range(
                 )
         except TypeError:
             findings.append(f"{path}: non-comparable {_local(lo_pred)}/{_local(hi_pred)}")
+
+
+_MEMBER_CONSTRAINTS = (
+    SH.datatype, SH.pattern, SH.minLength, SH.maxLength,
+    SH.minInclusive, SH.maxInclusive, SH.minExclusive, SH.maxExclusive,
+)
+
+
+def _enumeration(shapes: Graph, head: Node) -> list[Node] | None:
+    """Members of the RDF list at ``head``, or None if it is not a well-formed list."""
+    members: list[Node] = []
+    seen: set[Node] = set()
+    node = head
+    while node != RDF.nil:
+        if node in seen or isinstance(node, Literal):
+            return None
+        seen.add(node)
+        firsts = list(shapes.objects(node, RDF.first))
+        rests = list(shapes.objects(node, RDF.rest))
+        if len(firsts) != 1 or len(rests) != 1:
+            return None
+        members.append(firsts[0])
+        node = rests[0]
+    return members
+
+
+def _string_form(member: Node) -> str | None:
+    """The string ``sh:pattern`` and length constraints apply to, or None for a blank node.
+
+    Same string form as ``value_node_to_string`` in
+    ``pyshacl.constraints.core.string_based_constraints``; pySHACL's pattern component also
+    rejects blank nodes outright, which the None expresses."""
+    if isinstance(member, BNode):
+        return None
+    if isinstance(member, Literal) and member.value is not None and (
+        member.datatype in (None, RDF.langString, XSD.string)
+    ):
+        return str(member.value)
+    return str(member)
+
+
+def _compile_pattern(pattern: Literal, flags: Node | None) -> re.Pattern[str] | None:
+    """Compile like ``PatternConstraintComponent``: only the flags ``i`` and ``m`` are honoured.
+    None if the pattern does not compile."""
+    re_flags = 0
+    if isinstance(flags, Literal):
+        letters = str(flags).lower()
+        re_flags |= re.I if "i" in letters else 0
+        re_flags |= re.M if "m" in letters else 0
+    try:
+        return re.compile(str(pattern), re_flags)
+    except re.error:
+        return None
+
+
+def _admissible(
+    shapes: Graph, pshape: Node, member: Node, matcher: re.Pattern[str] | None,
+) -> bool:
+    """True if ``member`` satisfies every enumeration-relevant constraint of ``pshape``."""
+    datatype = shapes.value(pshape, SH.datatype)
+    if datatype is not None:
+        if not isinstance(member, Literal):
+            return False
+        actual = member.datatype or (RDF.langString if member.language else XSD.string)
+        if actual != datatype:
+            return False
+    text = _string_form(member)
+    if matcher is not None and (text is None or matcher.search(text) is None):
+        return False
+    for pred, ok in (
+        (SH.minLength, lambda n, t: len(t) >= n), (SH.maxLength, lambda n, t: len(t) <= n),
+    ):
+        bound = shapes.value(pshape, pred)
+        if isinstance(bound, Literal) and isinstance(bound.toPython(), int):
+            if text is None or not ok(bound.toPython(), text):
+                return False
+    for pred, ok in (
+        (SH.minInclusive, lambda v, b: v >= b), (SH.maxInclusive, lambda v, b: v <= b),
+        (SH.minExclusive, lambda v, b: v > b), (SH.maxExclusive, lambda v, b: v < b),
+    ):
+        bound = shapes.value(pshape, pred)
+        if isinstance(bound, Literal):
+            if not isinstance(member, Literal):
+                return False
+            try:
+                if not ok(member.toPython(), bound.toPython()):
+                    return False
+            except TypeError:
+                return False
+    return True
+
+
+def _check_enumeration(shapes: Graph, pshape: Node, path: str, findings: list[str]) -> None:
+    """An ``sh:in`` list is a finite value space: it is empty, or no member passes the other
+    value constraints of the same property shape. A malformed list is meta-SHACL's business."""
+    head = shapes.value(pshape, SH["in"])
+    if head is None:
+        return
+    members = _enumeration(shapes, head)
+    if members is None:
+        return
+    if not members:
+        findings.append(f"{path}: sh:in is empty (unsatisfiable)")
+        return
+    matcher = None
+    pattern = shapes.value(pshape, SH.pattern)
+    if isinstance(pattern, Literal):
+        matcher = _compile_pattern(pattern, shapes.value(pshape, SH.flags))
+        if matcher is None:
+            findings.append(f"{path}: invalid sh:pattern")
+    taking_part = [
+        _local(pred) for pred in _MEMBER_CONSTRAINTS
+        if shapes.value(pshape, pred) is not None and not (pred == SH.pattern and matcher is None)
+    ]
+    if not taking_part:
+        return
+    if not any(_admissible(shapes, pshape, m, matcher) for m in members):
+        findings.append(
+            f"{path}: no member of sh:in satisfies {', '.join(taking_part)} (unsatisfiable)"
+        )
 
 
 def check_alignment(

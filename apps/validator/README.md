@@ -28,7 +28,7 @@ uv run uvicorn validator.main:app --reload --port 8100
 ## Tesztek és verifikáció
 ```
 uv run pytest -v            # unit (AI mockolva, katalógus MockTransport)
-uv run verify-shapes        # meta-SHACL + kielégíthetőség + illeszkedés/lefedettség, mind a 7 profil
+uv run verify-shapes        # meta-SHACL + kielégíthetőség + illeszkedés/lefedettség, minden regisztrált profil
 E2E=1 uv run pytest -m e2e -v   # élő katalógus (read-only) + valós Sonnet 5.5 (ANTHROPIC_API_KEY)
 E2E=1 E2E_CATALOG_MODE=stub uv run pytest -m e2e -v   # stub-mód (--profile stub): seed-verdiktek, qualityDeclaration
 ```
