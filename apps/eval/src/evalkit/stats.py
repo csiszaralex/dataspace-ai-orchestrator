@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from statistics import fmean
 
 _CONFIDENCE = 0.95
+NO_VALUE = "nincs"  # a rate with a zero denominator, in the Hungarian reports
 
 
 def bootstrap_ci(
@@ -65,3 +66,13 @@ def precision_recall_specificity(
 
 def _ratio(numerator: int, denominator: int) -> float | None:
     return numerator / denominator if denominator else None
+
+
+def percent(part: int, whole: int) -> str:
+    """`part / whole` as a Hungarian percentage with one decimal ("75,3%"); NO_VALUE for 0."""
+    return f"{100 * part / whole:.1f}%".replace(".", ",") if whole else NO_VALUE
+
+
+def format_rate(rate: float | None) -> str:
+    """A rate in [0, 1] as a Hungarian percentage; NO_VALUE for None."""
+    return f"{100 * rate:.1f}%".replace(".", ",") if rate is not None else NO_VALUE

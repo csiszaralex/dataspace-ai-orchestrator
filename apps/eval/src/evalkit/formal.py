@@ -22,11 +22,11 @@ from validator.verify_shapes import (
 
 from evalkit.jsonl import append_model
 from evalkit.shape_mutation import OPERATORS, Level, shape_mutants
+from evalkit.stats import percent
 
 LEVELS: tuple[Level, ...] = ("meta-shacl", "satisfiability", "alignment")
 ROWS_FILE = "rows.jsonl"
 SUMMARY_FILE = "summary.md"
-NO_SCORE = "nincs"
 
 
 class FormalRow(BaseModel):
@@ -108,10 +108,6 @@ def _mutant_rows(loader: OntologyLoader) -> list[FormalRow]:
     return rows
 
 
-def _percent(caught: int, generated: int) -> str:
-    return f"{100 * caught / generated:.1f}%".replace(".", ",") if generated else NO_SCORE
-
-
 def _summary(rows: list[FormalRow], precondition_ok: bool, loader: OntologyLoader) -> str:
     profile_rows = [r for r in rows if r.kind == "profile"]
     mutants = [r for r in rows if r.kind == "mutant"]
@@ -144,7 +140,7 @@ def _summary(rows: list[FormalRow], precondition_ok: bool, loader: OntologyLoade
     for shapes_file in files:
         for level in LEVELS:
             n, c = generated[(shapes_file, level)], caught[(shapes_file, level)]
-            lines.append(f"| {shapes_file} | {level} | {n} | {c} | {_percent(c, n)} |")
+            lines.append(f"| {shapes_file} | {level} | {n} | {c} | {percent(c, n)} |")
     lines += ["", "A pontszám nevezője a szinthez tartozó, előre rögzített hibaosztályokból "
               "generált mutánsok száma. Ahol nincs mutáns, ott nincs pontszám.", ""]
 
@@ -176,7 +172,7 @@ def _summary(rows: list[FormalRow], precondition_ok: bool, loader: OntologyLoade
         every = [m for m in mutants if m.level == extra_level]
         hits = sum(bool(m.caught) for m in every)
         lines.append(f"Ezekkel együtt a {extra_level} szint {len(every)} mutánsból {hits} darabot "
-                     f"fogott meg ({_percent(hits, len(every))}).")
+                     f"fogott meg ({percent(hits, len(every))}).")
     if extra_levels:
         lines.append("")
 
