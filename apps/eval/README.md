@@ -18,9 +18,8 @@ A repó gyökeréből: `pnpm run test:eval` és `pnpm run lint:eval`. A tesztek 
 
 A belépési pont a `thesis-eval` (`uv run thesis-eval <parancs>`). Közös kapcsolók: `--paid` (modellhívás csak ezzel engedélyezett), `--budget-usd` (alapértéke 50), `--results-dir` (alapértéke az `apps/eval/results`, az app könyvtárához képest, nem az aktuális könyvtárhoz).
 
-A `formal` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
+A `formal` és a `validator` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
 
-- `validator`
 - `ai-layer`
 - `scenarios`
 - `judge`
@@ -40,6 +39,21 @@ uv run thesis-eval formal
 Nem hív modellt, offline fut, néhány percig tart (mutánsonként egy meta-SHACL futás, a mért futások 2,5 és 5 perc között voltak). Kimenet a `results/formal/` alatt: `rows.jsonl` és `summary.md`, mindkettő bájtra azonos újrafuttatáskor (nincs időbélyeg), és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy mutálatlan profil megbukik valamelyik szinten (ekkor mutációs pontszám nem készül), vagy ha egy ellenőrzés hibával állt le.
 
 Előzmény: az első mérésben (a `chore(eval): record the results of the formal verification block` commit eredményfájljai) a kielégíthetőségi szint a két pontszámon kívüli operátor 18 mutánsából egyet sem fogott meg, így a szint összesen 73 mutánsból 55 darabot jelzett (75,3%). Ez vezetett a `validator.verify_shapes.check_satisfiability` felsorolás-ellenőrzéséhez. Az újramérésben a szint mind a 18 mutánst megfogja (73-ból 73). A bővítés a két operátor ismeretében készült, ezért az utólagos arány a hiány megszűnését mutatja, nem független mérés.
+
+### `validator`
+
+A B blokk: a szemantikus validátor pontossága modell nélkül. Folyamaton belül fut (`Aggregator(OntologyLoader(), ai=None)`): az AI-réteg ki van kapcsolva, nincs HTTP, nincs hálózat.
+
+- Kiinduló rekordok: profilonként legalább három érvényes rekord, ebben a sorrendben: a validátor érvényes fixture-jei, a katalógus-seed (`apps/catalog-stub/seed`) azon adatforrás-mintái és ajánlatai (bejegyzés és usage-feltételek), amelyeket az `expected.json` VALID-nak jelöl, az `edu:CourseDescription` profilhoz azok a TAD-rekordok, amelyekben az alakzat minden felső szintű útvonalához van kulcs, végül a kézzel írt rekordok a `data/valid_records/<profil>/` alatt (ahol a többi forrás kevesebb mint hármat ad). A tartalmilag azonos rekord csak egyszer számít. Ha egy kiinduló rekord nonconforming, az előfeltétel sérül, és más nem mérődik.
+- B1, hibabevitel: az `evalkit/record_mutation.py` minden kiinduló rekordba (forrásuk az `evalkit/record_sources.py`) egyenként egy hibát visz be a profil felső szintű tulajdonság-alakzatai alapján (kötelező kulcs törlése, három kötelező kulcs törlése, rossz adattípus, mintára nem illő érték, felsoroláson kívüli érték, határon kívüli szám, túl rövid szöveg, egyértékű tulajdonság ismétlése, figyelmeztető szintű kulcs törlése), és három semleges változtatást is (ismeretlen kulcs, fordított kulcssorrend, opcionális kulcs törlése). A várt kimenetet és státuszt az operátor és az alakzat adja, a semleges mutánsnál a kiinduló rekord alakzatokból számított kimenete (`seed_outcome`), sosem a validátor. A validátor válasza a mért érték.
+- B2: pontosan azok a magyar TAD-rekordok, amelyeket a scraper adat-API-ja betölt (`tad_scraper.api._load_records`, szerver nélkül), az `edu:CourseDescription` profil ellen. Az összefoglaló megadja, hány tárgy van a `subjects.json` fájlban, hányból lett magyar rekord, és hány maradt ki azért, mert nincs magyar adatlapja, illetve mert sem a tárgynak, sem az adatlapnak nincs kreditje (`tad_scraper.record.to_course_record`). A kredit nélküli tárgy tehát sértésként sosem jelenik meg. A `tad_sample.md` legfeljebb 20, legalább egy SHACL-eredményt (Violation vagy Warning) jelző rekordot mutat kézi átnézésre, rögzített kezdőértékű véletlen mintavétellel (`TAD_SAMPLE_SEED`), a tárgykóddal, az útvonallal és az alakzat üzenetével.
+- B3, profilfelismerés: `validate_multi(..., "all", "best-match", None)` a négy rekordprofil kiinduló rekordjain, azok egyhibás mutánsain (a drop_warning_level mutánsokkal együtt, a drop_three_required és a semleges operátorok mutánsai nélkül) és a `data/foreign_records/` idegen rekordjain. A jósolt osztály a legjobb találat profilja, vagy `none`, ha annak státusza INVALID_SEMANTIC_MISMATCH vagy INVALID_UNKNOWN_PROFILE.
+
+```sh
+uv run thesis-eval validator
+```
+
+Nem hív modellt, offline fut, negyedóra körül tart (validálásonként egy pySHACL futás meta-SHACL ellenőrzéssel, a mért futások 13 és 15 perc között voltak). Kimenet a `results/validator/` alatt: `rows.jsonl` (soronként egy kiinduló rekord, mutáns, TAD-rekord vagy felismerés, a rekord tartalma nélkül), `summary.md` és `tad_sample.md`. Mindhárom bájtra azonos újrafuttatáskor, és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy kiinduló rekord nonconforming, vagy ha egy validálás hibával leállt. Az ilyen validálás sem megfogottnak, sem elszalasztottnak nem számít. Az arányok a kilépési kódot nem befolyásolják.
 
 ## Árak és költségnapló
 

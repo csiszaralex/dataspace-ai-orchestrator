@@ -1,0 +1,12 @@
+{
+  "score": 0.35,
+  "status": "INVALID_MISSING_REQUIRED",
+  "profile": "edu:EnrollmentRecord",
+  "validatedAt": "2026-11-03T14:05:00Z",
+  "validator": "thesis-validator/0.1",
+  "method": "structural+shacl+ai",
+  "sampleSize": 3,
+  "limitations": ["Három anonimizált mintarekord alapján", "1 SHACL-eredmény az edu:EnrollmentRecord profil szerint"],
+  "advisory": true,
+  "confidence": 0.6
+}

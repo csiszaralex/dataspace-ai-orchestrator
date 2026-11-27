@@ -52,3 +52,6 @@ ignore_missing_imports = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+# rdflib's own JSON-LD parser (used by the validator's structural layer) still builds a
+# ConjunctiveGraph; the deprecation is rdflib's, not the harness's.
+filterwarnings = ["ignore:ConjunctiveGraph is deprecated:DeprecationWarning"]

@@ -1,0 +1,8 @@
+{
+  "orderId": "ORD-2026-000117",
+  "customerRef": "cust_51c0a9e2",
+  "items": [{"sku": "SKU-1001", "quantity": 2}, {"sku": "SKU-2040", "quantity": 1}],
+  "totalAmount": 48.7,
+  "currency": "EUR",
+  "status": "shipped"
+}

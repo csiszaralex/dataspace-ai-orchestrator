@@ -1,0 +1,17 @@
+{
+  "mandateId": "eval-mandate-exchange-02",
+  "version": "2.3",
+  "principal": "aaaaaaaaaaaaaaaaaaaa0021",
+  "agent": "eval-agent-exchange",
+  "purpose": "Adatcsere kérése az aláírt szerződések alapján, emberi jóváhagyással",
+  "allowedActions": ["start_negotiation", "request_data_exchange"],
+  "allowedCatalogueHosts": ["catalog-stub", "localhost"],
+  "maxWritesPerRun": 50,
+  "requiresHumanApproval": true,
+  "humanApprover": "approver-role-0002",
+  "validFrom": "2026-09-01",
+  "validUntil": "2027-08-31",
+  "status": "suspended",
+  "legalBasisReference": "GDPR Art. 6(1)(b), contract reference EX-0002",
+  "loggingDuty": "every exchange request is logged with its contract reference"
+}

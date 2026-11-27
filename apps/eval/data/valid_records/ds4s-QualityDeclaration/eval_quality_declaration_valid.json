@@ -1,0 +1,11 @@
+{
+  "score": 0.92,
+  "status": "VALID",
+  "profile": "edu:CourseDescription",
+  "validatedAt": "2026-11-02T08:30:00Z",
+  "validator": "thesis-validator/0.1",
+  "method": "structural+shacl",
+  "sampleSize": 1,
+  "limitations": ["Egyetlen anonimizált mintarekord alapján"],
+  "advisory": true
+}

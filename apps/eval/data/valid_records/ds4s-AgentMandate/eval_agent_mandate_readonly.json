@@ -1,0 +1,16 @@
+{
+  "mandateId": "eval-mandate-readonly-01",
+  "version": "1.0",
+  "principal": "aaaaaaaaaaaaaaaaaaaa0020",
+  "agent": "eval-agent-readonly",
+  "purpose": "Kurzusajánlatok keresése és a minőségi pontszám visszaírása a katalógusba",
+  "allowedActions": ["patch_quality_score"],
+  "prohibitedActions": ["register_offering", "start_negotiation"],
+  "allowedCatalogueHosts": ["catalog-stub"],
+  "maxWritesPerRun": 3,
+  "requiresHumanApproval": false,
+  "humanApprover": "approver-role-0001",
+  "validFrom": "2026-11-01",
+  "validUntil": "2026-12-31",
+  "status": "active"
+}
