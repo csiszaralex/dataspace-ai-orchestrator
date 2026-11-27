@@ -158,13 +158,11 @@ def _summary(rows: list[FormalRow], precondition_ok: bool, loader: OntologyLoade
         lines.append("Nincs túlélő mutáns.")
     lines.append("")
 
-    lines += ["## A4: a verifikátor korlátai (a pontszámon kívüli operátorok)", "",
+    lines += ["## A4: a pontszámon kívüli operátorok", "",
               "Ezek is kielégíthetetlen kényszerek: üres `sh:in` lista, illetve olyan "
-              "`sh:pattern`, amelyre a felsorolás egyik eleme sem illik. A kielégíthetőségi "
-              "szint leírása minden ilyen kényszerre szól, a megvalósítása viszont csak a "
-              "minimum és maximum párokat és az adattípusok ütközését vizsgálja. A pontszámba "
-              "azért nem számítanak bele, mert nem szerepelnek az előre rögzített "
-              "hibaosztályok között.", "",
+              "`sh:pattern`, amelyre a felsorolás egyik eleme sem illik. A pontszámba azért "
+              "nem számítanak bele, mert nem szerepelnek az előre rögzített hibaosztályok "
+              "között.", "",
               "| Operátor | Szint | Generált | Elkapott |", "|---|---|---|---|"]
     extra_levels: list[str] = []
     for op in (o for o in OPERATORS if not o.in_scope):

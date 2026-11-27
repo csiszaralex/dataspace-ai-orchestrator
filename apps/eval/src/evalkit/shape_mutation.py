@@ -7,10 +7,8 @@ constraint that breaks the SHACL vocabulary, a contradictory minimum and maximum
 ontology does not have. They make up the mutation score.
 
 Operators with `in_scope=False` seed two further kinds of unsatisfiable constraint: an empty
-`sh:in` list, and a `sh:pattern` that no member of the `sh:in` list matches. The docstring of
-`validator.verify_shapes.check_satisfiability` is worded for any constraint that no value can
-satisfy, but its code compares only the minimum and maximum pairs and the datatypes of one
-path. These mutants therefore measure a limit of that level; they are generated and measured,
+`sh:in` list, and a `sh:pattern` that no member of the `sh:in` list matches. They probe the
+satisfiability level beyond the classes fixed in advance, so they are generated and measured,
 and reported apart from the mutation score.
 """
 

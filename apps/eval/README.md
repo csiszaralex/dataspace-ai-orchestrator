@@ -31,13 +31,15 @@ A `formal` kivételével egyik parancs sincs még megvalósítva, ezek a `not im
 
 ### `formal`
 
-Az A blokk: a validátor SHACL-alakzatainak formális verifikációja (`validator.verify_shapes`, három szint: meta-SHACL, kielégíthetőség, illesztés az ontológiához). Először minden regisztrált profilt lefuttat mutálatlanul (A1), majd minden alakzatfájlba egyenként egy hibát visz be (`evalkit/shape_mutation.py`, az operátorok és a szintjük ott vannak rögzítve), és megmondja, hogy a hibáért felelős szint elkapta-e. A mutáns várt szintje az operátor szintje, nem a verifikátor válasza. A pontszámot az előre rögzített hibaosztályok adják (`in_scope=True`). Az `in_scope=False` operátorok két további kielégíthetetlen kényszert visznek be, amelyeket a kielégíthetőségi szint megvalósítása nem vizsgál. Ezek külön táblába kerülnek a verifikátor korlátjaként, és nem számítanak a pontszámba.
+Az A blokk: a validátor SHACL-alakzatainak formális verifikációja (`validator.verify_shapes`, három szint: meta-SHACL, kielégíthetőség, illesztés az ontológiához). Először minden regisztrált profilt lefuttat mutálatlanul (A1), majd minden alakzatfájlba egyenként egy hibát visz be (`evalkit/shape_mutation.py`, az operátorok és a szintjük ott vannak rögzítve), és megmondja, hogy a hibáért felelős szint elkapta-e. A mutáns várt szintje az operátor szintje, nem a verifikátor válasza. A pontszámot az előre rögzített hibaosztályok adják (`in_scope=True`). Az `in_scope=False` operátorok két további kielégíthetetlen kényszert visznek be (üres `sh:in`, a felsorolás egyik elemére sem illő `sh:pattern`). Ezek külön táblába kerülnek, és nem számítanak a pontszámba.
 
 ```sh
 uv run thesis-eval formal
 ```
 
-Nem hív modellt, offline fut, kb. 3 percig tart (mutánsonként egy meta-SHACL futás). Kimenet a `results/formal/` alatt: `rows.jsonl` és `summary.md`, mindkettő bájtra azonos újrafuttatáskor (nincs időbélyeg), és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy mutálatlan profil megbukik valamelyik szinten (ekkor mutációs pontszám nem készül), vagy ha egy ellenőrzés hibával állt le.
+Nem hív modellt, offline fut, néhány percig tart (mutánsonként egy meta-SHACL futás, a mért futások 2,5 és 5 perc között voltak). Kimenet a `results/formal/` alatt: `rows.jsonl` és `summary.md`, mindkettő bájtra azonos újrafuttatáskor (nincs időbélyeg), és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy mutálatlan profil megbukik valamelyik szinten (ekkor mutációs pontszám nem készül), vagy ha egy ellenőrzés hibával állt le.
+
+Előzmény: az első mérésben (a `chore(eval): record the results of the formal verification block` commit eredményfájljai) a kielégíthetőségi szint a két pontszámon kívüli operátor 18 mutánsából egyet sem fogott meg, így a szint összesen 73 mutánsból 55 darabot jelzett (75,3%). Ez vezetett a `validator.verify_shapes.check_satisfiability` felsorolás-ellenőrzéséhez. Az újramérésben a szint mind a 18 mutánst megfogja (73-ból 73). A bővítés a két operátor ismeretében készült, ezért az utólagos arány a hiány megszűnését mutatja, nem független mérés.
 
 ## Árak és költségnapló
 

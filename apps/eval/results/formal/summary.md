@@ -33,16 +33,16 @@ A pontszám nevezője a szinthez tartozó, előre rögzített hibaosztályokból
 
 Nincs túlélő mutáns.
 
-## A4: a verifikátor korlátai (a pontszámon kívüli operátorok)
+## A4: a pontszámon kívüli operátorok
 
-Ezek is kielégíthetetlen kényszerek: üres `sh:in` lista, illetve olyan `sh:pattern`, amelyre a felsorolás egyik eleme sem illik. A kielégíthetőségi szint leírása minden ilyen kényszerre szól, a megvalósítása viszont csak a minimum és maximum párokat és az adattípusok ütközését vizsgálja. A pontszámba azért nem számítanak bele, mert nem szerepelnek az előre rögzített hibaosztályok között.
+Ezek is kielégíthetetlen kényszerek: üres `sh:in` lista, illetve olyan `sh:pattern`, amelyre a felsorolás egyik eleme sem illik. A pontszámba azért nem számítanak bele, mert nem szerepelnek az előre rögzített hibaosztályok között.
 
 | Operátor | Szint | Generált | Elkapott |
 |---|---|---|---|
-| empty_in_list | satisfiability | 9 | 0 |
-| pattern_never_matches_enum | satisfiability | 9 | 0 |
+| empty_in_list | satisfiability | 9 | 9 |
+| pattern_never_matches_enum | satisfiability | 9 | 9 |
 
-Ezekkel együtt a satisfiability szint 73 mutánsból 55 darabot fogott meg (75,3%).
+Ezekkel együtt a satisfiability szint 73 mutánsból 73 darabot fogott meg (100,0%).
 
 ## Generált mutánsok operátoronként
 
