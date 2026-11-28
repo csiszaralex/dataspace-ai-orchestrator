@@ -80,6 +80,32 @@ def dearest_rates_cost_usd(
     )
 
 
+def call_cost_usd(
+    prices: Prices,
+    model: str,
+    *,
+    input_tokens: int,
+    output_tokens: int,
+    cache_read: int = 0,
+    cache_write: int = 0,
+    batch: bool = False,
+) -> tuple[float, bool]:
+    """(cost, estimated) of one call: `cost_usd` for a model with a price, else the dearest
+    rates of prices.json (`dearest_rates_cost_usd`), marked estimated. Never raises for an
+    unknown model."""
+    try:
+        prices.resolve(model)
+    except KeyError:
+        return dearest_rates_cost_usd(
+            prices, input_tokens=input_tokens, output_tokens=output_tokens,
+            cache_read=cache_read, cache_write=cache_write, batch=batch,
+        ), True
+    return cost_usd(
+        prices, model, input_tokens=input_tokens, output_tokens=output_tokens,
+        cache_read=cache_read, cache_write=cache_write, batch=batch,
+    ), False
+
+
 def _cost(
     prices: Prices,
     price: ModelPrice,

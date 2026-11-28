@@ -16,7 +16,10 @@ from orchestrator.models import LlmCall
 from pydantic import BaseModel
 
 from evalkit.jsonl import append_model, read_models
-from evalkit.prices import Prices, cost_usd, dearest_rates_cost_usd
+from evalkit.prices import Prices, call_cost_usd
+
+# The one ledger of every paid block, under the results root.
+LEDGER_FILE = "ledger.jsonl"
 
 DEFAULT_BUDGET_USD = 50.0
 DEFAULT_RESERVE_USD = 4.0
@@ -172,6 +175,10 @@ class CostLedger:
                 totals[entry.label] = totals.get(entry.label, 0.0) + entry.cost_usd
         return max(totals.values()) if totals else None
 
+    def labels(self, block: str) -> set[str]:
+        """Every label `block` has an entry for."""
+        return {entry.label for entry in self._current() if entry.block == block}
+
     def require(self, estimate_usd: float, what: str) -> None:
         self._require_session("require")
         available = self.available()
@@ -257,18 +264,11 @@ class CostLedger:
         batch: bool,
     ) -> tuple[float, bool]:
         """(cost, estimated): the price of `model`, or the dearest rates of prices.json
-        (estimated) when `model` has no price."""
-        if self._priced_id(model) is not None:
-            cost = cost_usd(
-                self.prices, model, input_tokens=input_tokens, output_tokens=output_tokens,
-                cache_read=cache_read, cache_write=cache_write, batch=batch,
-            )
-            return cost, False
-        cost = dearest_rates_cost_usd(
-            self.prices, input_tokens=input_tokens, output_tokens=output_tokens,
+        (estimated) when `model` has no price (`prices.call_cost_usd`)."""
+        return call_cost_usd(
+            self.prices, model, input_tokens=input_tokens, output_tokens=output_tokens,
             cache_read=cache_read, cache_write=cache_write, batch=batch,
         )
-        return cost, True
 
     def _append(
         self,
