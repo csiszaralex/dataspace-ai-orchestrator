@@ -21,12 +21,12 @@ from validator.verify_shapes import (
 )
 
 from evalkit.jsonl import append_model
+from evalkit.report import SUMMARY_FILE
 from evalkit.shape_mutation import OPERATORS, Level, shape_mutants
 from evalkit.stats import percent
 
 LEVELS: tuple[Level, ...] = ("meta-shacl", "satisfiability", "alignment")
 ROWS_FILE = "rows.jsonl"
-SUMMARY_FILE = "summary.md"
 
 
 class FormalRow(BaseModel):

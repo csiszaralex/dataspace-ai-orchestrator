@@ -49,10 +49,10 @@ from evalkit.record_sources import (
     tad_selection,
     valid_seed_records,
 )
+from evalkit.report import SUMMARY_FILE
 from evalkit.stats import confusion, format_rate, percent, precision_recall_specificity
 
 ROWS_FILE = "rows.jsonl"
-SUMMARY_FILE = "summary.md"
 TAD_SAMPLE_FILE = "tad_sample.md"
 TAD_SAMPLE_SIZE = 20
 TAD_SAMPLE_SEED = 20261126  # the fixed seed of the B2 sample for the manual read
