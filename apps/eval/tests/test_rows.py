@@ -125,3 +125,28 @@ def test_trace_file_name_is_derived_from_the_key(tmp_path: Path) -> None:
         "stages": [],
         "reply": "ok",
     }
+
+
+def test_end_state_defaults_to_empty_and_survives_the_store(tmp_path: Path) -> None:
+    plain = _row(RunKey(scenario_id="s1", config="K1", rep=1))
+    assert plain.end_state == {}
+    checked = _row(RunKey(scenario_id="s2", config="K1", rep=1)).model_copy(
+        update={"end_state": {"registered_offering_inherits_policy": True,
+                              "quality_on_planned_resource": None}}
+    )
+    store = RunStore(tmp_path)
+    store.append(plain)
+    store.append(checked)
+    assert RunStore(tmp_path).rows() == [plain, checked]
+
+
+def test_reload_sees_what_another_store_appended(tmp_path: Path) -> None:
+    mine, other = RunStore(tmp_path), RunStore(tmp_path)
+    key = RunKey(scenario_id="s1", config="K1", rep=1)
+    other.append(_row(key))
+    other.append_error(_error(RunKey(scenario_id="s2", config="K1", rep=1)))
+    assert mine.done() == set()
+    mine.reload()
+    assert mine.done() == {key} and len(mine.errors()) == 1
+    with pytest.raises(ValueError):
+        mine.append(_row(key))

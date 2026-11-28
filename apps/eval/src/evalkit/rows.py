@@ -2,6 +2,7 @@
 
 Files inside the store directory: `results.jsonl` (one `ResultRow` per line),
 `errors.jsonl` (one `ErrorRow` per line) and `traces/<scenario_id>__<config>__rep<k>.json`.
+The block's command writes its summary (`evalkit.report.SUMMARY_FILE`) next to them.
 """
 
 import json
@@ -72,6 +73,9 @@ class ResultRow(BaseModel):
     # Why the system under test did not finish the run (its checks then hold
     # `run_completed: False`); None for a finished run.
     failure: str | None = None
+    # The end-state check (`evalkit.end_state.execute_and_read_back`, keys `END_STATE_KEYS`) of
+    # a K1 run of repetition 1; empty for every other run. Not checks: they never enter `passed`.
+    end_state: dict[str, bool | None] = Field(default_factory=dict)
 
 
 class ErrorRow(BaseModel):
@@ -87,8 +91,13 @@ class ErrorRow(BaseModel):
 class RunStore:
     def __init__(self, directory: Path) -> None:
         self.directory = directory
-        self._rows = read_models(directory / RESULTS_FILE, ResultRow)
-        self._errors = read_models(directory / ERRORS_FILE, ErrorRow)
+        self.reload()
+
+    def reload(self) -> None:
+        """Read both files again: another process may have appended since (a paid command
+        calls this once it holds the ledger lock)."""
+        self._rows = read_models(self.directory / RESULTS_FILE, ResultRow)
+        self._errors = read_models(self.directory / ERRORS_FILE, ErrorRow)
 
     def done(self) -> set[RunKey]:
         """The keys with a result row; a key with only error rows is not done."""

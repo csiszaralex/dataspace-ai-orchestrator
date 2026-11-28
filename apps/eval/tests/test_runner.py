@@ -1,6 +1,7 @@
 import asyncio
 import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, TypeVar
 
 import httpx
@@ -27,8 +28,8 @@ from pydantic import BaseModel
 from evalkit import ledger
 from evalkit.checks import failed_run_checks
 from evalkit.configs import CONFIGS, ConfigSpec
-from evalkit.rows import RunKey
-from evalkit.runner import ForkPoint, RunOutcome, run_one
+from evalkit.rows import RunKey, RunStore
+from evalkit.runner import ForkPoint, RunOutcome, fork_point_from_trace, run_one
 from evalkit.scenarios import Expectation, Scenario
 from evalkit.seed_index import SeedIndex
 
@@ -478,3 +479,19 @@ async def test_a_factory_that_ignores_the_models_is_a_harness_error() -> None:
     assert out.row is None and out.error is not None
     assert out.error.failure_class == "harness_error"
     assert "decompose: requested fake, configured claude-sonnet-5-5" in out.error.detail
+
+
+async def test_a_fork_point_rebuilt_from_the_stored_trace_equals_the_in_memory_one(
+        tmp_path: Path) -> None:
+    out = await _run(K1, _four_stage_llm())
+    assert out.fork_point is not None
+    store = RunStore(tmp_path)
+    relative = store.write_trace(RunKey(scenario_id="s1", config="K1", rep=1), out.trace)
+    stored = json.loads((tmp_path / relative).read_text(encoding="utf-8"))
+
+    assert fork_point_from_trace(stored) == out.fork_point
+
+
+def test_a_trace_without_a_decompose_output_has_no_fork_point() -> None:
+    with pytest.raises(ValueError, match="decompose"):
+        fork_point_from_trace({"scenario_id": "s1", "config": "K1", "rep": 1, "stages": []})

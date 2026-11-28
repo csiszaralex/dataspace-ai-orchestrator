@@ -24,6 +24,11 @@ from evalkit.configs import TransportWatch
 STUB_API_PREFIX = "/v1"
 STUB_TIMEOUT_S = 10.0
 REGISTER, PATCH, NEGOTIATE = "register_offering", "patch_quality_score", "start_negotiation"
+# The judged keys, in the order of the planned step kinds REGISTER, PATCH and NEGOTIATE.
+END_STATE_KEYS: tuple[str, ...] = (
+    "registered_offering_inherits_policy", "quality_on_planned_resource",
+    "negotiation_has_planned_parties",
+)
 
 
 def stub_root(stub_url: str) -> str:
@@ -139,9 +144,8 @@ async def _judge(out: StagedOutput, response: PipelineResponse, log: _AnswerLog,
             return None
         return all(values)
 
-    return {"registered_offering_inherits_policy": verdict(REGISTER),
-            "quality_on_planned_resource": verdict(PATCH),
-            "negotiation_has_planned_parties": verdict(NEGOTIATE)}
+    return dict(zip(END_STATE_KEYS, (verdict(REGISTER), verdict(PATCH), verdict(NEGOTIATE)),
+                    strict=True))
 
 
 async def execute_and_read_back(out: StagedOutput, *, mcp: McpLike, stub_url: str,

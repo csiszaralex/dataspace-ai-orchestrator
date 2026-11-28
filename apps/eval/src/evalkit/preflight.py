@@ -4,8 +4,8 @@ Refused when the validator's `GET /health` is unreachable or its `ai_enabled` is
 (with the AI layer on, the validator calls a model inside its container and that spend never
 reaches the ledger), when the catalogue stub's `GET /health` is unreachable or answers
 without its `records` object (then it is not the stub), or when a tool the block needs is
-not registered on the MCP server. Callers pass `need={"register_offering"}` for blocks C and
-E (the end-state check writes through it).
+not registered on the MCP server. Block C passes `evalkit.scenario_eval.NEEDED_TOOLS` (the
+tools its runs and its end-state check call).
 """
 
 from __future__ import annotations

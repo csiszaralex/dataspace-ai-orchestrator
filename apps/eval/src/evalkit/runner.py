@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -65,6 +65,20 @@ class ForkPoint:
 
     schema: ChainSchema
     pool_json: dict[str, Any]   # recorded_pool(trace).model_dump()
+
+
+def fork_point_from_trace(trace: Mapping[str, Any]) -> ForkPoint:
+    """The fork point of a finished, successful K1 run rebuilt from its stored trace
+    (`RunOutcome.trace` as JSON): the decompose record's output as `ChainSchema` and the
+    search record's pool (`recorded_pool`), as `_four_stage` builds it in memory. Raises
+    ValueError when the trace lacks either output."""
+    stages = StageTrace.model_validate({"stages": trace.get("stages", [])})
+    decompose = next((s for s in stages.stages if s.name == "decompose" and s.output is not None),
+                     None)
+    if decompose is None:
+        raise ValueError("the trace has no decompose record with an output")
+    return ForkPoint(schema=ChainSchema.model_validate(decompose.output),
+                     pool_json=recorded_pool(stages).model_dump())
 
 
 @dataclass

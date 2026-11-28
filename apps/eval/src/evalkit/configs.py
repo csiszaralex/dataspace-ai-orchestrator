@@ -45,6 +45,11 @@ CONFIGS: dict[str, ConfigSpec] = {
 }
 
 
+# The cost of one run per configuration until the ledger has measured one;
+# `evalkit.scenario_eval.estimate` takes the dearest measured run once there is one.
+INITIAL_RUN_ESTIMATE_USD: dict[str, float] = {"K1": 0.65, "K2": 0.25, "K3": 0.20, "K4": 0.40}
+
+
 class NoValidatorMcp:
     """An McpLike whose `validate_offering` fails as an unavailable tool does; every other
     call and the tool list pass through, so the policy stage still offers and records it."""
