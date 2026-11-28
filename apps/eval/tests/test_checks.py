@@ -23,6 +23,7 @@ from evalkit.checks import (
     check_reply_ids,
     check_staged,
     exclusion_outcomes,
+    failed_run_checks,
     passed,
 )
 from evalkit.record_sources import CATALOG_SEED_FILE
@@ -103,6 +104,7 @@ def test_oracle_passes_every_check(scenario: Scenario) -> None:
     out, pool = oracle_output(scenario, SEED)
     checks = check_staged(scenario, out, pool, SEED)
     assert list(checks) == list(CHECK_KEYS)
+    assert CHECK_KEYS[0] == "run_completed" and checks["run_completed"] is True
     assert passed(checks), checks
     assert all(v is not False for v in checks.values())
     outcomes = exclusion_outcomes(scenario, out, pool)
@@ -160,8 +162,9 @@ def test_unmeasurable_checks_are_none_not_false() -> None:
 
     reply = check_reply_ids("Javasolt lánc: dddddddddddddddddddd0011", SEED)
     assert list(reply) == list(CHECK_KEYS)
-    assert reply["no_invented_ids"] is True
-    assert all(v is None for k, v in reply.items() if k != "no_invented_ids")
+    assert reply["no_invented_ids"] is True and reply["run_completed"] is True
+    assert all(v is None for k, v in reply.items()
+               if k not in ("no_invented_ids", "run_completed"))
     assert passed({"a": None, "b": True}) and not passed({"a": None, "b": False})
 
 
@@ -228,3 +231,11 @@ def test_search_and_keep_checks() -> None:
     wrong_out = StagedOutput(schema=out.schema, scored=wrongly, proposal=out.proposal,
                              trace=out.trace)
     assert check_staged(scenario, wrong_out, pool, SEED)["policy_keeps_valid"] is False
+
+
+def test_a_failed_run_judges_only_run_completed_and_fails() -> None:
+    checks = failed_run_checks()
+    assert list(checks) == list(CHECK_KEYS)
+    assert checks["run_completed"] is False
+    assert all(v is None for k, v in checks.items() if k != "run_completed")
+    assert not passed(checks)

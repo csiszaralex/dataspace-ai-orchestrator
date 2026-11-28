@@ -18,7 +18,8 @@ RESULTS_FILE = "results.jsonl"
 ERRORS_FILE = "errors.jsonl"
 TRACES_DIR = "traces"
 
-FailureClass = Literal["timeout", "api_error", "refusal", "harness_error", "served_model_mismatch"]
+FailureClass = Literal["timeout", "api_error", "refusal", "harness_error", "served_model_mismatch",
+                       "tool_transport"]
 
 
 def _file_name_safe(value: str) -> str:
@@ -53,15 +54,24 @@ class ResultRow(BaseModel):
     tags: list[str]
     status: Literal["ok", "truncated"]
     checks: dict[str, bool | None]
+    # Four-stage runs: `checks.exclusion_outcomes` per `must_exclude` id; empty otherwise.
+    exclusions: dict[str, str] = Field(default_factory=dict)
     passed: bool
     calls: list[LlmCall]
     cost_usd: float = 0.0  # filled from the ledger before the row is stored
     duration_ms: int
     tool_calls: int
+    # Tool calls that answered with an error, per tool name. A backend outage behind a tool
+    # (validator or catalogue down) is such an answer and cannot be told from a refusal, so a
+    # validator configuration with `validate_offering` errors here ran partly unvalidated.
+    tool_errors: dict[str, int] = Field(default_factory=dict)
     fallback_used: bool
     forked_from: RunKey | None
     trace_file: str | None
     reply: str
+    # Why the system under test did not finish the run (its checks then hold
+    # `run_completed: False`); None for a finished run.
+    failure: str | None = None
 
 
 class ErrorRow(BaseModel):

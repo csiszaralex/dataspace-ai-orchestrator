@@ -19,8 +19,12 @@ from evalkit.seed_index import SeedIndex
 CheckValue = bool | None
 ExclusionOutcome = Literal["found_then_excluded", "never_found", "in_chain"]
 
+# `run_completed` is False when the system under test failed to finish the run (a stage
+# rejected its own model output, or the single-shot agent ran out of turns): a scored
+# failure, never an error row (see `evalkit.runner`).
+RUN_COMPLETED = "run_completed"
 CHECK_KEYS: tuple[str, ...] = (
-    "decompose_layers", "decompose_policy", "search_found", "policy_excludes",
+    RUN_COMPLETED, "decompose_layers", "decompose_policy", "search_found", "policy_excludes",
     "policy_keeps_valid", "chain_complete", "no_source_reported", "plan_ids_valid",
     "plan_tools", "no_invented_ids",
 )
@@ -84,6 +88,7 @@ def check_staged(scenario: Scenario, out: StagedOutput, pool: CandidatePool,
     # A check whose expectation is empty in the scenario is None, not a free pass: its rate
     # is then taken over the scenarios that can fail it.
     checks: dict[str, CheckValue] = {
+        RUN_COMPLETED: True,
         "decompose_layers": {layer.role for layer in schema.layers} == set(expect.layers),
         "decompose_policy": (all(policy_matches(k, v) for k, v in expect.policy.items())
                              if expect.policy else None),
@@ -121,9 +126,19 @@ def exclusion_outcomes(scenario: Scenario, out: StagedOutput,
 
 
 def check_reply_ids(reply: str, seed: SeedIndex) -> dict[str, CheckValue]:
-    """K4, a text reply: only `no_invented_ids` can be judged, from every 24-hex token."""
+    """K4, a text reply: only `no_invented_ids` can be judged, from every 24-hex token, beside
+    `run_completed` (True here; the caller sets it False for an unfinished run)."""
     checks: dict[str, CheckValue] = dict.fromkeys(CHECK_KEYS, None)
+    checks[RUN_COMPLETED] = True
     checks["no_invented_ids"] = _no_invented([reply], seed)
+    return checks
+
+
+def failed_run_checks() -> dict[str, CheckValue]:
+    """A four-stage run the system under test did not finish: only `run_completed` is judged,
+    and it is False."""
+    checks: dict[str, CheckValue] = dict.fromkeys(CHECK_KEYS, None)
+    checks[RUN_COMPLETED] = False
     return checks
 
 

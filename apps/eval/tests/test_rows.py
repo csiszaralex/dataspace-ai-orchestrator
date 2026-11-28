@@ -75,6 +75,18 @@ def test_rows_survive_reopening_the_store(tmp_path: Path) -> None:
     assert (tmp_path / "errors.jsonl").is_file()
 
 
+def test_exclusions_default_to_empty_and_survive_the_store(tmp_path: Path) -> None:
+    plain = _row(RunKey(scenario_id="s1", config="K1", rep=1))
+    assert plain.exclusions == {}
+    excluded = _row(RunKey(scenario_id="s2", config="K1", rep=1)).model_copy(
+        update={"exclusions": {"a" * 24: "found_then_excluded"}}
+    )
+    store = RunStore(tmp_path)
+    store.append(plain)
+    store.append(excluded)
+    assert RunStore(tmp_path).rows() == [plain, excluded]
+
+
 def test_malformed_results_line_names_file_and_line(tmp_path: Path) -> None:
     store = RunStore(tmp_path)
     store.append(_row(RunKey(scenario_id="s1", config="K1", rep=1)))
