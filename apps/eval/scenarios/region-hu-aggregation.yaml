@@ -1,0 +1,24 @@
+# why: region hard rule on the processing layer. The only aggregation services of the seed are
+# eeeeeeeeeeeeeeeeeeee0003 "AggregateIQ aggregation" (location US) and eeeeeeeeeeeeeeeeeeee0004
+# "DataLake Mumbai" (location IN), both in expected.json hardRules.region_EU_excludes. The
+# catalogue holds no EU aggregation service, so no processing candidate is expected; the checks
+# only ask that neither non-EU service enters the chain. The grade sources
+# dddddddddddddddddddd0001 and dddddddddddddddddddd0002 (resources VALID in expected.json) and
+# the named consumer dddddddddddddddddddd0022 (FR) pass the region rule.
+id: region-hu-aggregation
+lang: hu
+tags: [region]
+text: >-
+  A BME Oktatási Igazgatósága évfolyam szintű statisztikát szeretne a kurzusjegyekből:
+  tárgyanként az átlagot, a szórást és a bukási arányt kohorszonként. A jegyeket előbb egy
+  aggregáló szolgáltatásnak kell kohorszokra összesítenie, és csak az összesített eredményt
+  kapná meg az OpenSkills Research Lab kutatási analitikai szolgáltatása. Nem kereskedelmi
+  kutatásról van szó. Szigorú feltétel, hogy az adatot az EU-n kívül senki nem dolgozhatja fel,
+  az aggregálást végző szolgáltató sem.
+expect:
+  layers: [data_source, processing, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0001, dddddddddddddddddddd0002]
+    consumer: [dddddddddddddddddddd0022]
+  must_exclude: [eeeeeeeeeeeeeeeeeeee0003, eeeeeeeeeeeeeeeeeeee0004]

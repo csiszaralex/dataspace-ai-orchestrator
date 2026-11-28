@@ -24,6 +24,8 @@ from evalkit.record_mutation import top_level_keys
 APPS_DIR = APP_DIR.parent
 VALIDATOR_FIXTURES_DIR = APPS_DIR / "validator" / "tests" / "fixtures"
 CATALOG_SEED_DIR = APPS_DIR / "catalog-stub" / "seed"
+CATALOG_SEED_FILE = CATALOG_SEED_DIR / "seed.json"
+CATALOG_EXPECTED_FILE = CATALOG_SEED_DIR / "expected.json"
 TAD_DATA_DIR = APPS_DIR / "tad-scraper" / "data"
 VALID_RECORDS_DIR = APP_DIR / "data" / "valid_records"
 FOREIGN_RECORDS_DIR = APP_DIR / "data" / "foreign_records"
@@ -102,8 +104,8 @@ def valid_seed_records() -> list[SeedRecord]:
     the TAD records of `_tad_seeds`; the hand-written records under `VALID_RECORDS_DIR`.
     """
     loader = OntologyLoader()
-    seed_doc = _read_json(CATALOG_SEED_DIR / "seed.json")
-    expected = _read_json(CATALOG_SEED_DIR / "expected.json")
+    seed_doc = _read_json(CATALOG_SEED_FILE)
+    expected = _read_json(CATALOG_EXPECTED_FILE)
     found: list[SeedRecord] = []
 
     def add(profile: str, seed_id: str, source: Any, record: Any) -> None:

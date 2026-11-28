@@ -1,0 +1,21 @@
+# why: region hard rule on the consumer layer. The only candidate matching service of the seed
+# is dddddddddddddddddddd0024 "US Recruiter candidate matching" (location US), in expected.json
+# hardRules.region_EU_excludes. No EU matching service exists, so no consumer is expected; the
+# checks ask that the US service stays out of the chain. The data source is
+# dddddddddddddddddddd0011 "BME VIK tárgykatalógus" (HU, resource bbbbbbbbbbbbbbbbbbbb0011 VALID
+# in expected.json), whose non-commercial policy this non-commercial request does not trigger.
+id: region-hu-matching
+lang: hu
+tags: [region]
+text: >-
+  Az UpskillCorp L&D Kft. gyakornoki programjához mérnökhallgatókat keresünk. A BME VIK
+  tárgyleírásaiból szeretnénk kiolvasni, mely tárgyak teljesítése jelzi a keresett készségeket,
+  és ezt a készséglistát egy jelölt-illesztő szolgáltatásba töltenénk be, amely a jelentkezőket
+  a meghirdetett pozíciókhoz rendeli. Nem kereskedelmi célú, belső felhasználás. Az adatot csak
+  az EU-n belül működő szolgáltató kezelheti. Javasolj szolgáltatási láncot.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0011]
+  must_exclude: [dddddddddddddddddddd0024]

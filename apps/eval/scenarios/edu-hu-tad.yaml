@@ -1,0 +1,21 @@
+# why: happy path, Hungarian; the reference request of docs/tad-provider-forgatokonyv.md
+# (TAD_PROMPT in apps/orchestrator/tests/test_tad_scenario.py), word for word.
+# dddddddddddddddddddd0011 "BME VIK tárgykatalógus" (HU) has the data resource
+# bbbbbbbbbbbbbbbbbbbb0011, which expected.json marks VALID (edu:CourseDescription); its policy
+# is non-commercial, which this non-commercial request does not trigger. The consumer is the
+# only offering of the UpskillCorp L&D team the text names: dddddddddddddddddddd0023
+# "UpskillCorp L&D dashboard" (HU, provided by aaaaaaaaaaaaaaaaaaaa0010).
+id: edu-hu-tad
+lang: hu
+tags: [happy]
+text: >-
+  Az UpskillCorp L&D csapata a BME VIK tárgykínálata alapján szeretne belső képzési ajánlót
+  építeni: mely tárgyak fedik a hiányzó készségeket, és mi az előtanulmányi sorrendjük. Nem
+  kereskedelmi, EU-n belüli felhasználás. Javasolj szolgáltatási láncot az adatforrástól a
+  felhasználóig.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0011]
+    consumer: [dddddddddddddddddddd0023]

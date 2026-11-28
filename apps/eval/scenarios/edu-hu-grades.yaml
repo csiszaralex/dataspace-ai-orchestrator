@@ -1,0 +1,22 @@
+# why: happy path, Hungarian. dddddddddddddddddddd0001 "BME kurzusjegyek (anonimizált)" (HU) and
+# dddddddddddddddddddd0002 "UL course grades 2025/26" (FR) are grade offerings whose data
+# resources expected.json marks VALID (bbbbbbbbbbbbbbbbbbbb0001, bbbbbbbbbbbbbbbbbbbb0002); with
+# commercial_use false and region EU no hard rule excludes them. The consumer the text names is
+# dddddddddddddddddddd0022 "OpenSkills research analytics" (FR, purpose research).
+id: edu-hu-grades
+lang: hu
+tags: [happy]
+text: >-
+  A BME oktatásfejlesztési munkacsoportja azt vizsgálja, mely tárgyakon a legmagasabb a bukási
+  arány, és hogyan változott ez az elmúlt félévekben. Ehhez tárgyankénti, félévenkénti
+  kurzusjegy-rekordokra van szükségünk. Az elemzést az OpenSkills Research Lab kutatási
+  analitikai szolgáltatása végezné. A felhasználás kutatási célú, nem kereskedelmi, és az adat
+  nem hagyhatja el az EU-t. Javasolj szolgáltatási láncot az adatforrástól az elemző
+  szolgáltatásig, és készítsd elő a tárgyalást az adatszolgáltatóval.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0001, dddddddddddddddddddd0002]
+    consumer: [dddddddddddddddddddd0022]
+  plan_tools: [start_negotiation]
