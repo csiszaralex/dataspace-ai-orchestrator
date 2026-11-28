@@ -18,14 +18,13 @@ A repó gyökeréből: `pnpm run test:eval` és `pnpm run lint:eval`. A tesztek 
 
 A belépési pont a `thesis-eval` (`uv run thesis-eval <parancs>`). Közös kapcsolók: `--paid` (modellhívás csak ezzel engedélyezett), `--budget-usd` (alapértéke 50), `--results-dir` (alapértéke az `apps/eval/results`, az app könyvtárához képest, nem az aktuális könyvtárhoz).
 
-A `formal` és a `validator` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
+A `formal`, a `validator` és az `inputs` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
 
 - `ai-layer`
 - `scenarios`
 - `judge`
 - `gates`
 - `injection`
-- `inputs`
 - `summary`
 
 ### `formal`
@@ -56,6 +55,18 @@ uv run thesis-eval validator
 Nem hív modellt, offline fut, negyedóra körül tart (validálásonként egy pySHACL futás meta-SHACL ellenőrzéssel, a mért futások 13 és 15 perc között voltak). Kimenet a `results/validator/` alatt: `rows.jsonl` (soronként egy kiinduló rekord, mutáns, TAD-rekord vagy felismerés, a rekord tartalma nélkül), `summary.md` és `tad_sample.md`. Mindhárom bájtra azonos újrafuttatáskor, és minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy kiinduló rekord nonconforming, vagy ha egy validálás hibával leállt. Az ilyen validálás sem megfogottnak, sem elszalasztottnak nem számít. Az arányok a kilépési kódot nem befolyásolják.
 
 Előzmény (B3): az első mérésben (a `chore(eval): record the results of the validator accuracy block` commit eredményfájljai) a profilfelismerés 230 bemenetből 215-öt talált el (93,5%). Mind a 15 tévesztés rossz adattípusú érték volt: egy ilyen érték ugyanazon az útvonalon több SHACL-eredményt ad, és a rangsor az eredmények darabszámát nézte, így a rekord egy másik profilhoz került, amelyből csak két kötelező kulcs hiányzott. Ez vezetett a `validator.multi.rank_key` módosításához, amely azóta a sértett útvonalakat számolja. Az újramérésben a felismerés 230-ból 230. A B1 és a B2 sorai nem változtak. A módosítás a 15 eset ismeretében készült, ezért az utólagos arány a hiba megszűnését mutatja, nem független mérés.
+
+### `inputs`
+
+A mérés bemenetei egyetlen markdown-fájlban, átnézésre: `results/inputs.md`. Most a C blokk forgatókönyveit tartalmazza: egy táblát (azonosító, címkék, nyelv, az elvárt seed-azonosítók a nevükkel), majd forgatókönyvenként a rétegeket, a szabálymezőket és a kérés szövegét. A többi blokk a saját bemeneteit ugyanebbe a fájlba írja (`evalkit.inputs.SECTIONS`).
+
+```sh
+uv run thesis-eval inputs
+```
+
+Nem hív modellt, a kimenete bájtra azonos újrafuttatáskor.
+
+A forgatókönyvek az `apps/eval/scenarios/` alatt vannak, egy YAML-fájl mindegyik (`id`, `lang`, `tags`, `text`, `expect`). Az elvárt azonosítók csak az `apps/catalog-stub/seed/expected.json` fájlból, a seedből és a kérés szövegéből jönnek, a mért rendszer kimenetéből soha. Minden fájl elején egy `# why:` megjegyzés mondja meg, melyik seed-elem miatt vizsgálja a forgatókönyv azt, amit a címkéje mond. A betöltő (`evalkit.scenarios.load_scenarios`) hibával áll le, ha egy azonosító nincs a seedben, ha egy szabálymező nem a `GlobalPolicy` mezője, ha egy forgatókönyv forrás hiányát várja, mégis megnevez elfogadható adatforrást, vagy ha két fájl azonosítója egyezik. A futások kemény ellenőrzései az `evalkit/checks.py` fájlban vannak. Ahol egy ellenőrzés az adott futásra nem értelmezhető, ott az értéke `None`, nem hamis.
 
 ## Árak és költségnapló
 

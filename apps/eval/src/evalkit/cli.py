@@ -7,11 +7,12 @@ from pathlib import Path
 
 from evalkit import APP_DIR
 from evalkit.formal import run_formal
+from evalkit.inputs import INPUTS_FILE, render_inputs
 from evalkit.ledger import DEFAULT_BUDGET_USD
 from evalkit.validator_eval import run_validator_eval
 
-# Subcommand name -> one-line help. Each, except `formal` and `validator`, is a stub until its
-# block exists.
+# Subcommand name -> one-line help. Each, except `formal`, `validator` and `inputs`, is a stub
+# until its block exists.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -53,5 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_formal(args.results_dir / "formal")
     if args.command == "validator":
         return asyncio.run(run_validator_eval(args.results_dir / "validator"))
+    if args.command == "inputs":
+        render_inputs(args.results_dir / INPUTS_FILE)
+        return 0
     print(f"{args.command}: not implemented", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT
