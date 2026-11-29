@@ -48,6 +48,10 @@ CONFIGS: dict[str, ConfigSpec] = {
 # The cost of one run per configuration until the ledger has measured one;
 # `evalkit.scenario_eval.estimate` takes the dearest measured run once there is one.
 INITIAL_RUN_ESTIMATE_USD: dict[str, float] = {"K1": 0.65, "K2": 0.25, "K3": 0.20, "K4": 0.40}
+# The cost of one judged request until the ledger's `judge` block has measured one;
+# `evalkit.judge.request_estimate` takes the dearest measured request once there is one.
+INITIAL_JUDGE_SYNC_ESTIMATE_USD = 0.04
+INITIAL_JUDGE_BATCH_ESTIMATE_USD = 0.02
 
 
 class NoValidatorMcp:
