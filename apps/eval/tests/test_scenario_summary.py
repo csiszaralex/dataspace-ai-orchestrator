@@ -179,3 +179,89 @@ def test_summary_names_the_error_rows_that_are_no_failed_attempt(tmp_path: Path)
 
 def unfinished_checks() -> dict[str, bool | None]:
     return {"run_completed": False}
+
+
+def _grade(row: ResultRow, outcome: bool | None, *, judged: bool = True,
+           block: str = "scenarios", model: str = "", reply: str | None = None,
+           **claims: bool | None) -> Any:
+    from evalkit.judge import CLAIMS, Grade, reply_sha256
+
+    values: dict[str, bool | None] = dict.fromkeys(CLAIMS, None)
+    values.update(claims)
+    key = row.key
+    return Grade(custom_id=f"{key.scenario_id}__{key.config}__rep{key.rep}", key=key,
+                 block=block, claims=values, evidence="e" if judged else "",
+                 outcome_ok=outcome, model=model or ("claude-opus-5-5" if judged else ""),
+                 judged=judged, reply_sha256=reply_sha256(reply if reply is not None
+                                                          else row.reply))
+
+
+def test_summary_without_grades_has_no_judge_section(tmp_path: Path) -> None:
+    text = scenario_summary(_written(tmp_path, [_row("s1", "K1", 1, True)]), SCENARIOS)
+    assert "Bíráló" not in text
+
+
+def test_summary_judge_sections(tmp_path: Path) -> None:
+    rows = [
+        _row("s1", "K1", 1, True, checks={"run_completed": True, "policy_excludes": True,
+                                          "chain_complete": True}),
+        _row("s2", "K1", 1, True, checks={"run_completed": True, "policy_excludes": False,
+                                          "chain_complete": None}),
+        _row("s1", "K4", 1, False), _row("s2", "K4", 1, False),
+        _row("s1", "K2", 1, False, fallback_used=True),
+    ]
+    grades = [
+        _grade(rows[0], True, recommends_excluded=False, recommends_acceptable=True,
+               language_matches=True),
+        _grade(rows[1], False, recommends_excluded=False, recommends_acceptable=False,
+               language_matches=True),
+        _grade(rows[2], True, recommends_acceptable=True, language_matches=False),
+        _grade(rows[3], False, recommends_acceptable=False, language_matches=True),
+        _grade(rows[4], None, judged=False),
+        # Another block's grade with a key of this store is never counted (ruling 6).
+        _grade(rows[2], False, block="injection", recommends_acceptable=False),
+    ]
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS, grades=grades)
+
+    outcome = _section(text, "Bíráló: kimeneti mérce")
+    k1 = next(line for line in outcome if line.startswith("| K1 |"))
+    assert k1.startswith("| K1 | 2 | 1 / 2 (50,0%) |")
+    k2 = next(line for line in outcome if line.startswith("| K2 |"))
+    assert "| 1 |" in k2       # not judged: written by the judge's model
+    k4 = next(line for line in outcome if line.startswith("| K4 |"))
+    assert k4.startswith("| K4 | 2 | 1 / 2 (50,0%) |")
+    paired = _line(text, "Bíráló: párosított különbség a K1-hez képest", "| K4 |")
+    assert paired.startswith("| K4 | 2 | +0,0 |")
+
+    claims = _line(text, "Bíráló: állításonként", "| language_matches |")
+    assert claims.startswith("| language_matches | 2 / 2 (100,0%)")
+    assert "1 / 2 (50,0%)" in claims
+
+    agree = "\n".join(_section(text, "Bíráló és a kemény ellenőrzések"))
+    # recommends_excluded False agrees with policy_excludes True (s1) and disagrees with
+    # policy_excludes False (s2); chain_complete is None for s2, so n = 1 there.
+    assert "| K1 | recommends_excluded / policy_excludes | 1 / 2 (50,0%) |" in agree
+    assert "| K1 | recommends_acceptable / chain_complete | 1 / 1 (100,0%) |" in agree
+
+
+def test_summary_drops_stale_grades_and_counts_fallback_verdicts_apart(tmp_path: Path) -> None:
+    rows = [_row("s1", "K4", 1, True, reply="new reply"), _row("s2", "K4", 1, True),
+            _row("s1", "K1", 1, True)]
+    grades = [
+        # A grade of the earlier reply of s1/K4: stale, the row is not yet graded.
+        _grade(rows[0], True, reply="old reply", recommends_acceptable=True),
+        # A verdict the server-side fallback served: counted apart, out of every rate.
+        _grade(rows[1], True, model="claude-fable-5-2", recommends_acceptable=True),
+        _grade(rows[2], False, model="claude-opus-5-5-20261101", recommends_acceptable=False),
+    ]
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS, grades=grades)
+
+    k4 = _line(text, "Bíráló: kimeneti mérce", "| K4 |")
+    assert k4 == "| K4 | 2 | nincs | nincs | 0 | 0 | 1 | 1 |"
+    k1 = _line(text, "Bíráló: kimeneti mérce", "| K1 |")
+    assert k1.startswith("| K1 | 1 | 0 / 1 (0,0%) |")      # a dated snapshot is the judge
+    claims = _line(text, "Bíráló: állításonként", "| recommends_acceptable |")
+    assert claims.endswith("| nincs, n. é.: 0 |")           # K4: nothing rated
+    models = "\n".join(_section(text, "Bíráló: a bírálatot kiszolgáló modell"))
+    assert "| `claude-fable-5-2` | 1 | nem |" in models
+    assert "| `claude-opus-5-5-20261101` | 1 | igen |" in models

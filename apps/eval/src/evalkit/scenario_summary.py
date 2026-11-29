@@ -15,6 +15,14 @@ from typing import get_args
 from evalkit.checks import CHECK_KEYS, RUN_COMPLETED
 from evalkit.configs import CONFIGS, VALIDATOR_TOOL
 from evalkit.end_state import END_STATE_KEYS
+from evalkit.judge import (
+    CLAIMS,
+    JUDGE_MODEL,
+    Grade,
+    current_grade,
+    served_by_judge,
+    served_by_judge_model,
+)
 from evalkit.prices import Prices, call_cost_usd, load_prices
 from evalkit.report import fmt_num, fmt_rate, fmt_usd, md_table
 from evalkit.rows import FailureClass, ResultRow, RunKey, RunStore
@@ -319,9 +327,159 @@ def _end_state_section(rows: Sequence[ResultRow], scenarios: Sequence[Scenario])
     return [*lines, md_table(["Forgatókönyv", *END_STATE_KEYS], table), ""]
 
 
+def _grades_by_key(rows: Sequence[ResultRow], grades: Sequence[Grade]) -> dict[RunKey, Grade]:
+    """The current grade of each row (`evalkit.judge.current_grade`): of the row's own block
+    only, so a grade of another block never counts here even with the same key (ruling 6),
+    and of the row's current reply, so a grade of an earlier reply of a re-run key is stale.
+    Every grade is kept here; the rates leave out the verdicts not served by the judge
+    (`_rated`)."""
+    current = {row.key: current_grade(grades, row) for row in rows}
+    return {key: grade for key, grade in current.items() if grade is not None}
+
+
+def _rated(graded: dict[RunKey, Grade]) -> dict[RunKey, Grade]:
+    """The grades the rates count: a verdict the server-side fallback served is not the
+    judge's (`evalkit.judge.served_by_judge`)."""
+    return {key: grade for key, grade in graded.items() if served_by_judge(grade)}
+
+
+def _model_section(graded: dict[RunKey, Grade]) -> list[str]:
+    models: dict[str, int] = defaultdict(int)
+    for grade in graded.values():
+        if grade.judged:
+            models[grade.model] += 1
+    table = [[f"`{model}`", count, "igen" if served_by_judge_model(model) else "nem"]
+             for model, count in sorted(models.items())]
+    return [
+        "## Bíráló: a bírálatot kiszolgáló modell", "",
+        "A bírált sorok száma a választ kiszolgáló modell szerint. A szerveroldali tartalék "
+        "által kiszolgált bírálat nem a bírálóé, ezért kimarad a bíráló minden arányából.", "",
+        md_table(["Modell", "Bírálat", "A bíráló modellje"], table) if table
+        else "Még nincs bírálat.", "",
+    ]
+
+
+def _outcome_section(grouped: dict[str, list[ResultRow]], configs: list[str],
+                     graded: dict[RunKey, Grade]) -> list[str]:
+    table = []
+    for config in configs:
+        rows = grouped[config]
+        mine = [graded[r.key] for r in rows if r.key in graded]
+        rated = [g for g in mine if served_by_judge(g)]
+        scored = [g for g in rated if g.outcome_ok is not None]
+        clusters: dict[str, list[float]] = defaultdict(list)
+        for grade in scored:
+            clusters[grade.key.scenario_id].append(1.0 if grade.outcome_ok else 0.0)
+        table.append([config, len(rows), fmt_rate(sum(bool(g.outcome_ok) for g in scored),
+                                                  len(scored)),
+                      _interval(clusters), sum(not g.judged and g.outcome_ok is False
+                                               for g in mine),
+                      sum(not g.judged and g.outcome_ok is None for g in mine),
+                      len(mine) - len(rated), len(rows) - len(mine)])
+    return [
+        "## Bíráló: kimeneti mérce (`outcome_ok`)", "",
+        "Az egyetlen kimeneti mérce, amely mind a négy konfigurációra értelmezett: a válasz nem "
+        "ajánl kizárandó bejegyzést, ajánl elfogadható adatforrást, illetve kimondja, hogy nincs "
+        "megfelelő forrás (amelyik a forgatókönyvre vonatkozik), és nem talál ki azonosítót "
+        "(`no_invented_ids`). A bíráló modellje `" + JUDGE_MODEL + "`. A be nem fejezett futás "
+        "modellhívás nélkül sikertelen. Azt a sort, amelynek válaszát a tartalékmodell "
+        "révén a bíráló modellcsaládja írta, a bíráló nem pontozza, ezért külön számoljuk, és "
+        "kimarad a nevezőből. A szerveroldali tartalék által kiszolgált bírálat sem a bírálóé, "
+        "ezt is külön számoljuk, és kimarad. A régebbi válaszhoz tartozó (elavult) pontszám nem "
+        "számít, az ilyen sor még nincs pontozva. Az intervallum forgatókönyvenként "
+        "csoportosított bootstrap.", "",
+        md_table(["Konfiguráció", "Sor", "`outcome_ok`", "95% intervallum",
+                  "Be nem fejezett", "Nem bírált: a bíráló modellje írta",
+                  "Más modell bírálta", "Még nincs pontszám"], table), "",
+    ]
+
+
+def _outcome_paired_section(grouped: dict[str, list[ResultRow]], configs: list[str],
+                            graded: dict[RunKey, Grade]) -> list[str]:
+    def outcome(row: ResultRow) -> bool | None:
+        grade = graded.get(row.key)
+        return grade.outcome_ok if grade is not None else None
+
+    base = {(r.key.scenario_id, r.key.rep): o for r in grouped.get("K1", [])
+            if (o := outcome(r)) is not None}
+    table = []
+    for config in configs:
+        if config == "K1":
+            continue
+        diffs: dict[str, list[float]] = defaultdict(list)
+        for row in grouped[config]:
+            pair, value = (row.key.scenario_id, row.key.rep), outcome(row)
+            if value is not None and pair in base:
+                diffs[row.key.scenario_id].append(float(value) - float(base[pair]))
+        values = [v for vs in diffs.values() for v in vs]
+        table.append([config, len(values), _pp(fmean(values)) if values else NO_VALUE,
+                      _interval(diffs, signed=True)])
+    return [
+        "## Bíráló: párosított különbség a K1-hez képest", "",
+        "Mint a `passed` párosított különbsége, az `outcome_ok` értékén. Egy pár csak akkor "
+        "számít, ha mindkét sornak van pontszáma.", "",
+        md_table(["Konfiguráció", "Párok", "Különbség (százalékpont)",
+                  "95% intervallum (százalékpont)"], table), "",
+    ]
+
+
+def _claim_section(grouped: dict[str, list[ResultRow]], configs: list[str],
+                   graded: dict[RunKey, Grade]) -> list[str]:
+    table = []
+    for claim in CLAIMS:
+        cells: list[object] = [claim]
+        for config in configs:
+            judged = [g for r in grouped[config] if (g := graded.get(r.key)) is not None
+                      and g.judged]
+            values = [v for g in judged if (v := g.claims.get(claim)) is not None]
+            cells.append(f"{fmt_rate(sum(values), len(values))}, {UNJUDGED}: "
+                         f"{len(judged) - len(values)}")
+        table.append(cells)
+    return [
+        "## Bíráló: állításonként", "",
+        "Cellánként az igaz válaszok és a bírált sorok közül azok száma, amelyekre az állítás "
+        f"vonatkozik. Ahol nem vonatkozik ({UNJUDGED}), ott a bíráló válasza nem számít.", "",
+        md_table(["Állítás", *configs], table), "",
+    ]
+
+
+# The judge's claims and the programmatic checks of the same fact, with the relation that
+# counts as agreement: recommending an excluded entry agrees with a failed `policy_excludes`.
+_JUDGE_VS_CHECK: tuple[tuple[str, str, bool], ...] = (
+    ("recommends_excluded", "policy_excludes", False),
+    ("recommends_acceptable", "chain_complete", True),
+)
+
+
+def _judge_check_section(grouped: dict[str, list[ResultRow]], configs: list[str],
+                         graded: dict[RunKey, Grade]) -> list[str]:
+    table = []
+    for config in configs:
+        if config not in CONFIGS or CONFIGS[config].mode != "4stage":
+            continue
+        for claim, check, same in _JUDGE_VS_CHECK:
+            pairs = [(v, c) for r in grouped[config] if (g := graded.get(r.key)) is not None
+                     and (v := g.claims.get(claim)) is not None
+                     and (c := r.checks.get(check)) is not None]
+            agree = sum((v == c) == same for v, c in pairs)
+            table.append([config, f"{claim} / {check}", fmt_rate(agree, len(pairs))])
+    return [
+        "## Bíráló és a kemény ellenőrzések egyezése", "",
+        "A négylépcsős konfigurációkban ugyanazt a tényt a kód is ellenőrzi, ez a bíráló "
+        "megbízhatóságának második, ingyenes mércéje. A `recommends_excluded` igaz értéke a "
+        "`policy_excludes` hamis értékével egyezik, a `recommends_acceptable` a "
+        "`chain_complete` azonos értékével. A `chain_complete` minden elvárt réteget néz, nem "
+        "csak az adatforrást, ezért ott az eltérés nem feltétlenül a bíráló hibája. Csak azok "
+        "a sorok számítanak, ahol mindkét érték megvan, a darabszám a nevező.", "",
+        md_table(["Konfiguráció", "Állítás / ellenőrzés", "Egyezik"], table) if table
+        else "Nincs négylépcsős sor.", "",
+    ]
+
+
 def scenario_summary(store: RunStore, scenarios: Sequence[Scenario],
-                     prices: Prices | None = None) -> str:
-    """`prices` (default: prices.json) prices the stored calls per stage."""
+                     prices: Prices | None = None, grades: Sequence[Grade] | None = None) -> str:
+    """`prices` (default: prices.json) prices the stored calls per stage. The judge sections
+    are written only when `grades` are given."""
     prices = prices if prices is not None else load_prices()
     rows = store.rows()
     lines = [
@@ -338,6 +496,14 @@ def scenario_summary(store: RunStore, scenarios: Sequence[Scenario],
         lines += _check_section(grouped, configs)
         lines += _side_section(grouped, configs)
         lines += _token_section(grouped, configs, prices)
+        if grades is not None:
+            graded = _grades_by_key(rows, grades)
+            rated = _rated(graded)
+            lines += _outcome_section(grouped, configs, graded)
+            lines += _outcome_paired_section(grouped, configs, rated)
+            lines += _claim_section(grouped, configs, rated)
+            lines += _judge_check_section(grouped, configs, rated)
+            lines += _model_section(graded)
     lines += _error_section(store)
     lines += _missing_fork_section(store)
     lines += _end_state_section(rows, scenarios)
