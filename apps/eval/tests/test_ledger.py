@@ -341,3 +341,61 @@ def test_malformed_ledger_line_names_file_and_line(tmp_path: Path, prices: Price
         handle.write('{"at": "2026-11-26T10:00:00+00:00", "blo')
     with pytest.raises(ValueError, match=r"ledger\.jsonl.*line 2"):
         CostLedger(path, prices)
+
+
+def test_a_hold_reduces_available_and_survives_a_new_ledger_object(
+        tmp_path: Path, prices: Prices) -> None:
+    ledger = CostLedger(tmp_path / "ledger.jsonl", prices)
+    with ledger.paid_session():
+        ledger.place_hold("batch-a", 2.5)
+        assert ledger.available() == pytest.approx(46.0 - 2.5)
+        with pytest.raises(BudgetExceeded):
+            ledger.require(44.0, "more than the rest")
+    assert ledger.spent() == 0.0
+    assert not (tmp_path / "ledger.jsonl").exists()      # a hold is no ledger entry
+
+    again = CostLedger(tmp_path / "ledger.jsonl", prices)
+    assert again.holds() == {"batch-a": 2.5}
+    assert again.available() == pytest.approx(43.5)
+    with again.paid_session():
+        again.release_hold("unknown")                    # a no-op
+        assert again.holds() == {"batch-a": 2.5}
+        again.release_hold("batch-a")
+    assert again.available() == pytest.approx(46.0)
+    assert again.holds() == {}
+
+
+def test_holds_refuse_outside_a_session(tmp_path: Path, prices: Prices) -> None:
+    ledger = CostLedger(tmp_path / "ledger.jsonl", prices)
+    with pytest.raises(RuntimeError, match="paid_session"):
+        ledger.place_hold("x", 1.0)
+    with pytest.raises(RuntimeError, match="paid_session"):
+        ledger.release_hold("x")
+
+
+def test_max_observed_can_leave_out_estimated_entries_and_filter_the_flag(
+        tmp_path: Path, prices: Prices) -> None:
+    ledger = CostLedger(tmp_path / "ledger.jsonl", prices)
+    with ledger.paid_session():
+        ledger.record_calls("judge", "a", [_call(input_tokens=1000, output_tokens=0)])
+        ledger.record_calls("judge", "b", [_failed(stage="judge")])     # worst-case estimate
+        ledger.record_calls("judge", "c", [_call(input_tokens=3000, output_tokens=0)],
+                            batch=True)
+    measured = cost_usd(prices, "claude-opus-5-5", input_tokens=1000, output_tokens=0)
+    batch = cost_usd(prices, "claude-opus-5-5", input_tokens=3000, output_tokens=0, batch=True)
+    assert ledger.max_observed("judge", "") > measured          # the estimate counts here
+    assert ledger.max_observed("judge", "", measured_only=True) == pytest.approx(batch)
+    assert ledger.max_observed("judge", "", measured_only=True, batch=False) == pytest.approx(
+        measured)
+    assert ledger.max_observed_in_mode("judge", "", batch=True) == pytest.approx(batch)
+
+
+def test_max_observed_in_mode_rescales_the_other_flag(tmp_path: Path, prices: Prices) -> None:
+    ledger = CostLedger(tmp_path / "ledger.jsonl", prices)
+    assert ledger.max_observed_in_mode("judge", "", batch=False) is None
+    with ledger.paid_session():
+        ledger.record_calls("judge", "c", [_call(input_tokens=3000, output_tokens=0)],
+                            batch=True)
+    batch = cost_usd(prices, "claude-opus-5-5", input_tokens=3000, output_tokens=0, batch=True)
+    assert ledger.max_observed_in_mode("judge", "", batch=False) == pytest.approx(
+        batch / prices.batch_multiplier)

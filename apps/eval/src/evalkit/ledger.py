@@ -5,6 +5,7 @@ The ledger file is append-only JSON lines (one `LedgerEntry` per line). Every
 restarts and across instances.
 """
 
+import json
 import os
 import uuid
 from collections.abc import Iterator, Sequence
@@ -20,6 +21,9 @@ from evalkit.prices import Prices, call_cost_usd
 
 # The one ledger of every paid block, under the results root.
 LEDGER_FILE = "ledger.jsonl"
+# The open holds of a ledger (`CostLedger.place_hold`) live next to it, in
+# `<ledger file><HOLDS_SUFFIX>`: a JSON object of label -> USD.
+HOLDS_SUFFIX = ".holds.json"
 
 DEFAULT_BUDGET_USD = 50.0
 DEFAULT_RESERVE_USD = 4.0
@@ -64,9 +68,13 @@ class CostLedger:
 
     Only one paid process may run at a time on a ledger file. Paid work runs inside
     `paid_session()`, which holds an exclusive lock file (`<ledger file>.lock`) and
-    re-reads the ledger on entry; `record_calls`, `record_usage` and `require` raise
-    RuntimeError outside a session. `spent`, `available` and `max_observed` need no
-    session (dry runs use them) and re-read the file on every call.
+    re-reads the ledger on entry; `record_calls`, `record_usage`, `require`, `place_hold` and
+    `release_hold` raise RuntimeError outside a session. `spent`, `available`, `holds` and
+    `max_observed` need no session (dry runs use them) and re-read the files on every call.
+
+    A hold is money committed but not yet charged (a submitted batch whose usage is known
+    only when it is collected): `available` subtracts the open holds, `spent` does not count
+    them, and no ledger entry is written for them.
     """
 
     def __init__(
@@ -79,6 +87,7 @@ class CostLedger:
     ) -> None:
         self.path = path
         self.lock_path = path.with_name(path.name + ".lock")
+        self.holds_path = path.with_name(path.name + HOLDS_SUFFIX)
         self.prices = prices
         self.budget_usd = budget_usd
         self.reserve_usd = reserve_usd
@@ -163,17 +172,62 @@ class CostLedger:
         return sum(entry.cost_usd for entry in self._current())
 
     def available(self) -> float:
-        return self.budget_usd - self.reserve_usd - self.spent()
+        return self.budget_usd - self.reserve_usd - self.spent() - sum(self.holds().values())
 
-    def max_observed(self, block: str, label_prefix: str) -> float | None:
+    def holds(self) -> dict[str, float]:
+        """The open holds, label -> USD; {} when there is none."""
+        if not self.holds_path.exists():
+            return {}
+        data = json.loads(self.holds_path.read_text(encoding="utf-8"))
+        return {str(label): float(usd) for label, usd in data.items()}
+
+    def place_hold(self, label: str, usd: float) -> None:
+        """Keep `usd` out of `available` under `label` until `release_hold(label)`."""
+        self._require_session("place_hold")
+        if usd < 0:
+            raise ValueError(f"a hold must not be negative, got {usd}")
+        holds = self.holds()
+        holds[label] = usd
+        self._write_holds(holds)
+
+    def release_hold(self, label: str) -> None:
+        """Remove the hold `label`; an unknown label is a no-op."""
+        self._require_session("release_hold")
+        holds = self.holds()
+        if holds.pop(label, None) is not None:
+            self._write_holds(holds)
+
+    def max_observed(self, block: str, label_prefix: str, *, measured_only: bool = False,
+                     batch: bool | None = None) -> float | None:
         """The dearest label of `block` whose label starts with `label_prefix`, as the
         total of that label's entries (a label is one run, its entries are the run's
-        calls); None when there is no such label."""
+        calls); None when there is no such label. `measured_only` leaves out the estimated
+        entries (a failed call booked at a worst case is no measured price); `batch` keeps
+        only the entries of that batch flag."""
         totals: dict[str, float] = {}
         for entry in self._current():
-            if entry.block == block and entry.label.startswith(label_prefix):
+            if (entry.block == block and entry.label.startswith(label_prefix)
+                    and not (measured_only and entry.estimated)
+                    and (batch is None or entry.batch == batch)):
                 totals[entry.label] = totals.get(entry.label, 0.0) + entry.cost_usd
         return max(totals.values()) if totals else None
+
+    def max_observed_in_mode(self, block: str, label_prefix: str, *,
+                             batch: bool) -> float | None:
+        """`max_observed` of the measured entries with the batch flag `batch`; when only the
+        other flag has been measured, its dearest label rescaled to this flag
+        (`_rescale_to_mode`); None when nothing is measured."""
+        same = self.max_observed(block, label_prefix, measured_only=True, batch=batch)
+        if same is not None:
+            return same
+        other = self.max_observed(block, label_prefix, measured_only=True, batch=not batch)
+        return self._rescale_to_mode(other, batch=batch) if other is not None else None
+
+    def _rescale_to_mode(self, cost: float, *, batch: bool) -> float:
+        """A cost measured with the other batch flag, as it would be with `batch`: times the
+        batch multiplier of prices.json into a batch, divided by it out of one."""
+        multiplier = self.prices.batch_multiplier
+        return cost * multiplier if batch else cost / multiplier
 
     def labels(self, block: str) -> set[str]:
         """Every label `block` has an entry for."""
@@ -202,6 +256,17 @@ class CostLedger:
                 f"CostLedger.{method} must run inside CostLedger.paid_session(), which "
                 "holds the ledger lock"
             )
+
+    def _write_holds(self, holds: dict[str, float]) -> None:
+        """Replace the holds file in one step (a temporary file, then `os.replace`)."""
+        if not holds:
+            self.holds_path.unlink(missing_ok=True)
+            return
+        temporary = self.holds_path.with_name(self.holds_path.name + ".tmp")
+        with temporary.open("w", encoding="utf-8", newline="\n") as handle:
+            json.dump(holds, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        os.replace(temporary, self.holds_path)
 
     def _lock_content(self) -> str | None:
         """The text of the lock file; None when it is missing or unreadable."""
@@ -244,9 +309,7 @@ class CostLedger:
         if same_flag:
             return max(same_flag)
         if measured:
-            dearest = max(entry.cost_usd for entry in measured)
-            multiplier = self.prices.batch_multiplier
-            return dearest * multiplier if batch else dearest / multiplier
+            return self._rescale_to_mode(max(entry.cost_usd for entry in measured), batch=batch)
         cost, _ = self._price(
             call.model, input_tokens=0, output_tokens=WORST_CASE_OUTPUT_TOKENS,
             cache_read=0, cache_write=0, batch=batch,

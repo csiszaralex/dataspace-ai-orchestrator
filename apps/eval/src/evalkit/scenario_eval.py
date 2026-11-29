@@ -111,7 +111,11 @@ def attempt_label(key: RunKey, used: set[str]) -> str:
     attempt, so a key that is run again (after an error row, or after its rows were
     discarded) never adds up with its earlier attempts in `CostLedger.max_observed`, which
     would inflate every later estimate of its configuration."""
-    base = run_label(key)
+    return next_attempt_label(run_label(key), used)
+
+
+def next_attempt_label(base: str, used: set[str]) -> str:
+    """`base`, or `<base>#2`, `#3`, ...: the first of them not in `used` (`attempt_label`)."""
     if base not in used:
         return base
     attempt = 2
@@ -142,9 +146,10 @@ def estimate(phase: Phase, ledger: CostLedger, done: set[RunKey], *,
 
 def run_estimate(ledger: CostLedger, config: str, *, block: str = "scenarios") -> float:
     """The budget of one run of `config`: ESTIMATE_FACTOR times the dearest run of `config` in
-    `block` of the ledger (`CostLedger.max_observed`), or times its INITIAL_RUN_ESTIMATE_USD
-    when none is recorded."""
-    observed = ledger.max_observed(block, f"{config}:")
+    `block` of the ledger (`CostLedger.max_observed` over the measured entries only: a failed
+    call booked at a worst-case estimate is no measured price), or times its
+    INITIAL_RUN_ESTIMATE_USD when none is measured."""
+    observed = ledger.max_observed(block, f"{config}:", measured_only=True)
     return ESTIMATE_FACTOR * (observed if observed is not None
                               else INITIAL_RUN_ESTIMATE_USD[config])
 

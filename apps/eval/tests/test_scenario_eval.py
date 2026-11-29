@@ -306,6 +306,19 @@ def test_estimate_uses_the_dearest_recorded_run_or_the_initial_estimate(tmp_path
     assert estimate(phase, ledger, set(phase_keys(phase))) == 0.0
 
 
+def test_an_estimated_entry_does_not_raise_the_run_estimate(tmp_path: Path) -> None:
+    ledger = _ledger(tmp_path)
+    for label, cost, estimated in (("K1:a:rep1", 0.30, False), ("K1:b:rep1", 5.0, True)):
+        append_model(ledger.path, LedgerEntry(
+            at="2026-11-28T10:00:00+00:00", block="scenarios", label=label, model="m",
+            stage="s", input_tokens=0, output_tokens=0, cache_read=0, cache_write=0,
+            batch=False, estimated=estimated, cost_usd=cost))
+    phase = _phase("K1", scenarios=("s-happy",))
+    # The worst-case estimate of a failed call is spend, but no measured price of a run.
+    assert estimate(phase, ledger, set()) == pytest.approx(ESTIMATE_FACTOR * 0.30)
+    assert ledger.spent() == pytest.approx(5.30)
+
+
 # --- the budget and the lock -----------------------------------------------------------------
 
 
