@@ -21,6 +21,7 @@ from orchestrator.models import (
     ScoredCandidates,
 )
 
+from evalkit.configs import CONFIGS
 from evalkit.judge import JudgeVerdict
 from evalkit.rows import ResultRow, RunKey, RunStore
 from evalkit.scenarios import Expectation, Scenario
@@ -99,10 +100,11 @@ def stored_row(store: RunStore, scenario: Scenario, config: str, rep: int = 1, *
                no_invented_ids: bool | None = True) -> ResultRow:
     """Write the trace of the run and its row to `store`, as `_PhaseRun._commit` does."""
     key = RunKey(scenario_id=scenario.id, config=config, rep=rep)
-    stage = "single_shot" if config == "K4" else "compose"
+    single_shot = CONFIGS[config].mode == "single-shot"
+    stage = "single_shot" if single_shot else "compose"
     model = "claude-opus-4-8" if opus_fallback else "claude-fable-5-2"
     trace = ({"scenario_id": scenario.id, "config": config, "rep": rep, "stages": []}
-             if config == "K4" else four_stage_trace(key, rejected=rejected))
+             if single_shot else four_stage_trace(key, rejected=rejected))
     trace_file = store.write_trace(key, trace)
     row = ResultRow(
         key=key, block="scenarios", tags=list(scenario.tags), status="ok",

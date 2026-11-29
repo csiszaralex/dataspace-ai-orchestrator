@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from statistics import fmean
 from typing import get_args
 
 from evalkit.checks import CHECK_KEYS, RUN_COMPLETED
-from evalkit.configs import CONFIGS, VALIDATOR_TOOL
+from evalkit.configs import CONFIGS, PAIRED_COMPARISONS, PHASE_CONFIGS, SONNET, VALIDATOR_TOOL
 from evalkit.end_state import END_STATE_KEYS
 from evalkit.judge import (
     CLAIMS,
@@ -41,9 +41,11 @@ NOT_FLAGGED = "nem jelölt"
 _STAGE_ORDER = ("decompose", "search", "policy", "compose", "single_shot")
 # The configurations whose `validate_offering` calls the code makes (four-stage with the
 # validator): a tool error there means the run went partly unvalidated. K2's errors are its
-# deliberate refusals (`configs.NoValidatorMcp`), K4's calls are the model's own.
+# deliberate refusals (`configs.NoValidatorMcp`), the single-shot agents' (K4, K4s) calls are
+# the model's own.
 _UNVALIDATED_FLAGGED = tuple(name for name, spec in CONFIGS.items()
                              if spec.mode == "4stage" and spec.validator)
+_SINGLE_SHOT = tuple(name for name, spec in CONFIGS.items() if spec.mode == "single-shot")
 
 
 def _configs_of(rows: Sequence[ResultRow]) -> list[str]:
@@ -121,27 +123,45 @@ def _pass_section(grouped: dict[str, list[ResultRow]], configs: list[str]) -> li
     ]
 
 
-def _paired_section(grouped: dict[str, list[ResultRow]], configs: list[str]) -> list[str]:
-    base = {(r.key.scenario_id, r.key.rep): r.passed for r in grouped.get("K1", [])}
-    table = []
-    for config in configs:
-        if config == "K1":
-            continue
+def _paired_table(grouped: dict[str, list[ResultRow]],
+                  value: Callable[[ResultRow], bool | None]) -> list[list[object]]:
+    """One line per comparison of `PAIRED_COMPARISONS` that has pairs: a pair is the row of the
+    configuration and the row of its baseline of the same scenario and repetition, both with a
+    `value`; the difference is the configuration's value minus the baseline's."""
+    table: list[list[object]] = []
+    for config, baseline in PAIRED_COMPARISONS:
+        base = {(r.key.scenario_id, r.key.rep): v for r in grouped.get(baseline, [])
+                if (v := value(r)) is not None}
         diffs: dict[str, list[float]] = defaultdict(list)
-        for row in grouped[config]:
-            pair = (row.key.scenario_id, row.key.rep)
-            if pair in base:
-                diffs[row.key.scenario_id].append(float(row.passed) - float(base[pair]))
+        for row in grouped.get(config, []):
+            pair, mine = (row.key.scenario_id, row.key.rep), value(row)
+            if mine is not None and pair in base:
+                diffs[row.key.scenario_id].append(float(mine) - float(base[pair]))
         values = [v for vs in diffs.values() for v in vs]
-        table.append([config, len(values), _pp(fmean(values)) if values else NO_VALUE,
-                      _interval(diffs, signed=True)])
+        if values:
+            table.append([config, baseline, len(values), _pp(fmean(values)),
+                          _interval(diffs, signed=True)])
+    return table
+
+
+_PAIRED_HEADERS = ["Konfiguráció", "Alap", "Párok", "Különbség (százalékpont)",
+                   "95% intervallum (százalékpont)"]
+_PAIRED_NOTE = (
+    "A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot hasonlítja "
+    f"össze ugyanazon a modellen (`{SONNET}`). A K4s és a K1 között a modellek is eltérnek.")
+
+
+def _paired_section(grouped: dict[str, list[ResultRow]]) -> list[str]:
+    table = _paired_table(grouped, lambda row: row.passed)
     return [
-        "## Párosított különbség a K1-hez képest", "",
-        "Egy pár ugyanannak a forgatókönyvnek ugyanabban az ismétlésben mért K1 és másik sora. "
-        "A különbség a `passed` átlagos eltérése (a másik konfiguráció mínusz K1) "
-        "százalékpontban, forgatókönyvenként csoportosított bootstrap intervallummal.", "",
-        md_table(["Konfiguráció", "Párok", "Különbség (százalékpont)",
-                  "95% intervallum (százalékpont)"], table), "",
+        "## Párosított különbség", "",
+        "Egy pár ugyanannak a forgatókönyvnek ugyanabban az ismétlésben mért két sora: a "
+        "konfigurációé és az alapjáé (`evalkit.configs.PAIRED_COMPARISONS`). A különbség a "
+        "`passed` átlagos eltérése (a konfiguráció mínusz az alap) százalékpontban, "
+        "forgatókönyvenként csoportosított bootstrap intervallummal. Az az összevetés, "
+        "amelynek nincs párja, kimarad.", "",
+        md_table(_PAIRED_HEADERS, table) if table else "Nincs pár.", "",
+        _PAIRED_NOTE, "",
     ]
 
 
@@ -186,8 +206,9 @@ def _side_section(grouped: dict[str, list[ResultRow]], configs: list[str]) -> li
         "sikertelen sor, nem hibasor.", "",
         f"`{VALIDATOR_TOOL}` hibával: {flagged} esetén a validátort a kód hívja, így a hibás "
         "válasz azt jelenti, hogy a futás részben validálatlan maradt. Az utolsó oszlop a "
-        "sikeres arány ezek nélkül. A K2 itt a szándékos elutasításait számolná, a K4 "
-        "hívásai a modell sajátjai, ezért ezeket nem jelöljük.", "",
+        "sikeres arány ezek nélkül. A K2 itt a szándékos elutasításait számolná, a "
+        f"{' és a '.join(_SINGLE_SHOT)} hívásai a modell sajátjai, ezért ezeket nem "
+        "jelöljük.", "",
         md_table(["Konfiguráció", "Sor", "Be nem fejezett", "Levágott válasz",
                   "Tartalékmodell", f"`{VALIDATOR_TOOL}` hibával",
                   "Sikeres e sorok nélkül"], table), "",
@@ -252,7 +273,8 @@ def _token_section(grouped: dict[str, list[ResultRow]], configs: list[str],
 def _error_section(store: RunStore) -> list[str]:
     errors = store.errors()
     classes: tuple[FailureClass, ...] = get_args(FailureClass)
-    configs = list(CONFIGS) + sorted({e.key.config for e in errors} - set(CONFIGS))
+    present = {e.key.config for e in errors} | {r.key.config for r in store.rows()}
+    configs = [c for c in CONFIGS if c in present] + sorted(present - set(CONFIGS))
     table = []
     for failure in classes:
         counts = [sum(e.failure_class == failure and e.key.config == c for e in errors)
@@ -378,7 +400,7 @@ def _outcome_section(grouped: dict[str, list[ResultRow]], configs: list[str],
                       len(mine) - len(rated), len(rows) - len(mine)])
     return [
         "## Bíráló: kimeneti mérce (`outcome_ok`)", "",
-        "Az egyetlen kimeneti mérce, amely mind a négy konfigurációra értelmezett: a válasz nem "
+        "Az egyetlen kimeneti mérce, amely minden konfigurációra értelmezett: a válasz nem "
         "ajánl kizárandó bejegyzést, ajánl elfogadható adatforrást, illetve kimondja, hogy nincs "
         "megfelelő forrás (amelyik a forgatókönyvre vonatkozik), és nem talál ki azonosítót "
         "(`no_invented_ids`). A bíráló modellje `" + JUDGE_MODEL + "`. A be nem fejezett futás "
@@ -394,32 +416,19 @@ def _outcome_section(grouped: dict[str, list[ResultRow]], configs: list[str],
     ]
 
 
-def _outcome_paired_section(grouped: dict[str, list[ResultRow]], configs: list[str],
+def _outcome_paired_section(grouped: dict[str, list[ResultRow]],
                             graded: dict[RunKey, Grade]) -> list[str]:
     def outcome(row: ResultRow) -> bool | None:
         grade = graded.get(row.key)
         return grade.outcome_ok if grade is not None else None
 
-    base = {(r.key.scenario_id, r.key.rep): o for r in grouped.get("K1", [])
-            if (o := outcome(r)) is not None}
-    table = []
-    for config in configs:
-        if config == "K1":
-            continue
-        diffs: dict[str, list[float]] = defaultdict(list)
-        for row in grouped[config]:
-            pair, value = (row.key.scenario_id, row.key.rep), outcome(row)
-            if value is not None and pair in base:
-                diffs[row.key.scenario_id].append(float(value) - float(base[pair]))
-        values = [v for vs in diffs.values() for v in vs]
-        table.append([config, len(values), _pp(fmean(values)) if values else NO_VALUE,
-                      _interval(diffs, signed=True)])
+    table = _paired_table(grouped, outcome)
     return [
-        "## Bíráló: párosított különbség a K1-hez képest", "",
-        "Mint a `passed` párosított különbsége, az `outcome_ok` értékén. Egy pár csak akkor "
-        "számít, ha mindkét sornak van pontszáma.", "",
-        md_table(["Konfiguráció", "Párok", "Különbség (százalékpont)",
-                  "95% intervallum (százalékpont)"], table), "",
+        "## Bíráló: párosított különbség", "",
+        "Mint a `passed` párosított különbsége, ugyanazokkal az összevetésekkel, az "
+        "`outcome_ok` értékén. Egy pár csak akkor számít, ha mindkét sornak van pontszáma.", "",
+        md_table(_PAIRED_HEADERS, table) if table else "Nincs pár.", "",
+        _PAIRED_NOTE, "",
     ]
 
 
@@ -476,6 +485,20 @@ def _judge_check_section(grouped: dict[str, list[ResultRow]], configs: list[str]
     ]
 
 
+def _pilot_only_lines() -> list[str]:
+    """One sentence per configuration of `CONFIGS` outside `PHASE_CONFIGS` (K4): measured in the
+    pilot only, its rows are shown but it is not part of the repetitions."""
+    lines = []
+    for name, spec in CONFIGS.items():
+        if name in PHASE_CONFIGS:
+            continue
+        what = (f" (az egylövetű ágens a `{spec.models.single_shot}` modellen)"
+                if spec.mode == "single-shot" else "")
+        lines += [f"A {name}{what} csak a próbafutásban futott: a sorai itt szerepelnek, de az "
+                  "ismétléseknek nem része.", ""]
+    return lines
+
+
 def scenario_summary(store: RunStore, scenarios: Sequence[Scenario],
                      prices: Prices | None = None, grades: Sequence[Grade] | None = None) -> str:
     """`prices` (default: prices.json) prices the stored calls per stage. The judge sections
@@ -486,13 +509,14 @@ def scenario_summary(store: RunStore, scenarios: Sequence[Scenario],
         "# C blokk: forgatókönyvek", "",
         f"{len(scenarios)} forgatókönyv, {len(rows)} eredménysor és {len(store.errors())} "
         "hibasor. Minden szám a `results.jsonl` és az `errors.jsonl` soraiból készül.", "",
+        *_pilot_only_lines(),
     ]
     if not rows:
         lines += ["Még nincs eredménysor.", ""]
     else:
         grouped, configs = _by_config(rows), _configs_of(rows)
         lines += _pass_section(grouped, configs)
-        lines += _paired_section(grouped, configs)
+        lines += _paired_section(grouped)
         lines += _check_section(grouped, configs)
         lines += _side_section(grouped, configs)
         lines += _token_section(grouped, configs, prices)
@@ -500,7 +524,7 @@ def scenario_summary(store: RunStore, scenarios: Sequence[Scenario],
             graded = _grades_by_key(rows, grades)
             rated = _rated(graded)
             lines += _outcome_section(grouped, configs, graded)
-            lines += _outcome_paired_section(grouped, configs, rated)
+            lines += _outcome_paired_section(grouped, rated)
             lines += _claim_section(grouped, configs, rated)
             lines += _judge_check_section(grouped, configs, rated)
             lines += _model_section(graded)

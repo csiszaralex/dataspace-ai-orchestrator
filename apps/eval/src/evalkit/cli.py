@@ -25,6 +25,7 @@ from evalkit.calibration import (
     shown_case,
     write_sheet,
 )
+from evalkit.configs import PHASE_CONFIGS
 from evalkit.formal import run_formal
 from evalkit.inputs import INPUTS_FILE, render_inputs
 from evalkit.judge import (
@@ -54,6 +55,7 @@ from evalkit.scenario_eval import (
     ESTIMATE_FACTOR,
     Phase,
     estimate,
+    phase_configs,
     phase_keys,
     pilot_phase,
     rep_phase,
@@ -104,6 +106,9 @@ def _add_scenarios_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--phase", choices=["pilot", "rep"],
                         help="pilot (two scenarios, repetition 1) or rep (every scenario)")
     parser.add_argument("--rep", type=int, help="the repetition of --phase rep (from 1)")
+    parser.add_argument("--configs",
+                        help="comma-separated configurations to run, e.g. K1,K2,K3 "
+                             f"(default: {','.join(PHASE_CONFIGS)})")
     parser.add_argument("--hold-usd", type=float, default=0.0,
                         help="budget kept free for later blocks on top of the estimate "
                              "(default %(default)s)")
@@ -198,6 +203,7 @@ def _print_plan(phase: Phase, store: RunStore, ledger: CostLedger, hold_usd: flo
     needed = estimate(phase, ledger, done, block=SCENARIOS_BLOCK)
     print(f"scenarios: phase {phase.name}, repetition {phase.rep}, end-state check on K1: "
           f"{'yes' if phase.end_state else 'no'}")
+    print(f"configurations: {', '.join(phase.configs)}")
     print(f"runs ({len(keys)}):")
     for key in keys:
         print(f"  {key.scenario_id} {key.config} rep{key.rep} "
@@ -227,7 +233,15 @@ def run_scenarios(args: argparse.Namespace) -> int:
         return USAGE_EXIT
     seed = SeedIndex.from_file()
     scenarios = load_scenarios(SCENARIOS_DIR, seed)
-    phase = pilot_phase(scenarios) if args.phase == "pilot" else rep_phase(scenarios, args.rep)
+    configs = (None if args.configs is None
+               else [name.strip() for name in args.configs.split(",") if name.strip()])
+    try:
+        selected = phase_configs(configs)
+    except ValueError as exc:
+        print(f"scenarios: --configs: {exc}", file=sys.stderr)
+        return USAGE_EXIT
+    phase = (pilot_phase(scenarios, selected) if args.phase == "pilot"
+             else rep_phase(scenarios, args.rep, selected))
     store = RunStore(args.results_dir / SCENARIOS_BLOCK)
     ledger = CostLedger(args.results_dir / LEDGER_FILE, load_prices(), budget_usd=args.budget_usd)
     _print_plan(phase, store, ledger, args.hold_usd)

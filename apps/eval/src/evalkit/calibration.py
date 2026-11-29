@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from evalkit.configs import CONFIGS
+from evalkit.configs import CONFIGS, PHASE_CONFIGS
 from evalkit.jsonl import append_model, read_models
 from evalkit.judge import (
     CLAIMS,
@@ -124,9 +124,13 @@ def _config_order(configs: set[str]) -> list[str]:
 
 def sample_candidates(grades: Sequence[Grade], rows: Sequence[ResultRow]) -> list[Grade]:
     """The grades a sample may draw from: the current, judged grade served by the judge of
-    each block C row (`evalkit.judge.current_grade`, `served_by_judge`)."""
+    each block C row of a configuration of `PHASE_CONFIGS` (`evalkit.judge.current_grade`,
+    `served_by_judge`). The rows of a configuration outside the phases (the pilot-only K4) are
+    not drawn."""
     candidates = []
     for row in rows:
+        if row.key.config not in PHASE_CONFIGS:
+            continue
         grade = current_grade(grades, row, block=CALIBRATION_BLOCK)
         if grade is not None and grade.judged and served_by_judge(grade):
             candidates.append(grade)

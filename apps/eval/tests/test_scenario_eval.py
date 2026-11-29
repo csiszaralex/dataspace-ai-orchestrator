@@ -25,7 +25,7 @@ from orchestrator.testing import FakeMcp, fake_message, text_block, tool_use_blo
 from pydantic import BaseModel
 
 from evalkit import scenario_eval
-from evalkit.configs import CONFIGS, INITIAL_RUN_ESTIMATE_USD, SONNET
+from evalkit.configs import CONFIGS, INITIAL_RUN_ESTIMATE_USD, PHASE_CONFIGS, SONNET
 from evalkit.end_state import END_STATE_KEYS
 from evalkit.jsonl import append_model
 from evalkit.ledger import BudgetExceeded, CostLedger, LedgerEntry, LedgerLocked
@@ -265,7 +265,7 @@ def _fails(models: StageModels, stage: str, text: str | None = None,
 def test_pilot_phase_picks_one_happy_and_one_invalid_sample_scenario() -> None:
     phase = pilot_phase(SCENARIOS)
     assert phase.scenario_ids == ("s-happy", "s-invalid")
-    assert phase.configs == ("K1", "K2", "K3", "K4") == tuple(CONFIGS)
+    assert phase.configs == ("K1", "K2", "K3", "K4s") == PHASE_CONFIGS
     assert phase.rep == 1 and phase.end_state is True
     with pytest.raises(ValueError, match="invalid-sample"):
         pilot_phase([HAPPY])
@@ -274,11 +274,38 @@ def test_pilot_phase_picks_one_happy_and_one_invalid_sample_scenario() -> None:
 def test_rep_phase_runs_every_scenario_and_checks_the_end_state_only_in_rep_one() -> None:
     one, two = rep_phase(SCENARIOS, 1), rep_phase(SCENARIOS, 2)
     assert one.scenario_ids == two.scenario_ids == tuple(s.id for s in SCENARIOS)
-    assert one.configs == two.configs == tuple(CONFIGS)
+    assert one.configs == two.configs == PHASE_CONFIGS
     assert (one.rep, one.end_state, two.rep, two.end_state) == (1, True, 2, False)
     assert len(phase_keys(two)) == 16
     with pytest.raises(ValueError):
         rep_phase(SCENARIOS, 0)
+
+
+def test_rep_phase_uses_the_phase_configs() -> None:
+    phase = rep_phase(SCENARIOS, 2)
+    assert phase.configs == PHASE_CONFIGS
+    assert "K4" not in phase.configs and "K4s" in phase.configs
+    assert {key.config for key in phase_keys(phase)} == set(PHASE_CONFIGS)
+
+
+def test_configs_option_narrows_a_phase() -> None:
+    rep = rep_phase(SCENARIOS, 1, configs=["K3", "K1", "K3"])
+    assert rep.configs == ("K1", "K3")   # in the order of CONFIGS, once each
+    assert len(phase_keys(rep)) == 2 * len(SCENARIOS)
+    pilot = pilot_phase(SCENARIOS, configs=["K4s"])
+    assert pilot.configs == ("K4s",) and pilot.scenario_ids == ("s-happy", "s-invalid")
+    assert pilot.rep == 1 and pilot.end_state is True
+    # The pilot-only configuration can still be named on purpose.
+    assert pilot_phase(SCENARIOS, configs=["K4"]).configs == ("K4",)
+
+
+def test_unknown_config_is_rejected() -> None:
+    with pytest.raises(ValueError, match="K5"):
+        rep_phase(SCENARIOS, 1, configs=["K1", "K5"])
+    with pytest.raises(ValueError, match="k4s"):
+        pilot_phase(SCENARIOS, configs=["k4s"])
+    with pytest.raises(ValueError):
+        rep_phase(SCENARIOS, 1, configs=[])
 
 
 def test_every_configuration_has_an_initial_estimate() -> None:
@@ -331,10 +358,10 @@ async def test_phase_is_not_started_when_the_budget_cannot_cover_it(tmp_path: Pa
     ledger = _ledger(tmp_path)
     assert ledger.spent() == pytest.approx(42.0) and ledger.available() == pytest.approx(4.0)
     phase = pilot_phase(SCENARIOS)
-    assert estimate(phase, ledger, set()) == pytest.approx(4.5)
+    assert estimate(phase, ledger, set()) == pytest.approx(4.35)
     factory, stack = Factory(), Stack()
 
-    with pytest.raises(BudgetExceeded, match=r"4\.5000 USD exceeds the available 4\.0000"):
+    with pytest.raises(BudgetExceeded, match=r"4\.3500 USD exceeds the available 4\.0000"):
         await _run(phase, tmp_path, factory, ledger=ledger, stack=stack)
 
     assert factory.made == []
@@ -349,8 +376,8 @@ async def test_hold_is_added_to_the_requirement(tmp_path: Path) -> None:
     assert estimate(phase, ledger, set()) <= ledger.available()
     factory = Factory()
 
-    with pytest.raises(BudgetExceeded, match=r"5\.1000 USD"):
-        await _run(phase, tmp_path, factory, ledger=ledger, hold_usd=0.6)
+    with pytest.raises(BudgetExceeded, match=r"5\.0500 USD"):
+        await _run(phase, tmp_path, factory, ledger=ledger, hold_usd=0.7)
     assert factory.made == []
 
 
@@ -591,6 +618,19 @@ async def test_k2_forks_from_the_stored_k1_after_a_restart(tmp_path: Path) -> No
     assert k2.checks["search_found"] is True   # judged on the rebuilt pool
 
 
+async def test_k2_alone_forks_from_the_stored_k1(tmp_path: Path) -> None:
+    await _run(rep_phase(SCENARIOS, 2, configs=["K1"]), tmp_path, Factory())
+    factory = Factory()
+
+    report = await _run(rep_phase(SCENARIOS, 2, configs=["K2"]), tmp_path, factory)
+
+    assert report.skipped == 0 and report.completed == len(SCENARIOS)
+    assert len(factory.made) == len(SCENARIOS)   # one model client per K2 run, no K1 run
+    k2_rows = [row for row in _store(tmp_path).rows() if row.key.config == "K2"]
+    assert {row.forked_from for row in k2_rows} == {_key(s.id, "K1") for s in SCENARIOS}
+    assert all({c.stage for c in row.calls} == {"policy", "compose"} for row in k2_rows)
+
+
 async def test_k2_is_an_error_row_when_its_k1_failed(tmp_path: Path) -> None:
     empty = ChainSchema(layers=[], policy=GlobalPolicy())
     failing = _fails(K1, "decompose", "grades request")
@@ -729,7 +769,7 @@ async def test_no_run_overlaps_an_end_state_check(
     monkeypatch.setattr(scenario_eval, "run_one", counted_run_one)
     monkeypatch.setattr(scenario_eval, "execute_and_read_back", check)
     phase = Phase(name="t", scenario_ids=("s-pii", "s-happy", "s-invalid"),
-                  configs=tuple(CONFIGS), rep=1, end_state=True)
+                  configs=PHASE_CONFIGS, rep=1, end_state=True)
 
     await _run(phase, tmp_path, Factory(slow), concurrency=4)
 

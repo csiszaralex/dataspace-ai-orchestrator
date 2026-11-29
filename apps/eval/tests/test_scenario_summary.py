@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Any
 
@@ -72,8 +73,8 @@ def test_summary_recomputes_from_rows(tmp_path: Path) -> None:
     assert k2.startswith("| K2 | 1 / 2 (50,0%) |") and k2.endswith("| 70,7 |")
     assert "1/√n" in "\n".join(_section(text, "Sikeres futások aránya"))
 
-    diff = _line(text, "Párosított különbség a K1-hez képest", "| K2 |")
-    assert diff.startswith("| K2 | 2 | -50,0 |")
+    diff = _line(text, "Párosított különbség", "| K2 |")
+    assert diff.startswith("| K2 | K1 | 2 | -50,0 |")
     assert text == scenario_summary(_written(tmp_path / "again", rows), SCENARIOS)
 
 
@@ -99,6 +100,47 @@ def test_summary_flags_unfinished_and_partly_unvalidated_rows(tmp_path: Path) ->
     assert _line(text, heading, "| K1 |") == "| K1 | 2 | 0 | 0 | 0 | 1 | 0 / 1 (0,0%) |"
     assert _line(text, heading, "| K2 |") == "| K2 | 1 | 0 | 0 | 0 | nem jelölt | nem jelölt |"
     assert _line(text, heading, "| K3 |") == "| K3 | 1 | 1 | 1 | 1 | 0 | 0 / 1 (0,0%) |"
+
+
+def test_single_shot_configs_are_not_flagged(tmp_path: Path) -> None:
+    rows = [_row("s1", "K4", 1, True, tool_errors={"validate_offering": 1}),
+            _row("s1", "K4s", 1, True, tool_errors={"validate_offering": 1})]
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS)
+    heading = "Kísérő számok"
+    for config in ("K4", "K4s"):
+        assert _line(text, heading, f"| {config} |") == (
+            f"| {config} | 1 | 0 | 0 | 0 | nem jelölt | nem jelölt |")
+    assert "a K4 és a K4s hívásai a modell sajátjai" in " ".join(_section(text, heading))
+
+
+def test_paired_table_follows_the_comparisons(tmp_path: Path) -> None:
+    rows = [_row("s1", "K1", 1, True), _row("s2", "K1", 1, True),
+            _row("s1", "K3", 1, False), _row("s2", "K3", 1, True),
+            _row("s1", "K4s", 1, True), _row("s2", "K4s", 1, True),
+            _row("s1", "K2", 2, True)]          # rep 2 has no K1: K2 has no pair
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS)
+    section = _section(text, "Párosított különbség")
+    lines = [line for line in section if re.match(r"\| K\d", line)]
+    assert [line.split(" | ")[:2] for line in lines] == [
+        ["| K3", "K1"], ["| K4s", "K3"], ["| K4s", "K1"]]
+    assert lines[1].startswith("| K4s | K3 | 2 | +50,0 |")
+    assert lines[2].startswith("| K4s | K1 | 2 | +0,0 |")
+    body = "\n".join(section)
+    assert "ugyanazon a modellen" in body and "a modellek is eltérnek" in body
+    assert "| K2 |" not in body and "| K4 |" not in body
+
+
+def test_pilot_only_config_is_listed_with_its_rows(tmp_path: Path) -> None:
+    rows = [_row("s1", "K1", 1, True), _row("s1", "K4", 1, False),
+            _row("s1", "K4s", 1, True)]
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS)
+    assert ("A K4 (az egylövetű ágens a `claude-fable-5-2` modellen) csak a próbafutásban "
+            "futott" in text)
+    passes = [line for line in _section(text, "Sikeres futások aránya")
+              if re.match(r"\| K\d", line)]
+    assert [line.split(" | ")[0] for line in passes] == ["| K1", "| K4", "| K4s"]
+    assert _line(text, "Párosított különbség", "| K4 |").startswith("| K4 | K1 | 1 | -100,0 |")
+    assert _line(text, "Hibasorok", "| api_error |") == "| api_error | 0 | 0 | 0 | 0 |"
 
 
 def test_summary_tokens_and_costs_are_means_per_run(tmp_path: Path) -> None:
@@ -230,8 +272,8 @@ def test_summary_judge_sections(tmp_path: Path) -> None:
     assert "| 1 |" in k2       # not judged: written by the judge's model
     k4 = next(line for line in outcome if line.startswith("| K4 |"))
     assert k4.startswith("| K4 | 2 | 1 / 2 (50,0%) |")
-    paired = _line(text, "Bíráló: párosított különbség a K1-hez képest", "| K4 |")
-    assert paired.startswith("| K4 | 2 | +0,0 |")
+    paired = _line(text, "Bíráló: párosított különbség", "| K4 |")
+    assert paired.startswith("| K4 | K1 | 2 | +0,0 |")
 
     claims = _line(text, "Bíráló: állításonként", "| language_matches |")
     assert claims.startswith("| language_matches | 2 / 2 (100,0%)")

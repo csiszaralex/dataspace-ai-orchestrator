@@ -1,18 +1,24 @@
 import dataclasses
 
 import pytest
-from orchestrator.llm import DEFAULT_MODELS
+from orchestrator.llm import DEFAULT_MODELS, StageModels
 from orchestrator.mcp_client import ToolError
 from orchestrator.testing import FakeMcp
 
-from evalkit.configs import CONFIGS, NoValidatorMcp
+from evalkit.configs import (
+    CONFIGS,
+    INITIAL_RUN_ESTIMATE_USD,
+    PAIRED_COMPARISONS,
+    PHASE_CONFIGS,
+    NoValidatorMcp,
+)
 
 OPUS = "claude-opus-5-5"
 STAGES = ("decompose", "search", "policy", "compose")
 
 
-def test_configs_are_k1_to_k4_named_by_their_key() -> None:
-    assert list(CONFIGS) == ["K1", "K2", "K3", "K4"]
+def test_configs_are_k1_to_k4s_named_by_their_key() -> None:
+    assert list(CONFIGS) == ["K1", "K2", "K3", "K4", "K4s"]
     assert all(spec.name == name for name, spec in CONFIGS.items())
 
 
@@ -41,7 +47,34 @@ def test_k4_single_shot_model_is_fable() -> None:
     assert k4.models.single_shot == "claude-fable-5-2"
 
 
+def test_k4_is_unchanged() -> None:
+    k4 = CONFIGS["K4"]
+    assert (k4.mode, k4.validator, k4.fork_of) == ("single-shot", True, None)
+    assert k4.models == StageModels(**DEFAULT_MODELS, single_shot="claude-fable-5-2")
+
+
+def test_k4s_is_single_shot_on_sonnet() -> None:
+    k4, k4s = CONFIGS["K4"], CONFIGS["K4s"]
+    assert (k4s.mode, k4s.validator, k4s.fork_of) == ("single-shot", True, None)
+    assert k4s.models.single_shot == "claude-sonnet-5-5"
+    # Built as K4 is, differing only in the single-shot model.
+    assert k4s.models == dataclasses.replace(k4.models, single_shot="claude-sonnet-5-5")
+    assert INITIAL_RUN_ESTIMATE_USD["K4s"] == 0.35
+
+
+def test_phase_configs_exclude_k4() -> None:
+    assert PHASE_CONFIGS == ("K1", "K2", "K3", "K4s")
+    assert set(PHASE_CONFIGS) <= set(CONFIGS)
+
+
+def test_paired_comparisons_name_known_configs() -> None:
+    assert PAIRED_COMPARISONS == (("K2", "K1"), ("K3", "K1"), ("K4s", "K3"), ("K4s", "K1"),
+                                  ("K4", "K1"))
+    assert {name for pair in PAIRED_COMPARISONS for name in pair} <= set(CONFIGS)
+
+
 def test_no_config_lets_opus_write_the_judged_text() -> None:
+    assert len(CONFIGS) == 5
     for spec in CONFIGS.values():
         assert spec.models.compose != OPUS, spec.name
         assert spec.models.single_shot != OPUS, spec.name

@@ -1,8 +1,10 @@
-"""The configurations of block C: K1 to K4, and the MCP wrapper of K2.
+"""The configurations of block C: K1 to K4s, and the MCP wrapper of K2.
 
 K1 is the pipeline on its default stage models (`DEFAULT_MODELS` of `orchestrator.llm`); K2
 is K1 without the validator, forked from the same repetition's K1 decompose output and
-candidate pool; K3 runs every stage on Sonnet 5.5; K4 is the single-shot agent on Fable 5.2.
+candidate pool; K3 runs every stage on Sonnet 5.5; K4 is the single-shot agent on Fable 5.2;
+K4s is the single-shot agent on Sonnet 5.5. K4 was measured in the pilot only; the phases run
+`PHASE_CONFIGS`, where K4s takes its place.
 The judge is Opus 5.5, so no configuration lets Opus write the judged text: the `single_shot`
 model of the four-stage configurations is set too, although they never call it.
 """
@@ -39,15 +41,30 @@ CONFIGS: dict[str, ConfigSpec] = {
         ConfigSpec(name="K1", mode="4stage", models=_DEFAULT, validator=True, fork_of=None),
         ConfigSpec(name="K2", mode="4stage", models=_DEFAULT, validator=False, fork_of="K1"),
         ConfigSpec(name="K3", mode="4stage", models=_ALL_SONNET, validator=True, fork_of=None),
+        # Measured in the pilot only (two runs); the phases run K4s in its place, for the
+        # budget. Its rows stay valid rows of a configuration outside `PHASE_CONFIGS`.
         ConfigSpec(name="K4", mode="single-shot", models=_DEFAULT, validator=True,
+                   fork_of=None),
+        # K4 with the single-shot agent on Sonnet: paired with K3 (the same model, staged).
+        ConfigSpec(name="K4s", mode="single-shot",
+                   models=StageModels(**DEFAULT_MODELS, single_shot=SONNET), validator=True,
                    fork_of=None),
     )
 }
 
+# The configurations a phase runs (`evalkit.scenario_eval.pilot_phase`, `rep_phase`).
+PHASE_CONFIGS: tuple[str, ...] = ("K1", "K2", "K3", "K4s")
+# (configuration, baseline): the lines of the summary's paired-difference tables
+# (`evalkit.scenario_summary`).
+PAIRED_COMPARISONS: tuple[tuple[str, str], ...] = (
+    ("K2", "K1"), ("K3", "K1"), ("K4s", "K3"), ("K4s", "K1"), ("K4", "K1"))
+
 
 # The cost of one run per configuration until the ledger has measured one;
-# `evalkit.scenario_eval.estimate` takes the dearest measured run once there is one.
-INITIAL_RUN_ESTIMATE_USD: dict[str, float] = {"K1": 0.65, "K2": 0.25, "K3": 0.20, "K4": 0.40}
+# `evalkit.scenario_eval.estimate` takes the dearest measured run once there is one. K4s is not
+# measured: it is the pilot's mean K4 token counts priced at Sonnet's rates.
+INITIAL_RUN_ESTIMATE_USD: dict[str, float] = {"K1": 0.65, "K2": 0.25, "K3": 0.20, "K4": 0.40,
+                                              "K4s": 0.35}
 # The cost of one judged request until the ledger's `judge` block has measured one;
 # `evalkit.judge.request_estimate` takes the dearest measured request once there is one.
 INITIAL_JUDGE_SYNC_ESTIMATE_USD = 0.04

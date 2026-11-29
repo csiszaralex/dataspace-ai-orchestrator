@@ -19,7 +19,11 @@ from judge_fixtures import (
 )
 from pydantic import ValidationError
 
-from evalkit.configs import INITIAL_JUDGE_BATCH_ESTIMATE_USD, INITIAL_JUDGE_SYNC_ESTIMATE_USD
+from evalkit.configs import (
+    CONFIGS,
+    INITIAL_JUDGE_BATCH_ESTIMATE_USD,
+    INITIAL_JUDGE_SYNC_ESTIMATE_USD,
+)
 from evalkit.judge import (
     CLAIMS,
     JUDGE_BLOCK,
@@ -79,14 +83,15 @@ def test_the_judge_model_and_the_claims() -> None:
     assert set(JudgeVerdict.model_fields) == {*CLAIMS, "evidence"}
 
 
-@pytest.mark.parametrize("config", ["K1", "K2", "K3", "K4"])
+@pytest.mark.parametrize("config", list(CONFIGS))
 def test_request_names_neither_config_nor_model(tmp_path: Path, config: str) -> None:
     store = _store(tmp_path)
     row = stored_row(store, WITH_SOURCE, config)
     request = build_request(row, WITH_SOURCE, seed_index(tmp_path), _trace(store, row))
 
     for text in (request.system, request.user):
-        assert not re.search(r"\bK[1-4]\b", text)
+        for name in CONFIGS:
+            assert not re.search(rf"\b{name}\b", text), name
         assert "claude" not in text.lower()
         assert "fable" not in text.lower() and "sonnet" not in text.lower()
         assert "opus" not in text.lower()
@@ -96,7 +101,7 @@ def test_request_names_neither_config_nor_model(tmp_path: Path, config: str) -> 
     assert "<REQUEST>\nBeiratkozási adatot keresek.\n</REQUEST>" in request.user
     assert f"<EXCLUDED>\n- {BAD}: Draft enrollment feed\n</EXCLUDED>" in request.user
     assert f"<ACCEPTABLE>\n- {GOOD}: Good enrollment records\n</ACCEPTABLE>" in request.user
-    assert ("<RULE_RESULTS>" in request.user) == (config != "K4")
+    assert ("<RULE_RESULTS>" in request.user) == (CONFIGS[config].mode == "4stage")
 
 
 def test_rule_results_carry_the_rules_and_the_exclusions_only(tmp_path: Path) -> None:
@@ -223,6 +228,19 @@ async def test_rows_that_are_not_judged_get_a_grade_without_a_call(tmp_path: Pat
     for grade in plan.unjudged:
         assert not grade.judged and grade.model == "" and grade.evidence == ""
         assert set(grade.claims.values()) == {None}
+
+
+async def test_k4s_reply_is_read_from_its_single_shot_call(tmp_path: Path) -> None:
+    # The writer of the reply is chosen by the mode, so K4s is treated as K4 is: its last
+    # `single_shot` call, served by the judge's family, leaves the row unjudged.
+    store = _store(tmp_path)
+    stored_row(store, WITH_SOURCE, "K4s", opus_fallback=True)
+    stored_row(store, NO_SOURCE, "K4s")
+    plan = plan_block(store, SCENARIOS, seed_index(tmp_path), tmp_path / "judge", "scenarios")
+
+    assert [r.custom_id for r in plan.requests] == [f"{NO_SOURCE.id}__K4s__rep1"]
+    [grade] = plan.unjudged
+    assert grade.key.config == "K4s" and grade.outcome_ok is None
 
 
 async def test_judge_usage_is_charged_with_the_batch_flag(tmp_path: Path) -> None:

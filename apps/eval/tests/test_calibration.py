@@ -14,6 +14,7 @@ from evalkit.calibration import (
     cohen_kappa,
     write_sheet,
 )
+from evalkit.configs import CONFIGS, PHASE_CONFIGS
 from evalkit.judge import CLAIMS, Grade, reply_sha256
 from evalkit.rows import ResultRow, RunKey, RunStore
 
@@ -30,7 +31,7 @@ def _grade(key: RunKey, *, judged: bool = True, block: str = "scenarios", reply:
 
 def _population() -> tuple[list[Grade], list[ResultRow]]:
     grades, rows = [], []
-    for config in ("K1", "K2", "K3", "K4"):
+    for config in CONFIGS:
         for i in range(8):
             key = RunKey(scenario_id=f"s{i}", config=config, rep=1)
             grades.append(_grade(key, judged=i != 7, language_matches=True))
@@ -50,7 +51,7 @@ def test_sample_is_stratified_and_reproducible() -> None:
     assert first == calibration_sample(grades, rows)
     assert len(first) == 20 and len(set(first)) == 20
     assert {k.config: sum(x.config == k.config for x in first) for k in first} == {
-        "K1": 5, "K2": 5, "K3": 5, "K4": 5}
+        "K1": 5, "K2": 5, "K3": 5, "K4s": 5}
     assert all(k.scenario_id != "s7" for k in first)          # not judged
     assert all(k.scenario_id != "e1" for k in first)          # block E
     assert calibration_sample(grades, rows, seed=1) != first
@@ -58,10 +59,16 @@ def test_sample_is_stratified_and_reproducible() -> None:
 
 def test_sample_fills_up_from_the_other_configurations() -> None:
     grades, rows = _population()
-    few = [g for g in grades if g.key.config != "K4" or g.key.scenario_id in ("s0", "s1")]
+    few = [g for g in grades if g.key.config != "K4s" or g.key.scenario_id in ("s0", "s1")]
     sample = calibration_sample(few, rows)
     assert len(sample) == 20
-    assert sum(k.config == "K4" for k in sample) == 2
+    assert sum(k.config == "K4s" for k in sample) == 2
+
+
+def test_sample_draws_only_from_the_phase_configs() -> None:
+    grades, rows = _population()
+    sample = calibration_sample(grades, rows, n=len(grades))
+    assert {k.config for k in sample} == set(PHASE_CONFIGS)   # the K4 pilot rows are not drawn
 
 
 def _sheet(tmp_path: Path) -> tuple[Path, list[Grade]]:
@@ -83,7 +90,8 @@ def test_sheet_hides_config_and_judge_answers(tmp_path: Path) -> None:
     out, grades = _sheet(tmp_path)
     sheet = (out / SHEET_FILE).read_text(encoding="utf-8")
 
-    assert not re.search(r"\bK[1-4]\b", sheet)
+    for name in CONFIGS:
+        assert not re.search(rf"\b{name}\b", sheet), name
     assert "rep1" not in sheet and "rep2" not in sheet and "__" not in sheet
     assert "JUDGE-EVIDENCE" not in sheet and "claude" not in sheet
     assert "run_completed" not in sheet and "no_invented_ids" not in sheet
@@ -156,7 +164,7 @@ def test_sample_leaves_out_stale_and_fallback_grades() -> None:
                else g.model_copy(update={"model": "claude-fable-5-2"})
                if g.custom_id in fallback else g for g in grades]
     sample = calibration_sample(changed, rows)
-    assert {k.config for k in sample} == {"K3", "K4"}
+    assert {k.config for k in sample} == {"K3", "K4s"}
 
 
 def test_agreement_uses_the_grade_of_the_labelled_reply(tmp_path: Path) -> None:

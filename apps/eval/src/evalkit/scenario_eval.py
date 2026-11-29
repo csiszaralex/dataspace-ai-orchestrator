@@ -25,7 +25,13 @@ from orchestrator.stages import LlmLike, McpLike
 from pydantic import BaseModel
 
 from evalkit.checks import RUN_COMPLETED, passed
-from evalkit.configs import CONFIGS, INITIAL_RUN_ESTIMATE_USD, VALIDATOR_TOOL, ConfigSpec
+from evalkit.configs import (
+    CONFIGS,
+    INITIAL_RUN_ESTIMATE_USD,
+    PHASE_CONFIGS,
+    VALIDATOR_TOOL,
+    ConfigSpec,
+)
 from evalkit.end_state import END_STATE_KEYS, STUB_TIMEOUT_S, execute_and_read_back, stub_root
 from evalkit.ledger import CostLedger
 from evalkit.preflight import preflight
@@ -74,24 +80,42 @@ class PhaseReport:
     refused: int = 0   # runs not started because the rest of the budget did not cover them
 
 
-def pilot_phase(scenarios: Sequence[Scenario]) -> Phase:
-    """The first scenario tagged "happy" and the first tagged "invalid-sample", in every
-    configuration, as repetition 1: its rows are the first rows of repetition 1."""
+def phase_configs(configs: Sequence[str] | None = None) -> tuple[str, ...]:
+    """The configurations of a phase: `PHASE_CONFIGS`, or the given names once each in the
+    order of `CONFIGS`. A name that is not in `CONFIGS` raises ValueError, as does an empty
+    selection. A dependent configuration may be named without its source: its fork point
+    then comes from the stored source run (`_PhaseRun._stored_fork`)."""
+    if configs is None:
+        return PHASE_CONFIGS
+    unknown = sorted(set(configs) - set(CONFIGS))
+    if unknown:
+        raise ValueError(f"unknown configurations {unknown}; known: {list(CONFIGS)}")
+    if not configs:
+        raise ValueError("no configuration selected")
+    return tuple(name for name in CONFIGS if name in configs)
+
+
+def pilot_phase(scenarios: Sequence[Scenario], configs: Sequence[str] | None = None) -> Phase:
+    """The first scenario tagged "happy" and the first tagged "invalid-sample", in the
+    configurations of `phase_configs`, as repetition 1: its rows are the first rows of
+    repetition 1."""
+    selected = phase_configs(configs)
     picked: list[str] = []
     for tag in PILOT_TAGS:
         match = next((s.id for s in scenarios if tag in s.tags), None)
         if match is None:
             raise ValueError(f"no scenario is tagged {tag!r}")
         picked.append(match)
-    return Phase(name="pilot", scenario_ids=tuple(picked), configs=tuple(CONFIGS), rep=1,
+    return Phase(name="pilot", scenario_ids=tuple(picked), configs=selected, rep=1,
                  end_state=True)
 
 
-def rep_phase(scenarios: Sequence[Scenario], rep: int) -> Phase:
+def rep_phase(scenarios: Sequence[Scenario], rep: int,
+              configs: Sequence[str] | None = None) -> Phase:
     if rep < 1:
         raise ValueError(f"a repetition is numbered from 1, got {rep}")
     return Phase(name=f"rep{rep}", scenario_ids=tuple(s.id for s in scenarios),
-                 configs=tuple(CONFIGS), rep=rep, end_state=rep == 1)
+                 configs=phase_configs(configs), rep=rep, end_state=rep == 1)
 
 
 def phase_keys(phase: Phase) -> list[RunKey]:

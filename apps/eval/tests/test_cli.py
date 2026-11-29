@@ -78,7 +78,7 @@ def test_dry_run_makes_no_model_client_and_exits_zero(
     out = capsys.readouterr().out
     assert "phase pilot, repetition 1" in out
     assert out.count(" todo") == 8 and "already done: 0 of 8" in out
-    assert "estimate: 4.5000 USD" in out
+    assert "estimate: 4.3500 USD" in out   # 1.5 x 2 x (0.65 + 0.25 + 0.20 + 0.35)
     assert "spent 0.0000 USD, available 46.0000 USD" in out
     assert "--paid" in out
     assert list(tmp_path.iterdir()) == []   # nothing written, no lock taken
@@ -93,6 +93,28 @@ def test_dry_run_counts_the_done_runs_and_adds_the_hold(
     out = capsys.readouterr().out
     assert "phase rep2, repetition 2" in out and "already done: 0 of 48" in out
     assert "+ hold 1.5000 USD" in out
+
+
+def test_dry_run_prints_the_selected_configs(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
+    _forbid_clients(monkeypatch)
+    assert main(["scenarios", "--phase", "pilot", "--results-dir", str(tmp_path)]) == 0
+    assert "configurations: K1, K2, K3, K4s" in capsys.readouterr().out
+
+    assert main(["scenarios", "--phase", "rep", "--rep", "1", "--configs", "K4s,K1",
+                 "--results-dir", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "configurations: K1, K4s" in out
+    assert out.count(" todo") == 24 and " K2 rep1" not in out
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_unknown_config_is_a_usage_error(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["scenarios", "--phase", "pilot", "--configs", "K1,K9",
+                 "--results-dir", str(tmp_path)]) == 2
+    assert "K9" in capsys.readouterr().err
 
 
 def test_scenarios_without_a_phase_is_a_usage_error(
@@ -317,7 +339,7 @@ def test_judge_show_prints_the_cases_without_a_client(
 
 
 def _graded_population(results: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Every scenario with an expected source in K1 and K4, graded synchronously by the fake
+    """Every scenario with an expected source in K1 and K4s, graded synchronously by the fake
     judge; returns the custom_ids in the store's order."""
     from judge_fixtures import FakeClient, parsed_response, stored_row, verdict
 
@@ -330,7 +352,7 @@ def _graded_population(results: Path, monkeypatch: pytest.MonkeyPatch) -> list[s
     for scenario in load_scenarios(SCENARIOS_DIR, SeedIndex.from_file()):
         if scenario.expect.expect_no_source:
             continue
-        for config in ("K1", "K4"):
+        for config in ("K1", "K4s"):
             row = stored_row(store, scenario, config)
             ids.append(f"{row.key.scenario_id}__{config}__rep1")
     client = FakeClient([parsed_response(verdict()) for _ in ids])
