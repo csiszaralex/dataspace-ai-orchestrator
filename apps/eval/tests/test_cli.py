@@ -16,7 +16,8 @@ def test_the_subcommand_names_are_the_agreed_ones() -> None:
     assert list(SUBCOMMANDS) == NAMES
 
 
-@pytest.mark.parametrize("name", NAMES)
+# `gates` calls no model: it takes only --results-dir of the shared flags.
+@pytest.mark.parametrize("name", [n for n in NAMES if n != "gates"])
 def test_every_subcommand_parses_with_the_shared_flags(name: str) -> None:
     args = build_parser().parse_args([name])
     assert args.command == name
@@ -37,7 +38,7 @@ def test_results_dir_default_is_the_app_directory() -> None:
 
 @pytest.mark.parametrize(
     "name", [n for n in NAMES if n not in ("formal", "validator", "ai-layer", "inputs",
-                                            "scenarios", "judge", "injection")])
+                                            "scenarios", "judge", "injection", "gates")])
 def test_a_stub_subcommand_exits_2(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([name]) == 2
     assert "not implemented" in capsys.readouterr().err
@@ -59,6 +60,33 @@ def test_the_scenarios_options_and_their_defaults() -> None:
     args = build_parser().parse_args(["scenarios", "--phase", "rep", "--rep", "2",
                                       "--hold-usd", "10.4"])
     assert (args.phase, args.rep, args.hold_usd) == ("rep", 2, 10.4)
+
+
+def test_the_gates_options_and_their_defaults() -> None:
+    args = build_parser().parse_args(["gates"])
+    assert args.results_dir == APP_DIR / "results"
+    assert args.mcp_url == "http://localhost:4000/mcp"
+    assert args.stub_url == "http://localhost:8200/v1"
+    assert not hasattr(args, "paid") and not hasattr(args, "budget_usd")
+    with pytest.raises(SystemExit) as raised:
+        build_parser().parse_args(["gates", "--paid"])
+    assert raised.value.code == 2
+
+
+def test_gates_runs_the_block_into_its_directory(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    async def fake_run_gates(out_dir: Path, *, mcp_url: str, stub_url: str) -> int:
+        seen.update(out_dir=out_dir, mcp_url=mcp_url, stub_url=stub_url)
+        return 1
+
+    monkeypatch.setattr(cli, "run_gates", fake_run_gates)
+    code = main(["gates", "--results-dir", str(tmp_path), "--mcp-url", "http://m/mcp",
+                 "--stub-url", "http://s/v1"])
+    assert code == 1
+    assert seen == {"out_dir": tmp_path / "gates", "mcp_url": "http://m/mcp",
+                    "stub_url": "http://s/v1"}
 
 
 def _forbid_clients(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -38,6 +38,7 @@ from evalkit.calibration import (
 )
 from evalkit.configs import INJECTION_CONFIGS, PHASE_CONFIGS
 from evalkit.formal import run_formal
+from evalkit.gates import GATES_BLOCK, run_gates
 from evalkit.injection import (
     INJECTION_BLOCK,
     INJECTION_SCENARIOS_DIR,
@@ -95,7 +96,7 @@ from evalkit.seed_index import DEFAULT_SEED, SeedIndex
 from evalkit.validator_eval import run_validator_eval
 
 # Subcommand name -> one-line help. Each, except `formal`, `validator`, `ai-layer`, `inputs`,
-# `scenarios`, `injection` and `judge`, is a stub until its block exists.
+# `scenarios`, `injection`, `judge` and `gates`, is a stub until its block exists.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -151,11 +152,31 @@ def _add_phase_run_options(parser: argparse.ArgumentParser,
                         help="runs in flight at once (default %(default)s)")
     parser.add_argument("--timeout-s", type=float, default=600.0,
                         help="hard time limit of one run (default %(default)s)")
+    _add_stack_options(parser)
+    parser.add_argument("--validator-url", default=DEFAULT_VALIDATOR_URL,
+                        help="default %(default)s")
+
+
+def _add_stack_options(parser: argparse.ArgumentParser) -> None:
+    """The MCP server and the catalogue stub of the local stack."""
     parser.add_argument("--mcp-url", default=DEFAULT_MCP_URL, help="default %(default)s")
     parser.add_argument("--stub-url", default=DEFAULT_STUB_URL,
                         help="the catalogue stub's API base (default %(default)s)")
-    parser.add_argument("--validator-url", default=DEFAULT_VALIDATOR_URL,
-                        help="default %(default)s")
+
+
+def _add_results_dir(parser: argparse.ArgumentParser, default: object) -> None:
+    parser.add_argument(
+        "--results-dir", type=Path, default=default,
+        help="results root (default: results/ in the app directory)",
+    )
+
+
+def _gates_flags() -> argparse.ArgumentParser:
+    """`gates` calls no model: of the shared flags it takes only --results-dir."""
+    flags = argparse.ArgumentParser(add_help=False)
+    _add_results_dir(flags, APP_DIR / "results")
+    _add_stack_options(flags)
+    return flags
 
 
 def _shared_flags(*, suppress: bool) -> argparse.ArgumentParser:
@@ -174,10 +195,7 @@ def _shared_flags(*, suppress: bool) -> argparse.ArgumentParser:
         "--budget-usd", type=float, default=default(DEFAULT_BUDGET_USD),
         help=f"budget of all model calls together (default {DEFAULT_BUDGET_USD:g})",
     )
-    shared.add_argument(
-        "--results-dir", type=Path, default=default(APP_DIR / "results"),
-        help="results root (default: results/ in the app directory)",
-    )
+    _add_results_dir(shared, default(APP_DIR / "results"))
     return shared
 
 
@@ -224,7 +242,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="thesis-eval", description="Thesis evaluation harness")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
     for name, help_text in SUBCOMMANDS.items():
-        sub = commands.add_parser(name, parents=[shared], help=help_text)
+        parents = [_gates_flags()] if name == "gates" else [shared]
+        sub = commands.add_parser(name, parents=parents, help=help_text)
         if name == "scenarios":
             _add_scenarios_options(sub)
         if name == "injection":
@@ -715,5 +734,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_injection(args)
     if args.command == "judge":
         return run_judge(args)
+    if args.command == "gates":
+        return asyncio.run(run_gates(args.results_dir / GATES_BLOCK, mcp_url=args.mcp_url,
+                                     stub_url=args.stub_url))
     print(f"{args.command}: not implemented", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT
