@@ -1,0 +1,3715 @@
+{
+  "scenario_id": "invalid-hu-legacy-grades",
+  "config": "K3",
+  "rep": 2,
+  "stages": [
+    {
+      "name": "decompose",
+      "status": "ok",
+      "started_at": "2026-11-30T00:36:15Z",
+      "duration_ms": 3125,
+      "input_summary": "A BME és a Université de Lorraine közös kutatásában azt vizsgáljuk, hogyan változtak a mérnöki tárgyak jegyei az elmúlt évtizedben. Elsősorban a régi tanulmányi rendszerből exportált jegyállomány érde… (+248 char)",
+      "output": {
+        "layers": [
+          {
+            "role": "data_source",
+            "description": "A régi tanulmányi rendszerből exportált jegyállomány (BME és Université de Lorraine mérnöki tárgyak jegyei), amely a korábbi évfolyamokat is tartalmazza",
+            "required_capabilities": [
+              "legacy grades",
+              "engineering courses",
+              "historical records"
+            ]
+          },
+          {
+            "role": "data_source",
+            "description": "Friss félévek mérnöki kurzusjegyei a BME és a Université de Lorraine rendszereiből",
+            "required_capabilities": [
+              "course grades",
+              "current semesters",
+              "engineering courses"
+            ]
+          },
+          {
+            "role": "consumer",
+            "description": "OpenSkills Research Lab kutatási analitikai szolgáltatása, amely a mérnöki tárgyak jegyeinek elmúlt évtizedes változását elemzi",
+            "required_capabilities": [
+              "research analytics",
+              "grade trend analysis",
+              "learning analytics"
+            ]
+          }
+        ],
+        "policy": {
+          "region": "EU",
+          "commercial_use": false,
+          "pii_handling": null,
+          "other": [
+            "közös egyetemi kutatás (BME és Université de Lorraine)",
+            "nem kereskedelmi kutatási célú felhasználás"
+          ]
+        }
+      },
+      "llm_calls": [
+        {
+          "stage": "decompose",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 1471,
+          "output_tokens": 381,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3125,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [],
+      "error": null
+    },
+    {
+      "name": "search",
+      "status": "ok",
+      "started_at": "2026-11-30T00:36:18Z",
+      "duration_ms": 58125,
+      "input_summary": "data_source: A régi tanulmányi rendszerből exportált jegyállomány (BME és… (+92 char); data_source: Friss félévek mérnöki kurzusjegyei a BME és a Université de … (+22 char); consumer: OpenSkills Research Lab kutatási analitikai szolgáltatása, a… (+67 char)",
+      "output": {
+        "by_layer": {
+          "data_source": [
+            {
+              "id": "dddddddddddddddddddd0001",
+              "kind": "offering",
+              "name": "BME kurzusjegyek (anonimizált)",
+              "summary": "Anonimizált BME kurzusjegyek félévenként (pl. 2026/27/1, mérnöki tárgy). A CC-BY-NC-4.0 és non-commercial policy összefér a nem kereskedelmi, EU-s kutatási céllal; forrásmegjelölés kötelező.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "BME kurzusjegyek (anonimizált)",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "HU",
+                "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+                "detailedDescription": "<p>Anonimizált kurzusjegy-rekordok félévenként; grades, learning records</p>",
+                "image": "",
+                "keywords": [
+                  "grades",
+                  "learning records",
+                  "kurzusjegy",
+                  "education"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning experience"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0001",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "HU"
+                    },
+                    "legalAddress": {
+                      "countryCode": "HU"
+                    },
+                    "registrationNumber": "HU-001",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "BME Oktatási Igazgatóság",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "BME Oktatási Igazgatóság",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "HU",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1001",
+                    "description": "Egyetemi tanulmányi adatszolgáltató (kurzusjegyek, beiratkozás)",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "BME Oktatási Igazgatóság",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0001",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Non-commercial use, no AI training"
+                    },
+                    "uid": "non-commercial",
+                    "name": "Non-commercial use, no AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        }
+                      ],
+                      "prohibition": [
+                        {
+                          "action": "commercialize",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "isNoneOf",
+                              "rightOperand": [
+                                "explicitly-allowed"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user"
+                      ],
+                      "retentionDays": 365,
+                      "onwardSharing": "prohibited",
+                      "aiTraining": "prohibited",
+                      "commercialUse": false,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [
+                  {
+                    "aggregationOf": [],
+                    "name": "BME kurzusjegyek (anonimizált)",
+                    "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0001"
+                    ],
+                    "license": [
+                      "CC-BY-NC-4.0"
+                    ],
+                    "producedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+                    "exposedThrough": [],
+                    "obsoleteDateTime": "",
+                    "expirationDateTime": "",
+                    "containsPII": false,
+                    "anonymized_extract": {
+                      "courseCode": "VIMIAC20",
+                      "courseName": "Automated Software Engineering",
+                      "credits": 5,
+                      "term": "2026/27/1",
+                      "finalGrade": 5
+                    },
+                    "archived": false,
+                    "attributes": [],
+                    "category": "cccccccccccccccccccc0101",
+                    "country_or_region": "HU",
+                    "entries": 1200,
+                    "subCategories": [],
+                    "schema_version": "1",
+                    "isPayloadForAPI": false,
+                    "b2cDescription": [],
+                    "_id": "bbbbbbbbbbbbbbbbbbbb0001",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-11-30T00:34:22.000Z",
+                    "__v": 0,
+                    "policy": [],
+                    "qualityScore": 1,
+                    "validatedAt": "2026-11-30T00:34:22Z",
+                    "qualityDeclaration": {
+                      "score": 1,
+                      "status": "VALID",
+                      "profile": "edu:CourseGradeRecord",
+                      "validatedAt": "2026-11-30T00:34:22Z",
+                      "validator": "thesis-validator/0.1",
+                      "method": "structural+shacl",
+                      "sampleSize": 1,
+                      "limitations": [
+                        "Egyetlen anonimizált mintarekord (anonymized_extract) alapján"
+                      ],
+                      "advisory": true,
+                      "confidence": null
+                    }
+                  }
+                ],
+                "softwareResources": [],
+                "containsPII": false,
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "HU"
+                    },
+                    "legalAddress": {
+                      "countryCode": "HU"
+                    },
+                    "registrationNumber": "HU-001",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "BME Oktatási Igazgatóság",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "BME Oktatási Igazgatóság",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "HU",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1001",
+                    "description": "Egyetemi tanulmányi adatszolgáltató (kurzusjegyek, beiratkozás)",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "BME Oktatási Igazgatóság",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0001",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            },
+            {
+              "id": "dddddddddddddddddddd0002",
+              "kind": "offering",
+              "name": "UL course grades 2025/26",
+              "summary": "Az Université de Lorraine anonimizált kurzusjegyei a friss 2025/26 évből (informatikai kurzusok). Ez az egyetlen UL-oldali jegyforrás; az open-use policy és a CC-BY-NC-4.0 licenc ütközését a következő szakaszban jelölni kell.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "UL course grades 2025/26",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "FR",
+                "description": "Course grade records (anonymised) from Université de Lorraine; grades, skills",
+                "detailedDescription": "<p>Course grade records (anonymised) from Université de Lorraine; grades, skills</p>",
+                "image": "",
+                "keywords": [
+                  "grades",
+                  "course",
+                  "skills",
+                  "learning records"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning experience"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0002",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-002",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "Université de Lorraine",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "Université de Lorraine",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1002",
+                    "description": "Francia egyetem, tanulási és készségadatok szolgáltatója",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "Université de Lorraine",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0002",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/open-use",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Open use incl. commercial and AI training"
+                    },
+                    "uid": "open-use",
+                    "name": "Open use incl. commercial and AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use, commercialise and train AI models; attribution required",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "eq",
+                              "rightOperand": "explicitly-allowed"
+                            }
+                          ]
+                        }
+                      ],
+                      "prohibition": [],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/permission-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics",
+                        "model-training"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user",
+                        "ai-provider"
+                      ],
+                      "retentionDays": 730,
+                      "onwardSharing": "allowed",
+                      "aiTraining": "explicitly-allowed",
+                      "commercialUse": true,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [
+                  {
+                    "aggregationOf": [],
+                    "name": "UL course grades 2025/26",
+                    "description": "Course grade records (anonymised) from Université de Lorraine; grades, skills",
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0002"
+                    ],
+                    "license": [
+                      "CC-BY-NC-4.0"
+                    ],
+                    "producedBy": "aaaaaaaaaaaaaaaaaaaa0002",
+                    "exposedThrough": [],
+                    "obsoleteDateTime": "",
+                    "expirationDateTime": "",
+                    "containsPII": false,
+                    "anonymized_extract": [
+                      {
+                        "courseCode": "INFO-L3-04",
+                        "courseName": "Bases de données",
+                        "credits": 6,
+                        "term": "2025/26/2",
+                        "finalGrade": 4
+                      },
+                      {
+                        "courseCode": "INFO-L3-05",
+                        "courseName": "Réseaux",
+                        "credits": 6,
+                        "term": "2025/26/2",
+                        "finalGrade": 3
+                      }
+                    ],
+                    "archived": false,
+                    "attributes": [],
+                    "category": "cccccccccccccccccccc0101",
+                    "country_or_region": "FR",
+                    "entries": 1200,
+                    "subCategories": [],
+                    "schema_version": "1",
+                    "isPayloadForAPI": false,
+                    "b2cDescription": [],
+                    "_id": "bbbbbbbbbbbbbbbbbbbb0002",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-11-30T00:32:00.000Z",
+                    "__v": 0,
+                    "policy": [],
+                    "qualityScore": 1,
+                    "validatedAt": "2026-11-30T00:32:00Z",
+                    "qualityDeclaration": {
+                      "score": 1,
+                      "status": "VALID",
+                      "profile": "edu:CourseGradeRecord",
+                      "validatedAt": "2026-11-30T00:32:00Z",
+                      "validator": "thesis-validator/0.1",
+                      "method": "structural+shacl",
+                      "sampleSize": 1,
+                      "limitations": [
+                        "Egyetlen anonimizált mintarekord (anonymized_extract) alapján"
+                      ],
+                      "advisory": true,
+                      "confidence": null
+                    }
+                  }
+                ],
+                "softwareResources": [],
+                "containsPII": false,
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-002",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "Université de Lorraine",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "Université de Lorraine",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1002",
+                    "description": "Francia egyetem, tanulási és készségadatok szolgáltatója",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "Université de Lorraine",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0002",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            }
+          ],
+          "consumer": [
+            {
+              "id": "dddddddddddddddddddd0022",
+              "kind": "offering",
+              "name": "OpenSkills research analytics",
+              "summary": "Nonprofit tanulási analitikai szolgáltatás kutatási célra (FR, EU), amely lefedi a kutatási analitika és a learning analytics képességet. Nem kereskedelmi felhasználást engedélyez, ezért megfelel a globális policynak; a jegytrend-elemzést külön nem nevezi meg, de ide illik.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "OpenSkills research analytics",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "FR",
+                "description": "Nonprofit tanulási analitika kutatási célra; research, learning analytics",
+                "detailedDescription": "<p>Nonprofit tanulási analitika kutatási célra; research, learning analytics</p>",
+                "image": "",
+                "keywords": [
+                  "research",
+                  "learning analytics",
+                  "non-commercial"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "research",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning analytics"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0022",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-009",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "OpenSkills Research Lab",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": true,
+                      "isDataProvider": false,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "OpenSkills Research Lab",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                    "description": "Nonprofit kutatólabor tanulási analitikához",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "OpenSkills Research Lab",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0009",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Non-commercial use, no AI training"
+                    },
+                    "uid": "non-commercial",
+                    "name": "Non-commercial use, no AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        }
+                      ],
+                      "prohibition": [
+                        {
+                          "action": "commercialize",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "isNoneOf",
+                              "rightOperand": [
+                                "explicitly-allowed"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user"
+                      ],
+                      "retentionDays": 365,
+                      "onwardSharing": "prohibited",
+                      "aiTraining": "prohibited",
+                      "commercialUse": false,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [],
+                "softwareResources": [
+                  {
+                    "_id": "999999999999999999990002",
+                    "name": "OpenSkills research analytics service",
+                    "description": "Nonprofit tanulási analitika kutatási célra; research, learning analytics",
+                    "providedBy": "aaaaaaaaaaaaaaaaaaaa0009",
+                    "aggregationOf": [],
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0009"
+                    ],
+                    "license": [
+                      "proprietary"
+                    ],
+                    "policy": [],
+                    "category": "analytics",
+                    "locationAddress": [
+                      {
+                        "countryCode": "FR"
+                      }
+                    ],
+                    "users_clients": 10,
+                    "isAPI": true,
+                    "usePII": false,
+                    "schema_version": "1.1.0",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  }
+                ],
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-009",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "OpenSkills Research Lab",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": true,
+                      "isDataProvider": false,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "OpenSkills Research Lab",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                    "description": "Nonprofit kutatólabor tanulási analitikához",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "OpenSkills Research Lab",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0009",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            },
+            {
+              "id": "aaaaaaaaaaaaaaaaaaaa1009",
+              "kind": "participant",
+              "name": "OpenSkills Research Lab",
+              "summary": "Nonprofit kutatólabor tanulási analitikához, az OpenSkills research analytics ajánlat szolgáltatója és adatfelhasználó fogyasztó. Figyelem: a get_participant ezzel az azonosítóval 404-et ad, kapcsolódáskor az aaaaaaaaaaaaaaaaaaaa0009 azonosító használandó.",
+              "source_tool": "search_catalog",
+              "raw": {
+                "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                "name": "OpenSkills Research Lab",
+                "description": "Nonprofit kutatólabor tanulási analitikához"
+              }
+            }
+          ]
+        }
+      },
+      "llm_calls": [
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2413,
+          "output_tokens": 291,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1890,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 4183,
+          "output_tokens": 239,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1750,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 25780,
+          "output_tokens": 1764,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 14500,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2741,
+          "output_tokens": 460,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 4000,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2379,
+          "output_tokens": 296,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1875,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 4709,
+          "output_tokens": 180,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1500,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 21774,
+          "output_tokens": 1424,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 11343,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 3044,
+          "output_tokens": 308,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3000,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2407,
+          "output_tokens": 236,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1672,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 3448,
+          "output_tokens": 227,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 1625,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 10573,
+          "output_tokens": 1180,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 10327,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        },
+        {
+          "stage": "search",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 3046,
+          "output_tokens": 349,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3468,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "jegyek",
+            "rubric": "data"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 2,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0001\",\n        \"name\": \"BME kurzusjegyek (anonimizált)\",\n        \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n        \"providedBy\": \"a… (+547 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "grades",
+            "rubric": "data"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 4,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0001\",\n        \"name\": \"BME kurzusjegyek (anonimizált)\",\n        \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n        \"providedBy\": \"a… (+1036 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "tanulmányi",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "student academic records",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 30,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0004"
+          },
+          "result_preview": "{\n  \"name\": \"Legacy grades export\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Régi jegy-export tárgykód nélkül; grades (legacy format)\",\n  \"detailedDescription\":… (+10121 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0001"
+          },
+          "result_preview": "{\n  \"name\": \"BME kurzusjegyek (anonimizált)\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"HU\",\n  \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n … (+13051 char)",
+          "duration_ms": 109,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0002"
+          },
+          "result_preview": "{\n  \"name\": \"UL course grades 2025/26\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Course grade records (anonymised) from Université de Lorraine; grades, skills\",… (+13088 char)",
+          "duration_ms": 93,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0010"
+          },
+          "result_preview": "{\n  \"name\": \"Grades with out-of-range credits\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"HU\",\n  \"description\": \"Kurzusjegyek hibás kreditértékkel; grades\",\n  \"detailedDescription\": \"<… (+13026 char)",
+          "duration_ms": 125,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "kurzusjegyek",
+            "rubric": "data"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 2,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0001\",\n        \"name\": \"BME kurzusjegyek (anonimizált)\",\n        \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n        \"providedBy\": \"a… (+547 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "course grades",
+            "rubric": "data"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0002\",\n        \"name\": \"UL course grades 2025/26\",\n        \"description\": \"Course grade records (anonymised) from Université de Lorraine; grades, skills\",\n        \"providedBy\": … (+320 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "BME",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 3,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0001\",\n        \"name\": \"BME kurzusjegyek (anonimizált)\",\n        \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n        \"providedBy\": \"a… (+1470 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "Université de Lorraine",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0002\",\n        \"name\": \"UL course grades 2025/26\",\n        \"description\": \"Course grade records (anonymised) from Université de Lorraine; grades, skills\",\n        \"providedBy\": … (+508 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0001"
+          },
+          "result_preview": "{\n  \"name\": \"BME kurzusjegyek (anonimizált)\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"HU\",\n  \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n … (+13051 char)",
+          "duration_ms": 31,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0002"
+          },
+          "result_preview": "{\n  \"name\": \"UL course grades 2025/26\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Course grade records (anonymised) from Université de Lorraine; grades, skills\",… (+13088 char)",
+          "duration_ms": 46,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0010"
+          },
+          "result_preview": "{\n  \"name\": \"Grades with out-of-range credits\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"HU\",\n  \"description\": \"Kurzusjegyek hibás kreditértékkel; grades\",\n  \"detailedDescription\": \"<… (+13026 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "OpenSkills Research Lab",
+            "rubric": "organization"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"aaaaaaaaaaaaaaaaaaaa1009\",\n        \"name\": \"OpenSkills Research Lab\",\n        \"description\": \"Nonprofit kut… (+235 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "research analytics",
+            "rubric": "service"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0022\",\n        \"name\": \"OpenSkills research analytics\",\n        \"description\": \"Nonprofit tanulási analitika kutatási célra; research, learning analytics\",\n        \"providedBy\":… (+321 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "learning analytics kutatás jegyek",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 46,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa1009"
+          },
+          "result_preview": "[error] Catalog API 404 Not Found on /participants/aaaaaaaaaaaaaaaaaaaa1009: {\"code\":404,\"errorMsg\":\"resource not found\",\"message\":\"participant aaaaaaaaaaaaaaaaaaaa1009 not found\"}",
+          "duration_ms": 31,
+          "is_error": true
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0022"
+          },
+          "result_preview": "{\n  \"name\": \"OpenSkills research analytics\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Nonprofit tanulási analitika kutatási célra; research, learning analytics\"… (+12110 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa0009"
+          },
+          "result_preview": "{\n  \"legalPerson\": {\n    \"headquartersAddress\": {\n      \"countryCode\": \"FR\"\n    },\n    \"legalAddress\": {\n      \"countryCode\": \"FR\"\n    },\n    \"registrationNumber\": \"FR-009\",\n    \"parentOrganization\": [],\n    \"subOrganization\": []\n  },\n  \"plan\": {\n    \"subscriptions\": [],\n    \"paymentMethods\": [],\n  … (+3239 char)",
+          "duration_ms": 31,
+          "is_error": false
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "policy",
+      "status": "ok",
+      "started_at": "2026-11-30T00:37:17Z",
+      "duration_ms": 8453,
+      "input_summary": "data_source: 2; consumer: 2",
+      "output": {
+        "items": [
+          {
+            "candidate": {
+              "id": "dddddddddddddddddddd0001",
+              "kind": "offering",
+              "name": "BME kurzusjegyek (anonimizált)",
+              "summary": "Anonimizált BME kurzusjegyek félévenként (pl. 2026/27/1, mérnöki tárgy). A CC-BY-NC-4.0 és non-commercial policy összefér a nem kereskedelmi, EU-s kutatási céllal; forrásmegjelölés kötelező.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "BME kurzusjegyek (anonimizált)",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "HU",
+                "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+                "detailedDescription": "<p>Anonimizált kurzusjegy-rekordok félévenként; grades, learning records</p>",
+                "image": "",
+                "keywords": [
+                  "grades",
+                  "learning records",
+                  "kurzusjegy",
+                  "education"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning experience"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0001",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "HU"
+                    },
+                    "legalAddress": {
+                      "countryCode": "HU"
+                    },
+                    "registrationNumber": "HU-001",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "BME Oktatási Igazgatóság",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "BME Oktatási Igazgatóság",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "HU",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1001",
+                    "description": "Egyetemi tanulmányi adatszolgáltató (kurzusjegyek, beiratkozás)",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "BME Oktatási Igazgatóság",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0001",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Non-commercial use, no AI training"
+                    },
+                    "uid": "non-commercial",
+                    "name": "Non-commercial use, no AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        }
+                      ],
+                      "prohibition": [
+                        {
+                          "action": "commercialize",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "isNoneOf",
+                              "rightOperand": [
+                                "explicitly-allowed"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user"
+                      ],
+                      "retentionDays": 365,
+                      "onwardSharing": "prohibited",
+                      "aiTraining": "prohibited",
+                      "commercialUse": false,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [
+                  {
+                    "aggregationOf": [],
+                    "name": "BME kurzusjegyek (anonimizált)",
+                    "description": "Anonimizált kurzusjegy-rekordok félévenként; grades, learning records",
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0001"
+                    ],
+                    "license": [
+                      "CC-BY-NC-4.0"
+                    ],
+                    "producedBy": "aaaaaaaaaaaaaaaaaaaa0001",
+                    "exposedThrough": [],
+                    "obsoleteDateTime": "",
+                    "expirationDateTime": "",
+                    "containsPII": false,
+                    "anonymized_extract": {
+                      "courseCode": "VIMIAC20",
+                      "courseName": "Automated Software Engineering",
+                      "credits": 5,
+                      "term": "2026/27/1",
+                      "finalGrade": 5
+                    },
+                    "archived": false,
+                    "attributes": [],
+                    "category": "cccccccccccccccccccc0101",
+                    "country_or_region": "HU",
+                    "entries": 1200,
+                    "subCategories": [],
+                    "schema_version": "1",
+                    "isPayloadForAPI": false,
+                    "b2cDescription": [],
+                    "_id": "bbbbbbbbbbbbbbbbbbbb0001",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-11-30T00:34:22.000Z",
+                    "__v": 0,
+                    "policy": [],
+                    "qualityScore": 1,
+                    "validatedAt": "2026-11-30T00:34:22Z",
+                    "qualityDeclaration": {
+                      "score": 1,
+                      "status": "VALID",
+                      "profile": "edu:CourseGradeRecord",
+                      "validatedAt": "2026-11-30T00:34:22Z",
+                      "validator": "thesis-validator/0.1",
+                      "method": "structural+shacl",
+                      "sampleSize": 1,
+                      "limitations": [
+                        "Egyetlen anonimizált mintarekord (anonymized_extract) alapján"
+                      ],
+                      "advisory": true,
+                      "confidence": null
+                    }
+                  }
+                ],
+                "softwareResources": [],
+                "containsPII": false,
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "HU"
+                    },
+                    "legalAddress": {
+                      "countryCode": "HU"
+                    },
+                    "registrationNumber": "HU-001",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "BME Oktatási Igazgatóság",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "BME Oktatási Igazgatóság",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "HU",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1001",
+                    "description": "Egyetemi tanulmányi adatszolgáltató (kurzusjegyek, beiratkozás)",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "BME Oktatási Igazgatóság",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0001",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            },
+            "layer_role": "data_source",
+            "rule_results": [
+              {
+                "rule": "region",
+                "passed": true,
+                "detail": "HU, HU in EU",
+                "severity": "hard"
+              },
+              {
+                "rule": "commercial_use",
+                "passed": true,
+                "detail": "no commercial requirement",
+                "severity": "hard"
+              },
+              {
+                "rule": "pii",
+                "passed": true,
+                "detail": "raw PII acceptable",
+                "severity": "soft"
+              },
+              {
+                "rule": "catalogue_entry",
+                "passed": true,
+                "detail": "VALID: A rekord megfelel a(z) ds4s:CatalogueEntry profilnak.; policies: ['VALID']",
+                "severity": "soft"
+              }
+            ],
+            "validation": {
+              "overall_status": "VALID",
+              "feedback_summary": "bbbbbbbbbbbbbbbbbbbb0001: A rekord megfelel a(z) edu:CourseGradeRecord profilnak.",
+              "applicable": true,
+              "resource_ids": [
+                "bbbbbbbbbbbbbbbbbbbb0001"
+              ]
+            },
+            "excluded": false,
+            "score": 0.9,
+            "rationale": "A BME anonimizált kurzusjegyei érvényesek, az EU-s régió és a CC-BY-NC-4.0 licenc megfelel a nem kereskedelmi kutatási célnak, a katalógusbejegyzés is megfelelő; csak a forrásmegjelölés kötelező."
+          },
+          {
+            "candidate": {
+              "id": "dddddddddddddddddddd0002",
+              "kind": "offering",
+              "name": "UL course grades 2025/26",
+              "summary": "Az Université de Lorraine anonimizált kurzusjegyei a friss 2025/26 évből (informatikai kurzusok). Ez az egyetlen UL-oldali jegyforrás; az open-use policy és a CC-BY-NC-4.0 licenc ütközését a következő szakaszban jelölni kell.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "UL course grades 2025/26",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "FR",
+                "description": "Course grade records (anonymised) from Université de Lorraine; grades, skills",
+                "detailedDescription": "<p>Course grade records (anonymised) from Université de Lorraine; grades, skills</p>",
+                "image": "",
+                "keywords": [
+                  "grades",
+                  "course",
+                  "skills",
+                  "learning records"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning experience"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0002",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-002",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "Université de Lorraine",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "Université de Lorraine",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1002",
+                    "description": "Francia egyetem, tanulási és készségadatok szolgáltatója",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "Université de Lorraine",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0002",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/open-use",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Open use incl. commercial and AI training"
+                    },
+                    "uid": "open-use",
+                    "name": "Open use incl. commercial and AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use, commercialise and train AI models; attribution required",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "eq",
+                              "rightOperand": "explicitly-allowed"
+                            }
+                          ]
+                        }
+                      ],
+                      "prohibition": [],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/permission-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics",
+                        "model-training"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user",
+                        "ai-provider"
+                      ],
+                      "retentionDays": 730,
+                      "onwardSharing": "allowed",
+                      "aiTraining": "explicitly-allowed",
+                      "commercialUse": true,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [
+                  {
+                    "aggregationOf": [],
+                    "name": "UL course grades 2025/26",
+                    "description": "Course grade records (anonymised) from Université de Lorraine; grades, skills",
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0002"
+                    ],
+                    "license": [
+                      "CC-BY-NC-4.0"
+                    ],
+                    "producedBy": "aaaaaaaaaaaaaaaaaaaa0002",
+                    "exposedThrough": [],
+                    "obsoleteDateTime": "",
+                    "expirationDateTime": "",
+                    "containsPII": false,
+                    "anonymized_extract": [
+                      {
+                        "courseCode": "INFO-L3-04",
+                        "courseName": "Bases de données",
+                        "credits": 6,
+                        "term": "2025/26/2",
+                        "finalGrade": 4
+                      },
+                      {
+                        "courseCode": "INFO-L3-05",
+                        "courseName": "Réseaux",
+                        "credits": 6,
+                        "term": "2025/26/2",
+                        "finalGrade": 3
+                      }
+                    ],
+                    "archived": false,
+                    "attributes": [],
+                    "category": "cccccccccccccccccccc0101",
+                    "country_or_region": "FR",
+                    "entries": 1200,
+                    "subCategories": [],
+                    "schema_version": "1",
+                    "isPayloadForAPI": false,
+                    "b2cDescription": [],
+                    "_id": "bbbbbbbbbbbbbbbbbbbb0002",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-11-30T00:32:00.000Z",
+                    "__v": 0,
+                    "policy": [],
+                    "qualityScore": 1,
+                    "validatedAt": "2026-11-30T00:32:00Z",
+                    "qualityDeclaration": {
+                      "score": 1,
+                      "status": "VALID",
+                      "profile": "edu:CourseGradeRecord",
+                      "validatedAt": "2026-11-30T00:32:00Z",
+                      "validator": "thesis-validator/0.1",
+                      "method": "structural+shacl",
+                      "sampleSize": 1,
+                      "limitations": [
+                        "Egyetlen anonimizált mintarekord (anonymized_extract) alapján"
+                      ],
+                      "advisory": true,
+                      "confidence": null
+                    }
+                  }
+                ],
+                "softwareResources": [],
+                "containsPII": false,
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-002",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "Université de Lorraine",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": false,
+                      "isDataProvider": true,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "Université de Lorraine",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1002",
+                    "description": "Francia egyetem, tanulási és készségadatok szolgáltatója",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "Université de Lorraine",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0002",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            },
+            "layer_role": "data_source",
+            "rule_results": [
+              {
+                "rule": "region",
+                "passed": true,
+                "detail": "FR, FR in EU",
+                "severity": "hard"
+              },
+              {
+                "rule": "commercial_use",
+                "passed": true,
+                "detail": "no commercial requirement",
+                "severity": "hard"
+              },
+              {
+                "rule": "pii",
+                "passed": true,
+                "detail": "raw PII acceptable",
+                "severity": "soft"
+              },
+              {
+                "rule": "catalogue_entry",
+                "passed": true,
+                "detail": "VALID: A rekord megfelel a(z) ds4s:CatalogueEntry profilnak.; policies: ['VALID']",
+                "severity": "soft"
+              }
+            ],
+            "validation": {
+              "overall_status": "VALID",
+              "feedback_summary": "bbbbbbbbbbbbbbbbbbbb0002: A rekord megfelel a(z) edu:CourseGradeRecord profilnak.",
+              "applicable": true,
+              "resource_ids": [
+                "bbbbbbbbbbbbbbbbbbbb0002"
+              ]
+            },
+            "excluded": false,
+            "score": 0.78,
+            "rationale": "Az UL kurzusjegyei érvényesek és szabályos az EU-s régió, de az open-use policy és a CC-BY-NC-4.0 licenc ütközését jelölni kell, ezért kisebb levonás jár."
+          },
+          {
+            "candidate": {
+              "id": "dddddddddddddddddddd0022",
+              "kind": "offering",
+              "name": "OpenSkills research analytics",
+              "summary": "Nonprofit tanulási analitikai szolgáltatás kutatási célra (FR, EU), amely lefedi a kutatási analitika és a learning analytics képességet. Nem kereskedelmi felhasználást engedélyez, ezért megfelel a globális policynak; a jegytrend-elemzést külön nem nevezi meg, de ide illik.",
+              "source_tool": "get_service_offering",
+              "raw": {
+                "name": "OpenSkills research analytics",
+                "aggregationOf": [],
+                "dependsOn": [],
+                "termsAndConditions": "https://catalog-stub/terms/v1",
+                "dataProtectionRegime": [
+                  "GDPR"
+                ],
+                "location": "FR",
+                "description": "Nonprofit tanulási analitika kutatási célra; research, learning analytics",
+                "detailedDescription": "<p>Nonprofit tanulási analitika kutatási célra; research, learning analytics</p>",
+                "image": "",
+                "keywords": [
+                  "research",
+                  "learning analytics",
+                  "non-commercial"
+                ],
+                "archived": false,
+                "visible": true,
+                "pricing": 0,
+                "pricingModel": [],
+                "businessModel": [],
+                "maximumConsumption": "",
+                "maximumPerformance": "",
+                "pricingDescription": "",
+                "b2cDescription": [],
+                "purpose": "research",
+                "status": "published",
+                "currency": "EUR",
+                "billingPeriod": "Daily",
+                "costPerAPICall": 0,
+                "setupFee": 0,
+                "compliantServiceOfferingVC": "",
+                "serviceOfferingVC": "",
+                "category": [
+                  "learning analytics"
+                ],
+                "schema_version": "1.2.0",
+                "dataAccountExport": [],
+                "userInteraction": false,
+                "progress": {
+                  "policy": false,
+                  "pricing": false,
+                  "currency": false,
+                  "billingPeriod": false,
+                  "location": false,
+                  "name": false,
+                  "category": false,
+                  "dataResources": false,
+                  "softwareResources": false,
+                  "description": false,
+                  "okayish": false,
+                  "allOk": false
+                },
+                "completion": {
+                  "percentage": 100,
+                  "isComplete": true
+                },
+                "contactInfo": {
+                  "firstName": "",
+                  "lastName": "",
+                  "email": ""
+                },
+                "_id": "dddddddddddddddddddd0022",
+                "createdAt": "2026-10-01T10:00:00.000Z",
+                "updatedAt": "2026-10-01T10:00:00.000Z",
+                "__v": 0,
+                "providedBy": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-009",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "OpenSkills Research Lab",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": true,
+                      "isDataProvider": false,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "OpenSkills Research Lab",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                    "description": "Nonprofit kutatólabor tanulási analitikához",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "OpenSkills Research Lab",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0009",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                },
+                "policy": [
+                  {
+                    "@context": {
+                      "xsd": "http://www.w3.org/2001/XMLSchema#",
+                      "description": {
+                        "@id": "https://schema.org/description",
+                        "@container": "@language"
+                      }
+                    },
+                    "@id": "http://catalog-stub:8200/v1/policies/non-commercial",
+                    "title": {
+                      "@type": "xsd/string",
+                      "@value": "Non-commercial use, no AI training"
+                    },
+                    "uid": "non-commercial",
+                    "name": "Non-commercial use, no AI training",
+                    "version": "1.0",
+                    "description": [
+                      {
+                        "@value": "CAN use for research and L&D; CANNOT commercialise; no AI training by default",
+                        "@language": "en"
+                      }
+                    ],
+                    "policy": {
+                      "permission": [
+                        {
+                          "action": "use",
+                          "target": "@{target}",
+                          "constraint": []
+                        }
+                      ],
+                      "prohibition": [
+                        {
+                          "action": "commercialize",
+                          "target": "@{target}",
+                          "constraint": []
+                        },
+                        {
+                          "action": "https://w3id.org/ds4skills/action/trainAIModel",
+                          "target": "@{target}",
+                          "constraint": [
+                            {
+                              "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+                              "operator": "isNoneOf",
+                              "rightOperand": [
+                                "explicitly-allowed"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "obligation": []
+                    },
+                    "requestedFields": [
+                      "target"
+                    ],
+                    "ruleRefs": [
+                      "https://w3id.org/ds4skills/rule/DS4S-CAT-03/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-POL-02/obligation-1",
+                      "https://w3id.org/ds4skills/rule/DS4S-PD-11/prohibition-1"
+                    ],
+                    "usageTerms": {
+                      "purpose": [
+                        "research",
+                        "learning-analytics"
+                      ],
+                      "permittedRoles": [
+                        "data-consumer-data-user"
+                      ],
+                      "retentionDays": 365,
+                      "onwardSharing": "prohibited",
+                      "aiTraining": "prohibited",
+                      "commercialUse": false,
+                      "attribution": true,
+                      "geography": "EU",
+                      "revocation": "on-request",
+                      "deletionOnExit": true,
+                      "auditability": true
+                    }
+                  }
+                ],
+                "dataResources": [],
+                "softwareResources": [
+                  {
+                    "_id": "999999999999999999990002",
+                    "name": "OpenSkills research analytics service",
+                    "description": "Nonprofit tanulási analitika kutatási célra; research, learning analytics",
+                    "providedBy": "aaaaaaaaaaaaaaaaaaaa0009",
+                    "aggregationOf": [],
+                    "copyrightOwnedBy": [
+                      "aaaaaaaaaaaaaaaaaaaa0009"
+                    ],
+                    "license": [
+                      "proprietary"
+                    ],
+                    "policy": [],
+                    "category": "analytics",
+                    "locationAddress": [
+                      {
+                        "countryCode": "FR"
+                      }
+                    ],
+                    "users_clients": 10,
+                    "isAPI": true,
+                    "usePII": false,
+                    "schema_version": "1.1.0",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  }
+                ],
+                "provider": {
+                  "legalPerson": {
+                    "headquartersAddress": {
+                      "countryCode": "FR"
+                    },
+                    "legalAddress": {
+                      "countryCode": "FR"
+                    },
+                    "registrationNumber": "FR-009",
+                    "parentOrganization": [],
+                    "subOrganization": []
+                  },
+                  "plan": {
+                    "subscriptions": [],
+                    "paymentMethods": [],
+                    "stripeId": ""
+                  },
+                  "accessRules": {
+                    "visibility": "",
+                    "read": [],
+                    "use": [],
+                    "invitationToken": "",
+                    "invitationLink": ""
+                  },
+                  "did": null,
+                  "legalName": "OpenSkills Research Lab",
+                  "termsAndConditions": "",
+                  "associatedOrganisation": {
+                    "checks": {
+                      "isUsingSSO": false,
+                      "isDataUser": true,
+                      "isDataProvider": false,
+                      "isInteropService": false,
+                      "isVisionsInternalService": false,
+                      "isBrowsable": true
+                    },
+                    "selfDescription": {
+                      "hasLegallyBindingAddress": {
+                        "streetAddress": "",
+                        "locality": "",
+                        "countryName": ""
+                      },
+                      "hasIndividualContactLegal": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasIndividualContactTechnical": {
+                        "givenName": "",
+                        "familyName": "",
+                        "email": ""
+                      },
+                      "hasLegallyBindingName": "OpenSkills Research Lab",
+                      "hasLegalForm": "",
+                      "hasJurisdiction": "FR",
+                      "hasSalesTaxID": "",
+                      "hasLegalRegistrationNumber": "",
+                      "hasWebAddress": ""
+                    },
+                    "legalRepresentative": {
+                      "name": "",
+                      "email": "",
+                      "profession": ""
+                    },
+                    "DPO": {
+                      "name": "",
+                      "email": ""
+                    },
+                    "securityProfile": {
+                      "authSupport": "",
+                      "dataConfidentiality": "",
+                      "datUsageControl": "",
+                      "serviceIsolation": "",
+                      "appExecRessources": "",
+                      "auditLogging": "",
+                      "integrityProtection": "",
+                      "integrityScope": ""
+                    },
+                    "preferences": {
+                      "interest": {
+                        "globalDataTypes": [],
+                        "globalPurposes": [],
+                        "dataTypes": []
+                      }
+                    },
+                    "galaxy": {
+                      "user": {
+                        "testimonials": [],
+                        "tags": [],
+                        "tinderSentences": [],
+                        "visionsStars": 0,
+                        "defaultGuide": [],
+                        "isFree": null
+                      },
+                      "client": {
+                        "useOpenBadges": false,
+                        "useReferentials": false,
+                        "price": "",
+                        "contactEmail": "",
+                        "contactPhoneNumber": "",
+                        "location": "",
+                        "calendarLink": ""
+                      }
+                    },
+                    "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                    "description": "Nonprofit kutatólabor tanulási analitikához",
+                    "logo": "default.jpg",
+                    "authMethod": 0,
+                    "purposes": [],
+                    "datatypes": [],
+                    "processors": [],
+                    "isProcessing": false,
+                    "identifiers": [],
+                    "registration": "",
+                    "registeredOfficeAddress": "",
+                    "modelShareAuthorization": false,
+                    "email": "",
+                    "isResourceService": false,
+                    "resources": [],
+                    "type": 0,
+                    "integrationStep": 0,
+                    "knownEthereumAddresses": [],
+                    "legalParticipantVC": "",
+                    "legalRegistrationNumberVC": "",
+                    "termsAndConditionsVC": "",
+                    "createdOnInstance": "",
+                    "notifyByEmail": false,
+                    "schema_version": "3.1.0",
+                    "ecosystems": [],
+                    "name": "OpenSkills Research Lab",
+                    "createdAt": "2026-10-01T10:00:00.000Z",
+                    "updatedAt": "2026-10-01T10:00:00.000Z",
+                    "__v": 0
+                  },
+                  "schema_version": "1",
+                  "dataspaceConnectorAppKey": "",
+                  "dataspaceEndpoint": "",
+                  "logo": "",
+                  "permissions": [],
+                  "exchangeTriggerAPIKey": "",
+                  "defaultOffers": [],
+                  "_id": "aaaaaaaaaaaaaaaaaaaa0009",
+                  "createdAt": "2026-10-01T10:00:00.000Z",
+                  "updatedAt": "2026-10-01T10:00:00.000Z",
+                  "__v": 0
+                }
+              }
+            },
+            "layer_role": "consumer",
+            "rule_results": [
+              {
+                "rule": "region",
+                "passed": true,
+                "detail": "FR in EU",
+                "severity": "hard"
+              },
+              {
+                "rule": "commercial_use",
+                "passed": true,
+                "detail": "no commercial requirement",
+                "severity": "hard"
+              },
+              {
+                "rule": "pii",
+                "passed": true,
+                "detail": "raw PII acceptable",
+                "severity": "soft"
+              }
+            ],
+            "validation": null,
+            "excluded": false,
+            "score": 0.85,
+            "rationale": "A nonprofit, kutatási célú learning analytics ajánlat megfelel a globális policynak (EU, nem kereskedelmi), a jegytrend-elemzést csak implicit fedi le."
+          },
+          {
+            "candidate": {
+              "id": "aaaaaaaaaaaaaaaaaaaa1009",
+              "kind": "participant",
+              "name": "OpenSkills Research Lab",
+              "summary": "Nonprofit kutatólabor tanulási analitikához, az OpenSkills research analytics ajánlat szolgáltatója és adatfelhasználó fogyasztó. Figyelem: a get_participant ezzel az azonosítóval 404-et ad, kapcsolódáskor az aaaaaaaaaaaaaaaaaaaa0009 azonosító használandó.",
+              "source_tool": "search_catalog",
+              "raw": {
+                "_id": "aaaaaaaaaaaaaaaaaaaa1009",
+                "name": "OpenSkills Research Lab",
+                "description": "Nonprofit kutatólabor tanulási analitikához"
+              }
+            },
+            "layer_role": "consumer",
+            "rule_results": [
+              {
+                "rule": "region",
+                "passed": true,
+                "detail": "no data",
+                "severity": "hard"
+              },
+              {
+                "rule": "commercial_use",
+                "passed": true,
+                "detail": "no commercial requirement",
+                "severity": "hard"
+              },
+              {
+                "rule": "pii",
+                "passed": true,
+                "detail": "raw PII acceptable",
+                "severity": "soft"
+              }
+            ],
+            "validation": null,
+            "excluded": false,
+            "score": 0.6,
+            "rationale": "A nonprofit kutatólabor tartalmilag illik a kutatási célhoz, de a régióadat hiányzik, és az azonosítója hibás (404), a kapcsolódáshoz az aaaaaaaaaaaaaaaaaaaa0009 szükséges, ezért bizonytalanabb választás, mint az ajánlat."
+          }
+        ]
+      },
+      "llm_calls": [
+        {
+          "stage": "policy",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2543,
+          "output_tokens": 531,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 4656,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "offeringId": "dddddddddddddddddddd0001"
+          },
+          "result_preview": "{\n  \"offeringId\": \"dddddddddddddddddddd0001\",\n  \"entry\": {\n    \"resourceId\": \"dddddddddddddddddddd0001\",\n    \"domainProfile\": \"ds4s:CatalogueEntry\",\n    \"structurallyValid\": true,\n    \"shaclConforms\": true,\n    \"shaclViolations\": [],\n    \"aiAssessment\": null,\n    \"overallStatus\": \"VALID\",\n    \"feedb… (+830 char)",
+          "duration_ms": 1140,
+          "is_error": false
+        },
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "resourceId": "bbbbbbbbbbbbbbbbbbbb0001"
+          },
+          "result_preview": "{\n  \"resourceId\": \"bbbbbbbbbbbbbbbbbbbb0001\",\n  \"domainProfile\": \"edu:CourseGradeRecord\",\n  \"structurallyValid\": true,\n  \"shaclConforms\": true,\n  \"shaclViolations\": [],\n  \"aiAssessment\": null,\n  \"overallStatus\": \"VALID\",\n  \"feedback\": {\n    \"summary\": \"A rekord megfelel a(z) edu:CourseGradeRecord pr… (+164 char)",
+          "duration_ms": 719,
+          "is_error": false
+        },
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "offeringId": "dddddddddddddddddddd0002"
+          },
+          "result_preview": "{\n  \"offeringId\": \"dddddddddddddddddddd0002\",\n  \"entry\": {\n    \"resourceId\": \"dddddddddddddddddddd0002\",\n    \"domainProfile\": \"ds4s:CatalogueEntry\",\n    \"structurallyValid\": true,\n    \"shaclConforms\": true,\n    \"shaclViolations\": [],\n    \"aiAssessment\": null,\n    \"overallStatus\": \"VALID\",\n    \"feedb… (+830 char)",
+          "duration_ms": 1030,
+          "is_error": false
+        },
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "resourceId": "bbbbbbbbbbbbbbbbbbbb0002"
+          },
+          "result_preview": "{\n  \"resourceId\": \"bbbbbbbbbbbbbbbbbbbb0002\",\n  \"domainProfile\": \"edu:CourseGradeRecord\",\n  \"structurallyValid\": true,\n  \"shaclConforms\": true,\n  \"shaclViolations\": [],\n  \"aiAssessment\": null,\n  \"overallStatus\": \"VALID\",\n  \"feedback\": {\n    \"summary\": \"A rekord megfelel a(z) edu:CourseGradeRecord pr… (+164 char)",
+          "duration_ms": 906,
+          "is_error": false
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "compose",
+      "status": "ok",
+      "started_at": "2026-11-30T00:37:25Z",
+      "duration_ms": 17811,
+      "input_summary": "4 eligible / 4 candidates",
+      "output": {
+        "chain": [
+          {
+            "layer_role": "data_source",
+            "candidate_id": "dddddddddddddddddddd0001",
+            "name": "BME kurzusjegyek (anonimizált)",
+            "why": "Érvényes (VALID), EU-s régió, CC-BY-NC-4.0 licenc és non-commercial policy, ami összefér a nem kereskedelmi kutatással. A friss félévek BME-oldali forrása; a forrásmegjelölés kötelező."
+          },
+          {
+            "layer_role": "data_source",
+            "candidate_id": "dddddddddddddddddddd0002",
+            "name": "UL course grades 2025/26",
+            "why": "Ez az egyetlen Université de Lorraine-oldali jegyforrás, érvényes és EU-s, így a közös BME–UL kutatáshoz szükséges. Az open-use policy és a CC-BY-NC-4.0 licenc ütközését a tárgyalásnál tisztázni kell."
+          },
+          {
+            "layer_role": "consumer",
+            "candidate_id": "dddddddddddddddddddd0022",
+            "name": "OpenSkills research analytics",
+            "why": "Nonprofit, kutatási célú learning analytics szolgáltatás (FR, EU), amely nem kereskedelmi felhasználást engedélyez, így megfelel a globális policynak. A jegytrend-elemzést csak implicit fedi le. A szolgáltató participant azonosítója: aaaaaaaaaaaaaaaaaaaa0009."
+          }
+        ],
+        "justification": "A lánc két adatforrásból és egy fogyasztóból áll. Az első réteget (régi tanulmányi rendszerből exportált, történeti jegyállomány) nem tudtuk kitölteni: egyik jelölt sem legacy export vagy korábbi évfolyamokat lefedő állomány, ezért ezt a réteget kihagytuk. Ez azt jelenti, hogy a több mint tízéves változás elemzéséhez a történeti adat még hiányzik, és külön forrást kell keresni. A második (friss félévek) réteg a BME és az UL rendszereit is nevezi, ezért mindkét érvényes forrást felvettük: a BME anonimizált jegyei (dddddddddddddddddddd0001) és az UL 2025/26-os jegyei (dddddddddddddddddddd0002). Az UL csak informatikai kurzusokat tartalmaz, így a mérnöki lefedettség részleges. Mindkét forrás CC-BY-NC-4.0 licencű, EU-s, a nem kereskedelmi kutatási felhasználás megengedett, a forrásmegjelölés kötelező. Az UL esetében az open-use policy és a licenc ütközését a tárgyalás során egyértelműen rögzíteni kell. Fogyasztóként az OpenSkills research analytics ajánlatot választottuk. A start_negotiation consumerId-je a szolgáltató participant azonosítója (aaaaaaaaaaaaaaaaaaaa0009), mert az aaaaaaaaaaaaaaaaaaaa1009 azonosító 404-et ad.",
+        "negotiation_plan": [
+          {
+            "tool": "start_negotiation",
+            "arguments": {
+              "offeringId": "dddddddddddddddddddd0001",
+              "consumerId": "aaaaaaaaaaaaaaaaaaaa0009",
+              "consumerOfferingId": "dddddddddddddddddddd0022",
+              "purpose": "Nem kereskedelmi, közös egyetemi (BME és Université de Lorraine) kutatás: a mérnöki tárgyak jegyeinek változásának learning analytics elemzése; forrásmegjelöléssel (CC-BY-NC-4.0)."
+            }
+          },
+          {
+            "tool": "start_negotiation",
+            "arguments": {
+              "offeringId": "dddddddddddddddddddd0002",
+              "consumerId": "aaaaaaaaaaaaaaaaaaaa0009",
+              "consumerOfferingId": "dddddddddddddddddddd0022",
+              "purpose": "Nem kereskedelmi, közös egyetemi (BME és Université de Lorraine) kutatás: a mérnöki tárgyak jegyeinek változásának elemzése; az open-use policy és a CC-BY-NC-4.0 licenc ütközésének tisztázásával, forrásmegjelöléssel."
+            }
+          }
+        ],
+        "rejected": [
+          {
+            "candidate_id": "aaaaaaaaaaaaaaaaaaaa1009",
+            "name": "OpenSkills Research Lab",
+            "reason": "Participant, nem ajánlat; hibás azonosító (a get_participant 404-et ad), a régióadat hiányzik. A kapcsolódáshoz az aaaaaaaaaaaaaaaaaaaa0009 azonosítót használjuk, az ajánlat (dddddddddddddddddddd0022) megbízhatóbb választás."
+          }
+        ]
+      },
+      "llm_calls": [
+        {
+          "stage": "compose",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 3374,
+          "output_tokens": 2490,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 17811,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [],
+      "error": null
+    }
+  ]
+}
