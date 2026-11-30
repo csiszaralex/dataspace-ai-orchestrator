@@ -10,6 +10,16 @@ from orchestrator.llm import LlmClient, StageModels
 from orchestrator.mcp_client import HttpMcpTools
 
 from evalkit import APP_DIR
+from evalkit.ai_layer_eval import (
+    AI_LAYER_DIR,
+    AI_LAYER_MODEL,
+    ERRORS_FILE,
+    MAX_FAILURES_IN_A_ROW,
+    load_records,
+    pending,
+    record_estimate,
+    run_ai_layer,
+)
 from evalkit.calibration import (
     AGREEMENT_FILE,
     CALIBRATION_DIR,
@@ -66,8 +76,8 @@ from evalkit.scenarios import SCENARIOS_DIR, Scenario, load_scenarios
 from evalkit.seed_index import DEFAULT_SEED, SeedIndex
 from evalkit.validator_eval import run_validator_eval
 
-# Subcommand name -> one-line help. Each, except `formal`, `validator`, `inputs`, `scenarios`
-# and `judge`, is a stub until its block exists.
+# Subcommand name -> one-line help. Each, except `formal`, `validator`, `ai-layer`, `inputs`,
+# `scenarios` and `judge`, is a stub until its block exists.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -542,6 +552,45 @@ def _judge_agreement(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_ai_layer_command(args: argparse.Namespace) -> int:
+    out = args.results_dir / AI_LAYER_DIR
+    ledger = _ledger(args)
+    records = load_records()
+    todo, done, stale = pending(records, out)
+    per_record = record_estimate(ledger)
+    print(f"ai-layer: {len(records)} records, model {AI_LAYER_MODEL}")
+    print(f"to send: {len(todo)}, already done: {done}, stale rows: {stale} (their record "
+          "changed since; not counted, the record is sent again)")
+    if not args.paid:
+        print(f"estimate: {len(todo) * per_record:.4f} USD ({per_record:.4f} USD per record: "
+              f"the initial estimate until an assessment is measured, then {ESTIMATE_FACTOR:g} "
+              "x the dearest measured one)")
+        print(f"ledger: spent {ledger.spent():.4f} USD, available {ledger.available():.4f} USD "
+              f"(budget {ledger.budget_usd:.2f}, reserve {ledger.reserve_usd:.2f}, holds "
+              "subtracted)")
+        print("dry run: no model was called; add --paid to send the records")
+        return 0
+    try:
+        report = asyncio.run(run_ai_layer(out, ledger=ledger, client=AsyncAnthropic(),
+                                          records=records))
+    except (BudgetExceeded, LedgerLocked, ValueError) as exc:
+        print(f"ai-layer: refused: {exc}", file=sys.stderr)
+        return REFUSED_EXIT
+    print(f"ai-layer: {report.rows} rows, {report.errors} error rows, {report.skipped} already "
+          f"done, {report.refused} refused for the budget, {report.spent_usd:.4f} USD spent; "
+          f"ledger total {ledger.spent():.4f} USD")
+    if report.stopped_after_failures:
+        print(f"ai-layer: stopped after {MAX_FAILURES_IN_A_ROW} failed calls in a row "
+              f"(see {AI_LAYER_DIR}/{ERRORS_FILE}): {report.stopped_after_failures} records "
+              "were not sent", file=sys.stderr)
+        return REFUSED_EXIT
+    if report.refused:
+        print(f"ai-layer: stopped by the budget: {report.refused} records were not sent; "
+              f"ledger available {ledger.available():.4f} USD", file=sys.stderr)
+        return BUDGET_STOPPED_EXIT
+    return 0
+
+
 _JUDGE_HANDLERS = {"run": _judge_run, "collect": _judge_collect, "abandon": _judge_abandon,
                    "negatives": _judge_negatives, "show": _judge_show, "sample": _judge_sample,
                    "agreement": _judge_agreement}
@@ -561,6 +610,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_formal(args.results_dir / "formal")
     if args.command == "validator":
         return asyncio.run(run_validator_eval(args.results_dir / "validator"))
+    if args.command == "ai-layer":
+        return run_ai_layer_command(args)
     if args.command == "inputs":
         render_inputs(args.results_dir / INPUTS_FILE)
         return 0

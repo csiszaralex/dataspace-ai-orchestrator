@@ -69,6 +69,11 @@ INITIAL_RUN_ESTIMATE_USD: dict[str, float] = {"K1": 0.65, "K2": 0.25, "K3": 0.20
 # `evalkit.judge.request_estimate` takes the dearest measured request once there is one.
 INITIAL_JUDGE_SYNC_ESTIMATE_USD = 0.04
 INITIAL_JUDGE_BATCH_ESTIMATE_USD = 0.02
+# The cost of one AI-layer assessment (block B4) until the ledger's `ai_layer` block has measured
+# one: 0.5 USD planned for B4's about 40 calls, spread over 40;
+# not measured. `evalkit.ai_layer_eval.record_estimate`
+# takes the dearest measured call once there is one.
+INITIAL_AI_LAYER_ESTIMATE_USD = 0.0125
 
 
 class NoValidatorMcp:
