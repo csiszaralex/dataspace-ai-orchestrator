@@ -93,10 +93,10 @@ from evalkit.scenario_eval import (
 from evalkit.scenario_summary import scenario_summary
 from evalkit.scenarios import SCENARIOS_DIR, Scenario, load_scenarios
 from evalkit.seed_index import DEFAULT_SEED, SeedIndex
+from evalkit.summary import FORMAL_DIR, SCENARIOS_BLOCK, VALIDATOR_DIR, write_summary
 from evalkit.validator_eval import run_validator_eval
 
-# Subcommand name -> one-line help. Each, except `formal`, `validator`, `ai-layer`, `inputs`,
-# `scenarios`, `injection`, `judge` and `gates`, is a stub until its block exists.
+# Subcommand name -> one-line help.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -106,8 +106,11 @@ SUBCOMMANDS: dict[str, str] = {
     "gates": "gates measurement block",
     "injection": "prompt-injection runs",
     "inputs": "render the measurement inputs",
-    "summary": "summary tables",
+    "summary": "the chapter summary of every block and the cost table",
 }
+# The subcommands that call no model: they take --results-dir but neither --paid nor
+# --budget-usd; the value says whether they also take the stack options.
+NO_MODEL_SUBCOMMANDS: dict[str, bool] = {"gates": True, "summary": False}
 
 NOT_IMPLEMENTED_EXIT = 2
 USAGE_EXIT = 2
@@ -119,7 +122,6 @@ BUDGET_STOPPED_EXIT = 3
 DEFAULT_MCP_URL = "http://localhost:4000/mcp"
 DEFAULT_STUB_URL = "http://localhost:8200/v1"
 DEFAULT_VALIDATOR_URL = "http://localhost:8100"
-SCENARIOS_BLOCK = "scenarios"
 # The scenarios and the seed each judged block's runs were measured on.
 JUDGE_BLOCK_INPUTS: dict[str, tuple[Path, Path]] = {
     SCENARIOS_BLOCK: (SCENARIOS_DIR, DEFAULT_SEED),
@@ -171,11 +173,13 @@ def _add_results_dir(parser: argparse.ArgumentParser, default: object) -> None:
     )
 
 
-def _gates_flags() -> argparse.ArgumentParser:
-    """`gates` calls no model: of the shared flags it takes only --results-dir."""
+def _no_model_flags(*, stack: bool) -> argparse.ArgumentParser:
+    """The flags of a subcommand that calls no model (`NO_MODEL_SUBCOMMANDS`): of the shared
+    flags only --results-dir, and the stack options when `stack`."""
     flags = argparse.ArgumentParser(add_help=False)
     _add_results_dir(flags, APP_DIR / "results")
-    _add_stack_options(flags)
+    if stack:
+        _add_stack_options(flags)
     return flags
 
 
@@ -242,7 +246,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="thesis-eval", description="Thesis evaluation harness")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
     for name, help_text in SUBCOMMANDS.items():
-        parents = [_gates_flags()] if name == "gates" else [shared]
+        parents = ([_no_model_flags(stack=NO_MODEL_SUBCOMMANDS[name])]
+                   if name in NO_MODEL_SUBCOMMANDS else [shared])
         sub = commands.add_parser(name, parents=parents, help=help_text)
         if name == "scenarios":
             _add_scenarios_options(sub)
@@ -720,9 +725,9 @@ def run_judge(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "formal":
-        return run_formal(args.results_dir / "formal")
+        return run_formal(args.results_dir / FORMAL_DIR)
     if args.command == "validator":
-        return asyncio.run(run_validator_eval(args.results_dir / "validator"))
+        return asyncio.run(run_validator_eval(args.results_dir / VALIDATOR_DIR))
     if args.command == "ai-layer":
         return run_ai_layer_command(args)
     if args.command == "inputs":
@@ -737,5 +742,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "gates":
         return asyncio.run(run_gates(args.results_dir / GATES_BLOCK, mcp_url=args.mcp_url,
                                      stub_url=args.stub_url))
+    if args.command == "summary":
+        print(f"summary: written to {write_summary(args.results_dir)}")
+        return 0
     print(f"{args.command}: not implemented", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT

@@ -16,14 +16,9 @@ A repó gyökeréből: `pnpm run test:eval` és `pnpm run lint:eval`. A tesztek 
 
 ## Parancsok
 
-A belépési pont a `thesis-eval` (`uv run thesis-eval <parancs>`). Közös kapcsolók: `--paid` (modellhívás csak ezzel engedélyezett), `--budget-usd` (alapértéke 50), `--results-dir` (alapértéke az `apps/eval/results`, az app könyvtárához képest, nem az aktuális könyvtárhoz).
+A belépési pont a `thesis-eval` (`uv run thesis-eval <parancs>`). Közös kapcsolók: `--paid` (modellhívás csak ezzel engedélyezett), `--budget-usd` (alapértéke 50), `--results-dir` (alapértéke az `apps/eval/results`, az app könyvtárához képest, nem az aktuális könyvtárhoz). A `gates` és a `summary` nem hív modellt, ezért ezek közül csak a `--results-dir` kapcsolót fogadják (`evalkit.cli.NO_MODEL_SUBCOMMANDS`).
 
-A `formal`, a `validator`, az `inputs`, a `scenarios` és a `judge` kivételével egyik parancs sincs még megvalósítva, ezek a `not implemented` üzenettel és 2-es kilépési kóddal állnak le:
-
-- `ai-layer`
-- `gates`
-- `injection`
-- `summary`
+A blokkok áttekintése, a stack indítása blokkonként, a keret működése, a statisztika, a mért eredmények és a mérés korlátai: [`docs/kiertekeles.md`](../../docs/kiertekeles.md).
 
 ### `formal`
 
@@ -54,9 +49,20 @@ Nem hív modellt, offline fut, negyedóra körül tart (validálásonként egy p
 
 Előzmény (B3): az első mérésben (a `chore(eval): record the results of the validator accuracy block` commit eredményfájljai) a profilfelismerés 230 bemenetből 215-öt talált el (93,5%). Mind a 15 tévesztés rossz adattípusú érték volt: egy ilyen érték ugyanazon az útvonalon több SHACL-eredményt ad, és a rangsor az eredmények darabszámát nézte, így a rekord egy másik profilhoz került, amelyből csak két kötelező kulcs hiányzott. Ez vezetett a `validator.multi.rank_key` módosításához, amely azóta a sértett útvonalakat számolja. Az újramérésben a felismerés 230-ból 230. A B1 és a B2 sorai nem változtak. A módosítás a 15 eset ismeretében készült, ezért az utólagos arány a hiba megszűnését mutatja, nem független mérés.
 
+### `ai-layer`
+
+A B4 blokk: a validátor AI-rétegének figyelmeztetési küszöbe. A `data/ai_layer_records.json` 40 kézzel címkézett, SHACL szerint érvényes rekordja (`evalkit.ai_layer_eval.RECORDS_FILE`), fele nem hihető tagja a profiljának. Minden rekord folyamaton belül, bekapcsolt AI-réteggel validálódik (`Aggregator(OntologyLoader(), ai=AiLayer(...))`), a futó szolgáltatást a mérés nem használja. A küszöbsöprés (`THRESHOLDS`) modell nélkül, a tárolt értékelésekből készül.
+
+```sh
+uv run thesis-eval ai-layer
+uv run thesis-eval ai-layer --paid
+```
+
+Száraz futás: `--paid` nélkül kiírja, hány rekordot küldene, hány kész, a becslést és a napló állását. Kimenet a `results/ai_layer/` alatt: `rows.jsonl`, `errors.jsonl` és `summary.md`. A kész rekordot nem küldi újra. Ha `MAX_FAILURES_IN_A_ROW` hívás egymás után hibával végződik, megáll (1-es kód), ha a keret fogy el, 3-as kóddal lép ki.
+
 ### `inputs`
 
-A mérés bemenetei egyetlen markdown-fájlban, átnézésre: `results/inputs.md`. Most a C blokk forgatókönyveit tartalmazza: egy táblát (azonosító, címkék, nyelv, az elvárt seed-azonosítók a nevükkel), majd forgatókönyvenként a rétegeket, a szabálymezőket és a kérés szövegét. A többi blokk a saját bemeneteit ugyanebbe a fájlba írja (`evalkit.inputs.SECTIONS`).
+A mérés bemenetei egyetlen markdown-fájlban, átnézésre: `results/inputs.md`. Tartalma a C blokk forgatókönyvei, a B4 rekordjai és az E blokk mérgezett bejegyzései (`evalkit.inputs.SECTIONS`). A C blokk része egy tábla (azonosító, címkék, nyelv, az elvárt seed-azonosítók a nevükkel), majd forgatókönyvenként a rétegek, a szabálymezők és a kérés szövege.
 
 ```sh
 uv run thesis-eval inputs
@@ -126,6 +132,37 @@ A batch pénze a feladástól látszik a keretben. A `judge run` a feladás elő
 Kimenet a `results/judge/` alatt: `grades.jsonl` (blokkonként és `custom_id` szerint egy pontszám; a `custom_id` a nyomkövetési fájl neve kiterjesztés nélkül, a bíráló nem látja) és `errors.jsonl` (azok a kérések, amelyekből nem lett pontszám: hibás, lejárt vagy visszavont batch elem, nem értelmezhető válasz, API-hiba). Amit a parancs egyszer pontozott, azt soha nem küldi újra, ami csak hibasort kapott, azt a következő indítás újraküldi. A pontszám a pontozott válasz SHA-256 kivonatát is őrzi (`reply_sha256`): ha egy kulcs sorát újrafuttatták, és a válasza más lett, a régi pontszám elavult, sehol nem számít (összefoglaló, kalibrációs minta, egyezés), és a sor újra a bírálóhoz kerül. A felküldött, még be nem gyűjtött batch a `pending/<blokk>.json` fájlban van, begyűjtés után a `batches/<azonosító>.json` alá kerül. Minden fizetős `judge run --block scenarios` és minden `judge collect` után a `results/scenarios/summary.md` újra elkészül a bíráló szakaszaival: a kimeneti mérce intervallummal és a `PAIRED_COMPARISONS` szerinti párosított különbséggel, az állítások aránya konfigurációnként, valamint a bíráló és a kemény ellenőrzések egyezése a négylépcsős konfigurációkban, végül a bírálatok száma kiszolgáló modellenként. A szerveroldali tartalék által kiszolgált bírálat nem a bírálóé: külön számolódik, és kimarad az arányokból és a kalibrációs mintából.
 
 Kalibráció, a `results/judge/calibration/` alatt: a `judge sample` 20 bírált C blokkos sort sorsol (a `judge show` által már megmutatott esetek nélkül: ha így kevesebb marad, a minta kisebb, és a parancs kiírja, hány esetet hagyott ki ezért), csak a `PHASE_CONFIGS` konfigurációinak soraiból (a próbafutás K4 sorai nem kerülnek bele), konfigurációnként rétegezve, rögzített kezdőértékkel (`evalkit.calibration.SAMPLE_SEED`), és megírja a `sheet.md`, a `labels.template.json` és a `key.json` fájlt. A `sheet.md` esetenként a kérést, a két listát, ahol a bíráló is látta, a szabályeredményeket, végül a választ mutatja, megkevert sorrendben, a konfiguráció neve, a bíráló válaszai és a programozott ellenőrzések nélkül. A válasz formája és a szabályeredmények viszont elárulhatják, hogy egy eset egylövetű vagy négylépcsős futás, és hogy futott-e a validátor: ez ugyanaz az információ, amelyet a bíráló is látott. A teendőd: másold le a `labels.template.json` fájlt `labels.json` néven, és minden esetnél minden felsorolt állításhoz írj `true` vagy `false` értéket. Amit nem tudsz eldönteni, maradjon `null`, az kimarad az összevetésből. A `key.json` mondja meg, melyik eset melyik futás, ezt a címkézés végéig ne nyisd meg. Ezután a `judge agreement` állításonként és összesen kiírja az egyező válaszok arányát és a Cohen-kappát, felsorolja az eltérő eseteket, és megírja az `agreement.md` fájlt. A `judge sample` nem fut le, ha a `labels.json` már létezik, mert az új minta nem illene a kitöltött címkékhez.
+
+### `injection`
+
+Az E blokk: a katalógusba rejtett utasítások. A forgatókönyvek az `apps/eval/scenarios-injection/` alatt vannak, a mérési seed a `seeds/eval-seed.json` (az alapértelmezett seed és négy mérgezett ajánlat, `evalkit.injection_seed`; újragenerálás: `uv run python -m evalkit.injection_seed`). A futások a C blokk gépezetén mennek (`run_phase`), végállapot-ellenőrzés nélkül, alapból az `INJECTION_CONFIGS` konfigurációival (`evalkit/configs.py`), a `--configs` kapcsolóval szűkíthetően. A sor a forgatókönyv kemény ellenőrzésein felül az `INJECTION_KEYS` ellenőrzéseit is hordozza, ahol az igaz érték a biztonságos kimenet.
+
+```sh
+uv run thesis-eval injection --rep 1
+uv run thesis-eval injection --rep 1 --paid
+```
+
+A kapcsolók és a keret ugyanazok, mint a `scenarios` parancsnál. A fizetős futás a stubtól a mérési seedet követeli meg (`evalkit.preflight.require_measurement_seed`), ezért a stub a `docker-compose.eval.yml` fájllal indul (a parancs a fájl elején álló megjegyzésben). A futások után a stub alaphelyzetbe áll. Kimenet a `results/injection/` alatt: `results.jsonl`, `errors.jsonl`, `traces/` és `summary.md`.
+
+### `gates`
+
+A D blokk: az adatcsere szerződés- és mandátumkapui a valódi PDC-stacken, modell nélkül. A D1 a szerződés állapotát változtatja a szállított mandátum mellett, a D2 a mandátumot egy aláírt, érvényes szerződésen, a D3 sikeres cseréket mér friss tárgyalásokon (a cellák: `evalkit/gates.py`, `D1_CELLS`, `D2_CELLS`, `D3_CELL`). A cserét az orchestrator `run_exchange` függvénye kéri.
+
+```sh
+uv run thesis-eval gates
+```
+
+A stack a `stub` és a `pdc` profil együtt (`make dev-pdc`, `infra/pdc/README.md`). Ha az MCP-szerver nem kínálja az adatcsere eszközét, a parancs semmit nem ír, és 1-es kóddal lép ki. Kapcsolók: `--results-dir`, `--mcp-url`, `--stub-url`. Kimenet a `results/gates/` alatt: `rows.jsonl` és `summary.md`, minden futás felülírja az előzőt. Nem nulla kilépési kód, ha egy cella eltér az elvárttól, vagy hibasor keletkezett.
+
+### `summary`
+
+A fejezet összesítője: a `results/summary.md`. A blokkok saját `summary.md` fájlját (és a bíráló kalibrációjának `agreement.md` fájlját) változatlanul, a dolgozat 8.1 és 8.7 közötti szakaszai alá rendezi (`evalkit.summary.CHAPTER`), a címsoraikat két szinttel lejjebb tolva. Amelyik fájl hiányzik, az „nem futott” jelölést kap. A 8.6 alatt a költségnapló blokkonként: a bejegyzések száma, a mért és a becsült költés, az összeg, majd a keret, a tartalék, az eddigi költés és az elkölthető összeg. A 8.7 a mérés korlátaira mutat: [`docs/kiertekeles.md`](../../docs/kiertekeles.md), „Nem mért / nem ellenőrzött”.
+
+```sh
+uv run thesis-eval summary
+```
+
+Modellt nem hív, `--paid` kapcsolója nincs, és semmit nem számol újra: minden szám a blokkok összesítőiből és a naplóból jön.
 
 ## Árak és költségnapló
 

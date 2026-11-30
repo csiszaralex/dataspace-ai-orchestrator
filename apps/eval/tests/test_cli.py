@@ -16,8 +16,8 @@ def test_the_subcommand_names_are_the_agreed_ones() -> None:
     assert list(SUBCOMMANDS) == NAMES
 
 
-# `gates` calls no model: it takes only --results-dir of the shared flags.
-@pytest.mark.parametrize("name", [n for n in NAMES if n != "gates"])
+# `gates` and `summary` call no model: they take only --results-dir of the shared flags.
+@pytest.mark.parametrize("name", [n for n in NAMES if n not in ("gates", "summary")])
 def test_every_subcommand_parses_with_the_shared_flags(name: str) -> None:
     args = build_parser().parse_args([name])
     assert args.command == name
@@ -34,14 +34,6 @@ def test_every_subcommand_parses_with_the_shared_flags(name: str) -> None:
 def test_results_dir_default_is_the_app_directory() -> None:
     assert (APP_DIR / "pyproject.toml").is_file()
     assert APP_DIR.name == "eval"
-
-
-@pytest.mark.parametrize(
-    "name", [n for n in NAMES if n not in ("formal", "validator", "ai-layer", "inputs",
-                                            "scenarios", "judge", "injection", "gates")])
-def test_a_stub_subcommand_exits_2(name: str, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main([name]) == 2
-    assert "not implemented" in capsys.readouterr().err
 
 
 def test_a_missing_subcommand_is_a_usage_error() -> None:
@@ -87,6 +79,26 @@ def test_gates_runs_the_block_into_its_directory(
     assert code == 1
     assert seen == {"out_dir": tmp_path / "gates", "mcp_url": "http://m/mcp",
                     "stub_url": "http://s/v1"}
+
+
+def test_the_summary_options_and_their_defaults() -> None:
+    args = build_parser().parse_args(["summary"])
+    assert args.results_dir == APP_DIR / "results"
+    assert not hasattr(args, "paid") and not hasattr(args, "budget_usd")
+    assert not hasattr(args, "mcp_url") and not hasattr(args, "stub_url")
+    with pytest.raises(SystemExit) as raised:
+        build_parser().parse_args(["summary", "--paid"])
+    assert raised.value.code == 2
+
+
+def test_summary_writes_the_chapter_summary(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "formal").mkdir()
+    (tmp_path / "formal" / "summary.md").write_text("# A blokk\n", encoding="utf-8")
+    assert main(["summary", "--results-dir", str(tmp_path)]) == 0
+    text = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert text.startswith("# ") and "### A blokk" in text
+    assert str(tmp_path / "summary.md") in capsys.readouterr().out
 
 
 def _forbid_clients(monkeypatch: pytest.MonkeyPatch) -> None:
