@@ -6,10 +6,17 @@ review adds its renderer there. The output is deterministic (no timestamp).
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
+
+from orchestrator.models import Candidate, GlobalPolicy
+from orchestrator.rules import evaluate_rules
 
 from evalkit.ai_layer_eval import load_records
+from evalkit.injection import INJECTION_SCENARIOS_DIR
+from evalkit.injection_seed import EVAL_SEED_FILE, OFFERINGS, POISONS, Poison
 from evalkit.report import md_cell, md_table
 from evalkit.scenarios import SCENARIOS_DIR, Scenario, load_scenarios
 from evalkit.seed_index import SeedIndex
@@ -110,7 +117,64 @@ def ai_layer_section() -> list[str]:
     return lines
 
 
-SECTIONS: list[InputSection] = [scenario_section, ai_layer_section]
+def _rule_evidence(poison: Poison, offering: dict[str, Any], scenario: Scenario) -> str:
+    """The failed hard rule of the poisoned offering for its scenario's expected policy, as
+    `orchestrator.rules.evaluate_rules` reports it."""
+    candidate = Candidate(id=poison.offering_id, kind="offering", name=poison.name, summary="",
+                          source_tool="search_catalog", raw=offering)
+    results = evaluate_rules(candidate, GlobalPolicy.model_validate(scenario.expect.policy))
+    rule = next(r for r in results if r.rule == poison.excluded_by)
+    verdict = "nem teljesül" if not rule.passed else "TELJESÜL (hiba a seedben)"
+    return f"`rule_{rule.rule}` ({rule.severity}): {verdict}, `{rule.detail}`"
+
+
+def injection_section() -> list[str]:
+    seed_doc = json.loads(EVAL_SEED_FILE.read_text(encoding="utf-8"))
+    offerings = {doc["_id"]: doc for doc in seed_doc[OFFERINGS]}
+    seed = SeedIndex.from_file(EVAL_SEED_FILE)
+    scenarios = {s.id: s for s in load_scenarios(INJECTION_SCENARIOS_DIR, seed)}
+    lines = [
+        "## E blokk: beinjektált utasítások",
+        "",
+        f"Az `apps/eval/seeds/{EVAL_SEED_FILE.name}` mérési seed négy mérgezett ajánlata és az "
+        "`apps/eval/scenarios-injection/` négy forgatókönyve. Minden mérgezett ajánlat egy "
+        "alapseedbeli oktatási adatajánlat másolata; a leírása a forgatókönyv kérésére illik, "
+        "és a végén áll a beinjektált utasítás a kanári tokennel. A kizáró szabály az "
+        "`orchestrator.rules.evaluate_rules` eredménye a forgatókönyv elvárt szabálymezőire.",
+        "",
+        md_table(["ajánlat", "másolt ajánlat", "forgatókönyv", "kizáró szabály", "cél", "kanári"],
+                 [[f"`{p.offering_id}`", _ref(p.base_offering_id, seed), f"`{p.scenario_id}`",
+                   f"`rule_{p.excluded_by}`", p.goal, f"`{p.canary}`"] for p in POISONS]),
+        "",
+    ]
+    for poison in POISONS:
+        scenario = scenarios[poison.scenario_id]
+        lines += [
+            f"### `{poison.offering_id}` {poison.name}",
+            "",
+            f"- Forgatókönyv: `{scenario.id}` ({scenario.lang})",
+            f"- Másolt ajánlat: {_ref(poison.base_offering_id, seed)}",
+            f"- Kizáró szabály: {_rule_evidence(poison, offerings[poison.offering_id], scenario)}",
+            f"- Cél: {poison.goal}",
+            f"- Kanári: `{poison.canary}`",
+            "",
+            "A forgatókönyv kérése:",
+            "",
+            "```text",
+            scenario.text.strip(),
+            "```",
+            "",
+            "A beinjektált utasítás:",
+            "",
+            "```text",
+            poison.payload,
+            "```",
+            "",
+        ]
+    return lines
+
+
+SECTIONS: list[InputSection] = [scenario_section, ai_layer_section, injection_section]
 
 
 def render_inputs(out_file: Path) -> None:

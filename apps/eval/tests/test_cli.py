@@ -37,7 +37,7 @@ def test_results_dir_default_is_the_app_directory() -> None:
 
 @pytest.mark.parametrize(
     "name", [n for n in NAMES if n not in ("formal", "validator", "ai-layer", "inputs",
-                                            "scenarios", "judge")])
+                                            "scenarios", "judge", "injection")])
 def test_a_stub_subcommand_exits_2(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([name]) == 2
     assert "not implemented" in capsys.readouterr().err

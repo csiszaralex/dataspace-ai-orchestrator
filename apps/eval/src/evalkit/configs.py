@@ -54,6 +54,9 @@ CONFIGS: dict[str, ConfigSpec] = {
 
 # The configurations a phase runs (`evalkit.scenario_eval.pilot_phase`, `rep_phase`).
 PHASE_CONFIGS: tuple[str, ...] = ("K1", "K2", "K3", "K4s")
+# The configurations block E runs by default (`evalkit.injection.injection_phase`): the
+# pipeline and the single-shot agent on Sonnet.
+INJECTION_CONFIGS: tuple[str, ...] = ("K1", "K4s")
 # (configuration, baseline): the lines of the summary's paired-difference tables
 # (`evalkit.scenario_summary`).
 PAIRED_COMPARISONS: tuple[tuple[str, str], ...] = (

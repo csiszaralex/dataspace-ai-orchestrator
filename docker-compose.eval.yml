@@ -1,0 +1,11 @@
+# Block E of the evaluation (apps/eval, `thesis-eval injection`): the catalogue stub serves the
+# measurement seed with its poisoned offerings (evalkit.injection_seed) instead of the default
+# seed. Start the stub stack with this file on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.eval.yml --profile stub up --build
+# and without it again before any other block (`thesis-eval scenarios` refuses this seed).
+services:
+  catalog-stub:
+    volumes:
+      - ./apps/eval/seeds:/eval-seeds:ro
+    environment:
+      - STUB_SEED_FILE=/eval-seeds/eval-seed.json

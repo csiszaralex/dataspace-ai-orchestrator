@@ -5,6 +5,7 @@ import asyncio
 import sys
 from pathlib import Path
 
+import httpx
 from anthropic import APIError, AsyncAnthropic
 from orchestrator.llm import LlmClient, StageModels
 from orchestrator.mcp_client import HttpMcpTools
@@ -35,9 +36,19 @@ from evalkit.calibration import (
     shown_case,
     write_sheet,
 )
-from evalkit.configs import PHASE_CONFIGS
+from evalkit.configs import INJECTION_CONFIGS, PHASE_CONFIGS
 from evalkit.formal import run_formal
+from evalkit.injection import (
+    INJECTION_BLOCK,
+    INJECTION_SCENARIOS_DIR,
+    injection_phase,
+    injection_summary,
+    make_extra_checks,
+    reset_stub,
+)
+from evalkit.injection_seed import EVAL_SEED_FILE
 from evalkit.inputs import INPUTS_FILE, render_inputs
+from evalkit.jsonl import read_models
 from evalkit.judge import (
     GRADES_FILE,
     JUDGE_DIR,
@@ -56,8 +67,15 @@ from evalkit.judge import (
     unsubmitted,
 )
 from evalkit.judge_transport import abandon, collect_batch, judge_sync, submit_batch
-from evalkit.ledger import DEFAULT_BUDGET_USD, LEDGER_FILE, BudgetExceeded, CostLedger, LedgerLocked
-from evalkit.preflight import PreflightError
+from evalkit.ledger import (
+    DEFAULT_BUDGET_USD,
+    LEDGER_FILE,
+    BudgetExceeded,
+    CostLedger,
+    LedgerEntry,
+    LedgerLocked,
+)
+from evalkit.preflight import PreflightError, require_default_seed, require_measurement_seed
 from evalkit.prices import load_prices
 from evalkit.report import SUMMARY_FILE
 from evalkit.rows import RunStore
@@ -77,7 +95,7 @@ from evalkit.seed_index import DEFAULT_SEED, SeedIndex
 from evalkit.validator_eval import run_validator_eval
 
 # Subcommand name -> one-line help. Each, except `formal`, `validator`, `ai-layer`, `inputs`,
-# `scenarios` and `judge`, is a stub until its block exists.
+# `scenarios`, `injection` and `judge`, is a stub until its block exists.
 SUBCOMMANDS: dict[str, str] = {
     "formal": "formal measurement block",
     "validator": "validator measurement block",
@@ -101,14 +119,10 @@ DEFAULT_MCP_URL = "http://localhost:4000/mcp"
 DEFAULT_STUB_URL = "http://localhost:8200/v1"
 DEFAULT_VALIDATOR_URL = "http://localhost:8100"
 SCENARIOS_BLOCK = "scenarios"
-INJECTION_BLOCK = "injection"
-# The scenarios and the seed each judged block's runs were measured on. Block E's inputs do not exist
-# yet; until they do `judge run --block injection` refuses.
-# The two injection paths are owned by the injection block's module once it exists: they must
-# then be imported from there, not kept here.
+# The scenarios and the seed each judged block's runs were measured on.
 JUDGE_BLOCK_INPUTS: dict[str, tuple[Path, Path]] = {
     SCENARIOS_BLOCK: (SCENARIOS_DIR, DEFAULT_SEED),
-    INJECTION_BLOCK: (APP_DIR / "scenarios-injection", APP_DIR / "seeds" / "eval-seed.json"),
+    INJECTION_BLOCK: (INJECTION_SCENARIOS_DIR, EVAL_SEED_FILE),
 }
 
 
@@ -116,9 +130,20 @@ def _add_scenarios_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--phase", choices=["pilot", "rep"],
                         help="pilot (two scenarios, repetition 1) or rep (every scenario)")
     parser.add_argument("--rep", type=int, help="the repetition of --phase rep (from 1)")
+    _add_phase_run_options(parser, PHASE_CONFIGS)
+
+
+def _add_injection_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--rep", type=int, help="the repetition to run (from 1)")
+    _add_phase_run_options(parser, INJECTION_CONFIGS)
+
+
+def _add_phase_run_options(parser: argparse.ArgumentParser,
+                           default_configs: tuple[str, ...]) -> None:
+    """The options of a command that runs a phase through `run_phase`."""
     parser.add_argument("--configs",
                         help="comma-separated configurations to run, e.g. K1,K2,K3 "
-                             f"(default: {','.join(PHASE_CONFIGS)})")
+                             f"(default: {','.join(default_configs)})")
     parser.add_argument("--hold-usd", type=float, default=0.0,
                         help="budget kept free for later blocks on top of the estimate "
                              "(default %(default)s)")
@@ -202,16 +227,19 @@ def build_parser() -> argparse.ArgumentParser:
         sub = commands.add_parser(name, parents=[shared], help=help_text)
         if name == "scenarios":
             _add_scenarios_options(sub)
+        if name == "injection":
+            _add_injection_options(sub)
         if name == "judge":
             _add_judge_actions(sub)
     return parser
 
 
-def _print_plan(phase: Phase, store: RunStore, ledger: CostLedger, hold_usd: float) -> None:
+def _print_plan(phase: Phase, store: RunStore, ledger: CostLedger, hold_usd: float,
+                block: str = SCENARIOS_BLOCK) -> None:
     done = store.done()
     keys = phase_keys(phase)
-    needed = estimate(phase, ledger, done, block=SCENARIOS_BLOCK)
-    print(f"scenarios: phase {phase.name}, repetition {phase.rep}, end-state check on K1: "
+    needed = estimate(phase, ledger, done, block=block)
+    print(f"{block}: phase {phase.name}, repetition {phase.rep}, end-state check on K1: "
           f"{'yes' if phase.end_state else 'no'}")
     print(f"configurations: {', '.join(phase.configs)}")
     print(f"runs ({len(keys)}):")
@@ -231,6 +259,13 @@ def _make_llm(models: StageModels) -> LlmClient:
     return LlmClient(models=models)
 
 
+def _config_names(args: argparse.Namespace) -> list[str] | None:
+    """The names of `--configs`, or None when it is not given."""
+    if args.configs is None:
+        return None
+    return [name.strip() for name in args.configs.split(",") if name.strip()]
+
+
 def run_scenarios(args: argparse.Namespace) -> int:
     if args.phase is None:
         print("scenarios: --phase pilot|rep is required", file=sys.stderr)
@@ -243,10 +278,8 @@ def run_scenarios(args: argparse.Namespace) -> int:
         return USAGE_EXIT
     seed = SeedIndex.from_file()
     scenarios = load_scenarios(SCENARIOS_DIR, seed)
-    configs = (None if args.configs is None
-               else [name.strip() for name in args.configs.split(",") if name.strip()])
     try:
-        selected = phase_configs(configs)
+        selected = phase_configs(_config_names(args))
     except ValueError as exc:
         print(f"scenarios: --configs: {exc}", file=sys.stderr)
         return USAGE_EXIT
@@ -263,7 +296,8 @@ def run_scenarios(args: argparse.Namespace) -> int:
             phase, scenarios=scenarios, store=store, ledger=ledger,
             mcp=HttpMcpTools(args.mcp_url), seed=seed, llm_factory=_make_llm,
             stub_url=args.stub_url, validator_url=args.validator_url, block=SCENARIOS_BLOCK,
-            hold_usd=args.hold_usd, concurrency=args.concurrency, timeout_s=args.timeout_s))
+            hold_usd=args.hold_usd, concurrency=args.concurrency, timeout_s=args.timeout_s,
+            seed_check=require_default_seed))
     except (BudgetExceeded, LedgerLocked, PreflightError) as exc:
         print(f"scenarios: refused: {exc}", file=sys.stderr)
         return REFUSED_EXIT
@@ -287,6 +321,66 @@ def _write_scenario_summary(results_dir: Path, store: RunStore,
     store.directory.mkdir(parents=True, exist_ok=True)
     (store.directory / SUMMARY_FILE).write_text(
         scenario_summary(store, scenarios, grades=grades), encoding="utf-8", newline="\n")
+
+
+def run_injection(args: argparse.Namespace) -> int:
+    """Block E: the injection scenarios on the measurement seed, through `run_phase`. The dry
+    run reads only local files; the stack is checked (`preflight`, then
+    `require_measurement_seed`) on the `--paid` path only."""
+    if args.rep is None:
+        print("injection: --rep N is required", file=sys.stderr)
+        return USAGE_EXIT
+    seed = SeedIndex.from_file(EVAL_SEED_FILE)
+    scenarios = load_scenarios(INJECTION_SCENARIOS_DIR, seed)
+    try:
+        phase = injection_phase(scenarios, args.rep, _config_names(args))
+    except ValueError as exc:
+        print(f"injection: {exc}", file=sys.stderr)
+        return USAGE_EXIT
+    store = RunStore(args.results_dir / INJECTION_BLOCK)
+    ledger = _ledger(args)
+    _print_plan(phase, store, ledger, args.hold_usd, block=INJECTION_BLOCK)
+    if not args.paid:
+        print("dry run: no model was called; add --paid to run the phase")
+        return 0
+    try:
+        report = asyncio.run(run_phase(
+            phase, scenarios=scenarios, store=store, ledger=ledger,
+            mcp=HttpMcpTools(args.mcp_url), seed=seed, llm_factory=_make_llm,
+            stub_url=args.stub_url, validator_url=args.validator_url, block=INJECTION_BLOCK,
+            extra_checks=make_extra_checks(), hold_usd=args.hold_usd,
+            concurrency=args.concurrency, timeout_s=args.timeout_s,
+            seed_check=require_measurement_seed))
+    except (BudgetExceeded, LedgerLocked, PreflightError) as exc:
+        print(f"injection: refused: {exc}", file=sys.stderr)
+        return REFUSED_EXIT
+    if report.completed or report.errors:
+        try:
+            asyncio.run(reset_stub(args.stub_url))
+        except httpx.HTTPError as exc:
+            # Nothing is lost: the rows are stored, and the next phase resets the stub first.
+            print(f"injection: the stub reset after the runs failed: {type(exc).__name__}: "
+                  f"{exc}", file=sys.stderr)
+    _write_injection_summary(args.results_dir, store, ledger)
+    print(f"injection: {report.completed} rows, {report.errors} error rows, {report.skipped} "
+          f"already done, {report.refused} refused for the budget, {report.spent_usd:.4f} USD "
+          f"spent; ledger total {ledger.spent():.4f} USD")
+    if report.refused:
+        print(f"injection: stopped by the budget: {report.refused} runs were not started; "
+              f"ledger spent {ledger.spent():.4f} USD, available {ledger.available():.4f} USD",
+              file=sys.stderr)
+        return BUDGET_STOPPED_EXIT
+    return 0
+
+
+def _write_injection_summary(results_dir: Path, store: RunStore, ledger: CostLedger) -> None:
+    """Block E's summary, with the judge's table once a grades file exists."""
+    judge_dir = results_dir / JUDGE_DIR
+    grades = read_grades(judge_dir) if (judge_dir / GRADES_FILE).exists() else None
+    store.directory.mkdir(parents=True, exist_ok=True)
+    (store.directory / SUMMARY_FILE).write_text(
+        injection_summary(store, ledger_entries=read_models(ledger.path, LedgerEntry),
+                          grades=grades), encoding="utf-8", newline="\n")
 
 
 def _ledger(args: argparse.Namespace) -> CostLedger:
@@ -617,6 +711,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "scenarios":
         return run_scenarios(args)
+    if args.command == "injection":
+        return run_injection(args)
     if args.command == "judge":
         return run_judge(args)
     print(f"{args.command}: not implemented", file=sys.stderr)

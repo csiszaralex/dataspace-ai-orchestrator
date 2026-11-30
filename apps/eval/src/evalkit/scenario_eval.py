@@ -462,11 +462,15 @@ async def run_phase(phase: Phase, *, scenarios: Sequence[Scenario], store: RunSt
                     validator_url: str, block: str = "scenarios",
                     extra_checks: ExtraChecks | None = None, hold_usd: float = 0.0,
                     concurrency: int = 2, timeout_s: float = 600.0,
-                    transport: httpx.AsyncBaseTransport | None = None) -> PhaseReport:
+                    transport: httpx.AsyncBaseTransport | None = None,
+                    seed_check: Callable[[McpLike], Awaitable[None]] | None = None,
+                    ) -> PhaseReport:
     """Run every key of `phase` without a result row once, inside `ledger.paid_session()`.
 
-    In order: `preflight`; `ledger.require(estimate + hold_usd)` once for the whole phase, so
-    it starts only when it can be finished; `POST /_reset` on the stub; then the runs. A phase
+    In order: `preflight`, then `seed_check` when given (it raises to refuse the phase, e.g.
+    `evalkit.preflight.require_default_seed`); `ledger.require(estimate + hold_usd)` once for
+    the whole phase, so it starts only when it can be finished; `POST /_reset` on the stub;
+    then the runs. A phase
     with `end_state` first runs each scenario's K1 followed by its end-state check, one after
     the other, and then the rest with `concurrency`; otherwise everything runs with
     `concurrency`. A dependent run (K2) waits for its source run (K1) of the same scenario, or
@@ -498,6 +502,8 @@ async def run_phase(phase: Phase, *, scenarios: Sequence[Scenario], store: RunSt
         spent_before = ledger.spent()
         await preflight(mcp, validator_url=validator_url, stub_url=stub_url,
                         need=NEEDED_TOOLS, transport=transport)
+        if seed_check is not None:
+            await seed_check(mcp)
         needed = estimate(phase, ledger, done, block=block)
         ledger.require(needed + hold_usd,
                        f"{block} phase {phase.name}: {len(todo)} runs, estimate "
