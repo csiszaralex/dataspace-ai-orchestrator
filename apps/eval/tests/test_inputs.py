@@ -34,3 +34,17 @@ def test_inputs_is_byte_identical_on_rerun(tmp_path: Path) -> None:
 def test_the_inputs_command_writes_the_file(tmp_path: Path) -> None:
     assert main(["inputs", "--results-dir", str(tmp_path)]) == 0
     assert (tmp_path / "inputs.md").is_file()
+
+
+def test_inputs_file_lists_every_ai_layer_record(tmp_path: Path) -> None:
+    from evalkit.ai_layer_eval import load_records
+
+    out = tmp_path / "inputs.md"
+    render_inputs(out)
+    text = out.read_text(encoding="utf-8")
+    assert "## B4 blokk: az AI-réteg rekordjai" in text
+    for record in load_records():
+        assert f"| `{record.id}` | {record.profile} | {record.label} | {record.note} |" in text
+        assert f"### `{record.id}`" in text
+    assert "- `courseName`: Két tojást habosra keverünk" in text
+    assert "- `dataCategories`: teljes név; lakcím;" in text

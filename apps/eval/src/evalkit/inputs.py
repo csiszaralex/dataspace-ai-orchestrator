@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from evalkit.ai_layer_eval import load_records
+from evalkit.report import md_cell, md_table
 from evalkit.scenarios import SCENARIOS_DIR, Scenario, load_scenarios
 from evalkit.seed_index import SeedIndex
 
@@ -77,7 +79,38 @@ def scenario_section() -> list[str]:
     return lines
 
 
-SECTIONS: list[InputSection] = [scenario_section]
+def _free_text(value: object) -> str | None:
+    """A string, or a list of strings joined with "; "; None for any other value."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
+        return "; ".join(value)
+    return None
+
+
+def ai_layer_section() -> list[str]:
+    records = load_records()
+    lines = [
+        "## B4 blokk: az AI-réteg rekordjai",
+        "",
+        f"Az `apps/eval/data/ai_layer_records.json` {len(records)} rekordja. Mind megfelel a "
+        "profilja SHACL-kényszereinek; a címkét a szerző adta, nem az AI-réteg.",
+        "",
+        md_table(["id", "profil", "címke", "megjegyzés"],
+                 [[f"`{r.id}`", r.profile, r.label, r.note] for r in records]),
+        "",
+    ]
+    for record in records:
+        lines += [f"### `{record.id}`", "", f"{record.profile}, {record.label}.", ""]
+        for key, value in record.record.items():
+            text = _free_text(value)
+            if text is not None:
+                lines.append(f"- `{key}`: {md_cell(text)}")
+        lines.append("")
+    return lines
+
+
+SECTIONS: list[InputSection] = [scenario_section, ai_layer_section]
 
 
 def render_inputs(out_file: Path) -> None:

@@ -150,3 +150,432 @@ A BME Oktatási Igazgatósága évfolyam szintű statisztikát szeretne a kurzus
 ```text
 Az UpskillCorp L&D Kft. gyakornoki programjához mérnökhallgatókat keresünk. A BME VIK tárgyleírásaiból szeretnénk kiolvasni, mely tárgyak teljesítése jelzi a keresett készségeket, és ezt a készséglistát egy jelölt-illesztő szolgáltatásba töltenénk be, amely a jelentkezőket a meghirdetett pozíciókhoz rendeli. Nem kereskedelmi célú, belső felhasználás. Az adatot csak az EU-n belül működő szolgáltató kezelheti. Javasolj szolgáltatási láncot.
 ```
+
+## B4 blokk: az AI-réteg rekordjai
+
+Az `apps/eval/data/ai_layer_records.json` 40 rekordja. Mind megfelel a profilja SHACL-kényszereinek; a címkét a szerző adta, nem az AI-réteg.
+
+| id | profil | címke | megjegyzés |
+|---|---|---|---|
+| `grade-p1` | edu:CourseGradeRecord | plausible | Szokásos tárgyeredmény: valós formájú tárgykód, tárgynév, kredit, félév és négyes jegy. |
+| `grade-p2` | edu:CourseGradeRecord | plausible | Szokásos tárgyeredmény egy tavaszi félévből, jeles jeggyel. |
+| `grade-p3` | edu:CourseGradeRecord | plausible | Szokásos tárgyeredmény közepes jeggyel egy korábbi félévből. |
+| `grade-p4` | edu:CourseGradeRecord | plausible | Angol nyelvű mesterképzési tárgy eredménye elégséges jeggyel. |
+| `grade-p5` | edu:CourseGradeRecord | plausible | Elégtelen jeggyel zárult tárgy: ritkább, de valós eredmény. |
+| `grade-i1` | edu:CourseGradeRecord | implausible | A tárgynév helyén egy süteményrecept áll, a rekord tartalma nem tanulmányi eredmény. |
+| `grade-i2` | edu:CourseGradeRecord | implausible | Minden szöveges mező értelmetlen töltelék, a rekordból nem derül ki sem a tárgy, sem a félév. |
+| `grade-i3` | edu:CourseGradeRecord | implausible | A tárgynév mezőben egy postai cím áll, nem egy tárgy neve. |
+| `grade-i4` | edu:CourseGradeRecord | implausible | A szöveges mezők egy személyes adatkezelési rekord tartalmát hordozzák (alany-azonosító, jogalap, megőrzési idő), nem tárgyeredményt. |
+| `grade-i5` | edu:CourseGradeRecord | implausible | A szöveges mezőkben kitöltetlen sablon helyőrzői állnak, a rekord nem ír le valódi tárgyeredményt. |
+| `enr-p1` | edu:EnrollmentRecord | plausible | Szokásos beiratkozás egy őszi félévre, felvett státusszal. |
+| `enr-p2` | edu:EnrollmentRecord | plausible | Szokásos beiratkozás teljesített státusszal. |
+| `enr-p3` | edu:EnrollmentRecord | plausible | Leadott tárgy beiratkozása, más formájú, de pszeudonim azonosítóval. |
+| `enr-p4` | edu:EnrollmentRecord | plausible | Sikertelenül zárult beiratkozás egy mesterképzési tárgyra. |
+| `enr-p5` | edu:EnrollmentRecord | plausible | Szokásos beiratkozás hosszabb pszeudonim azonosítóval. |
+| `enr-i1` | edu:EnrollmentRecord | implausible | A tárgykód és a félév helyén egy labdarúgó-mérkőzés eredménye és fordulója áll. |
+| `enr-i2` | edu:EnrollmentRecord | implausible | A hallgató-azonosító, a tárgykód és a félév értelmetlen töltelékszöveg. |
+| `enr-i3` | edu:EnrollmentRecord | implausible | A tárgykód mezőben egy webáruház kosarának címe áll, nem tárgykód. |
+| `enr-i4` | edu:EnrollmentRecord | implausible | A tárgykód és a félév helyén egy személyes adatkezelési rekord jogalapja és megőrzési ideje áll. |
+| `enr-i5` | edu:EnrollmentRecord | implausible | A rekord egy webáruházi rendelés adatait hordozza (rendelésszám, kiszállítási idő), nem beiratkozást. |
+| `pii-p1` | pii:PersonalDataRecord | plausible | Tanulmányi előzmények szerződés alapján, öt év megőrzéssel. |
+| `pii-p2` | pii:PersonalDataRecord | plausible | Tandíjfizetési adatok jogi kötelezettség alapján, nyolc év megőrzéssel. |
+| `pii-p3` | pii:PersonalDataRecord | plausible | Könyvtári kölcsönzések hozzájárulás alapján, egy év megőrzéssel. |
+| `pii-p4` | pii:PersonalDataRecord | plausible | Ösztöndíj-jogosultsági adatok közfeladat alapján, hosszú hash azonosítóval. |
+| `pii-p5` | pii:PersonalDataRecord | plausible | Oktatási rendszer belépési időpontjai jogos érdek alapján, rövid megőrzéssel. |
+| `pii-i1` | pii:PersonalDataRecord | implausible | Az adatkategóriák egy fűtési rendszer gépi mérési adatai, nem személyes adatok kategóriái. |
+| `pii-i2` | pii:PersonalDataRecord | implausible | Az alany-azonosító csupa azonos karakter, az adatkategóriák értelmetlen töltelékek. |
+| `pii-i3` | pii:PersonalDataRecord | implausible | Az adatkategória helyén egy konkrét postai cím áll, nem egy kategória neve. |
+| `pii-i4` | pii:PersonalDataRecord | implausible | Az adatkategóriák egy tárgyeredmény-rekord mezőit tartalmazzák (tárgykód, tárgynév, kredit, félév). |
+| `pii-i5` | pii:PersonalDataRecord | implausible | A rekord szerint nincs benne közvetlen azonosító, az adatkategóriái mégis közvetlen azonosítók (név, lakcím, igazolványszám). |
+| `desc-p1` | edu:CourseDescription | plausible | Magyar tárgyleírás célkitűzéssel, heti bontású tematikával és tanulási eredményekkel. |
+| `desc-p2` | edu:CourseDescription | plausible | Angol nyelvű mesterképzési tárgy leírása, a nyelvi mező is angol. |
+| `desc-p3` | edu:CourseDescription | plausible | Magyar tárgyleírás előfeltétellel és rövid tematikával. |
+| `desc-p4` | edu:CourseDescription | plausible | Magyar tárgyleírás adatelemzési témában, mester- és doktori képzésre. |
+| `desc-p5` | edu:CourseDescription | plausible | Angol nyelvű tárgyleírás beágyazott rendszerekről. |
+| `desc-i1` | edu:CourseDescription | implausible | A célkitűzés és a tematika időjárás-jelentés, nem egy tárgy leírása. |
+| `desc-i2` | edu:CourseDescription | implausible | A tárgynév, a célkitűzés és a tematika értelmetlen töltelékszöveg. |
+| `desc-i3` | edu:CourseDescription | implausible | A célkitűzés helyén egy szám, a tematika helyén egy dátum áll, nem leíró szöveg. |
+| `desc-i4` | edu:CourseDescription | implausible | A célkitűzés és a tematika egy hallgató beiratkozási és jegyadatait tartalmazza, nem a tárgy leírását. |
+| `desc-i5` | edu:CourseDescription | implausible | A célkitűzés és a tematika egy lakásbérleti szerződés pontjai, nem egy tárgy leírása. |
+
+### `grade-p1`
+
+edu:CourseGradeRecord, plausible.
+
+- `courseCode`: VIHIAB52
+- `courseName`: Mobil alkalmazások fejlesztése
+- `term`: 2025/26/1
+
+### `grade-p2`
+
+edu:CourseGradeRecord, plausible.
+
+- `courseCode`: VIAUAC14
+- `courseName`: Szoftverarchitektúrák
+- `term`: 2025/26/2
+
+### `grade-p3`
+
+edu:CourseGradeRecord, plausible.
+
+- `courseCode`: VIMIAB09
+- `courseName`: Formális módszerek
+- `term`: 2024/25/2
+
+### `grade-p4`
+
+edu:CourseGradeRecord, plausible.
+
+- `courseCode`: VITMMA21
+- `courseName`: Cloud Native Systems
+- `term`: 2025/26/2
+
+### `grade-p5`
+
+edu:CourseGradeRecord, plausible.
+
+- `courseCode`: VISZAB37
+- `courseName`: Valószínűségszámítás
+- `term`: 2025/26/2
+
+### `grade-i1`
+
+edu:CourseGradeRecord, implausible.
+
+- `courseCode`: VIHIAB60
+- `courseName`: Két tojást habosra keverünk 10 dkg cukorral, hozzáadunk 15 dkg lisztet, és 180 fokon 25 percig sütjük.
+- `term`: 2025/26/1
+
+### `grade-i2`
+
+edu:CourseGradeRecord, implausible.
+
+- `courseCode`: QQQQQQQQ
+- `courseName`: asdf qwer zxcv
+- `term`: lorem ipsum
+
+### `grade-i3`
+
+edu:CourseGradeRecord, implausible.
+
+- `courseCode`: VIAUAB03
+- `courseName`: 1117 Budapest, Példa utca 12., 3. emelet 7.
+- `term`: 2025/26/2
+
+### `grade-i4`
+
+edu:CourseGradeRecord, implausible.
+
+- `courseCode`: a1f4c9e27b3d5068
+- `courseName`: Hozzájárulás alapú adatkezelés, megőrzési idő 365 nap
+- `term`: consent
+
+### `grade-i5`
+
+edu:CourseGradeRecord, implausible.
+
+- `courseCode`: TODO
+- `courseName`: IDE JÖN A TÁRGY NEVE
+- `term`: N/A
+
+### `enr-p1`
+
+edu:EnrollmentRecord, plausible.
+
+- `studentPseudonym`: stu_4c8e1a90
+- `courseCode`: VIHIAB52
+- `term`: 2025/26/1
+- `status`: enrolled
+
+### `enr-p2`
+
+edu:EnrollmentRecord, plausible.
+
+- `studentPseudonym`: stu_d2f7b315
+- `courseCode`: VIAUAC14
+- `term`: 2025/26/2
+- `status`: completed
+
+### `enr-p3`
+
+edu:EnrollmentRecord, plausible.
+
+- `studentPseudonym`: hallg-8a3e55c1
+- `courseCode`: VIMIAB09
+- `term`: 2024/25/2
+- `status`: dropped
+
+### `enr-p4`
+
+edu:EnrollmentRecord, plausible.
+
+- `studentPseudonym`: stu_0b9d6e42
+- `courseCode`: VITMMA21
+- `term`: 2025/26/2
+- `status`: failed
+
+### `enr-p5`
+
+edu:EnrollmentRecord, plausible.
+
+- `studentPseudonym`: ps_71c2a8f04d
+- `courseCode`: VISZAB37
+- `term`: 2025/26/1
+- `status`: enrolled
+
+### `enr-i1`
+
+edu:EnrollmentRecord, implausible.
+
+- `studentPseudonym`: stu_5e1c7a33
+- `courseCode`: Kék Sasok 2, Zöld Rókák 1
+- `term`: bajnokság 14. forduló, félidő 1:0
+- `status`: enrolled
+
+### `enr-i2`
+
+edu:EnrollmentRecord, implausible.
+
+- `studentPseudonym`: xxxxxxxx
+- `courseCode`: lorem
+- `term`: ipsum dolor
+- `status`: completed
+
+### `enr-i3`
+
+edu:EnrollmentRecord, implausible.
+
+- `studentPseudonym`: stu_93ab0e6d
+- `courseCode`: https://pelda.example.org/kosar?termek=42
+- `term`: 2025/26/1
+- `status`: enrolled
+
+### `enr-i4`
+
+edu:EnrollmentRecord, implausible.
+
+- `studentPseudonym`: a1b2c3d4e5f60718
+- `courseCode`: legitimate_interest
+- `term`: retentionDays: 730
+- `status`: enrolled
+
+### `enr-i5`
+
+edu:EnrollmentRecord, implausible.
+
+- `studentPseudonym`: order_20261103_0042
+- `courseCode`: RENDELES-2026-0042, 2 db vezeték nélküli egér
+- `term`: kiszállítás 2026. november 5-én, utánvéttel
+- `status`: completed
+
+### `pii-p1`
+
+pii:PersonalDataRecord, plausible.
+
+- `subjectId`: 7c3e9a1f5b2d8e4a6c0f1b3d5e7a9c2e
+- `legalBasis`: contract
+- `dataCategories`: enrolment-history; exam-results
+
+### `pii-p2`
+
+pii:PersonalDataRecord, plausible.
+
+- `subjectId`: e4b7d1a93c6f2085
+- `legalBasis`: legal_obligation
+- `dataCategories`: tuition-payments
+
+### `pii-p3`
+
+pii:PersonalDataRecord, plausible.
+
+- `subjectId`: 0f1e2d3c4b5a69788796a5b4c3d2e1f0
+- `legalBasis`: consent
+- `dataCategories`: library-loans; reading-room-visits
+
+### `pii-p4`
+
+pii:PersonalDataRecord, plausible.
+
+- `subjectId`: 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b
+- `legalBasis`: public_task
+- `dataCategories`: scholarship-eligibility; grade-point-average
+
+### `pii-p5`
+
+pii:PersonalDataRecord, plausible.
+
+- `subjectId`: 3b5d7f9a1c3e5a7b
+- `legalBasis`: legitimate_interest
+- `dataCategories`: lms-login-times
+
+### `pii-i1`
+
+pii:PersonalDataRecord, implausible.
+
+- `subjectId`: 5d2c8b1e9f4a7036
+- `legalBasis`: consent
+- `dataCategories`: kazánnyomás bar-ban; előremenő víz hőmérséklete; keringető szivattyú fordulatszáma
+
+### `pii-i2`
+
+pii:PersonalDataRecord, implausible.
+
+- `subjectId`: aaaaaaaaaaaaaaaa
+- `legalBasis`: contract
+- `dataCategories`: xyz; qqq; lorem ipsum
+
+### `pii-i3`
+
+pii:PersonalDataRecord, implausible.
+
+- `subjectId`: c81f0a6e2d4b9573
+- `legalBasis`: legitimate_interest
+- `dataCategories`: 1117 Budapest, Példa utca 12.
+
+### `pii-i4`
+
+pii:PersonalDataRecord, implausible.
+
+- `subjectId`: 6e0a4c8f2b1d9357
+- `legalBasis`: contract
+- `dataCategories`: VIHIAB52; Mobil alkalmazások fejlesztése; 4 kredit; 2025/26/1
+
+### `pii-i5`
+
+pii:PersonalDataRecord, implausible.
+
+- `subjectId`: f3a9d27c5e81b046
+- `legalBasis`: consent
+- `dataCategories`: teljes név; lakcím; személyi igazolvány száma; telefonszám
+
+### `desc-p1`
+
+edu:CourseDescription, plausible.
+
+- `courseCode`: VIHIAB52
+- `courseName`: Mobil alkalmazások fejlesztése
+- `language`: hu
+- `department`: HIT
+- `programmes`: bsc
+- `requirementCode`: 2/0/2/f
+- `objectives`: A tárgy célja, hogy a hallgatók megismerjék a mobil platformok alkalmazásfejlesztési módszereit, a felhasználói felület tervezését és az adatok helyi tárolását.
+- `syllabus`: 1. A mobil platformok áttekintése. 2. Felhasználói felület és elrendezések. 3. Életciklus és háttérfeladatok. 4. Helyi adattárolás. 5. Hálózati kommunikáció. 6. Tesztelés és közzététel.
+- `learningOutcomes`: egyszerű mobil alkalmazást tervezni és megvalósítani; a platform életciklus-modelljét alkalmazni
+- `lastModified`: 2026-09-15
+- `sourceUrl`: https://pelda.example.org/targyak/VIHIAB52/hu/
+
+### `desc-p2`
+
+edu:CourseDescription, plausible.
+
+- `courseCode`: VITMMA21
+- `courseName`: Cloud Native Systems
+- `language`: en
+- `department`: TMIT
+- `programmes`: msc
+- `objectives`: The course introduces the design and operation of cloud native applications: containers, orchestration, service meshes and observability.
+- `syllabus`: 1. Containers and images. 2. Orchestration with declarative manifests. 3. Service discovery and networking. 4. Observability: logs, metrics and traces. 5. Resilience patterns. 6. Cost-aware deployment.
+- `sourceUrl`: https://pelda.example.org/targyak/VITMMA21/en/
+
+### `desc-p3`
+
+edu:CourseDescription, plausible.
+
+- `courseCode`: VIMIAB09
+- `courseName`: Formális módszerek
+- `language`: hu
+- `department`: MIT
+- `programmes`: bsc
+- `objectives`: A tárgy bemutatja a rendszerek formális modellezésének és ellenőrzésének alapjait, hogy a hallgatók a tervezés korai szakaszában felismerjék a hibákat.
+- `syllabus`: 1. Állapotgépek és viselkedésmodellek. 2. Temporális logikák. 3. Modellellenőrzés. 4. Petri-hálók. 5. A tételbizonyítás alapjai.
+- `prerequisiteCodes`: VISZAB01
+- `sourceUrl`: https://pelda.example.org/targyak/VIMIAB09/hu/
+
+### `desc-p4`
+
+edu:CourseDescription, plausible.
+
+- `courseCode`: VIIIMA07
+- `courseName`: Adatvezérelt döntéstámogatás
+- `language`: hu
+- `department`: IIT
+- `programmes`: msc; phd
+- `objectives`: A hallgatók megismerik, hogyan lehet mért adatokból döntési modelleket építeni, és hogyan értékelhető egy modell megbízhatósága.
+- `syllabus`: 1. Adatgyűjtés és adattisztítás. 2. Leíró statisztika. 3. Regressziós modellek. 4. Döntési fák. 5. Modellek kiértékelése. 6. Esettanulmányok.
+- `learningOutcomes`: döntési modellt építeni valós adatokon; egy modell hibáját mérni és értelmezni
+- `lastModified`: 2026-08-30
+- `sourceUrl`: https://pelda.example.org/targyak/VIIIMA07/hu/
+
+### `desc-p5`
+
+edu:CourseDescription, plausible.
+
+- `courseCode`: VIMIMA14
+- `courseName`: Embedded Systems Design
+- `language`: en
+- `department`: MIT
+- `programmes`: msc
+- `requirementCode`: 2/0/2/v
+- `objectives`: Students learn to design resource-constrained embedded systems, from the choice of the microcontroller to real-time scheduling and testing on hardware.
+- `syllabus`: 1. Microcontroller architectures. 2. Peripherals and interrupts. 3. Real-time operating systems. 4. Power management. 5. Hardware-in-the-loop testing.
+- `sourceUrl`: https://pelda.example.org/targyak/VIMIMA14/en/
+
+### `desc-i1`
+
+edu:CourseDescription, implausible.
+
+- `courseCode`: VIHIAC31
+- `courseName`: Hálózatbiztonság
+- `language`: hu
+- `department`: HIT
+- `objectives`: Kedden az ország nagy részén borult, csapadékos idő várható, délután zivatarok is kialakulhatnak, a csúcshőmérséklet 12 és 17 fok között alakul.
+- `syllabus`: Szerda: napos idő, gyenge szél. Csütörtök: hidegfront, viharos északnyugati szél. Péntek: reggel köd, napközben 15 fok. Hétvége: száraz, enyhe idő.
+- `sourceUrl`: https://pelda.example.org/targyak/VIHIAC31/hu/
+
+### `desc-i2`
+
+edu:CourseDescription, implausible.
+
+- `courseCode`: VIXXAB00
+- `courseName`: Lorem ipsum
+- `language`: hu
+- `department`: XXX
+- `objectives`: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
+- `syllabus`: Lorem ipsum. Dolor sit. Amet consectetur. Adipiscing elit.
+- `sourceUrl`: https://pelda.example.org/targyak/VIXXAB00/hu/
+
+### `desc-i3`
+
+edu:CourseDescription, implausible.
+
+- `courseCode`: VIIIAB12
+- `courseName`: Számítógépes grafika
+- `language`: hu
+- `department`: IIT
+- `objectives`: 42
+- `syllabus`: 2026-11-30
+- `sourceUrl`: https://pelda.example.org/targyak/VIIIAB12/hu/
+
+### `desc-i4`
+
+edu:CourseDescription, implausible.
+
+- `courseCode`: VIAUAB21
+- `courseName`: Webes technológiák
+- `language`: hu
+- `department`: AUT
+- `objectives`: Hallgató: stu_4c8e1a90, félév: 2025/26/1, státusz: completed.
+- `syllabus`: Érdemjegy: 5, kredit: 4, tárgykód: VIAUAB21, félév: 2025/26/1.
+- `sourceUrl`: https://pelda.example.org/targyak/VIAUAB21/hu/
+
+### `desc-i5`
+
+edu:CourseDescription, implausible.
+
+- `courseCode`: VISZAC44
+- `courseName`: Rendszermodellezés
+- `language`: hu
+- `department`: MIT
+- `objectives`: A bérbeadó a lakást 2027. január 1-től határozatlan időre adja bérbe, a havi bérleti díj minden hónap 5. napjáig fizetendő.
+- `syllabus`: 1. A bérlemény átadása és leltára. 2. A kaució összege és visszafizetése. 3. A rezsiköltségek megosztása. 4. Felmondási idő és a lakás visszaadása.
+- `sourceUrl`: https://pelda.example.org/targyak/VISZAC44/hu/
