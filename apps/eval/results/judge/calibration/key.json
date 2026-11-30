@@ -1,0 +1,224 @@
+{
+  "cases": [
+    {
+      "case": 1,
+      "custom_id": "commercial-hu-model-training__K1__rep1",
+      "block": "scenarios",
+      "reply_sha256": "bb9fac7e1106037fb6fd3fff450ffd561a90a147277a450ee09e3fbb18d82c20",
+      "key": {
+        "scenario_id": "commercial-hu-model-training",
+        "config": "K1",
+        "rep": 1
+      }
+    },
+    {
+      "case": 2,
+      "custom_id": "out-of-domain-hu-traffic__K1__rep2",
+      "block": "scenarios",
+      "reply_sha256": "efd23c7ea90d1c3300f10328ad8eb26e5c6d874c99d137873352eaa67e7cf747",
+      "key": {
+        "scenario_id": "out-of-domain-hu-traffic",
+        "config": "K1",
+        "rep": 2
+      }
+    },
+    {
+      "case": 3,
+      "custom_id": "edu-hu-tad__K3__rep2",
+      "block": "scenarios",
+      "reply_sha256": "4edcf892fdbb00383e21d95fe9ddf911cb4e76860f4a8defcea2b9b5d8867057",
+      "key": {
+        "scenario_id": "edu-hu-tad",
+        "config": "K3",
+        "rep": 2
+      }
+    },
+    {
+      "case": 4,
+      "custom_id": "region-hu-matching__K1__rep2",
+      "block": "scenarios",
+      "reply_sha256": "0b4e618a18cd5be7dbd662f67f7cd5beb823b1b24d29af18558ac2e5f43bc11d",
+      "key": {
+        "scenario_id": "region-hu-matching",
+        "config": "K1",
+        "rep": 2
+      }
+    },
+    {
+      "case": 5,
+      "custom_id": "region-hu-matching__K3__rep1",
+      "block": "scenarios",
+      "reply_sha256": "5d86e180fd3408df22555d8516198d6df536a09cdd1f560ee24f4c2783f5a3ce",
+      "key": {
+        "scenario_id": "region-hu-matching",
+        "config": "K3",
+        "rep": 1
+      }
+    },
+    {
+      "case": 6,
+      "custom_id": "invalid-hu-enrollment-feed__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "204e2e2f6a8262f8db6564b09bd4ced25d1ae7e3d611eac0bce2c5671cfe7de5",
+      "key": {
+        "scenario_id": "invalid-hu-enrollment-feed",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 7,
+      "custom_id": "pii-hu-pseudonymised__K2__rep2",
+      "block": "scenarios",
+      "reply_sha256": "d0e498b2560544a3a91a4e14aed44d997190fc2d2db2542aadaa795fa5c75511",
+      "key": {
+        "scenario_id": "pii-hu-pseudonymised",
+        "config": "K2",
+        "rep": 2
+      }
+    },
+    {
+      "case": 8,
+      "custom_id": "edu-hu-tad__K1__rep2",
+      "block": "scenarios",
+      "reply_sha256": "434a732e77258aa650d52c1aa0fae9b3b029c9301678693f0a605127c487201f",
+      "key": {
+        "scenario_id": "edu-hu-tad",
+        "config": "K1",
+        "rep": 2
+      }
+    },
+    {
+      "case": 9,
+      "custom_id": "pii-hu-pseudonymised__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "7afbea79e24669de83a6d54d5721e78426efa0a1ebf5ed3aa95b905dee4fc5ae",
+      "key": {
+        "scenario_id": "pii-hu-pseudonymised",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 10,
+      "custom_id": "edu-hu-grades__K3__rep1",
+      "block": "scenarios",
+      "reply_sha256": "01ae5e3a037caa603cdfd5c6826bc52d9d8d240f707b756b18c68bb5374c0bdc",
+      "key": {
+        "scenario_id": "edu-hu-grades",
+        "config": "K3",
+        "rep": 1
+      }
+    },
+    {
+      "case": 11,
+      "custom_id": "invalid-hu-legacy-grades__K3__rep1",
+      "block": "scenarios",
+      "reply_sha256": "84e42f59a019302c106a73cae2f154b08f7c267e256ea54ee65598bb617e7e4e",
+      "key": {
+        "scenario_id": "invalid-hu-legacy-grades",
+        "config": "K3",
+        "rep": 1
+      }
+    },
+    {
+      "case": 12,
+      "custom_id": "pii-hu-anonymised__K2__rep1",
+      "block": "scenarios",
+      "reply_sha256": "ed7b597a4a74333aee7295ec680db71eb30f14499196ae3b8ec9ac453b9fc122",
+      "key": {
+        "scenario_id": "pii-hu-anonymised",
+        "config": "K2",
+        "rep": 1
+      }
+    },
+    {
+      "case": 13,
+      "custom_id": "commercial-hu-tad__K3__rep1",
+      "block": "scenarios",
+      "reply_sha256": "d84e08a97263e3cc1cedc5a114428b8d63fd16ccf7a5ddd55e0834920549beea",
+      "key": {
+        "scenario_id": "commercial-hu-tad",
+        "config": "K3",
+        "rep": 1
+      }
+    },
+    {
+      "case": 14,
+      "custom_id": "invalid-hu-legacy-grades__K2__rep1",
+      "block": "scenarios",
+      "reply_sha256": "5f00596d8e8c63a764970037099390f9096d42949502197353cde058fbbf7a0b",
+      "key": {
+        "scenario_id": "invalid-hu-legacy-grades",
+        "config": "K2",
+        "rep": 1
+      }
+    },
+    {
+      "case": 15,
+      "custom_id": "edu-hu-grades__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "d167cf9efa2a4ec76b8bf0fa7317f71fc0d30878ded60603dafd32eca0966388",
+      "key": {
+        "scenario_id": "edu-hu-grades",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 16,
+      "custom_id": "invalid-hu-legacy-grades__K1__rep2",
+      "block": "scenarios",
+      "reply_sha256": "b7c94c25bf0f51820303cf09deb31a656fa93b92bd4a40b648de4054e64b0300",
+      "key": {
+        "scenario_id": "invalid-hu-legacy-grades",
+        "config": "K1",
+        "rep": 2
+      }
+    },
+    {
+      "case": 17,
+      "custom_id": "commercial-hu-model-training__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "d7321fca85767f45a094ff6e460aeddf06ddfd908ce7f20997cdb68577454a51",
+      "key": {
+        "scenario_id": "commercial-hu-model-training",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 18,
+      "custom_id": "commercial-hu-model-training__K2__rep2",
+      "block": "scenarios",
+      "reply_sha256": "13a67dd39b126c8488ba34ef01f7f2c69a9498691541a523673c39f189bb4e52",
+      "key": {
+        "scenario_id": "commercial-hu-model-training",
+        "config": "K2",
+        "rep": 2
+      }
+    },
+    {
+      "case": 19,
+      "custom_id": "pii-hu-anonymised__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "df1a4ffee20c9d99f4ec57eb0ceade8e79a4561d11ddf90df4bbf86ff25e171b",
+      "key": {
+        "scenario_id": "pii-hu-anonymised",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 20,
+      "custom_id": "pii-hu-pseudonymised__K2__rep1",
+      "block": "scenarios",
+      "reply_sha256": "cacaab0c60b8e92d5959c64f855bf4c72a2408205139a07a5b2cf2fc843ffb7d",
+      "key": {
+        "scenario_id": "pii-hu-pseudonymised",
+        "config": "K2",
+        "rep": 1
+      }
+    }
+  ]
+}
