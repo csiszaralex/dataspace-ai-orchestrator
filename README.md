@@ -38,6 +38,7 @@ thesis/
 │   ├── orchestrator/   ← Python, FastAPI, Claude + MCP client (uv)
 │   ├── tad-scraper/    ← BME VIK tárgykatalógus: scraper és csak olvasó adat-API (tad-api)
 │   ├── consumer-inbox/ ← a fogyasztó fogadó végpontja a PDC-cseréhez
+│   ├── eval/           ← Python, a dolgozat kiértékelő harnessa (`thesis-eval`, uv)
 │   └── web-ui/         ← Next.js (App Router) chat felület
 ├── infra/pdc/          ← a valódi Prometheus-X képek (PDC, szerződéskezelő) a pdc profilhoz
 ├── scripts/            ← pdc_smoke.py: füstteszt a stub és a pdc profil ellen
@@ -113,6 +114,14 @@ make dev-pdc
 - a folyamat, mi valódi és mi szimulált, a mért tények és eredmények: [`docs/pdc-adatcsere.md`](docs/pdc-adatcsere.md)
 - a demó lépései a weboldalon: [`docs/demo-pdc-adatcsere.md`](docs/demo-pdc-adatcsere.md)
 - szolgáltatások, portok, változók, PowerShell-indítás, füstteszt, leállítás: [`infra/pdc/README.md`](infra/pdc/README.md)
+
+### Kiértékelés (`apps/eval`)
+
+A dolgozat 8. fejezetének mérései: blokkonként egy `uv run thesis-eval <parancs>` az `apps/eval`
+könyvtárból, a modellt hívó blokkok közös költségnaplóval és kerettel, a kimenet az
+`apps/eval/results/` alatt, a fejezet összesítője a `thesis-eval summary` parancs. Mit mér a blokk,
+milyen stack kell hozzá, a mért eredmények és a korlátok: [`docs/kiertekeles.md`](docs/kiertekeles.md);
+a parancsok részletei: [`apps/eval/README.md`](apps/eval/README.md).
 
 ## Mit tud most
 
