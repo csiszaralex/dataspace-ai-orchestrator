@@ -13,7 +13,7 @@ from statistics import fmean
 from typing import get_args
 
 from evalkit.checks import CHECK_KEYS, RUN_COMPLETED
-from evalkit.configs import CONFIGS, PAIRED_COMPARISONS, PHASE_CONFIGS, SONNET, VALIDATOR_TOOL
+from evalkit.configs import CONFIGS, PAIRED_COMPARISONS, PHASE_CONFIGS, VALIDATOR_TOOL
 from evalkit.end_state import END_STATE_KEYS
 from evalkit.judge import (
     CLAIMS,
@@ -119,17 +119,43 @@ def _pass_section(grouped: dict[str, list[ResultRow]], configs: list[str]) -> li
         "A zajszint egy arány 95%-os intervallumának legnagyobb félszélessége a konfiguráció "
         "n mérésénél: 1/√n, a normális közelítésből p = 0,5 és z ≈ 2 mellett. A dolgozat két "
         "konfiguráció között csak az ennél nagyobb eltérést nevezi különbségnek.", "",
+        *_single_shot_lines(configs),
         *_dependent_lines(grouped, configs),
     ]
 
 
+def _mixed_mode(config: str, baseline: str) -> bool:
+    """Whether the two configurations differ in `ConfigSpec.mode` (single-shot against
+    four-stage): their `passed` covers different checks, so it is not comparable."""
+    return (config in CONFIGS and baseline in CONFIGS
+            and CONFIGS[config].mode != CONFIGS[baseline].mode)
+
+
+# The comparisons of the `passed` paired table: those within one mode.
+_SAME_MODE_COMPARISONS = tuple(pair for pair in PAIRED_COMPARISONS if not _mixed_mode(*pair))
+
+
+def _single_shot_lines(configs: list[str]) -> list[str]:
+    """Under the pass-rate table, when a single-shot configuration is shown: its `passed`
+    covers two checks only (`evalkit.checks.check_reply_ids`)."""
+    shown = [config for config in configs if config in _SINGLE_SHOT]
+    if not shown:
+        return []
+    return [f"Az egylövetű konfiguráció ({', '.join(shown)}) sorában a `passed` csak két "
+            f"ellenőrzést néz (`{RUN_COMPLETED}`, `no_invented_ids`), a négylépcsős "
+            f"konfigurációéban legfeljebb {len(CHECK_KEYS)}-et, ezért a két mód sikeres "
+            "aránya nem vethető össze.", ""]
+
+
 def _paired_table(grouped: dict[str, list[ResultRow]],
-                  value: Callable[[ResultRow], bool | None]) -> list[list[object]]:
-    """One line per comparison of `PAIRED_COMPARISONS` that has pairs: a pair is the row of the
+                  value: Callable[[ResultRow], bool | None],
+                  comparisons: Sequence[tuple[str, str]] = PAIRED_COMPARISONS,
+                  ) -> list[list[object]]:
+    """One line per comparison of `comparisons` that has pairs: a pair is the row of the
     configuration and the row of its baseline of the same scenario and repetition, both with a
     `value`; the difference is the configuration's value minus the baseline's."""
     table: list[list[object]] = []
-    for config, baseline in PAIRED_COMPARISONS:
+    for config, baseline in comparisons:
         base = {(r.key.scenario_id, r.key.rep): v for r in grouped.get(baseline, [])
                 if (v := value(r)) is not None}
         diffs: dict[str, list[float]] = defaultdict(list)
@@ -146,13 +172,31 @@ def _paired_table(grouped: dict[str, list[ResultRow]],
 
 _PAIRED_HEADERS = ["Konfiguráció", "Alap", "Párok", "Különbség (százalékpont)",
                    "95% intervallum (százalékpont)"]
-_PAIRED_NOTE = (
-    "A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot hasonlítja "
-    f"össze ugyanazon a modellen (`{SONNET}`). A K4s és a K1 között a modellek is eltérnek.")
+def _mode_notes(table: list[list[object]]) -> list[str]:
+    """For each single-shot against four-stage line of a paired table: whether the two sides
+    run on the same model (every stage model of the staged side is the single-shot model)."""
+    sentences = []
+    for line in table:
+        config, baseline = str(line[0]), str(line[1])
+        if not _mixed_mode(config, baseline):
+            continue
+        single, staged = ((CONFIGS[config], CONFIGS[baseline])
+                          if CONFIGS[config].mode == "single-shot"
+                          else (CONFIGS[baseline], CONFIGS[config]))
+        model = single.models.single_shot
+        stages = {staged.models.decompose, staged.models.search, staged.models.policy,
+                  staged.models.compose}
+        if stages == {model}:
+            sentences.append(f"A {config} és a {baseline} összevetése az egylövetű ágenst és a "
+                             "lépcsőzött folyamatot hasonlítja össze ugyanazon a modellen "
+                             f"(`{model}`).")
+        else:
+            sentences.append(f"A {config} és a {baseline} között a modellek is eltérnek.")
+    return [" ".join(sentences), ""] if sentences else []
 
 
 def _paired_section(grouped: dict[str, list[ResultRow]]) -> list[str]:
-    table = _paired_table(grouped, lambda row: row.passed)
+    table = _paired_table(grouped, lambda row: row.passed, _SAME_MODE_COMPARISONS)
     return [
         "## Párosított különbség", "",
         "Egy pár ugyanannak a forgatókönyvnek ugyanabban az ismétlésben mért két sora: a "
@@ -161,7 +205,9 @@ def _paired_section(grouped: dict[str, list[ResultRow]]) -> list[str]:
         "forgatókönyvenként csoportosított bootstrap intervallummal. Az az összevetés, "
         "amelynek nincs párja, kimarad.", "",
         md_table(_PAIRED_HEADERS, table) if table else "Nincs pár.", "",
-        _PAIRED_NOTE, "",
+        "Az egylövetű és a négylépcsős konfiguráció összevetése itt kimarad, mert a "
+        "`passed` a két módban más ellenőrzéseket néz. Ezeket az összevetéseket a bíráló "
+        "`outcome_ok` mércéjének párosított különbsége tartalmazza.", "",
     ]
 
 
@@ -425,10 +471,12 @@ def _outcome_paired_section(grouped: dict[str, list[ResultRow]],
     table = _paired_table(grouped, outcome)
     return [
         "## Bíráló: párosított különbség", "",
-        "Mint a `passed` párosított különbsége, ugyanazokkal az összevetésekkel, az "
-        "`outcome_ok` értékén. Egy pár csak akkor számít, ha mindkét sornak van pontszáma.", "",
+        "Mint a `passed` párosított különbsége, az `outcome_ok` értékén, de minden "
+        "összevetéssel (`evalkit.configs.PAIRED_COMPARISONS`), az egylövetű és a négylépcsős "
+        "konfiguráció között is: az `outcome_ok` minden konfigurációra ugyanazt méri. Egy pár "
+        "csak akkor számít, ha mindkét sornak van pontszáma.", "",
         md_table(_PAIRED_HEADERS, table) if table else "Nincs pár.", "",
-        _PAIRED_NOTE, "",
+        *_mode_notes(table),
     ]
 
 

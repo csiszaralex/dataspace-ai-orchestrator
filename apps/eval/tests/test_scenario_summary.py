@@ -121,13 +121,34 @@ def test_paired_table_follows_the_comparisons(tmp_path: Path) -> None:
     text = scenario_summary(_written(tmp_path, rows), SCENARIOS)
     section = _section(text, "Párosított különbség")
     lines = [line for line in section if re.match(r"\| K\d", line)]
-    assert [line.split(" | ")[:2] for line in lines] == [
-        ["| K3", "K1"], ["| K4s", "K3"], ["| K4s", "K1"]]
-    assert lines[1].startswith("| K4s | K3 | 2 | +50,0 |")
-    assert lines[2].startswith("| K4s | K1 | 2 | +0,0 |")
+    # `passed` is not comparable across modes: K4s against K3 and K1 is left out here.
+    assert [line.split(" | ")[:2] for line in lines] == [["| K3", "K1"]]
     body = "\n".join(section)
-    assert "ugyanazon a modellen" in body and "a modellek is eltérnek" in body
+    assert "`outcome_ok`" in body and "egylövetű" in body
+    assert "ugyanazon a modellen" not in body and "a modellek is eltérnek" not in body
     assert "| K2 |" not in body and "| K4 |" not in body
+
+
+def test_mixed_mode_pairs_only_in_the_outcome_table(tmp_path: Path) -> None:
+    rows = [_row("s1", "K1", 1, True), _row("s2", "K1", 1, True),
+            _row("s1", "K3", 1, False), _row("s2", "K3", 1, True),
+            _row("s1", "K4s", 1, True), _row("s2", "K4s", 1, True)]
+    grades = [_grade(row, True) for row in rows]
+    text = scenario_summary(_written(tmp_path, rows), SCENARIOS, grades=grades)
+
+    passed_lines = [line for line in _section(text, "Párosított különbség")
+                    if re.match(r"\| K\d", line)]
+    assert [line.split(" | ")[:2] for line in passed_lines] == [["| K3", "K1"]]
+    outcome = _section(text, "Bíráló: párosított különbség")
+    outcome_lines = [line for line in outcome if re.match(r"\| K\d", line)]
+    assert [line.split(" | ")[:2] for line in outcome_lines] == [
+        ["| K3", "K1"], ["| K4s", "K3"], ["| K4s", "K1"]]
+    note = "\n".join(outcome)
+    assert ("A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot "
+            "hasonlítja össze ugyanazon a modellen (`claude-sonnet-5-5`)." in note)
+    assert "A K4s és a K1 között a modellek is eltérnek." in note
+    passes = "\n".join(_section(text, "Sikeres futások aránya"))
+    assert "K4s" in passes and "két ellenőrzés" in passes
 
 
 def test_pilot_only_config_is_listed_with_its_rows(tmp_path: Path) -> None:
@@ -139,7 +160,8 @@ def test_pilot_only_config_is_listed_with_its_rows(tmp_path: Path) -> None:
     passes = [line for line in _section(text, "Sikeres futások aránya")
               if re.match(r"\| K\d", line)]
     assert [line.split(" | ")[0] for line in passes] == ["| K1", "| K4", "| K4s"]
-    assert _line(text, "Párosított különbség", "| K4 |").startswith("| K4 | K1 | 1 | -100,0 |")
+    paired = "\n".join(_section(text, "Párosított különbség"))
+    assert "| K4 |" not in paired          # single-shot against four-stage: not on `passed`
     assert _line(text, "Hibasorok", "| api_error |") == "| api_error | 0 | 0 | 0 | 0 |"
 
 
