@@ -18,6 +18,8 @@ A fő mutató: a futás minden megítélt kemény ellenőrzése teljesült (`pas
 
 A zajszint egy arány 95%-os intervallumának legnagyobb félszélessége a konfiguráció n mérésénél: 1/√n, a normális közelítésből p = 0,5 és z ≈ 2 mellett. A dolgozat két konfiguráció között csak az ennél nagyobb eltérést nevezi különbségnek.
 
+Az egylövetű konfiguráció (K4, K4s) sorában a `passed` csak két ellenőrzést néz (`run_completed`, `no_invented_ids`), a négylépcsős konfigurációéban legfeljebb 11-et, ezért a két mód sikeres aránya nem vethető össze.
+
 A K2 csak ott fut, ahol ugyanannak a forgatókönyvnek ugyanabban az ismétlésben futott K1 futása befejeződött, mert onnan ágazik el. A 24 K1 sorból 24 fejeződött be, a K2 sorainak száma 24. A K2 sora így a befejezett K1 futásokra feltételes, a K1 és a K2 összevetésére a párosított különbség a helyes mérce.
 
 ## Párosított különbség
@@ -28,11 +30,8 @@ Egy pár ugyanannak a forgatókönyvnek ugyanabban az ismétlésben mért két s
 |---|---|---|---|---|
 | K2 | K1 | 24 | +0,0 | [+0,0; +0,0] |
 | K3 | K1 | 24 | -12,5 | [-25,0; +0,0] |
-| K4s | K3 | 24 | +25,0 | [+8,3; +50,0] |
-| K4s | K1 | 24 | +12,5 | [+0,0; +29,2] |
-| K4 | K1 | 2 | +0,0 | [+0,0; +0,0] |
 
-A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot hasonlítja össze ugyanazon a modellen (`claude-sonnet-5-5`). A K4s és a K1 között a modellek is eltérnek.
+Az egylövetű és a négylépcsős konfiguráció összevetése itt kimarad, mert a `passed` a két módban más ellenőrzéseket néz. Ezeket az összevetéseket a bíráló `outcome_ok` mércéjének párosított különbsége tartalmazza.
 
 ## Ellenőrzésenként
 
@@ -111,7 +110,7 @@ Az egyetlen kimeneti mérce, amely minden konfigurációra értelmezett: a vála
 
 ## Bíráló: párosított különbség
 
-Mint a `passed` párosított különbsége, ugyanazokkal az összevetésekkel, az `outcome_ok` értékén. Egy pár csak akkor számít, ha mindkét sornak van pontszáma.
+Mint a `passed` párosított különbsége, az `outcome_ok` értékén, de minden összevetéssel (`evalkit.configs.PAIRED_COMPARISONS`), az egylövetű és a négylépcsős konfiguráció között is: az `outcome_ok` minden konfigurációra ugyanazt méri. Egy pár csak akkor számít, ha mindkét sornak van pontszáma.
 
 | Konfiguráció | Alap | Párok | Különbség (százalékpont) | 95% intervallum (százalékpont) |
 |---|---|---|---|---|
@@ -121,7 +120,7 @@ Mint a `passed` párosított különbsége, ugyanazokkal az összevetésekkel, a
 | K4s | K1 | 24 | -8,3 | [-29,2; +8,3] |
 | K4 | K1 | 2 | +0,0 | [+0,0; +0,0] |
 
-A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot hasonlítja össze ugyanazon a modellen (`claude-sonnet-5-5`). A K4s és a K1 között a modellek is eltérnek.
+A K4s és a K3 összevetése az egylövetű ágenst és a lépcsőzött folyamatot hasonlítja össze ugyanazon a modellen (`claude-sonnet-5-5`). A K4s és a K1 között a modellek is eltérnek. A K4 és a K1 között a modellek is eltérnek.
 
 ## Bíráló: állításonként
 
