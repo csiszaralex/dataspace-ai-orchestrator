@@ -139,7 +139,3 @@ a parancsok részletei: [`apps/eval/README.md`](apps/eval/README.md).
   - az orchestrator `test_exchange_endpoints_on_the_pdc_stack` tesztje stub módban a `pdc` profilt is igényli (`make dev-pdc`), és élő modellt hív; a jóváhagyás, az aláírás és a csere végpontjait járja végig. Még egyszer sem futott (`docs/pdc-adatcsere.md`, „Nem mért / nem ellenőrzött”)
   - cél URL-ek: `E2E_VALIDATOR_URL`, `E2E_ORCHESTRATOR_URL`, `E2E_STUB_URL`; PowerShellben `$env:E2E='1'; uv run pytest -m e2e -v`
 - Ismert korlát: az élő katalógus `DataResource`-ai nem hordoznak `anonymized_extract` mintát, ezért az élő adat-verdikt `NO_SAMPLE` marad (az érdemi verdiktek a stubon láthatók); az élő VisionsTrust ellen a rendszer sosem ír. A web-ui proxy-időkorlátja a pollinggal megoldott.
-
-## Következő lépések
-
-- Kiértékelés (eval) a stubon és a seed elvárt verdiktjein
