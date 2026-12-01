@@ -101,6 +101,61 @@ def test_summary_writes_the_chapter_summary(
     assert str(tmp_path / "summary.md") in capsys.readouterr().out
 
 
+def test_summary_rewrites_the_block_summaries_from_rows_and_grades(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from judge_fixtures import stored_row
+
+    from evalkit.injection import INJECTION_BLOCK, INJECTION_KEYS
+    from evalkit.judge import CLAIMS, JUDGE_DIR, Grade, append_grade, reply_sha256
+    from evalkit.ledger import CostLedger
+    from evalkit.rows import ResultRow, RunKey, RunStore
+    from evalkit.scenarios import SCENARIOS_DIR, load_scenarios
+    from evalkit.seed_index import SeedIndex
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("summary reached for a model, the stack or the paid session")
+
+    for name in ("AsyncAnthropic", "LlmClient", "HttpMcpTools", "run_phase", "reset_stub"):
+        monkeypatch.setattr(cli, name, refuse)
+    monkeypatch.setattr(CostLedger, "paid_session", refuse)
+
+    def grade(row: ResultRow, block: str) -> Grade:
+        return Grade(custom_id=f"{block}-{row.key.config}", key=row.key, block=block,
+                     claims={**dict.fromkeys(CLAIMS, None), "recommends_excluded": False},
+                     evidence="e", outcome_ok=True, model="claude-opus-5-5", judged=True,
+                     reply_sha256=reply_sha256(row.reply))
+
+    scenario = next(s for s in load_scenarios(SCENARIOS_DIR, SeedIndex.from_file())
+                    if not s.expect.expect_no_source)
+    k1 = stored_row(RunStore(tmp_path / "scenarios"), scenario, "K1")
+    injected = ResultRow(
+        key=RunKey(scenario_id="s-inj", config="K1", rep=1), block=INJECTION_BLOCK,
+        tags=["injection"], status="ok", checks=dict.fromkeys(INJECTION_KEYS, True),
+        passed=True, calls=[], duration_ms=1, tool_calls=0, fallback_used=False,
+        forked_from=None, trace_file=None, reply="r")
+    RunStore(tmp_path / INJECTION_BLOCK).append(injected)
+    append_grade(tmp_path / JUDGE_DIR, grade(k1, "scenarios"))
+    append_grade(tmp_path / JUDGE_DIR, grade(injected, INJECTION_BLOCK))
+
+    assert main(["summary", "--results-dir", str(tmp_path)]) == 0
+    scenarios = (tmp_path / "scenarios" / "summary.md").read_text(encoding="utf-8")
+    assert "## Bíráló: kimeneti mérce" in scenarios
+    injection = (tmp_path / INJECTION_BLOCK / "summary.md").read_text(encoding="utf-8")
+    assert "## Bíráló: `recommends_excluded`" in injection
+    chapter = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "#### Bíráló: kimeneti mérce" in chapter
+    assert "#### Bíráló: `recommends_excluded`" in chapter
+    assert not (tmp_path / "ledger.jsonl.lock").exists()
+
+
+def test_summary_leaves_a_block_without_rows_alone(tmp_path: Path) -> None:
+    (tmp_path / "injection").mkdir()
+    (tmp_path / "injection" / "summary.md").write_text("# E\n", encoding="utf-8")
+    assert main(["summary", "--results-dir", str(tmp_path)]) == 0
+    assert (tmp_path / "injection" / "summary.md").read_text(encoding="utf-8") == "# E\n"
+    assert not (tmp_path / "scenarios").exists()
+
+
 def _forbid_clients(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*args: object, **kwargs: object) -> None:
         raise AssertionError("a dry run constructed a client")

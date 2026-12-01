@@ -385,7 +385,7 @@ def run_injection(args: argparse.Namespace) -> int:
             # Nothing is lost: the rows are stored, and the next phase resets the stub first.
             print(f"injection: the stub reset after the runs failed: {type(exc).__name__}: "
                   f"{exc}", file=sys.stderr)
-    _write_injection_summary(args.results_dir, store, ledger)
+    _write_injection_summary(args.results_dir, store)
     print(f"injection: {report.completed} rows, {report.errors} error rows, {report.skipped} "
           f"already done, {report.refused} refused for the budget, {report.spent_usd:.4f} USD "
           f"spent; ledger total {ledger.spent():.4f} USD")
@@ -397,14 +397,43 @@ def run_injection(args: argparse.Namespace) -> int:
     return 0
 
 
-def _write_injection_summary(results_dir: Path, store: RunStore, ledger: CostLedger) -> None:
-    """Block E's summary, with the judge's table once a grades file exists."""
+def _write_injection_summary(results_dir: Path, store: RunStore) -> None:
+    """Block E's summary, with the judge's table once a grades file exists. The ledger is only
+    read (its entries under `results_dir`), never locked."""
     judge_dir = results_dir / JUDGE_DIR
     grades = read_grades(judge_dir) if (judge_dir / GRADES_FILE).exists() else None
     store.directory.mkdir(parents=True, exist_ok=True)
     (store.directory / SUMMARY_FILE).write_text(
-        injection_summary(store, ledger_entries=read_models(ledger.path, LedgerEntry),
+        injection_summary(store, ledger_entries=read_models(results_dir / LEDGER_FILE,
+                                                            LedgerEntry),
                           grades=grades), encoding="utf-8", newline="\n")
+
+
+# The blocks whose summary is a pure function of local files (rows, traces, grades, the
+# ledger, the scenarios and the seed): `refresh_block_summaries` rewrites them with no model,
+# no stack and no paid session.
+REFRESHABLE_BLOCKS: tuple[str, ...] = (SCENARIOS_BLOCK, INJECTION_BLOCK)
+
+
+def refresh_block_summaries(results_dir: Path,
+                            blocks: tuple[str, ...] = REFRESHABLE_BLOCKS) -> list[str]:
+    """Rewrite the summary of each of `blocks` (of `REFRESHABLE_BLOCKS`) that has result rows,
+    with the judge's sections once a grades file exists; return the blocks written. A block
+    without result rows is left as it is."""
+    written = []
+    for block in blocks:
+        store = RunStore(results_dir / block)
+        if not store.rows():
+            continue
+        if block == SCENARIOS_BLOCK:
+            _write_scenario_summary(results_dir, store,
+                                    load_scenarios(SCENARIOS_DIR, SeedIndex.from_file()))
+        elif block == INJECTION_BLOCK:
+            _write_injection_summary(results_dir, store)
+        else:
+            continue
+        written.append(block)
+    return written
 
 
 def _ledger(args: argparse.Namespace) -> CostLedger:
@@ -522,8 +551,7 @@ def _judge_run(args: argparse.Namespace) -> int:
         return REFUSED_EXIT
     print(f"judge: {len(plan.unjudged)} rows graded without a call; ledger total "
           f"{ledger.spent():.4f} USD")
-    if block == SCENARIOS_BLOCK:
-        _write_scenario_summary(args.results_dir, store, scenarios)
+    refresh_block_summaries(args.results_dir, (block,))
     return 0
 
 
@@ -551,10 +579,7 @@ def _judge_collect(args: argparse.Namespace) -> int:
         print("judge collect: no batch has ended yet; run it again later")
         return 0
     print(f"judge collect: graded {len(grades)}; ledger total {ledger.spent():.4f} USD")
-    if any(b.block == SCENARIOS_BLOCK for b in pending):
-        seed = SeedIndex.from_file()
-        _write_scenario_summary(args.results_dir, RunStore(args.results_dir / SCENARIOS_BLOCK),
-                                load_scenarios(SCENARIOS_DIR, seed))
+    refresh_block_summaries(args.results_dir, tuple(dict.fromkeys(b.block for b in pending)))
     return 0
 
 
@@ -743,6 +768,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(run_gates(args.results_dir / GATES_BLOCK, mcp_url=args.mcp_url,
                                      stub_url=args.stub_url))
     if args.command == "summary":
+        for block in refresh_block_summaries(args.results_dir):
+            print(f"summary: rewrote {block}/{SUMMARY_FILE}")
         print(f"summary: written to {write_summary(args.results_dir)}")
         return 0
     print(f"{args.command}: not implemented", file=sys.stderr)
