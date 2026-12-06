@@ -23,6 +23,8 @@ WRITE_TOOLS: frozenset[str] = frozenset(
 )
 # Requested by the orchestrator after a human signed the contract; the model never plans it.
 EXCHANGE_TOOL = "request_data_exchange"
+# The name of the StageRecord of a single-shot run (the agent's own record and the job's).
+SINGLE_SHOT_RECORD = "single-shot"
 # The mcp-server's catalogue read tools: an allowlist, so a tool the server adds later
 # (a write tool, or a negotiation or exchange tool) is offered to no model until it is
 # added here on purpose. The Search stage offers exactly these; the single-shot agent
@@ -192,6 +194,8 @@ class LlmCall(BaseModel):
     model: str
     input_tokens: int
     output_tokens: int
+    cache_read_input_tokens: int = 0
+    cache_creation_input_tokens: int = 0
     duration_ms: int
     fallback_used: bool
     stop_reason: str

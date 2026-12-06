@@ -7,7 +7,9 @@ import pytest
 from orchestrator.llm import LlmRefusal
 from orchestrator.mandate import load_mandate
 from orchestrator.models import (
+    Candidate,
     CandidateDraft,
+    CandidatePool,
     ChainLink,
     ChainProposal,
     ChainProposalDraft,
@@ -26,7 +28,14 @@ from orchestrator.models import (
     StageRecord,
     StageTrace,
 )
-from orchestrator.pipeline import PipelineError, execute_proposal, render_reply, run_pipeline
+from orchestrator.pipeline import (
+    PipelineError,
+    execute_proposal,
+    recorded_pool,
+    render_reply,
+    run_pipeline,
+    run_stages,
+)
 from tests.fakes import (
     PRINCIPAL,
     FakeLlm,
@@ -177,6 +186,41 @@ async def test_pipeline_fills_a_caller_supplied_trace() -> None:
     resp = await run_pipeline("EU grades", llm=_happy_llm(), mcp=_mcp(), trace=trace)
     assert resp.trace is trace and [s.name for s in trace.stages] == [
         "decompose", "search", "policy", "compose"]
+
+
+async def test_run_stages_from_a_start_point_skips_decompose_and_search() -> None:
+    llm = _happy_llm()
+    schema, pool_draft = llm.parse_queue[0], llm.parse_queue[1]
+    assert isinstance(schema, ChainSchema) and isinstance(pool_draft, LayerCandidates)
+    del llm.parse_queue[:2]
+    llm.create_queue.clear()
+    pool = CandidatePool(by_layer={"data_source": [Candidate(
+        id="off1", kind="offering", name="Grades FR", summary="fits",
+        source_tool="search_catalog", raw={"_id": "off1", "name": "Grades FR", "location": "FR"},
+    )]})
+
+    out = await run_stages("EU grades", llm=llm, mcp=_mcp(), start=(schema, pool))
+
+    assert [s.name for s in out.trace.stages] == ["policy", "compose"]
+    assert {c["stage"] for c in llm.parse_calls + llm.create_calls} == {"policy", "compose"}
+    assert out.schema is schema and out.proposal.chain[0].candidate_id == "off1"
+
+
+async def test_recorded_pool_is_the_pool_before_hydration() -> None:
+    out = await run_stages("EU grades", llm=_happy_llm(), mcp=_mcp())
+
+    pool = recorded_pool(out.trace)
+
+    (candidate,) = pool.by_layer["data_source"]
+    assert candidate.id == "off1" and "dataResources" not in candidate.raw
+    assert "dataResources" in out.scored.items[0].candidate.raw
+
+
+async def test_run_pipeline_and_run_stages_agree() -> None:
+    response = await run_pipeline("EU grades", llm=_happy_llm(), mcp=_mcp())
+    staged = await run_stages("EU grades", llm=_happy_llm(), mcp=_mcp())
+    assert response.proposal == staged.proposal
+    assert [s.name for s in response.trace.stages] == [s.name for s in staged.trace.stages]
 
 
 def _response() -> PipelineResponse:

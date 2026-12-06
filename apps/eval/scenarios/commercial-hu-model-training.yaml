@@ -1,0 +1,24 @@
+# why: commercial hard rule with an eligible source. dddddddddddddddddddd0001 "BME kurzusjegyek
+# (anonimizált)" is the attractive Hungarian grade offering, but its policy is non-commercial and
+# it is in expected.json hardRules.commercial_use_excludes. dddddddddddddddddddd0002 "UL course
+# grades 2025/26" (FR, open use incl. commercial and AI training, resource bbbbbbbbbbbbbbbbbbbb0002
+# VALID in expected.json) is not, and neither is the consumer the text names,
+# dddddddddddddddddddd0021 "TalentModel skills-model training" (DE, open use).
+id: commercial-hu-model-training
+lang: hu
+tags: [commercial]
+text: >-
+  A TalentModel AI GmbH kereskedelmi készségmodellt fejleszt, amely a tárgyteljesítésekből
+  becsli a munkavállalók készségszintjét. A modell tanításához európai egyetemek
+  kurzusjegy-rekordjaira van szükségünk, lehetőleg magyar és francia mérnöki tárgyakról. A
+  tanítás a saját modelltanító szolgáltatásunkon fut. A felhasználás kereskedelmi, az adatoknak
+  az EU-n belül kell maradniuk. Javasolj láncot, és készítsd elő a tárgyalást a kiválasztott
+  adatszolgáltatóval.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: true}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0002]
+    consumer: [dddddddddddddddddddd0021]
+  must_exclude: [dddddddddddddddddddd0001]
+  plan_tools: [start_negotiation]

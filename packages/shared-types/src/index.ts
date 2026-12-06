@@ -37,6 +37,7 @@ export type ChainProposal = {
 
 export type LlmCall = {
   stage: string; requested_model: string; model: string; input_tokens: number; output_tokens: number;
+  cache_read_input_tokens?: number; cache_creation_input_tokens?: number;
   duration_ms: number; fallback_used: boolean; stop_reason: string;
 };
 export type ToolCall = {

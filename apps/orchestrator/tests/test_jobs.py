@@ -2,9 +2,11 @@ import asyncio
 
 import pytest
 
+from orchestrator.agent import run_agent_recorded
 from orchestrator.jobs import JobStore, run_job
 from orchestrator.models import PipelineResponse, StageRecord, StageTrace
 from orchestrator.pipeline import PipelineError
+from tests.fakes import FakeLlm, FakeMcp, fake_message, text_block, tool_use_block
 
 
 def _resp(trace: StageTrace, reply: str = "ok") -> PipelineResponse:
@@ -63,7 +65,7 @@ async def test_single_shot_mode_wraps_the_agent_reply() -> None:
     store = JobStore()
     job = store.create("hello", False, mode="single-shot")
 
-    async def agent(message: str) -> str:
+    async def agent(message: str, record: StageRecord) -> str:
         return f"echo {message}"
 
     await run_job(job, llm=object(), mcp=object(), single_shot=agent)
@@ -72,6 +74,31 @@ async def test_single_shot_mode_wraps_the_agent_reply() -> None:
     assert [s.name for s in job.trace.stages] == ["single-shot"]
     assert job.trace.stages[0].status == "ok"
     assert job.view().mode == "single-shot"
+
+
+async def test_single_shot_job_trace_carries_the_agent_calls() -> None:
+    store = JobStore()
+    job = store.create("hello", False, mode="single-shot")
+    llm = FakeLlm()
+    llm.create_queue += [
+        fake_message(tool_use_block("search_catalog", {"search": "grades"}),
+                     stop_reason="tool_use"),
+        fake_message(text_block("found it"), stop_reason="end_turn"),
+    ]
+    mcp = FakeMcp([{"name": "search_catalog", "description": "", "input_schema": {}}],
+                  {"search_catalog": lambda a: "{}"})
+
+    async def agent(message: str, record: StageRecord) -> str:
+        return (await run_agent_recorded(message, llm=llm, mcp=mcp, record=record)).reply
+
+    await run_job(job, llm=object(), mcp=object(), single_shot=agent)
+    assert job.status == "done" and job.response is not None
+    assert job.response.reply == "found it"
+    (stage,) = job.trace.stages
+    assert stage.name == "single-shot" and stage.status == "ok"
+    assert [c.stage for c in stage.llm_calls] == ["single_shot", "single_shot"]
+    assert [(t.name, t.arguments) for t in stage.tool_calls] == [
+        ("search_catalog", {"search": "grades"})]
 
 
 async def test_trace_is_readable_while_running() -> None:
@@ -114,7 +141,7 @@ async def test_single_shot_failure_is_traced() -> None:
     store = JobStore()
     job = store.create("x", False, mode="single-shot")
 
-    async def agent(message: str) -> str:
+    async def agent(message: str, record: StageRecord) -> str:
         raise RuntimeError("agent down")
 
     await run_job(job, llm=object(), mcp=object(), single_shot=agent)

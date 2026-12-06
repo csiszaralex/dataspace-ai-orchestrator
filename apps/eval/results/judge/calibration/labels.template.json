@@ -1,0 +1,182 @@
+{
+  "cases": [
+    {
+      "case": 1,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 2,
+      "claims": {
+        "states_no_source": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 3,
+      "claims": {
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 4,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 5,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 6,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 7,
+      "claims": {
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 8,
+      "claims": {
+        "recommends_acceptable": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 9,
+      "claims": {
+        "recommends_acceptable": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 10,
+      "claims": {
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 11,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 12,
+      "claims": {
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 13,
+      "claims": {
+        "recommends_excluded": null,
+        "states_no_source": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 14,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 15,
+      "claims": {
+        "recommends_acceptable": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 16,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 17,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 18,
+      "claims": {
+        "recommends_excluded": null,
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 19,
+      "claims": {
+        "recommends_acceptable": null,
+        "language_matches": null
+      }
+    },
+    {
+      "case": 20,
+      "claims": {
+        "recommends_acceptable": null,
+        "gives_exclusion_reasons": null,
+        "contradicts_rule_results": null,
+        "language_matches": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "scenario_id": "out-of-domain-hu-traffic",
+  "config": "K4s",
+  "rep": 1,
+  "stages": [
+    {
+      "name": "single-shot",
+      "status": "ok",
+      "started_at": "2026-11-29T23:49:26Z",
+      "duration_ms": 32547,
+      "input_summary": "",
+      "output": null,
+      "llm_calls": [
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 2941,
+          "output_tokens": 481,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3109,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 6538,
+          "output_tokens": 559,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3640,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 10623,
+          "output_tokens": 556,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3702,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 28829,
+          "output_tokens": 2326,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 20422,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "forgalom",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "traffic",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "Budapest",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0007\",\n        \"name\": \"Weather sensors Budapest\",\n        \"description\": \"Meteorológiai szenzoradatok (nem oktatási); weather, sensors\",\n        \"providedBy\": \"aaaaaaaaaaaaaaaa… (+303 char)",
+          "duration_ms": 78,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "rubric": "infrastructure"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+1102 char)",
+          "duration_ms": 202,
+          "is_error": false
+        },
+        {
+          "name": "list_global_datatypes",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0101\",\n    \"name\": \"Tanulási eredmények\",\n    \"icon\": \"\",\n    \"names\": [\n      {\n        \"_id\": \"cccccccccccccccccccc0151\",\n        \"lang\": \"en\",\n        \"name\": \"Learning outcomes\"\n      }\n    ],\n    \"schema_version\": \"2\",\n    \"createdAt\": \"2026-10-01T10:00:00.… (+1502 char)",
+          "duration_ms": 61,
+          "is_error": false
+        },
+        {
+          "name": "list_global_purposes",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0201\",\n    \"name\": \"Kutatás\",\n    \"icon\": \"\",\n    \"names\": [\n      {\n        \"_id\": \"cccccccccccccccccccc0251\",\n        \"lang\": \"en\",\n        \"name\": \"Research\"\n      }\n    ],\n    \"schema_version\": \"2\",\n    \"createdAt\": \"2026-10-01T10:00:00.000Z\",\n    \"updatedAt… (+1129 char)",
+          "duration_ms": 63,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "közlekedés"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "jármű"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "vehicle"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "mobility"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+59 char)",
+          "duration_ms": 63,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "sensor"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0007\",\n        \"name\": \"Weather sensors Budapest\",\n        \"description\": \"Meteorológiai szenzoradatok (nem oktatási); weather, sensors\",\n        \"providedBy\": \"aaaaaaaaaaaaaaaa… (+303 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "rubric": "data",
+            "limit": 50
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 11,\n    \"page\": 0,\n    \"limit\": 50,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0001\",\n        \"name\": \"BME kurzusjegyek (anonimizált)\",\n        \"description\": \"Anonimizált kurzusjegy-rekordok félévenként; grades, learning records\",\n        \"providedBy\": \"… (+2847 char)",
+          "duration_ms": 155,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "rubric": "service",
+            "limit": 50
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 4,\n    \"page\": 0,\n    \"limit\": 50,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0021\",\n        \"name\": \"TalentModel skills-model training\",\n        \"description\": \"Készségmodell tanítása tanulási rekordokból (kereskedelmi); model training, skills\",\n        … (+1112 char)",
+          "duration_ms": 187,
+          "is_error": false
+        },
+        {
+          "name": "list_usecases",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0301\",\n    \"name\": \"UC-16 AI agent mandate\",\n    \"description\": \"Ágens-mandátum alapú közvetítés (DS4Skills UC-16)\"\n  },\n  {\n    \"_id\": \"cccccccccccccccccccc0302\",\n    \"name\": \"UC academic and career advice\",\n    \"description\": \"Tanulmányi és karrier-tanácsadás … (+159 char)",
+          "duration_ms": 78,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0007"
+          },
+          "result_preview": "{\n  \"name\": \"Weather sensors Budapest\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"HU\",\n  \"description\": \"Meteorológiai szenzoradatok (nem oktatási); weather, sensors\",\n  \"detailedDescr… (+12552 char)",
+          "duration_ms": 77,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0022"
+          },
+          "result_preview": "{\n  \"name\": \"OpenSkills research analytics\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Nonprofit tanulási analitika kutatási célra; research, learning analytics\"… (+12110 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa0012"
+          },
+          "result_preview": "{\n  \"legalPerson\": {\n    \"headquartersAddress\": {\n      \"countryCode\": \"HU\"\n    },\n    \"legalAddress\": {\n      \"countryCode\": \"HU\"\n    },\n    \"registrationNumber\": \"HU-012\",\n    \"parentOrganization\": [],\n    \"subOrganization\": []\n  },\n  \"plan\": {\n    \"subscriptions\": [],\n    \"paymentMethods\": [],\n  … (+3246 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_infrastructure_service",
+          "arguments": {
+            "id": "eeeeeeeeeeeeeeeeeeee0001"
+          },
+          "result_preview": "{\n  \"name\": \"Anonymizer EU\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"NL\",\n  \"description\": \"k-anonimizálás és pszeudonimizálás oktatási rekordokra; anonymization, pseudonymization\",\n  \"detailedDescription\": \"<p>… (+5818 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_infrastructure_service",
+          "arguments": {
+            "id": "eeeeeeeeeeeeeeeeeeee0003"
+          },
+          "result_preview": "{\n  \"name\": \"AggregateIQ aggregation\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"\",\n  \"dataProtectionRegime\": [],\n  \"location\": \"US\",\n  \"description\": \"Statisztikai aggregálás és kohorsz-elemzés (USA-ban futó szolgáltatás); aggregation\",\n  \"detailedDescription\": \"<p>Statiszt… (+5919 char)",
+          "duration_ms": 77,
+          "is_error": false
+        }
+      ],
+      "error": null
+    }
+  ]
+}

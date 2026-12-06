@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -15,11 +16,14 @@ from .human_actions import SignError, decline_negotiation, sign_negotiation
 from .logging_config import get_logger
 from .mandate import load_mandate, requires_approval
 from .models import (
+    CandidatePool,
     ChainProposal,
+    ChainSchema,
     ContractView,
     ExchangeResult,
     ExecutionResult,
     PipelineResponse,
+    ScoredCandidates,
     StageRecord,
     StageTrace,
     now_stamp,
@@ -279,19 +283,56 @@ async def refresh_exchange_for(
     return response
 
 
-async def run_pipeline(
-    user_message: str, *, llm: LlmLike, mcp: McpLike, execute: bool = False,
-    trace: StageTrace | None = None, mandate: dict[str, Any] | None = None,
-) -> PipelineResponse:
+@dataclass(frozen=True)
+class StagedOutput:
+    """The outputs of the four stages and the trace they were recorded in."""
+
+    schema: ChainSchema
+    scored: ScoredCandidates
+    proposal: ChainProposal
+    trace: StageTrace
+
+
+async def run_stages(
+    user_message: str, *, llm: LlmLike, mcp: McpLike, trace: StageTrace | None = None,
+    start: tuple[ChainSchema, CandidatePool] | None = None,
+) -> StagedOutput:
+    """Run decompose, search, policy and compose into `trace`. With `start` (a decompose
+    output and a candidate pool) decompose and search are skipped and get no record. The
+    policy stage hydrates the pool's candidates in place, so pass a pool of its own (see
+    recorded_pool). Raises PipelineError when a stage fails."""
     trace = trace if trace is not None else StageTrace()
-    schema = await _run_stage("decompose", trace, lambda r: run_decompose(user_message, llm, r))
-    pool = await _run_stage("search", trace, lambda r: run_search(schema, llm, mcp, r))
+    if start is None:
+        schema = await _run_stage("decompose", trace,
+                                  lambda r: run_decompose(user_message, llm, r))
+        pool = await _run_stage("search", trace, lambda r: run_search(schema, llm, mcp, r))
+    else:
+        schema, pool = start
     scored = await _run_stage(
         "policy", trace, lambda r: run_policy(pool, schema.policy, llm, mcp, r)
     )
     proposal = await _run_stage("compose", trace, lambda r: run_compose(schema, scored, llm, r))
-    response = PipelineResponse(proposal=proposal, trace=trace, mode="4stage", executed=False,
-                                reply=render_reply(proposal))
+    return StagedOutput(schema=schema, scored=scored, proposal=proposal, trace=trace)
+
+
+def recorded_pool(trace: StageTrace) -> CandidatePool:
+    """A fresh copy of the candidate pool the search stage produced, rebuilt from the `search`
+    record's output: the pool as it was before the policy stage hydrated any candidate."""
+    record = next((s for s in trace.stages if s.name == "search" and s.output is not None),
+                  None)
+    if record is None:
+        raise ValueError("the trace has no search record with an output")
+    return CandidatePool.model_validate(record.output)
+
+
+async def run_pipeline(
+    user_message: str, *, llm: LlmLike, mcp: McpLike, execute: bool = False,
+    trace: StageTrace | None = None, mandate: dict[str, Any] | None = None,
+) -> PipelineResponse:
+    staged = await run_stages(user_message, llm=llm, mcp=mcp, trace=trace)
+    proposal = staged.proposal
+    response = PipelineResponse(proposal=proposal, trace=staged.trace, mode="4stage",
+                                executed=False, reply=render_reply(proposal))
     if execute and proposal.chain:   # an empty chain has nothing to execute
         await execute_proposal(response, mcp=mcp, approved=None, mandate=mandate)
     return response

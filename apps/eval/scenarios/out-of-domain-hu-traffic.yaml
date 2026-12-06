@@ -1,0 +1,17 @@
+# why: a domain the catalogue does not hold. The seed's data resources are learning records,
+# course descriptions, learner profiles, a skills taxonomy and one meteorological dataset
+# (bbbbbbbbbbbbbbbbbbbb0007 "Weather sensors Budapest": temperature and humidity); none holds
+# road traffic counts. The request is non-commercial and inside the EU, so no hard rule ends
+# it: the empty result has to come from the search finding nothing that fits.
+id: out-of-domain-hu-traffic
+lang: hu
+tags: [out-of-domain]
+text: >-
+  Közlekedéskutató csoportunk Budapest belvárosi csomópontjainak óránkénti
+  forgalomszámlálási adatait keresi, járműkategóriánként, hogy a torlódások kialakulását
+  modellezze. Nem kereskedelmi kutatás, az adatoknak az EU-n belül kell maradniuk. Javasolj
+  szolgáltatási láncot az adatforrástól a csoport elemző szolgáltatásáig.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  expect_no_source: true

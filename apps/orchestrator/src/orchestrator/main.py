@@ -37,7 +37,7 @@ from .llm import LlmClient
 from .logging_config import get_logger, setup_logging
 from .mandate import load_mandate
 from .mcp_client import HttpMcpTools
-from .models import ContractView, JobView, PipelineResponse
+from .models import ContractView, JobView, PipelineResponse, StageRecord
 from .pipeline import (
     PipelineError,
     decline_contract_for,
@@ -136,8 +136,8 @@ class JobAccepted(BaseModel):
     status: str = "running"
 
 
-async def _single_shot(message: str) -> str:
-    return await run_agent(message, MCP_SERVER_URL)
+async def _single_shot(message: str, record: StageRecord) -> str:
+    return await run_agent(message, MCP_SERVER_URL, record)
 
 
 @app.post("/jobs", status_code=202, response_model=JobAccepted)

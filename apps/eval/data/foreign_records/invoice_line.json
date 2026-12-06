@@ -1,0 +1,8 @@
+{
+  "invoiceNumber": "INV-2026-0311",
+  "lineNo": 3,
+  "description": "Cloud storage, 500 GB, monthly",
+  "netAmount": 12.0,
+  "vatRate": 0.27,
+  "dueDate": "2026-12-10"
+}

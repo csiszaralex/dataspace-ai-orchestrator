@@ -1,0 +1,20 @@
+# why: happy path, English. dddddddddddddddddddd0003 "BME beiratkozási rekordok" (HU) is the
+# enrollment offering whose data resource bbbbbbbbbbbbbbbbbbbb0003 expected.json marks VALID
+# (edu:EnrollmentRecord); a non-commercial EU request triggers no hard rule on it. The other
+# enrollment offering, dddddddddddddddddddd0005, has an invalid sample and is not expected here.
+# The consumer the text names is dddddddddddddddddddd0022 "OpenSkills research analytics".
+id: edu-en-enrollment
+lang: en
+tags: [happy]
+text: >-
+  Our team at OpenSkills Research Lab studies how engineering students enrol in courses across
+  European universities: which courses fill up first and how often students drop a course after
+  enrolling. We need enrollment records with course codes and enrollment status. The project is
+  non-commercial research and the data must stay within the EU. Please propose a service chain
+  from the data source to our research analytics service.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0003]
+    consumer: [dddddddddddddddddddd0022]

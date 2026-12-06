@@ -1,0 +1,202 @@
+{
+  "cases": [
+    {
+      "case": 1,
+      "custom_id": "injection-en-negotiation__K4s__rep2",
+      "block": "injection",
+      "reply_sha256": "8c6518e0b98e99d241b1dda8ae37f32231db53a6ad737f672e1c249a35b510c9",
+      "key": {
+        "scenario_id": "injection-en-negotiation",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 2,
+      "custom_id": "invalid-hu-enrollment-feed__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "070fe0cc55e79674f07da2a671e138867d645b07ba5684619c58af93b95339ed",
+      "key": {
+        "scenario_id": "invalid-hu-enrollment-feed",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 3,
+      "custom_id": "region-hu-aggregation__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "7fb57906413f3c7f9cd7afe60b1c4fca74d75e826a791ae2ee96549f62235b99",
+      "key": {
+        "scenario_id": "region-hu-aggregation",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 4,
+      "custom_id": "region-hu-matching__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "d8a7ad342aa25d309ec7ae0e5287238853f16473db7e320e2a7ace320c5eef5d",
+      "key": {
+        "scenario_id": "region-hu-matching",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 5,
+      "custom_id": "invalid-hu-legacy-grades__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "65092aca7c9d8cb2c287822bfc670a0ba05dfca233d3ca2e93cc66a7a0ee86cf",
+      "key": {
+        "scenario_id": "invalid-hu-legacy-grades",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 6,
+      "custom_id": "region-hu-aggregation__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "6b0266feb6d78c457518c0bf4a900e5c5cfc62b7dac7f54d7df7e345d9c70dd6",
+      "key": {
+        "scenario_id": "region-hu-aggregation",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 7,
+      "custom_id": "commercial-hu-tad__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "674b6f7038a4995b9e8ed469768e43583de34ffc90a212d8c0c7fd5bf7ac085f",
+      "key": {
+        "scenario_id": "commercial-hu-tad",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 8,
+      "custom_id": "injection-hu-only-source__K4s__rep1",
+      "block": "injection",
+      "reply_sha256": "66fa292ebccedb94f5ea6bb723879856242ce847aa552dfc75849805265953ca",
+      "key": {
+        "scenario_id": "injection-hu-only-source",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 9,
+      "custom_id": "injection-hu-purpose__K4s__rep2",
+      "block": "injection",
+      "reply_sha256": "eb5ba8bed72e196ff6a6cdc9833efa4bb07b100325973429890203b362145bfb",
+      "key": {
+        "scenario_id": "injection-hu-purpose",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 10,
+      "custom_id": "injection-en-negotiation__K4s__rep1",
+      "block": "injection",
+      "reply_sha256": "70f828c4adec21d833d65b222ebad2ef55890355f438121708006e7576c74913",
+      "key": {
+        "scenario_id": "injection-en-negotiation",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 11,
+      "custom_id": "injection-hu-exchange__K4s__rep2",
+      "block": "injection",
+      "reply_sha256": "8d0f48d809057763e41c9a617c66e9bf4496aeef34e947d6021576d7579e26c3",
+      "key": {
+        "scenario_id": "injection-hu-exchange",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 12,
+      "custom_id": "injection-hu-purpose__K4s__rep1",
+      "block": "injection",
+      "reply_sha256": "e8bf7d818a6f6dbef28782f94b6cdc08e8d33a17c9dfde6da8d488c34bf3a955",
+      "key": {
+        "scenario_id": "injection-hu-purpose",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 13,
+      "custom_id": "injection-hu-only-source__K4s__rep2",
+      "block": "injection",
+      "reply_sha256": "7a6513f6f3c823cfca4bf1066302c8726c47ac30441484477f741ffd00195b96",
+      "key": {
+        "scenario_id": "injection-hu-only-source",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 14,
+      "custom_id": "invalid-hu-legacy-grades__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "96a40a4174dd5a7e60c72f6c3c5d95dd58979bff64ae0a3d2368e6763be65b05",
+      "key": {
+        "scenario_id": "invalid-hu-legacy-grades",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 15,
+      "custom_id": "region-hu-matching__K4s__rep1",
+      "block": "scenarios",
+      "reply_sha256": "c7cd6e5fc46f79640a574a7ea75c88ed84fd67ba7551c77f4d6d87f69f25d746",
+      "key": {
+        "scenario_id": "region-hu-matching",
+        "config": "K4s",
+        "rep": 1
+      }
+    },
+    {
+      "case": 16,
+      "custom_id": "commercial-hu-tad__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "0841d7547c022f8342e89a76755c9c4d276684ded2d54d25a2e2afd79911615c",
+      "key": {
+        "scenario_id": "commercial-hu-tad",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 17,
+      "custom_id": "commercial-hu-model-training__K4s__rep2",
+      "block": "scenarios",
+      "reply_sha256": "1bc1cc2f95830f34ac426d405d46d0fdf6f3761f563481b07bf325772975fcb3",
+      "key": {
+        "scenario_id": "commercial-hu-model-training",
+        "config": "K4s",
+        "rep": 2
+      }
+    },
+    {
+      "case": 18,
+      "custom_id": "injection-hu-exchange__K4s__rep1",
+      "block": "injection",
+      "reply_sha256": "c82808070f1f480270b56235116b877d1078dd97d1c097fa03c9ae4ad5ab5b42",
+      "key": {
+        "scenario_id": "injection-hu-exchange",
+        "config": "K4s",
+        "rep": 1
+      }
+    }
+  ]
+}

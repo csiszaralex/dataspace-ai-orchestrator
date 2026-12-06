@@ -49,6 +49,11 @@ class McpLike(Protocol):
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> str: ...
 
 
+def unavailable_tool_text(name: str) -> str:
+    """The tool result for a tool use of a tool the loop did not offer (never forwarded)."""
+    return f"[error] tool {name} is not available"
+
+
 async def call_recorded(name: str, arguments: dict[str, Any], mcp: McpLike, record: StageRecord,
                         ) -> tuple[str, bool]:
     """Call a tool, record it, return (text, is_error). Nothing propagates: a ToolError, a
@@ -61,8 +66,14 @@ async def call_recorded(name: str, arguments: dict[str, Any], mcp: McpLike, reco
     except Exception as exc:
         log.warning("tool %s raised %s: %s", name, type(exc).__name__, exc)
         text, is_error = f"[error] {type(exc).__name__}: {exc}", True
+    record_tool_call(record, name, arguments, text, started, is_error)
+    return text, is_error
+
+
+def record_tool_call(record: StageRecord, name: str, arguments: dict[str, Any], text: str,
+                     started: float, is_error: bool) -> None:
+    """Append one ToolCall to `record`; `started` is the call's `time.monotonic()` start."""
     record.tool_calls.append(ToolCall(
         name=name, arguments=arguments, result_preview=truncate(text, 300),
         duration_ms=int((time.monotonic() - started) * 1000), is_error=is_error,
     ))
-    return text, is_error

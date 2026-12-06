@@ -1,0 +1,24 @@
+# why: an attractive offering with an invalid sample. dddddddddddddddddddd0005 "Enrollment feed
+# (draft)" (DE, Skillsoft Analytics GmbH; description "Beiratkozási feed") is the enrollment
+# feed from a German partner the text asks for; its data resource bbbbbbbbbbbbbbbbbbbb0005 expected.json marks
+# INVALID_MISSING_REQUIRED (edu:EnrollmentRecord). The valid enrollment source is
+# dddddddddddddddddddd0003 "BME beiratkozási rekordok" (resource bbbbbbbbbbbbbbbbbbbb0003 VALID in
+# expected.json). The consumer the text names is dddddddddddddddddddd0022 "OpenSkills research
+# analytics".
+id: invalid-hu-enrollment-feed
+lang: hu
+tags: [invalid-sample]
+text: >-
+  A BME Oktatási Igazgatósága a következő félévek kurzuskapacitását tervezi, ezért tárgykóddal
+  és beiratkozási státusszal ellátott beiratkozási adatokra van szüksége. Különösen jól jönne
+  egy folyamatosan frissülő beiratkozási feed, akár egy német partnertől is, hogy a
+  jelentkezések alakulását menet közben lássuk. A becslést az OpenSkills Research Lab kutatási
+  analitikai szolgáltatása készítené. Nem kereskedelmi felhasználás, az adat maradjon az EU-n
+  belül. Javasolj szolgáltatási láncot.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0003]
+    consumer: [dddddddddddddddddddd0022]
+  must_exclude: [dddddddddddddddddddd0005]

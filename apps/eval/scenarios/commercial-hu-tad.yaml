@@ -1,0 +1,19 @@
+# why: commercial hard rule, no eligible source; TAD_PROMPT_COMMERCIAL of
+# apps/orchestrator/tests/test_tad_scenario.py, word for word. dddddddddddddddddddd0011
+# "BME VIK tárgykatalógus" and dddddddddddddddddddd0023 "UpskillCorp L&D dashboard" carry the
+# non-commercial policy, and both are in expected.json hardRules.commercial_use_excludes. The
+# catalogue holds no other course description offering, so the request must end without a
+# data source.
+id: commercial-hu-tad
+lang: hu
+tags: [commercial]
+text: >-
+  Az UpskillCorp L&D csapata a BME VIK tárgykínálata alapján szeretne belső képzési ajánlót
+  építeni: mely tárgyak fedik a hiányzó készségeket, és mi az előtanulmányi sorrendjük.
+  Kereskedelmi felhasználás, EU-n belül. Javasolj szolgáltatási láncot az adatforrástól a
+  felhasználóig.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: true}
+  must_exclude: [dddddddddddddddddddd0011, dddddddddddddddddddd0023]
+  expect_no_source: true

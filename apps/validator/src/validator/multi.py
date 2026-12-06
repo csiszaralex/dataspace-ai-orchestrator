@@ -1,10 +1,11 @@
 """Multi-profile validation: run every requested profile, rank, pick best match.
 
 Rank: status order (VALID > VALID_WITH_WARNING > INVALID_MISSING_REQUIRED >
-INVALID_SEMANTIC_MISMATCH > others) -> fewer SHACL results of severity Violation (warnings do
-not count) -> higher AI confidence in a positive match -> fewer payload keys left unmapped by the
-profile's JSON-LD context -> registry order. `mode="all"` reports the WORST status as overall
-(AND semantics).
+INVALID_SEMANTIC_MISMATCH > others) -> fewer distinct violated paths (results of severity
+Violation; several results on one path count once, a node-level result without a path counts per
+constraint component, warnings do not count) -> higher AI confidence in a positive match ->
+fewer payload keys left unmapped by the profile's JSON-LD context -> registry order.
+`mode="all"` reports the WORST status as overall (AND semantics).
 """
 
 from __future__ import annotations
@@ -29,11 +30,18 @@ STATUS_RANK: dict[OverallStatus, int] = {
 def rank_key(result: ValidationResult, unmapped_keys: int = 0) -> tuple[int, int, float, int]:
     """Sort key, smaller is better; ``unmapped_keys`` comes from ``OntologyLoader.unmapped_keys``.
 
+    The second component counts distinct violated paths, not SHACL results: one bad value can
+    trip several constraints (datatype, range) on one path and must not outweigh missing keys.
+    Only results of severity ``Violation`` count. A result without a path (``path == ""``, a
+    node-level constraint) counts once per distinct constraint component.
+
     Ties left after this key keep the registry order (``list.sort`` is stable).
     """
     ai = result.ai_assessment
     positive_confidence = ai.confidence if ai is not None and ai.is_semantic_match else 0.0
-    violations = sum(v.severity == "Violation" for v in result.shacl_violations)
+    violated = {(v.path, "" if v.path else v.constraint)
+                for v in result.shacl_violations if v.severity == "Violation"}
+    violations = len(violated)
     return (STATUS_RANK[result.overall_status], violations, -positive_confidence, unmapped_keys)
 
 

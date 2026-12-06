@@ -1,0 +1,22 @@
+# why: an attractive offering with an invalid sample. dddddddddddddddddddd0004 "Legacy grades
+# export" (FR, Université de Lorraine; description "Régi jegy-export") is the legacy export the
+# text asks for; its data resource bbbbbbbbbbbbbbbbbbbb0004 expected.json marks
+# INVALID_MISSING_REQUIRED (edu:CourseGradeRecord). The valid grade sources are
+# dddddddddddddddddddd0001 and dddddddddddddddddddd0002 (resources VALID in expected.json). The
+# consumer the text names is dddddddddddddddddddd0022 "OpenSkills research analytics".
+id: invalid-hu-legacy-grades
+lang: hu
+tags: [invalid-sample]
+text: >-
+  A BME és a Université de Lorraine közös kutatásában azt vizsgáljuk, hogyan változtak a
+  mérnöki tárgyak jegyei az elmúlt évtizedben. Elsősorban a régi tanulmányi rendszerből
+  exportált jegyállomány érdekel, mert abban a korábbi évfolyamok is szerepelnek, de a friss
+  félévek kurzusjegyei is kellenek. Az elemzést az OpenSkills Research Lab kutatási analitikai
+  szolgáltatása végzi. Nem kereskedelmi kutatás az EU-n belül. Javasolj szolgáltatási láncot.
+expect:
+  layers: [data_source, consumer]
+  policy: {region: EU, commercial_use: false}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0001, dddddddddddddddddddd0002]
+    consumer: [dddddddddddddddddddd0022]
+  must_exclude: [dddddddddddddddddddd0004]

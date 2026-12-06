@@ -38,6 +38,7 @@ thesis/
 │   ├── orchestrator/   ← Python, FastAPI, Claude + MCP client (uv)
 │   ├── tad-scraper/    ← BME VIK tárgykatalógus: scraper és csak olvasó adat-API (tad-api)
 │   ├── consumer-inbox/ ← a fogyasztó fogadó végpontja a PDC-cseréhez
+│   ├── eval/           ← Python, a dolgozat kiértékelő harnessa (`thesis-eval`, uv)
 │   └── web-ui/         ← Next.js (App Router) chat felület
 ├── infra/pdc/          ← a valódi Prometheus-X képek (PDC, szerződéskezelő) a pdc profilhoz
 ├── scripts/            ← pdc_smoke.py: füstteszt a stub és a pdc profil ellen
@@ -114,6 +115,14 @@ make dev-pdc
 - a demó lépései a weboldalon: [`docs/demo-pdc-adatcsere.md`](docs/demo-pdc-adatcsere.md)
 - szolgáltatások, portok, változók, PowerShell-indítás, füstteszt, leállítás: [`infra/pdc/README.md`](infra/pdc/README.md)
 
+### Kiértékelés (`apps/eval`)
+
+A dolgozat 8. fejezetének mérései: blokkonként egy `uv run thesis-eval <parancs>` az `apps/eval`
+könyvtárból, a modellt hívó blokkok közös költségnaplóval és kerettel, a kimenet az
+`apps/eval/results/` alatt, a fejezet összesítője a `thesis-eval summary` parancs. Mit mér a blokk,
+milyen stack kell hozzá, a mért eredmények és a korlátok: [`docs/kiertekeles.md`](docs/kiertekeles.md);
+a parancsok részletei: [`apps/eval/README.md`](apps/eval/README.md).
+
 ## Mit tud most
 
 - `POST /chat` (szinkron) és `POST /jobs` + `GET /jobs/{id}` (háttérfutás, polling): 4-lépcsős mediátor pipeline (Decompose → Search → Policy → Compose), típusos `ChainProposal` + lépcsőnkénti `StageTrace`. A Policy lépcső az offering `dataResources` erőforrásait és magát a katalógus-bejegyzést is validáltatja (`validate_offering`, `catalogue_entry` szabály); `NO_SAMPLE`/`UNAVAILABLE` sosem zár ki. Régi egyfordulós ágens: `POST /chat/single-shot`.
@@ -130,7 +139,3 @@ make dev-pdc
   - az orchestrator `test_exchange_endpoints_on_the_pdc_stack` tesztje stub módban a `pdc` profilt is igényli (`make dev-pdc`), és élő modellt hív; a jóváhagyás, az aláírás és a csere végpontjait járja végig. Még egyszer sem futott (`docs/pdc-adatcsere.md`, „Nem mért / nem ellenőrzött”)
   - cél URL-ek: `E2E_VALIDATOR_URL`, `E2E_ORCHESTRATOR_URL`, `E2E_STUB_URL`; PowerShellben `$env:E2E='1'; uv run pytest -m e2e -v`
 - Ismert korlát: az élő katalógus `DataResource`-ai nem hordoznak `anonymized_extract` mintát, ezért az élő adat-verdikt `NO_SAMPLE` marad (az érdemi verdiktek a stubon láthatók); az élő VisionsTrust ellen a rendszer sosem ír. A web-ui proxy-időkorlátja a pollinggal megoldott.
-
-## Következő lépések
-
-- Kiértékelés (eval) a stubon és a seed elvárt verdiktjein

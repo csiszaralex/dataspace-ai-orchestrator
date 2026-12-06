@@ -156,6 +156,27 @@ async def test_create_sdk_api_error_is_recorded_and_wrapped() -> None:
     assert calls[0].requested_model == "m-search" and calls[0].model == "m-search"
 
 
+def test_record_stores_cache_token_counts() -> None:
+    calls: list[LlmCall] = []
+    with_cache = SimpleNamespace(
+        model="m", stop_reason="end_turn", content=[],
+        usage=SimpleNamespace(
+            input_tokens=10, output_tokens=5,
+            cache_read_input_tokens=300, cache_creation_input_tokens=40,
+        ),
+    )
+    call = LlmClient._record("search", "m", with_cache, 0.0, calls)
+    assert (call.input_tokens, call.output_tokens) == (10, 5)
+    assert (call.cache_read_input_tokens, call.cache_creation_input_tokens) == (300, 40)
+
+    without_cache = SimpleNamespace(
+        model="m", stop_reason="end_turn", content=[],
+        usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+    )
+    call = LlmClient._record("search", "m", without_cache, 0.0, calls)
+    assert (call.cache_read_input_tokens, call.cache_creation_input_tokens) == (0, 0)
+
+
 def test_stage_models_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in ("ANTHROPIC_MODEL_DECOMPOSE", "ANTHROPIC_MODEL_SEARCH",
                 "ANTHROPIC_MODEL_POLICY", "ANTHROPIC_MODEL_COMPOSE"):
@@ -168,3 +189,23 @@ def test_stage_models_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert StageModels.from_env().for_stage("search") == "claude-sonnet-5-5"
     with pytest.raises(KeyError):
         models.for_stage("execute")
+
+
+async def test_stage_models_single_shot_comes_from_anthropic_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    assert StageModels.from_env().for_stage("single_shot") == "claude-opus-5-5"
+    monkeypatch.setenv("ANTHROPIC_MODEL", "m-single")
+    models = StageModels.from_env()
+    assert models.single_shot == "m-single" and models.for_stage("single_shot") == "m-single"
+
+    # The single-shot agent's call: its model, adaptive thinking, the client's max_tokens.
+    fake = _client([fake_message(text_block("ok"))])
+    llm = LlmClient(fake, models, max_tokens=321)
+    calls: list[LlmCall] = []
+    await llm.create("single_shot", system="s", messages=[], tools=[], calls=calls)
+    kw = fake.beta.messages.create_calls[0]
+    assert kw["model"] == "m-single" and kw["max_tokens"] == 321
+    assert kw["thinking"] == {"type": "adaptive"}
+    assert calls[0].stage == "single_shot" and calls[0].requested_model == "m-single"

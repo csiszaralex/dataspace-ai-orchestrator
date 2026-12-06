@@ -1,0 +1,200 @@
+{
+  "scenario_id": "pii-hu-pseudonymised",
+  "config": "K4s",
+  "rep": 2,
+  "stages": [
+    {
+      "name": "single-shot",
+      "status": "ok",
+      "started_at": "2026-11-30T00:39:07Z",
+      "duration_ms": 32250,
+      "input_summary": "",
+      "output": null,
+      "llm_calls": [
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 3002,
+          "output_tokens": 514,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3859,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 7437,
+          "output_tokens": 531,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3297,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 23860,
+          "output_tokens": 448,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 3890,
+          "fallback_used": false,
+          "stop_reason": "tool_use"
+        },
+        {
+          "stage": "single_shot",
+          "requested_model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "input_tokens": 25118,
+          "output_tokens": 2247,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "duration_ms": 18218,
+          "fallback_used": false,
+          "stop_reason": "end_turn"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "learning history",
+            "rubric": "data"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0009\",\n        \"name\": \"Pseudonymised learner histories\",\n        \"description\": \"Pszeudonim tanulási előzmények GDPR-jogalappal; learning history, skills, personal data\",\n     … (+337 char)",
+          "duration_ms": 108,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "pseudonym",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 1,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": [\n      {\n        \"_id\": \"dddddddddddddddddddd0009\",\n        \"name\": \"Pseudonymised learner histories\",\n        \"description\": \"Pszeudonim tanulási előzmények GDPR-jogalappal; learning history, skills, personal data\",\n     … (+880 char)",
+          "duration_ms": 109,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "search": "xAPI",
+            "rubric": "all"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+346 char)",
+          "duration_ms": 125,
+          "is_error": false
+        },
+        {
+          "name": "search_catalog",
+          "arguments": {
+            "rubric": "infrastructure"
+          },
+          "result_preview": "{\n  \"offers\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"organizations\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"projects\": {\n    \"total\": 0,\n    \"page\": 0,\n    \"limit\": 10,\n    \"items\": []\n  },\n  \"infrastructureServices\": {\n    \"total… (+1102 char)",
+          "duration_ms": 172,
+          "is_error": false
+        },
+        {
+          "name": "list_global_purposes",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0201\",\n    \"name\": \"Kutatás\",\n    \"icon\": \"\",\n    \"names\": [\n      {\n        \"_id\": \"cccccccccccccccccccc0251\",\n        \"lang\": \"en\",\n        \"name\": \"Research\"\n      }\n    ],\n    \"schema_version\": \"2\",\n    \"createdAt\": \"2026-10-01T10:00:00.000Z\",\n    \"updatedAt… (+1129 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "list_global_datatypes",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0101\",\n    \"name\": \"Tanulási eredmények\",\n    \"icon\": \"\",\n    \"names\": [\n      {\n        \"_id\": \"cccccccccccccccccccc0151\",\n        \"lang\": \"en\",\n        \"name\": \"Learning outcomes\"\n      }\n    ],\n    \"schema_version\": \"2\",\n    \"createdAt\": \"2026-10-01T10:00:00.… (+1502 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "list_usecases",
+          "arguments": {},
+          "result_preview": "[\n  {\n    \"_id\": \"cccccccccccccccccccc0301\",\n    \"name\": \"UC-16 AI agent mandate\",\n    \"description\": \"Ágens-mandátum alapú közvetítés (DS4Skills UC-16)\"\n  },\n  {\n    \"_id\": \"cccccccccccccccccccc0302\",\n    \"name\": \"UC academic and career advice\",\n    \"description\": \"Tanulmányi és karrier-tanácsadás … (+159 char)",
+          "duration_ms": 46,
+          "is_error": false
+        },
+        {
+          "name": "get_service_offering",
+          "arguments": {
+            "id": "dddddddddddddddddddd0009"
+          },
+          "result_preview": "{\n  \"name\": \"Pseudonymised learner histories\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"https://catalog-stub/terms/v1\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"FR\",\n  \"description\": \"Pszeudonim tanulási előzmények GDPR-jogalappal; learning history, skills… (+12992 char)",
+          "duration_ms": 47,
+          "is_error": false
+        },
+        {
+          "name": "get_infrastructure_service",
+          "arguments": {
+            "id": "eeeeeeeeeeeeeeeeeeee0002"
+          },
+          "result_preview": "{\n  \"name\": \"EduCloud pseudonymisation\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"IE\",\n  \"description\": \"Pszeudonimizálás és xAPI/Caliper formátum-konverzió EU-s felhőben; pseudonymization, format conversion\",\n  … (+5867 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_infrastructure_service",
+          "arguments": {
+            "id": "eeeeeeeeeeeeeeeeeeee0001"
+          },
+          "result_preview": "{\n  \"name\": \"Anonymizer EU\",\n  \"aggregationOf\": [],\n  \"dependsOn\": [],\n  \"termsAndConditions\": \"\",\n  \"dataProtectionRegime\": [\n    \"GDPR\"\n  ],\n  \"location\": \"NL\",\n  \"description\": \"k-anonimizálás és pszeudonimizálás oktatási rekordokra; anonymization, pseudonymization\",\n  \"detailedDescription\": \"<p>… (+5818 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa0002"
+          },
+          "result_preview": "{\n  \"legalPerson\": {\n    \"headquartersAddress\": {\n      \"countryCode\": \"FR\"\n    },\n    \"legalAddress\": {\n      \"countryCode\": \"FR\"\n    },\n    \"registrationNumber\": \"FR-002\",\n    \"parentOrganization\": [],\n    \"subOrganization\": []\n  },\n  \"plan\": {\n    \"subscriptions\": [],\n    \"paymentMethods\": [],\n  … (+3249 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa0005"
+          },
+          "result_preview": "{\n  \"legalPerson\": {\n    \"headquartersAddress\": {\n      \"countryCode\": \"IE\"\n    },\n    \"legalAddress\": {\n      \"countryCode\": \"IE\"\n    },\n    \"registrationNumber\": \"IE-005\",\n    \"parentOrganization\": [],\n    \"subOrganization\": []\n  },\n  \"plan\": {\n    \"subscriptions\": [],\n    \"paymentMethods\": [],\n  … (+3248 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "get_participant",
+          "arguments": {
+            "id": "aaaaaaaaaaaaaaaaaaaa0004"
+          },
+          "result_preview": "{\n  \"legalPerson\": {\n    \"headquartersAddress\": {\n      \"countryCode\": \"NL\"\n    },\n    \"legalAddress\": {\n      \"countryCode\": \"NL\"\n    },\n    \"registrationNumber\": \"NL-004\",\n    \"parentOrganization\": [],\n    \"subOrganization\": []\n  },\n  \"plan\": {\n    \"subscriptions\": [],\n    \"paymentMethods\": [],\n  … (+3235 char)",
+          "duration_ms": 62,
+          "is_error": false
+        },
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "offeringId": "dddddddddddddddddddd0009"
+          },
+          "result_preview": "{\n  \"offeringId\": \"dddddddddddddddddddd0009\",\n  \"entry\": {\n    \"resourceId\": \"dddddddddddddddddddd0009\",\n    \"domainProfile\": \"ds4s:CatalogueEntry\",\n    \"structurallyValid\": true,\n    \"shaclConforms\": true,\n    \"shaclViolations\": [],\n    \"aiAssessment\": null,\n    \"overallStatus\": \"VALID\",\n    \"feedb… (+830 char)",
+          "duration_ms": 1109,
+          "is_error": false
+        },
+        {
+          "name": "validate_offering",
+          "arguments": {
+            "resourceId": "bbbbbbbbbbbbbbbbbbbb0009"
+          },
+          "result_preview": "{\n  \"resourceId\": \"bbbbbbbbbbbbbbbbbbbb0009\",\n  \"domainProfile\": \"pii:PersonalDataRecord\",\n  \"structurallyValid\": true,\n  \"shaclConforms\": true,\n  \"shaclViolations\": [],\n  \"aiAssessment\": null,\n  \"overallStatus\": \"VALID\",\n  \"feedback\": {\n    \"summary\": \"A rekord megfelel a(z) pii:PersonalDataRecord … (+166 char)",
+          "duration_ms": 828,
+          "is_error": false
+        }
+      ],
+      "error": null
+    }
+  ]
+}

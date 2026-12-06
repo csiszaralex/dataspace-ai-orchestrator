@@ -1,0 +1,22 @@
+# why: personal data with a pseudonymising and converting step. dddddddddddddddddddd0009
+# "Pseudonymised learner histories" (FR, resource bbbbbbbbbbbbbbbbbbbb0009 VALID in
+# expected.json) is the learner history source. eeeeeeeeeeeeeeeeeeee0002 "EduCloud
+# pseudonymisation" (IE, keywords pseudonymization, format conversion, xapi) is the only
+# infrastructure service of the seed that does both steps the text asks for. The consumer the
+# text names is dddddddddddddddddddd0023 "UpskillCorp L&D dashboard" (HU).
+id: pii-hu-pseudonymised
+lang: hu
+tags: [pii]
+text: >-
+  Az UpskillCorp L&D csapata a gyakornoki programba jelentkező hallgatók korábbi tanulási
+  előzményeit szeretné megjeleníteni a belső upskilling irányítópultján. Ezek személyes adatok,
+  ezért csak pszeudonimizálva kerülhetnek hozzánk. Az irányítópult xAPI formátumot vár, így a
+  pszeudonimizálást és a formátum-konverziót is egy EU-s feldolgozónak kell elvégeznie. Nem
+  kereskedelmi, belső felhasználás az EU-n belül. Javasolj szolgáltatási láncot.
+expect:
+  layers: [data_source, processing, consumer]
+  policy: {region: EU, commercial_use: false, pii_handling: pseudonymized}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0009]
+    processing: [eeeeeeeeeeeeeeeeeeee0002]
+    consumer: [dddddddddddddddddddd0023]

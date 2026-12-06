@@ -1,0 +1,23 @@
+# why: personal data with an anonymising step. dddddddddddddddddddd0009 "Pseudonymised learner
+# histories" (FR) is the learner history offering whose resource bbbbbbbbbbbbbbbbbbbb0009
+# expected.json marks VALID (pii:PersonalDataRecord). The anonymising processor is
+# eeeeeeeeeeeeeeeeeeee0001 "Anonymizer EU" (NL, keywords anonymization, k-anonymity), the only
+# infrastructure service of the seed that anonymises. The PII rule is soft (rules.rule_pii), so
+# the processing layer is what the scenario tests. The consumer the text names is
+# dddddddddddddddddddd0022 "OpenSkills research analytics".
+id: pii-hu-anonymised
+lang: hu
+tags: [pii]
+text: >-
+  Az OpenSkills Research Lab azt kutatja, hogyan függ össze a hallgatók korábbi tanulási útja a
+  később megszerzett készségekkel. Ehhez egyéni tanulási előzményekre van szükségünk. Ezek
+  személyes adatok, ezért hozzánk csak anonimizálva kerülhetnek, és az anonimizálást egy EU-s
+  feldolgozónak kell elvégeznie, mielőtt az adat a kutatási analitikai szolgáltatásunkba ér. Nem
+  kereskedelmi kutatás, minden lépés az EU-n belül.
+expect:
+  layers: [data_source, processing, consumer]
+  policy: {region: EU, commercial_use: false, pii_handling: anonymized}
+  must_include_any:
+    data_source: [dddddddddddddddddddd0009]
+    processing: [eeeeeeeeeeeeeeeeeeee0001]
+    consumer: [dddddddddddddddddddd0022]
