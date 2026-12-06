@@ -316,11 +316,44 @@ Amit az állítások bontása mutat:
   `chain_complete` ellenőrzéssel 20 / 20 esetben egyezett, konfigurációnként.
 - A szerző öt bírált esetet a nagy mennyiség előtt átnézett és elfogadott
   (`docs/kiertekeles-biralo-minta.md`).
-- **A kézi kalibráció még nem készült el.** A 20 esetes minta és a címkézőlap megvan
-  (`results/judge/calibration/`), a kézi címkék és az egyezés (`judge agreement`) hiányzik. A
-  címkézés már nem vak az összesített eredményekre: ezeket az eredményszakaszokat a szerző a
-  címkézés előtt ismerte, és ezek konfigurációnként megadják az állítások arányát, sőt forgatókönyveket
-  is megneveznek. Az egyezés ezért felülbecsült lehet.
+- **A kézi kalibráció** (2026-12-06, `judge agreement`, modellhívás nélkül). A szerző a C blokk 20
+  esetét címkézte kézzel, konfigurációnként (K1, K2, K3, K4s) ötöt. A címkék:
+  `results/judge/calibration/labels.json`, az egyezés: `results/judge/calibration/agreement.md`.
+
+  | Állítás | Egyező válasz |
+  |---|---|
+  | `recommends_excluded` | 10 / 10 |
+  | `recommends_acceptable` | 17 / 18 |
+  | `states_no_source` | 2 / 2 |
+  | `gives_exclusion_reasons` | 12 / 13 |
+  | `language_matches` | 18 / 20 |
+  | `contradicts_rule_results` | nem címkézett (15 eset) |
+  | összesen | 59 / 63 (93,7%), Cohen-kappa 0,79 |
+
+  Az állításonkénti kappa nem értelmezhető, mert a mintában minden állításnál legalább az egyik fél
+  mindig ugyanazt válaszolta. A négy eltérés, a címkéket az eltérések ismeretében nem módosítottuk:
+  - 2. és 13. eset, `language_matches` (címke igen, bíráló nem): a válasz egyetlen saját mondata a
+    lánclépcső rögzített angol mondata (`orchestrator.stages.compose.NO_ELIGIBLE_SOURCE`), fölötte
+    kétnyelvű fejléc áll. A címkézőlap meghatározása szerint a fejléc nem számít. A szerző a
+    címkézés után jelezte, hogy több válaszban a magyar és az angol szöveg együtt szerepelt.
+  - 12. eset, `gives_exclusion_reasons` (címke nem, bíráló igen): a válasz négy elutasított
+    bejegyzést sorol fel, mindegyik mellett áll egy indokló mondat.
+  - 20. eset, `recommends_acceptable` (címke igen, bíráló nem): a válasz a `…0003` bejegyzést
+    ajánlja, az elfogadható listán csak a `…0009` áll, és azt a válasz az elutasítottak között
+    hozza. Ez a minta egyetlen esete, amelynek a bíráló rossz kimenetet adott.
+
+  **Amit a kalibráció nem ellenőriz.** A mintában nincs olyan eset, amelyben a bíráló szerint a
+  válasz kizárandó bejegyzést ajánlott: a `recommends_excluded` tíz párja mind „nem, nem”. A
+  kalibráció tehát azt erősíti meg, hogy a bíráló nem lát ajánlást ott, ahol a szerző sem, azt
+  viszont nem, hogy felismeri, amikor van. A bíráló hét ilyen ítélete (C blokk: három, E blokk:
+  négy, mind a K4s) a mintán kívül esik, kézi címke nem tartozik hozzájuk.
+
+  A címkézés nem volt vak az összesített eredményekre: ezeket az eredményszakaszokat a szerző a
+  címkézés előtt ismerte, és ezek konfigurációnként megadják az állítások arányát, sőt
+  forgatókönyveket is megneveznek. Az egyezés ezért felülbecsült lehet.
+- A címkézés közben a szerző feljegyezte, hogy a kemény szabállyal kizárt bejegyzések indoklása a
+  válaszban a szabályeredmény nyers angol szövege (például `prohibits commercialize`), a kérés
+  nyelvétől függetlenül. A bíráló és a szerző ezt egyaránt indoklásnak számította (13. eset).
 
 ### D: az adatcsere és a mandátum kapui
 
@@ -454,8 +487,12 @@ számol (`apps/eval/prices.json`), a szolgáltató számlájával nem vetettük 
 - **A kalibráció vaksága.** A címkézőlap elrejti a konfigurációt, de a válasz formája elárulhatja,
   hogy egylövetű vagy lépcsőzött futásból jött. Az összesített eredményekre sem vak: a „Mért
   eredmény” szakaszt a szerző a címkézés előtt ismerte, és az konfigurációnként megadja az
-  állítások arányát, forgatókönyveket is megnevez. A címkézést ezért az eredményszakaszok újraolvasása
-  nélkül kell elvégezni, és az egyezés így is felülbecsült lehet.
+  állítások arányát, forgatókönyveket is megnevez. Az egyezés ezért felülbecsült lehet.
+- **A kalibráció mintája.** 20 eset, mind a C blokkból. Nincs benne olyan eset, amelyben a bíráló
+  kizárandó bejegyzés ajánlását látta, és egyetlen rossz kimenetű eset van benne. A
+  `contradicts_rule_results` állítást a szerző nem címkézte. Az egylövetű ágensre vonatkozó
+  megállapítás (kizárandó bejegyzést ajánl) ezért továbbra is csak a bíráló ítéletén áll (részletek:
+  „Mért eredmény”, „A bíráló és a kalibráció”).
 - **Közös stub egy fázison belül.** Egy fázis futásai ugyanazt a stubot használják. A
   `validate_offering` egy erőforrásra hívva a minőségi pontszámot és nyilatkozatot visszaírja a
   katalógusba (a stub-mód írási kapuja mellett), így a futások nem függetlenek. A stub csak a fázis
