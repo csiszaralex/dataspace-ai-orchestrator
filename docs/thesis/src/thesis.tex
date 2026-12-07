@@ -9,14 +9,18 @@
 
 \input{include/packages}
 
-% ---- Saját kiegészítő csomagok (a sablonon felül) ----
+% ---- Packages on top of the template ----
 \usepackage{tabularx}
 \usepackage{enumitem}
+% Keeps every float inside the section that refers to it.
+\usepackage[section]{placeins}
+% A paragraph column that is not justified: table cells are too narrow for justified text.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
 \renewcommand{\arraystretch}{1.25}
 
-% ---- TikZ stílusok ----
+% ---- TikZ styles ----
 \tikzset{
   box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt, font=\small},
   aibox/.style={box, fill=violet!14},
@@ -29,7 +33,7 @@
   darr/.style={-{Stealth[length=2.4mm]}, semithick, dashed},
 }
 
-% ---- Kódlisták (a sablon lstset-jét felülíró stílus) ----
+% ---- Listings (this style overrides the lstset of the template) ----
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codekw}{RGB}{20,70,160}
 \definecolor{codestr}{RGB}{150,0,24}
@@ -48,13 +52,12 @@
 }
 \lstset{style=thesis}
 
-% ---- Kép-helykitöltő ----
+% ---- Placeholder for a missing figure ----
 \newcommand{\placeholderbox}[2]{%
   \setlength{\fboxsep}{6pt}%
   \fbox{\parbox[c][#1][c]{0.82\textwidth}{\centering\itshape\color{gray!65} #2}}%
 }
 
-%TODO Set the main variables
 \newcommand{\vikszerzoVezeteknev}{Csiszár}
 \newcommand{\vikszerzoKeresztnev}{Alex Gergő}
 
@@ -70,23 +73,30 @@
 \newcommand{\vikkonzulensCVezeteknev}{}
 \newcommand{\vikkonzulensCKeresztnev}{}
 
-\newcommand{\vikcim}{Adatterek orkesztrációs folyamatainak AI alapú támogatása} % Cím
-\newcommand{\vikdatum}{2026. november 10.}
-\newcommand{\viktanszek}{\bmemit} % Tanszék
-%\newcommand{\vikdoktipus}{\msc} % Dokumentum típusa (\bsc vagy \msc)
-\newcommand{\vikdoktipus}{\msc}
-\newcommand{\vikmunkatipusat}{diplomatervet} % a "hallgató nyilatkozat" részhez: szakdolgozatot vagy diplomatervet
+% The English title. The Hungarian title of the topic announcement:
+% Adatterek orkesztrációs folyamatainak AI alapú támogatása
+\newcommand{\vikcim}{AI-Based Support for the Orchestration Processes of Data Spaces}
+\newcommand{\vikdatum}{\today}
+\newcommand{\viktanszek}{\bmemit} % department
+\newcommand{\vikdoktipus}{\msc} % document type (\bsc or \msc)
+\newcommand{\vikmunkatipusat}{diplomatervet} % used by the Hungarian student declaration
 
 \input{include/tdk-variables}
 \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev} % egy szerző esetén
 %\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev, \tdkszerzoB} % két szerző esetén
 
 
-\input{include/thesis-hu}
-%\input{include/thesis-en}
+%\input{include/thesis-hu}
+\input{include/thesis-en}
 
 \input{include/preamble}
 \renewcommand{\code}[1]{\texttt{\small #1}}
+% include/preamble sets the Hungarian names of listings
+\renewcommand{\lstlistingname}{Listing}
+\renewcommand{\lstlistlistingname}{List of Listings}
+
+% Marks a chapter that has no text yet. Delete this macro together with its last use.
+\newcommand{\towrite}{\emph{This chapter has not been written yet.}}
 
 %--------------------------------------------------------------------------------------
 % Table of contents and the main text
@@ -107,28 +117,28 @@
 
 \tableofcontents\cleardoublepage
 \include{include/declaration} %TODO Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
-\include{content/0_abstract}
+\include{content/00_abstract}
 
 
 % The main part of the thesis
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \pagenumbering{arabic}
 
-%TODO import your own content
-\include{content/1_bevezetes}
-\include{content/2_motivacio}
-\include{content/3_elhelyezes}
-\include{content/4_keretrendszer}
-\include{content/5_komponensek}
-\include{content/5a_shacl_validacio}
-\include{content/6_kitekintes}
-\include{content/7_eredmenyek}
-\include{content/8_osszefoglalas}
+\include{content/01_introduction}
+\include{content/02_data_spaces}
+\include{content/03_ecosystem}
+\include{content/04_agent_patterns}
+\include{content/05_proposal}
+\include{content/06_design}
+\include{content/07_shacl_validation}
+\include{content/08_implementation}
+\include{content/09_evaluation}
+\include{content/10_conclusion}
 
 
 % Acknowledgements
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-%\include{content/Z_koszonet}
+%\include{content/Z_acknowledgements}
 
 
 % List of Figures, Tables
@@ -146,6 +156,6 @@
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{content/Y_fuggelek}
+\include{content/A_appendix}
 
 \end{document}
