@@ -13,5 +13,9 @@ use Cwd 'getcwd';
 # lives in (docs/thesis), as long as latexmk is invoked from there.
 my $srcdir = getcwd() . '/src';
 
+# Under Git Bash, perl reports a POSIX path (/d/...), which MiKTeX's
+# bibtex cannot open. Turn it into the drive-letter form (D:/...).
+$srcdir =~ s{^/([A-Za-z])/}{$1:/};
+
 $ENV{'BIBINPUTS'} = "$srcdir;" . ($ENV{'BIBINPUTS'} // '');
 $ENV{'BSTINPUTS'} = "$srcdir;" . ($ENV{'BSTINPUTS'} // '');
