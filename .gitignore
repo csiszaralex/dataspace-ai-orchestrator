@@ -35,3 +35,6 @@ pnpm-debug.log*
 # Build artifacts
 *.egg-info/
 build/
+
+# PDF exports of the documents in docs/ (their Markdown sources are tracked)
+docs/*.pdf
