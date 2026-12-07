@@ -493,7 +493,24 @@ A költségnapló (`results/ledger.jsonl`) összege blokkonként, `uv run thesis
 
 Az E blokkból a K3 utólagos futásai 1,6577 USD-t tesznek ki. Becsült árú (sikertelen hívásból
 származó) bejegyzés nincs. A keret 50 USD, a megállási pont 46 USD volt. A napló a saját árazásával
-számol (`apps/eval/prices.json`), a szolgáltató számlájával nem vetettük össze.
+számol (`apps/eval/prices.json`).
+
+A naplót a szerző 2026-12-06-án összevetette a szolgáltató használati kimutatásával (Console, napi
+bontás modellenként, UTC napok). A napló napi és modellenkénti összege minden cellában centre
+egyezik a kimutatással:
+
+| Nap (UTC) | Opus 5.5 | Sonnet 5.5 | Fable 5.2 | Összesen |
+|---|---|---|---|---|
+| 2026-11-28 | 0,76 | 0,36 | 3,42 | 4,54 |
+| 2026-11-29 | 5,36 | 5,43 | 3,54 | 14,33 |
+| 2026-11-30 | 10,22 | 7,87 | 5,58 | 23,68 |
+| 2026-12-01 | 0,08 | 1,66 | 0,00 | 1,74 |
+| összesen | | | | 44,29 USD |
+
+A kimutatás ugyanebben a 30 napban további 7,31 USD-t mutat öt másik napon (2026-11-12, 11-23,
+11-26, 11-27, 12-03). Ezek nem a kiértékelés futásai: a napló első bejegyzése 2026-11-28-i, a
+mérési parancsok pedig minden modellhívást a naplóba írnak. Hogy ezek a napok pontosan mely
+demó- és próbafutásokból állnak, nem vizsgáltuk.
 
 ## Nem mért / nem ellenőrzött
 
