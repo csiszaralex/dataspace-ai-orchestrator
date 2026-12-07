@@ -1,13 +1,17 @@
 \documentclass[12pt,a4paper,oneside]{report}             % Single-side
 %\documentclass[11pt,a4paper,twoside,openright]{report}  % Duplex
 
+% TikZ is loaded before the packages of the template on purpose. Loaded after them, the
+% arrows.meta library stops with 58 errors ("You can't use \unskip in vertical mode",
+% pdfTeX with pgf 3.1.12). The order was found by bisection, the cause is not identified.
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
+
 \input{include/packages}
 
 % ---- Saját kiegészítő csomagok (a sablonon felül) ----
 \usepackage{tabularx}
 \usepackage{enumitem}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
 
 \setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
 \renewcommand{\arraystretch}{1.25}
