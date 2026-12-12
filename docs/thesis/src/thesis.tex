@@ -33,6 +33,63 @@
   darr/.style={-{Stealth[length=2.4mm]}, semithick, dashed},
 }
 
+% ---- BPMN elements of the process models ----
+% Events are circles, activities rounded boxes, gateways diamonds, data objects sheets with a
+% folded corner. The fill of an activity says who performs it (see the notation figure).
+\tikzset{
+  bev/.style={draw, circle, minimum size=5.4mm, inner sep=0pt, line width=0.5pt},
+  bevi/.style={bev, double, double distance=0.7pt},
+  beve/.style={bev, line width=1.5pt},
+  btask/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=2.5pt,
+    font=\scriptsize, line width=0.5pt},
+  bhum/.style={btask, fill=yellow!22},
+  bai/.style={btask, fill=violet!14},
+  bcode/.style={btask, fill=green!12},
+  bext/.style={btask, fill=blue!10},
+  bgw/.style={draw, diamond, minimum size=7.5mm, inner sep=0pt, line width=0.5pt,
+    font=\footnotesize},
+  bdata/.style={minimum height=10mm, inner sep=2pt, align=center, font=\scriptsize,
+    append after command={\pgfextra{%
+      \draw[line width=0.5pt] (\tikzlastnode.north west)
+        -- ([xshift=-2.2mm]\tikzlastnode.north east) -- ([yshift=-2.2mm]\tikzlastnode.north east)
+        -- (\tikzlastnode.south east) -- (\tikzlastnode.south west) -- cycle;
+      \draw[line width=0.5pt] ([xshift=-2.2mm]\tikzlastnode.north east)
+        |- ([yshift=-2.2mm]\tikzlastnode.north east);}}},
+  bseq/.style={-{Latex[length=1.9mm]}, line width=0.6pt},
+  bmsg/.style={{Circle[open, length=1.3mm]}-{Latex[open, length=1.9mm]}, dashed,
+    line width=0.5pt},
+  bassoc/.style={-{Straight Barb[length=1.1mm]}, densely dotted, line width=0.6pt},
+  blink/.style={densely dotted, line width=0.6pt},
+  blab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+}
+% \bpmnpool{x left}{y top}{x right}{y bottom}{name}: a pool with its name in a column on the left
+\newcommand{\bpmnpool}[5]{%
+  \draw[line width=0.7pt] (#1,#2) rectangle (#3,#4);
+  \draw[line width=0.7pt] ($(#1,#2)+(0.45,0)$) -- ($(#1,#4)+(0.45,0)$);
+  \node[rotate=90, font=\scriptsize\bfseries] at ($(#1,#2)!0.5!(#1,#4)+(0.225,0)$) {#5};}
+% \bpmnlane{x left}{y top}{x right}{y bottom}{name}: a lane inside a pool
+\newcommand{\bpmnlane}[5]{%
+  \draw[line width=0.4pt] (#1,#2) rectangle (#3,#4);
+  \draw[line width=0.4pt] ($(#1,#2)+(0.45,0)$) -- ($(#1,#4)+(0.45,0)$);
+  \node[rotate=90, font=\scriptsize] at ($(#1,#2)!0.5!(#1,#4)+(0.225,0)$) {#5};}
+% \bpmnblackbox{x left}{y top}{x right}{y bottom}{name}: a participant whose process is not shown
+\newcommand{\bpmnblackbox}[5]{%
+  \draw[line width=0.7pt, fill=blue!10] (#1,#2) rectangle (#3,#4);
+  \node[font=\scriptsize\bfseries] at ($(#1,#2)!0.5!(#3,#4)$) {#5};}
+% \bpmnmsgmark{node}: the envelope of a message event; \bpmnmsgmarkfilled for a sending end event
+\newcommand{\bpmnmsgmark}[1]{%
+  \draw[line width=0.3pt] ($(#1.center)+(-1.35mm,-0.9mm)$) rectangle ($(#1.center)+(1.35mm,0.9mm)$);
+  \draw[line width=0.3pt] ($(#1.center)+(-1.35mm,0.9mm)$) -- ($(#1.center)+(0,-0.1mm)$)
+    -- ($(#1.center)+(1.35mm,0.9mm)$);}
+\newcommand{\bpmnmsgmarkfilled}[1]{%
+  \fill ($(#1.center)+(-1.35mm,-0.9mm)$) rectangle ($(#1.center)+(1.35mm,0.9mm)$);
+  \draw[white, line width=0.35pt] ($(#1.center)+(-1.35mm,0.9mm)$) -- ($(#1.center)+(0,-0.1mm)$)
+    -- ($(#1.center)+(1.35mm,0.9mm)$);}
+% \bpmnsubmark{node}: the marker of a collapsed subprocess
+\newcommand{\bpmnsubmark}[1]{%
+  \node[draw, line width=0.3pt, minimum size=2.2mm, inner sep=0pt, font=\tiny]
+    at ([yshift=1.7mm]#1.south) {+};}
+
 % ---- Listings (this style overrides the lstset of the template) ----
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codekw}{RGB}{20,70,160}
