@@ -17,5 +17,9 @@ my $srcdir = getcwd() . '/src';
 # bibtex cannot open. Turn it into the drive-letter form (D:/...).
 $srcdir =~ s{^/([A-Za-z])/}{$1:/};
 
-$ENV{'BIBINPUTS'} = "$srcdir;" . ($ENV{'BIBINPUTS'} // '');
+# The current directory comes first on purpose. bibtex also resolves the
+# \include-generated content/*.aux files through BIBINPUTS, so with src/
+# alone it would read stale aux files left in src/ by a build that ran
+# without -outdir, and silently drop the citations of the chapters.
+$ENV{'BIBINPUTS'} = ".;$srcdir;" . ($ENV{'BIBINPUTS'} // '');
 $ENV{'BSTINPUTS'} = "$srcdir;" . ($ENV{'BSTINPUTS'} // '');
