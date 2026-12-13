@@ -90,11 +90,14 @@
   \node[draw, line width=0.3pt, minimum size=2.2mm, inner sep=0pt, font=\tiny]
     at ([yshift=1.7mm]#1.south) {+};}
 
-% ---- Listings (this style overrides the lstset of the template) ----
+% ---- Listings ----
+% The style is selected after \input{include/preamble}, since the \lstset of the template would
+% otherwise override it.
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codekw}{RGB}{20,70,160}
 \definecolor{codestr}{RGB}{150,0,24}
 \definecolor{codecmt}{RGB}{95,110,95}
+\definecolor{codelit}{RGB}{0,110,70}
 \lstdefinestyle{thesis}{
   backgroundcolor=\color{codebg}, basicstyle=\ttfamily\scriptsize,
   keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr},
@@ -107,7 +110,38 @@
     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ö}{{\"O}}1 {Ő}{{\H O}}1 {Ú}{{\'U}}1 {Ü}{{\"U}}1 {Ű}{{\H U}}1
     {–}{{--}}1 {→}{{$\to$}}1
 }
-\lstset{style=thesis}
+% JSON: keys in blue, string values in red, numbers and literals in green. A string is a value if it
+% follows a colon or stands in an array, so the style keeps track of the open objects and arrays.
+\makeatletter
+\newif\ifjson@value
+\def\json@stack{} % the open containers, innermost first: o = object, a = array
+\def\json@top{\expandafter\json@top@\json@stack o\relax}
+\def\json@top@#1#2\relax{#1}
+\def\json@pop{\ifx\json@stack\@empty\else\expandafter\json@pop@\json@stack\relax\fi}
+\def\json@pop@#1#2\relax{\gdef\json@stack{#2}}
+\def\json@do#1{\ifnum\lst@mode=\lst@Pmode #1\fi} % only outside strings
+\lst@Key{jsonsyntax}{false}[t]{\lstKV@SetIf{#1}\lst@ifjson}
+\lstdefinestyle{json}{
+  jsonsyntax=true, morestring=[b]", alsoletter={0123456789.+-},
+  stringstyle=\ifjson@value\color{codestr}\else\color{codekw}\fi,
+  MoreSelectCharTable=%
+    \lst@DefSaveDef{`:}\json@colon{\json@colon\json@do{\global\json@valuetrue}}%
+    \lst@DefSaveDef{`,}\json@comma{\json@comma
+      \json@do{\if a\json@top\global\json@valuetrue\else\global\json@valuefalse\fi}}%
+    \lst@DefSaveDef{`\{}\json@lbrace{\json@lbrace
+      \json@do{\xdef\json@stack{o\json@stack}\global\json@valuefalse}}%
+    \lst@DefSaveDef{`[}\json@lbrack{\json@lbrack
+      \json@do{\xdef\json@stack{a\json@stack}\global\json@valuetrue}}%
+    \lst@DefSaveDef{`\}}\json@rbrace{\json@rbrace\json@do{\json@pop}}%
+    \lst@DefSaveDef{`]}\json@rbrack{\json@rbrack\json@do{\json@pop}}%
+}
+\lst@AddToHook{Init}{\gdef\json@stack{}\global\json@valuefalse}
+\lst@AddToHook{Output}{%
+  \lst@ifjson\ifnum\lst@mode=\lst@Pmode\def\lst@thestyle{\color{codelit}}\fi\fi}
+\makeatother
+\lstdefinelanguage{turtle}{
+  morestring=[b]", morecomment=[l]\#, morekeywords={a}, sensitive=true,
+}
 
 % ---- Placeholder for a missing figure ----
 \newcommand{\placeholderbox}[2]{%
@@ -148,6 +182,7 @@
 
 \input{include/preamble}
 \renewcommand{\code}[1]{\texttt{\small #1}}
+\lstset{style=thesis}
 % include/preamble sets the Hungarian names of listings
 \renewcommand{\lstlistingname}{Listing}
 \renewcommand{\lstlistlistingname}{List of Listings}
