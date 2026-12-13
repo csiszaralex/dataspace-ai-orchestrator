@@ -1,4 +1,116 @@
 \chapter{Introduction}
 \label{chap:intro}
 
-\towrite
+In the developing digital world the sharing of data under regulated conditions receives more and
+more emphasis. Several initiatives have been started for this purpose, many of them supported by the
+European Union. The common idea of these initiatives is the dataspace: an infrastructure in which
+organizations share their data while they keep control over who may use it, for what purpose, and
+under what conditions. In a dataspace the data remains with its owner until an exchange is agreed,
+the conditions of its use are specified in contracts, and components called connectors enforce these
+contracts during the exchange.
+
+What this infrastructure does not cover is the way that leads to the agreement. The catalog of a
+dataspace is a list of offerings that can be searched by keywords. A participant who needs data has
+to read the usage conditions of every candidate, decide whether they are compatible with the
+intended use, and, if one offering is not enough, combine the offerings of several participants into
+a chain. Today, this is manual work. In addition, the catalog accepts an entry if its form is
+correct, so nothing guarantees that the data behind an entry is what its description says.
+
+The manual part of this work is the kind of task that large language models do well, since it
+consists of interpreting a request written in natural language and of finding the relevant entries
+in a large amount of text. An agent built on such a model can search the catalog and propose a chain
+in a minute or two. In a dataspace, however, a proposal has legal weight, because it leads to a
+contract. An agent that sometimes ignores a prohibition, or that follows an instruction hidden in
+the description of a catalog entry, is not acceptable there. The question of my thesis is therefore
+whether an AI-based component can support the participants of a dataspace, and how it can do so in a
+way that can be trusted.
+
+\section{The Task}
+\label{sec:intro-task}
+
+The title of my topic announcement is ``AI-based support for orchestration processes in
+dataspaces'', and it sets four tasks:
+
+\begin{enumerate}
+  \item to explore the scenarios, the participants, the standards, and the system of conditions of
+  dataspace-based cooperation;
+  \item to examine how these can be fitted to AI services, with special regard to the
+  collaboration patterns of agents;
+  \item to make a proposal for the AI-based support of the behavior of the participants of a
+  dataspace;
+  \item to build an example implementation that fits the components of Prometheus-X.
+\end{enumerate}
+
+This thesis presents the work of two semesters. The first one went mostly into background research,
+since I had to understand the field before I could choose a well-founded direction, and it ended
+with a single agent that reads the live catalog through tools. In the second semester I built the
+complete system on this base, connected it to further components of Prometheus-X, and measured it.
+
+\section{My Approach}
+\label{sec:intro-approach}
+
+During the background research I identified two gaps, and I organized my work around them. The
+first one is the composition of service chains under conditions, which the catalog does not
+support beyond a keyword search. The second one is the correctness of the catalog entries at the
+level of their domain, which nobody checks. I address the first gap with a \emph{mediator agent}
+and the second one with a \emph{semantic validator}.
+
+The mediator agent works for the participant who needs data. It receives the request in free text,
+and it answers with a proposal of a service chain in which every choice and every rejection has a
+reason. It works in four stages with typed inputs and outputs, and it reaches the catalog through
+tools of the Model Context Protocol. I designed it so that the language model interprets the
+request, searches the catalog, and formulates the proposal, while the conditions that must hold
+are enforced by code. The process continues after the proposal. With the approval of a human the
+agent can start a negotiation, a human signs the contract, and the data is exchanged between two
+real connectors of Prometheus-X. Throughout this process the agent acts under a
+machine-readable mandate, which lists what it may and may not do, and it has no means of signing.
+
+The semantic validator decides whether the sample that a provider publishes with a data resource
+is what its description says. It lifts the record into an RDF graph, checks it against SHACL
+shapes, and returns a verdict together with feedback written for the provider. A language model
+takes part here as well, but only in a subordinate role: if it doubts a valid verdict, it may
+lower it to a warning, and it can change nothing else. The result of the validation is written
+back into the catalog entry as a quality signal, and the mediator uses it when it decides which
+candidates may enter a chain. Since I never write into the live catalog of Prometheus-X, in my
+system this write goes to a local stub of the catalog.
+
+The two components thus follow the same principle, and I consider this the main idea of my thesis.
+The language model is used for the work it is good at, namely interpreting text and searching. Every
+decision that excludes a candidate, permits an action, or binds a participant is instead taken by
+deterministic code or by a human. In the evaluation I examine whether this makes a measurable
+difference. On twelve scenarios the four-stage pipeline never recommended an entry that had to be
+excluded, while a one-shot agent, that is, a single model session that calls the same tools freely
+on the same model, did so in several runs.
+
+\section{The Structure of the Thesis}
+\label{sec:intro-structure}
+
+The thesis follows the order of the four tasks, as \autoref{tab:intro-map} shows.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{6.6cm}L{7.0cm}}
+\toprule
+Task of the topic announcement & Where it is addressed \\
+\midrule
+1. scenarios, participants, standards, conditions & \autoref{chap:dataspaces} \\
+2. fitting to AI services, agent patterns & \autoref{chap:agents} \\
+3. proposal for AI-based support & \autoref{chap:proposal} \\
+4. example implementation on Prometheus-X & \autoref{chap:shacl}, \autoref{chap:impl},
+\autoref{chap:eval} \\
+\bottomrule
+\end{tabular}
+\caption{The tasks of the topic announcement and the chapters of the thesis}
+\label{tab:intro-map}
+\end{table}
+
+The first two tasks are the background of my work: in \autoref{chap:dataspaces} I present dataspaces
+and the components of Prometheus-X that my system connects to, and in \autoref{chap:agents} the
+patterns in which a language model can work together with tools, with code, and with a human.
+\autoref{chap:proposal} contains my proposal and the design decisions behind it. The example
+implementation takes three chapters. I devote \autoref{chap:shacl} to the semantic validation built
+on SHACL, since this is the part of the system whose rules are written in a formal language. In
+\autoref{chap:impl} I describe the implementation and follow a complete run from the request to the
+delivered data, and in \autoref{chap:eval} I present the measurements. Finally, in
+\autoref{chap:conclusion} I summarize the results and the possibilities of further development.
