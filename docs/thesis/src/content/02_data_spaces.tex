@@ -1,4 +1,464 @@
 \chapter{Dataspaces and the Prometheus-X Ecosystem}
 \label{chap:dataspaces}
 
-\towrite
+In this chapter I summarize what I learned about dataspaces in the first phase of my work, which was
+also one of the longest, since I could only choose a well-founded direction after I had understood
+the field. I proceed from the general to the concrete: from the concept of the dataspace and the
+European landscape to Prometheus-X, and there to the catalog and to the conditions that my system
+actually works with.
+
+\section{What a Dataspace Is}
+\label{sec:ds-what}
+
+A dataspace is a federated, decentralized infrastructure in which the participants share data while
+they keep control over it. The data is not copied into a central store. It remains with its owner,
+and access to it is governed by contracts, policies, and standardized, machine-readable
+descriptions. The Data Spaces Support Centre describes it accordingly as a distributed system
+defined by a governance framework, which enables trustworthy data transactions between its
+participants \cite{dssc}. The idea is at the center of the data strategy of the European Union
+\cite{eudatastrategy}, which aims at common European dataspaces in several sectors, among them
+health, mobility, and skills. The Data Governance Act \cite{dga} provides the legal framework for
+the intermediaries of such sharing.
+
+The key concept is \emph{data sovereignty} \cite{otto2022designing}: the owner of the data decides
+who may use it, for what purpose, and under what conditions, and this decision remains enforceable
+after the data has been shared. In practice, sovereignty rests on three mechanisms. The
+\emph{connector} is a component that runs on the side of the participant and mediates the exchange
+while it enforces the policies, so the data only leaves its source under the permitted conditions.
+The \emph{policies} are machine-readable rules that record the conditions of use, for example the
+purpose, the region, or the time. The \emph{trust layer} handles identities and credentials, that
+is, who is who and whose description can be trusted. In my work I took these three mechanisms as
+given, and I built a decision-supporting and coordinating layer above them.
+
+\section{Roles}
+\label{sec:ds-roles}
+
+Dataspace-based cooperation is organized around a few recurring roles. I identified them by
+studying concrete systems, and I use the following names for them throughout the thesis.
+
+The two parties of an exchange are the \textbf{provider} and the \textbf{consumer}. The provider
+offers a data source or a service that processes data, and it makes it discoverable in a catalog
+in the form of a self-description. The consumer looks for data or a service for some goal, under
+given conditions such as the region, the purpose of the use, or the sensitivity of the data.
+Between them stands the \textbf{intermediary} or \textbf{orchestrator}, a layer that connects the
+parties and coordinates the process, and the mediator agent of my thesis belongs to this role. The
+remaining three roles are services that the exchange relies on. The \textbf{catalog} stores the
+self-descriptions and makes them searchable, and the \textbf{contract service} stores the
+contracts in which the parties fix the conditions of an exchange. The \textbf{connector} carries
+out the exchange on the side of each party and enforces the conditions of the contract.
+
+The relations of the roles can be seen in \autoref{fig:ds-actors}. As the figure shows, the
+provider and the consumer do not have to know each other in advance, since they meet through the
+catalog and agree through a contract. After that, the data travels directly between their
+connectors.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[extbox, text width=2.3cm]  (prov) at (0,0)     {provider};
+  \node[extbox, text width=2.3cm]  (cons) at (11,0)    {consumer};
+  \node[toolbox, text width=2.3cm] (cat)  at (5.5,2.1) {catalog};
+  \node[aibox, text width=2.6cm]   (med)  at (5.5,0)   {intermediary\\(orchestrator)};
+  \node[toolbox, text width=2.3cm] (con)  at (5.5,-2.1) {contract service};
+  \node[extbox, text width=2.3cm]  (pc)   at (0,-4.4)  {connector of the provider};
+  \node[extbox, text width=2.3cm]  (cc)   at (11,-4.4) {connector of the consumer};
+
+  \draw[arr] (prov) |- node[pos=0.75, above, font=\scriptsize] {publishes an offering} (cat);
+  \draw[arr] (cons) -- node[above, font=\scriptsize, align=center] {request with\\conditions} (med);
+  \draw[arr] (med) -- node[right, font=\scriptsize] {searches} (cat);
+  \draw[arr] (med) -- node[right, font=\scriptsize] {prepares a contract} (con);
+  \draw[darr] (prov) -- (pc);
+  \draw[darr] (cons) -- (cc);
+  \draw[arr] (pc) -- node[above, font=\scriptsize] {data, under the contract} (cc);
+  \draw[darr] ([xshift=7mm]pc.north) |- node[pos=0.75, below, font=\scriptsize] {reads the contract} (con.west);
+\end{tikzpicture}
+\caption{The main roles of a dataspace and a typical transaction}
+\label{fig:ds-actors}
+\end{figure}
+
+\section{Scenarios of Cooperation}
+\label{sec:ds-scenarios}
+
+Three scenarios show how these roles work together. Since my work is tied to Prometheus-X, the
+dataspace of education and skills, I took them from this domain.
+
+In the first scenario a company wants to build a \emph{recommender}, which recommends university
+courses to its employees on the basis of the skills that they lack. For this it needs the course
+descriptions of a university, and it has a service of its own that would use them. This is the
+running scenario of my thesis, which I introduce in detail in \autoref{sec:prop-scenario}. The
+second scenario is the \emph{analysis of study results}, in which an educational institution would
+like to have a model trained from the study history of its students. Since the raw data is personal
+and sensitive, at least three actors have to be assembled into a \emph{chain} here: the institution
+that offers the data source, a service that anonymizes or pseudonymizes the records, and the party
+that trains or uses the model. The third scenario is \emph{matching across organizations}, for
+example the recognition of credits between two institutions, or skills matching, where an actor of
+the labor market looks for candidates on the basis of the competence data of learners.
+
+The three scenarios are different, but they share three properties, and these determined the
+direction of my work. First, the data and the services of several participants have to be linked
+into a chain. Second, this has to happen under conditions: the region, the purpose, and the
+sensitivity of the data all limit which entries may be combined. Third, the source data has to be
+correct in terms of its domain, since an error in the first link of a chain propagates through all
+the others. Since these properties hold for all three scenarios, neither the mediator agent nor the
+validator that I propose is tailored to a single one of them.
+
+\section{The European Dataspace Landscape}
+\label{sec:eco-landscape}
+
+A dataspace is not built from nothing, since it relies on a rather dense but gradually converging
+set of standards and implementations. I organized this landscape into layers, which can be seen in
+\autoref{fig:eco-landscape}. The lowest layer contains the standards and description languages,
+which I present in \autoref{sec:ds-standards}. Above them come the architectures, the
+implementations, the coordination, and finally the concrete dataspaces.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm,
+  lay/.append style={text width=13.6cm, align=flush center, inner sep=2mm}]
+  \node[lay, fill=blue!8] (l1) {\textbf{Standards and languages:} RDF, DCAT, ODRL, Gaia-X self-description};
+  \node[lay, fill=blue!10, above=of l1] (l2) {\textbf{Architectures and principles:} IDSA reference architecture $\cdot$ Gaia-X $\cdot$ DSBA};
+  \node[lay, fill=green!12, above=of l2] (l3) {\textbf{Implementations:} Eclipse Dataspace Components, Dataspace Protocol $\cdot$ Simpl};
+  \node[lay, fill=gray!12, above=of l3] (l4) {\textbf{Coordination:} Data Spaces Support Centre blueprints $\cdot$ EU data strategy};
+  \node[lay, fill=yellow!22, above=of l4] (l5) {\textbf{A concrete dataspace:} Prometheus-X $\cdot$ VisionsTrust catalog};
+\end{tikzpicture}
+\caption{The layers of the European dataspace landscape}
+\label{fig:eco-landscape}
+\end{figure}
+
+On the layer of the architectures and principles, the International Data Spaces Association (IDSA)
+defines a reference architecture \cite{idsram} and the concept of the connector. Gaia-X
+\cite{gaiaxeu} puts the emphasis on a federated, secure data infrastructure and on self-descriptions
+that a machine can verify. The two initiatives complement each other, and the Data Spaces Business
+Alliance (DSBA) works on their technical convergence. Among the
+implementations, the most mature open-source one is the Eclipse Dataspace Components (EDC)
+\cite{edc}, which offers, among others, a connector, a federated catalog, and an identity hub. Simpl
+\cite{simplec}, which is being built on the order of the European Commission, is an open middleware
+platform that consists of three products: Simpl-Open (the open software), Simpl-Labs (a playground
+for testing interoperability), and Simpl-Live (production dataspace instances). The coordination
+layer is represented by the Data Spaces Support Centre (DSSC), which does not develop technology of
+its own. It analyzes the existing solutions, and it helps the designers of dataspaces towards
+technical convergence with blueprints and recommendations \cite{dssc}.
+
+From this overview I drew two conclusions for my own task. First, my work does not have to implement
+a whole dataspace, since it is enough if it is positioned above one concrete dataspace. Second, the
+existing implementations show clearly which parts a complete dataspace consists of: the connector
+for the exchange, the catalog for discovery, the identity services for trust. Since these parts are
+mature, I did not want to build a connector or an identity hub of my own. None of them, however,
+helps the user decide which entries of the catalog to combine and under what conditions. I think
+that this decision-supporting layer above the catalog is the one where an AI-based component is the
+most useful.
+
+\section{Standards}
+\label{sec:ds-standards}
+
+The descriptions of a dataspace are all machine-readable, and they rely on standard vocabularies.
+The standards that are relevant to my work are collected in \autoref{tab:ds-standards}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{3.2cm}L{4.6cm}L{5.8cm}}
+\toprule
+Standard & What it describes & Role in this thesis \\
+\midrule
+RDF, JSON-LD & data as a graph; JSON with a meaning & the validator lifts the
+records of the catalog into a graph \\
+DCAT & catalogs, data sets, data services & the background of the catalog
+descriptions \\
+ODRL & permissions, prohibitions, and duties of use & the usage policies of the
+offerings and of the contracts \\
+Dataspace Protocol & catalog requests, contract negotiation, transfer & the reference
+for the life cycle of a contract \\
+Gaia-X self-description & verifiable descriptions of participants and services &
+the form to which the catalog of Prometheus-X can be converted \\
+SHACL & constraints on RDF graphs & the verdict of the validator \\
+\bottomrule
+\end{tabular}
+\caption{The standards relevant to the thesis}
+\label{tab:ds-standards}
+\end{table}
+
+All of them build on \textbf{RDF}, the graph-based data model in which every statement
+is a triple of a subject, a property, and a value. \textbf{JSON-LD} \cite{jsonld} is the format
+that turns ordinary JSON into RDF with the help of a context, which maps the key names to the
+properties of a vocabulary. My validator relies on this: it lifts the plain JSON that arrives from
+the catalog into an RDF graph with a JSON-LD context, and \textbf{SHACL} \cite{shacl} can then
+check this graph formally.
+
+The conditions of use, that is, who may use the data, for what purpose, and for how long, are
+expressed in \textbf{ODRL} \cite{odrl}. An ODRL policy consists of rules of three kinds. A
+\emph{permission} allows an action on a target, a \emph{prohibition} forbids one, and a \emph{duty}
+prescribes something that has to be done. Every rule may carry constraints, each of which compares a
+left operand (for example the date) with a right operand through an operator. I show a concrete
+policy in \autoref{sec:ds-odrl}.
+
+The W3C \textbf{DCAT} vocabulary \cite{dcat3} serves the description of catalogs, and the
+\textbf{Dataspace Protocol} \cite{dsp} standardizes the communication between connectors: how a
+party requests the catalog of another, how the two negotiate a contract, and how the transfer of the
+data takes place. Since the whole ecosystem is close to RDF, the semantic validation that I propose
+can build on the existing standards, and it does not need a separate data format next to them.
+
+\section{Prometheus-X and the Components My System Connects To}
+\label{sec:eco-ptx}
+
+Prometheus-X is a European
+association that builds open building blocks \cite{ptx} for the dataspace of education and skills.
+Its goal is that individuals and organizations can control their data and share it freely, in line
+with the data strategy of the European Union and with Gaia-X. This focus helped my task, since it
+gave me a concrete, real domain, namely learning data, and also an active ecosystem with open-source
+components to which my work could connect. It also explains why the domain profiles of my semantic
+validator describe educational records (a completed course with a grade, an enrollment, a course
+description), since these are exactly the kind of data that stands at the center of this dataspace.
+
+Prometheus-X offers several building blocks, some of which are finished and some are under
+development. My system connects to three of them, which \autoref{tab:eco-components} lists: the
+catalog, the Dataspace Connector \cite{ptxpdc}, and the Contract Manager. Among the further building
+blocks, the consent components handle the consent of individuals to the use of their personal data,
+and the Data Value Chain Tracker \cite{DVCT} follows who contributed what to a chain of data use.
+The Data Veracity Assurance building block \cite{DVA} aims at checking the quality of the exchanged
+data against agreed criteria. It is related to my validator in its goal, but I did not connect to
+it, and I mention it among the possibilities of further development (\autoref{chap:conclusion}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{2.7cm}L{5.2cm}L{5.7cm}}
+\toprule
+Building block & What it does & How my system uses it \\
+\midrule
+catalog & stores and serves the entries of participants, offerings, and resources & the live
+instance is only read; a stub of my own replaces it where writing is needed \\
+Dataspace Connector & exchanges data between two participants under a contract & two unchanged
+instances, one for the consumer and one for the provider \\
+Contract Manager & stores contracts with their ODRL policies & one unchanged instance; the
+connector of the provider reads the contract from it \\
+\bottomrule
+\end{tabular}
+\caption{The Prometheus-X building blocks that my system connects to}
+\label{tab:eco-components}
+\end{table}
+
+For each of the three building blocks I had to find out how it actually behaves, beyond what its
+documented interface says. I learned this partly from the source code and partly from measurements,
+and the paragraphs below describe what I found.
+
+\paragraph{The catalog.} The catalog exists in two forms. Its open-source implementation
+\cite{ptxcatalog} can be run by anybody, and VisionsTrust is a live instance, which other
+organizations use. I connected my system to the live instance in read-only mode: the tools that my
+MCP server (\autoref{sec:design-arch}) offers to the language model call its search and read
+endpoints. Since the live catalog must not be written by an experiment, I built a stub of my own for
+the cases in which the process needs writes (\autoref{sec:design-stub}).
+
+\paragraph{The connector.} The Prometheus-X Dataspace Connector runs at each participant. When it
+starts, it checks whether it is registered in the catalog, since the entry of a participant contains
+the address of its connector. An exchange is started at the connector of the consumer with three
+references: the contract, the offering of the provider, and the offering of the consumer. The
+connector of the consumer fetches the contract and the self-descriptions, and it asks the connector
+of the provider for the data. The connector of the provider downloads the contract from the Contract
+Manager and evaluates its policy, which is the step that the source of the connector calls the
+policy enforcement point (PEP). If the policy permits the exchange, it reads the data from the
+address given in the data resource and passes it on. The connector of the consumer then delivers the
+data to the address given in the software resource of the consumer.
+
+While I was measuring this path, I found several properties that the interface does not show, and
+that influenced my design. The connector does not check the signatures of a contract, it only
+evaluates the policy. The policy, however, is really enforced: with an expired time window, or after
+the permitted number of accesses, the connector of the provider does not hand over the data.
+Finally, a denied exchange ends in the same success status as a delivered one. For this reason,
+the two can only be told apart from the error message of the exchange and from what arrived at the
+consumer. I return to the consequences of these in \autoref{sec:impl-exchange}.
+
+\paragraph{The Contract Manager.} The Contract Manager stores the contracts. In the form that I use,
+a contract belongs to an ecosystem, and for each service offering it contains the ODRL policy that
+governs its use. The component accepts a contract through its REST interface, and the connector
+reads it from there at every exchange. In my system the contract is written by the catalog stub at
+the moment when the human signs the negotiation.
+
+I made my first measurements on the sandbox that Prometheus-X publishes for its building blocks,
+where the catalog, the Contract Manager, and the connectors run together. The measurements that I
+report in this thesis, however, were made on my own stack, in which the connectors and the
+Contract Manager are built from their upstream sources at fixed versions
+(\autoref{sec:impl-deploy}).
+
+\paragraph{The interoperability library.} There is one more component of Prometheus-X that I
+examined, although my system does not call it. The \code{dataspace-interoperability} library
+\cite{ptxinterop} converts catalog entries between the format of Prometheus-X and other formats,
+namely DCAT, Gaia-X, Simpl, and EDC. My analysis of this library in the first semester confirmed
+that the entries of the Prometheus-X catalog are close to the RDF model, even if they travel as
+plain JSON, and this finding later supported my decision to build the validator on RDF and SHACL.
+
+\section{The Catalog Data Model and the Question of Content Quality}
+\label{sec:ds-model}
+
+In a dataspace the resources, that is, the data sets and the services, are described by
+machine-readable \emph{self-descriptions}, which state who the owner is, what kind of data it is,
+and under what conditions it can be accessed. The standards above give the general frame for these
+descriptions, but my system works with one concrete catalog, the catalog of Prometheus-X. Besides
+its documentation, I read the source of its open-source implementation, and I recorded answers of
+the live instance. From these answers I later derived the data shapes of my own catalog stub. The
+entities of the data model and their relations are shown in \autoref{fig:ds-model}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[extbox, text width=2.6cm]  (par) at (0,0)      {participant};
+  \node[toolbox, text width=2.6cm] (off) at (5.2,0)    {service offering};
+  \node[iobox, text width=2.6cm]   (dat) at (10.4,1.2) {data resource};
+  \node[iobox, text width=2.6cm]   (sof) at (10.4,-1.2) {software resource};
+  \node[planbox, text width=2.6cm] (eco) at (0,-2.6)   {ecosystem};
+  \node[toolbox, text width=2.6cm] (inf) at (5.2,-2.6) {infrastructure service};
+  \node[iobox, text width=2.6cm]   (pol) at (5.2,2.2)  {usage policy (ODRL)};
+
+  \draw[arr] (par) -- node[above, font=\scriptsize] {provides} (off);
+  \draw[arr] (off) -- node[above, sloped, font=\scriptsize] {offers} (dat);
+  \draw[arr] (off) -- node[below, sloped, font=\scriptsize] {offers} (sof);
+  \draw[arr] (off) -- node[right, font=\scriptsize] {carries} (pol);
+  \draw[arr] (eco) -- node[left, font=\scriptsize] {has members} (par);
+  \draw[arr] (eco) -- node[above, font=\scriptsize] {uses} (inf);
+\end{tikzpicture}
+\caption{The entities of the Prometheus-X catalog that my system reads, and their relations}
+\label{fig:ds-model}
+\end{figure}
+
+A \textbf{participant} is an organization that has joined the dataspace. Besides its legal name, its
+entry may contain the address of its connector, and only a participant whose entry contains this
+address can take part in an actual exchange. A \textbf{service offering} is the unit that a
+participant publishes and that a consumer finds in the search. It has a name, a description,
+keywords, a location, a flag that tells whether it contains personal data, one or more usage
+policies, and references to the resources that it offers. These resources are of two kinds. A
+\textbf{data resource} describes data: its producer, its license, its region, the way in which it
+can be accessed, and a field for an anonymized extract, that is, a sample of the data. A
+\textbf{software resource} describes a service that receives or processes data. An
+\textbf{infrastructure service} is a building block that a chain may use, for example a service that
+anonymizes records. Finally, an \textbf{ecosystem} groups participants who cooperate for a common
+goal, and its entry has fields for the orchestrator of the ecosystem and for its service chains.
+
+I made three observations about this model that I used later. The first one is that the check that
+an entry undergoes stops at the level of the schema. The catalog verifies that the required fields
+are present and that they have the right type, but it does not examine whether the description is
+true of the data behind it. A data resource may be described as study results and still contain
+incomplete records or data on an entirely different subject. Since both the search for offerings and
+the composition of a chain work from these descriptions, every step that builds on an inaccurate
+description inherits the error. One of the two main ideas of my thesis is aimed at this gap: I check
+by machine whether the descriptions are correct at the level of the domain, and for this check I
+rely on the SHACL standard and on a lightweight ontology (\autoref{chap:shacl}).
+
+The second observation is that the catalog already has a place for a sample of the data, but in the
+entries of the live catalog that I examined this field was empty. The validation that I propose can
+therefore work with this existing field, and it only needs the field to be filled. The third one is
+that an ecosystem has an orchestrator and service chains as concepts of the data model. Composing a
+chain, however, is left to a human, and this is the step that my mediator agent supports.
+
+\section{A Usage Policy in ODRL}
+\label{sec:ds-odrl}
+
+To show what a usage policy looks like in practice, \autoref{lst:ds-policy} contains the policy
+of the course catalog offering from the seed of my catalog stub. I shortened it for readability,
+but I did not change its structure.
+
+\begin{lstlisting}[style=json,float=ht,caption={The usage policy of the course catalog offering (shortened)},label={lst:ds-policy}]
+{
+  "uid": "non-commercial",
+  "policy": {
+    "permission": [
+      {
+        "action": "use",
+        "target": "@{target}",
+        "constraint": []
+      }
+    ],
+    "prohibition": [
+      {
+        "action": "commercialize",
+        "target": "@{target}",
+        "constraint": []
+      },
+      {
+        "action": "https://w3id.org/ds4skills/action/trainAIModel",
+        "target": "@{target}",
+        "constraint": [
+          {
+            "leftOperand": "https://w3id.org/ds4skills/leftOperand/trainingPermissionStatus",
+            "operator": "isNoneOf",
+            "rightOperand": ["explicitly-allowed"]
+          }
+        ]
+      }
+    ],
+    "obligation": []
+  },
+  "usageTerms": {
+    "purpose": ["research", "learning-analytics"],
+    "commercialUse": false,
+    "aiTraining": "prohibited",
+    "geography": "EU",
+    "retentionDays": 365,
+    "onwardSharing": "prohibited"
+  }
+}
+\end{lstlisting}
+
+The policy contains one permission and two prohibitions. The permission allows the use of the
+resource without any constraint. The first prohibition forbids commercial exploitation. The second
+one forbids the training of an AI model, unless the permission status of the training is
+``explicitly allowed''. The target of the rules is a placeholder that stands for the resource of
+the offering. Next to the ODRL rules the policy carries the same conditions as plain fields as
+well (the purpose, the geography, the retention period). A human or a simple program can read
+these fields without interpreting ODRL.
+
+When the parties
+agree, the rules of the offering are taken over into the contract, and they are extended with the
+conditions of the concrete agreement. In my system these are a time window, given as two
+constraints on the date, and an upper bound on the number of accesses, given as a constraint on a
+counter. The connector of the provider evaluates these constraints at every exchange, as I show in
+\autoref{sec:impl-exchange}.
+
+\section{The Conditions of a Dataspace as a Rulebook}
+\label{sec:ds-rulebook}
+
+A usage policy states the conditions of one offering. A dataspace, however, also has conditions that
+hold for every participant, and these are usually written in a governance document that only humans
+can read. During my work I had access to the draft of a rulebook that goes further than this:
+version 0.4 of the DS4Skills Rulebook \cite{ds4skills}, which comes with a machine-readable
+companion written in ODRL. Since the skills dataspace that it governs is the domain of my thesis, I
+used it as the source of the conditions wherever it was possible.
+
+The package represents 129 rules as 192 ODRL rule objects (16 permissions, 30 prohibitions, and 146
+obligations), and it organizes them into eleven groups, which I list in
+\autoref{tab:app-rulebook-groups} of the appendix. Besides the rules, the package contains a profile
+of its own terms and SHACL shapes that check the rule set itself.
+
+The shapes of my validator refer to ten of these rules by their identifiers, and I present four of
+them here in more detail. The rule CAT-03 requires that the usage conditions travel with the
+asset, and POL-02 requires machine-readable usage terms. For this reason, my validator checks
+whether a catalog entry carries its usage conditions and whether these are given as
+machine-readable terms.
+The rule PD-11 forbids the hidden training of AI models,
+which is the origin of the second prohibition in \autoref{lst:ds-policy}. The rule UC-16
+prescribes a machine-enforced mandate for AI agents that act in the dataspace, together with a
+recorded human approval, and the mandate of my agent (\autoref{sec:design-writes}) follows this
+rule.
+
+I have to add two remarks. The Rulebook is a draft, and its own documentation states that the ODRL
+expressions should not be treated as final, enforceable policy until the governance of DS4Skills
+validates them. Furthermore, I did not implement the Rulebook as a whole. I took over the rules
+that concern the catalog entry, the usage conditions, the quality declaration, and the mandate of
+an agent. For these rules I wrote my own SHACL shapes in a namespace of my own. The details are in
+\autoref{sec:shacl-profiles}.
+
+\section{From the Offering to the Exchange, and the Place of My Work}
+\label{sec:ds-lifecycle}
+
+The concepts of this chapter are connected by one life cycle, and the process of my system follows
+it step by step. A provider publishes an offering with a usage policy in the
+catalog. A consumer, or somebody who acts for the consumer, finds the offering and requests a
+negotiation. If the parties agree, a contract is created, which contains the rules of the policy and
+the conditions of the concrete agreement, and both parties sign it. On the basis of the contract the
+consumer can then request the data, and the connector of the provider checks before every transfer
+whether the contract permits it. The Dataspace Protocol \cite{dsp} describes the same life cycle in
+a standardized form.
+
+In this life cycle the infrastructure supports mainly the steps at the end, since it stores the
+contract and enforces it during the exchange. The steps at the beginning are left to the
+participants: they have to find the right offerings, judge their conditions and their quality, and
+assemble them into a chain themselves. My work sits at these steps.
