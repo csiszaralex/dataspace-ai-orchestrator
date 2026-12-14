@@ -9,7 +9,7 @@
   "allowedCatalogueHosts": ["catalog-stub", "localhost", "127.0.0.1"],
   "maxWritesPerRun": 6,
   "requiresHumanApproval": true,
-  "humanApprover": "csiszaralex (thesis author, acting as UpskillCorp L&D lead)",
+  "humanApprover": "Csiszár Alex (thesis author, acting as UpskillCorp L&D lead)",
   "validFrom": "2026-10-21",
   "validUntil": "2027-02-28",
   "status": "active",
