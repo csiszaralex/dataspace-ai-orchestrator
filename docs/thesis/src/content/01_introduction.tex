@@ -38,7 +38,7 @@ dataspaces'', and it sets four tasks:
   collaboration patterns of agents;
   \item to make a proposal for the AI-based support of the behavior of the participants of a
   dataspace;
-  \item to build an example implementation that fits the components of Prometheus-X.
+  \item to build an example implementation that fits the components of \mbox{Prometheus-X}.
 \end{enumerate}
 
 This thesis presents the work of two semesters. The first one went mostly into background research,
@@ -56,7 +56,7 @@ level of their domain, which nobody checks. I address the first gap with a \emph
 and the second one with a \emph{semantic validator}.
 
 The mediator agent works for the participant who needs data. It receives the request in free text,
-and it answers with a proposal of a service chain that gives a reason for every choice and every
+and it answers with a proposal for a service chain that gives a reason for every choice and every
 rejection. It works in four stages with typed inputs and outputs, and it reaches the catalog through
 tools of the Model Context Protocol. I designed it so that the language model interprets the
 request, searches the catalog, and formulates the proposal, while the conditions that must hold
@@ -66,18 +66,19 @@ real connectors of Prometheus-X. Throughout this process the agent acts under a
 machine-readable mandate, which lists what it may and may not do, and it has no means of signing.
 
 The semantic validator decides whether the sample that a provider publishes with a data resource
-is what its description says. It lifts the record into an RDF graph, checks it against SHACL
+conforms to the rules of its domain. It lifts the record into an RDF graph, checks it against SHACL
 shapes, and returns a verdict together with feedback written for the provider. A language model
 takes part here as well, but only in a subordinate role: if it doubts a valid verdict, it may
-lower it to a warning, and it can change nothing else. The result of the validation is written
-back into the catalog entry as a quality signal, and the mediator uses it when it decides which
-candidates may enter a chain. Since I never write into the live catalog of Prometheus-X, in my
+lower it to a warning, and it cannot change the verdict in any other way. The result of the
+validation is written back into the catalog entry as a quality signal, and the mediator asks the
+validator for the same verdict when it decides which candidates may enter a chain. Since I never
+write into the live catalog of Prometheus-X, in my
 system this write goes to a local stub of the catalog.
 
 The two components thus follow the same principle, and I consider this the main idea of my thesis.
 The language model is used for the work it is good at, namely interpreting text and searching. Every
 decision that excludes a candidate, permits an action, or binds a participant is instead taken by
-deterministic code or by a human. In the evaluation I examine whether this makes a measurable
+deterministic code or by a human. In the evaluation I examine whether this makes a
 difference. On twelve scenarios the four-stage pipeline never recommended an entry that had to be
 excluded, while a one-shot agent, that is, a single model session that calls the same tools freely
 on the same model, did so in several runs.
@@ -113,4 +114,4 @@ implementation takes three chapters. I devote \autoref{chap:shacl} to the semant
 on SHACL, since this is the part of the system whose rules are written in a formal language. In
 \autoref{chap:impl} I describe the implementation and follow a complete run from the request to the
 delivered data, and in \autoref{chap:eval} I present the measurements. Finally, in
-\autoref{chap:conclusion} I summarize the results and the possibilities of further development.
+\autoref{chap:conclusion} I summarize the results and the directions of further development.
