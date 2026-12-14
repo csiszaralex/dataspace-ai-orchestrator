@@ -18,14 +18,16 @@ shows the services as a component diagram, and \autoref{tab:app-components} in t
 them with their technology, port, and Compose profile. An arrow of the figure points from the
 service that calls to the service that is called, and its label says what the call is for. All of
 them are calls over HTTP, and only the connection between the mediator and the MCP server speaks
-the Model Context Protocol on top of it. The fill of a box says whose the component is, as the
-legend under the figure shows. Seven of the eleven boxes are the services of my own: the mediator,
-whose stages call the language model, is violet, and the other six are green. The three components
-of Prometheus-X are blue, and the API of the language model, an external service, is gray. The
+the Model Context Protocol on top of it. The fill of a box shows who owns the component, as the
+legend under the figure explains. Seven of the eleven boxes are services of my own: the mediator,
+which is built around the language model, is violet, and the other six are green. The catalog is
+one of the six as my stub, although in live mode its box stands for the VisionsTrust catalog. The
+three components of Prometheus-X are blue, and the API of the language model, an external service,
+is gray. The
 eighth application of the repository, the evaluation harness, is not a service of the stack, so it
 does not appear in the figure. Two calls are restricted on purpose: the
-signature of the human goes from the mediator to the catalog around the MCP server, and the MCP
-server reads only a summary from the inbox.
+signature of the human bypasses the MCP server on its way from the mediator to the catalog, and the
+MCP server reads only a summary from the inbox.
 
 \begin{figure}[ht]
 \centering
@@ -36,12 +38,12 @@ server reads only a summary from the inbox.
   \node[toolbox, comp=1.9cm] (mcp)   at (7.2,0)     {MCP\\server};
   \node[iobox, comp=2.4cm]   (llm)   at (3.4,2.3)   {language\\model API};
   \node[toolbox, comp=2.2cm] (val)   at (7.2,2.3)   {validator};
-  \node[toolbox, comp=2.6cm] (cat)   at (12.0,0)    {catalog\\(stub, or live\\and read only)};
+  \node[toolbox, comp=2.6cm] (cat)   at (11.6,0)    {catalog\\(stub, or live\\and read only)};
   \node[toolbox, comp=2.4cm] (inbox) at (1.4,-4.0)  {consumer\\inbox};
   \node[extbox, comp=2.4cm]  (cpdc)  at (7.2,-4.0)  {consumer\\connector};
-  \node[extbox, comp=2.4cm]  (cm)    at (12.0,-4.0) {Contract\\Manager};
+  \node[extbox, comp=2.4cm]  (cm)    at (11.6,-4.0) {Contract\\Manager};
   \node[toolbox, comp=2.2cm] (tad)   at (7.2,-6.6)  {course\\catalog API};
-  \node[extbox, comp=2.4cm]  (ppdc)  at (12.0,-6.6) {provider\\connector};
+  \node[extbox, comp=2.4cm]  (ppdc)  at (11.6,-6.6) {provider\\connector};
   \umlcompicon{ui, orch, mcp, llm, val, cat, inbox, cpdc, cm, tad, ppdc}
 
   \draw[udep] (ui) -- node[ulab, above=1pt] {requests} (orch);
@@ -66,6 +68,9 @@ server reads only a summary from the inbox.
     (ppdc.north west);
   \draw[udep] (ppdc) -- node[ulab, right] {reads the\\contract} (cm);
   \draw[udep] (ppdc) -- node[ulab, above] {reads the\\records} (tad);
+  \draw[udep] (ppdc.east) -- ++(0.6,0) |-
+    node[ulab, rotate=90, anchor=south, inner sep=2pt, pos=0.25] {reads self-descriptions}
+    (cat.east);
 
   \begin{scope}[on background layer]
     \node[draw=gray, densely dotted, inner sep=7pt, fit=(inbox)(cpdc)(cm)(tad)(ppdc),
@@ -76,7 +81,7 @@ server reads only a summary from the inbox.
   \tikzset{sw/.style={ubox, minimum width=5mm, minimum height=3.2mm, inner sep=0pt}}
   \node[ulab, anchor=west, font=\scriptsize\bfseries] at (-1.3,-8.7) {my own services (7)};
   \node[aibox, sw]   (lv) at (2.9,-8.7) {};
-  \node[ulab, anchor=west] at ([xshift=1mm]lv.east) {the mediator, which calls the language model};
+  \node[ulab, anchor=west] at ([xshift=1mm]lv.east) {the mediator, built around the language model};
   \node[toolbox, sw] (lg) at (10.4,-8.7) {};
   \node[ulab, anchor=west] at ([xshift=1mm]lg.east) {the other six};
   \node[ulab, anchor=west, font=\scriptsize\bfseries] at (-1.3,-9.25) {other components (4)};
@@ -93,7 +98,8 @@ Since not every task needs every component, the stack can be started in three mo
 is \emph{live mode}: the four services of the default profile run and the MCP server
 reads the live VisionsTrust catalog, so nothing can be written. \emph{Stub mode} adds the catalog
 stub, which is a seeded stand-in for the catalog, and here writing is possible if the switches
-described below are set. Finally, \emph{exchange mode} adds the \code{pdc} profile: the two
+described below are set. Finally, \emph{exchange mode} adds the \code{pdc} profile to stub mode: the
+two
 connectors, the Contract Manager, the course catalog API as the data of the provider, and the
 inbox as the receiving endpoint of the consumer.
 
@@ -112,7 +118,7 @@ into a write target.
 \section{The MCP Server}
 \label{sec:impl-mcp}
 
-With the exception of the signing (\autoref{sec:impl-mediator}), the MCP server is
+Except for the signing (\autoref{sec:impl-mediator}), the MCP server is
 the only component through which the mediator reaches the catalog, the validator, and the consumer
 connector. It speaks the Model Context Protocol \cite{mcp} over streamable HTTP, and it keeps no
 session: for every request it builds a new server object and registers the tools again. The tools
@@ -130,7 +136,7 @@ catalog, read & \code{search\_catalog}, \code{get\_participant},
 \code{list\_participant\_offerings}, \code{get\_service\_offering}, \code{get\_ecosystem},
 \code{get\_infrastructure\_service}, \code{list\_global\_datatypes},
 \code{list\_global\_purposes}, \code{list\_usecases}, \code{get\_negotiation} & always \\
-other, read & \code{validate\_offering}, \code{ping} & always \\
+validation, health check & \code{validate\_offering}, \code{ping} & always \\
 catalog, write & \code{register\_offering}, \code{patch\_quality\_score},
 \code{start\_negotiation} & with the write switch, on a stub host \\
 exchange, write & \code{request\_data\_exchange} & as above, and with a configured connector \\
@@ -141,12 +147,12 @@ exchange, read & \code{get\_exchange\_result} & with a configured connector \\
 \label{tab:impl-tools}
 \end{table}
 
-The last column of the table needs an explanation. If the condition of a tool does not hold, the
+If the condition of a tool does not hold, the
 server does not register the tool at all, so it does not appear in the list that a model could see,
 and there is nothing that a call could reach. There is no tool for signing or declining a contract
 in any configuration, and I wrote a test that asserts this.
 
-I mention three more details of the tools here, because the later sections build on them.
+The later sections build on three details of the tools.
 
 \begin{itemize}
   \item The search tool does not return the raw answer of the catalog. It returns a compact
@@ -170,7 +176,8 @@ design left open.
 
 \paragraph{Calling the model.} All model calls go through one client. The three stages without tools
 (decompose, policy, compose) and the closing call of the search stage request structured output. A
-call whose stop reason is not a regular end of turn is an error, and a refusal is reported as a
+structured call whose stop reason is not a regular end of turn is an error, and a refusal is
+reported as a
 separate kind of error. Adaptive thinking, with which the model itself decides how much it reasons
 before it answers, is enabled for every call, and the output limit is 16\,000 tokens. The decompose,
 policy, and compose stages run on Claude Fable 5.2, and the search stage on Claude Opus 5.5. The
@@ -190,7 +197,7 @@ is left, the compose stage calls no model, and it returns an empty chain with a 
 This is done by a separate endpoint, which takes the list of the steps that the human approved and
 checks each of them against the mandate (\autoref{sec:design-writes}). A step that was not approved
 is skipped, a step that the mandate does not allow is denied, and both are recorded together with
-the reason. Signing and declining are not tools, and they go around the MCP server. The mediator
+the reason. Signing and declining are not tools, and they bypass the MCP server. The mediator
 sends them to the catalog directly, in the name of the human approver recorded in the mandate, and
 only if the host of the catalog is on the list of hosts that the mandate allows. This guarantee is,
 however, narrower than it may sound. Since no caller is authenticated, ``human'' means whoever
@@ -210,7 +217,8 @@ resources of the live catalog carry no sample, so there the status is \code{NO\_
 is written.
 
 The catalog stub follows the design of \autoref{sec:design-stub}. Its seed is generated by a script,
-and it contains 13 participants, 15 service offerings, 11 data resources with samples, 8 software
+and it contains 13 participants, 15 service offerings, 11 data resources (10 of them with a sample),
+8 software
 resources, 4 infrastructure services, and 3 ecosystems, with four different usage policies. I made
 some of the entries faulty on purpose, and a file next to the seed records the verdict that the
 validator is expected to give for each data resource. A reset route restores the seed, which makes
@@ -226,13 +234,14 @@ real Contract Manager.
 The provider of the demonstration scenario offers real data instead of invented records, namely the
 course descriptions of the Faculty of Electrical Engineering and Informatics of BME. I collected
 these descriptions from the public portal of the faculty with a scraper, whose JSON output is part
-of the repository. In the snapshot of November 2026 the portal listed 2109 active courses. 518 of
-them are individual work (project laboratories, theses, internships), and I left them out by a rule
-on the name, which leaves 1591 courses. 1492 of these have a Hungarian description sheet and 583 an
-English one.
+of the repository. In the snapshot of November 2026 the portal listed 2109 active courses. Of
+these, 518 are individual work (project laboratories, theses, internships), which I left out by a
+rule on the name, so 1591 courses remain. Of the remaining courses, 1492 have a Hungarian
+description sheet and 583 an English one.
 
-A small read-only API serves the descriptions as flat records. It is a plain HTTP API and not a
-tool of the MCP server on purpose. The tools are the interface of the mediator, while this data is
+A small read-only API serves the descriptions as flat records. I made it a plain HTTP API on
+purpose, and not a tool of the MCP server. The tools are the interface of the mediator, while this
+data is
 read by the provider connector, which fetches a data resource from the address in its catalog
 entry. As a tool, the records would pass through the mediator, which the rule of
 \autoref{sec:prop-data} excludes. The records contain no field for
@@ -263,8 +272,8 @@ from the inbox, and it derives a verdict.
 since a denied exchange also ends in the success status of the connector. The difference is an
 error message in the exchange record, and the fact that the inbox receives a payload of a few
 bytes instead of the records. For this reason, the verdict rests on two observations. The verdict
-is \emph{denied} if the record carries the message of a failed policy check, \emph{delivered} if
-at least one record arrived in the inbox, and
+is \emph{denied} if the record carries the message of a failed policy check, \emph{failed} if it
+carries any other error, \emph{delivered} if at least one record arrived in the inbox, and
 \emph{failed} in every other finished case. A request that the mandate stops before anything is
 sent has the verdict \emph{blocked}.
 
@@ -283,28 +292,28 @@ its original host no longer exists.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{L{4.2cm}L{1.9cm}L{7.3cm}}
+\begin{tabular}{L{1.9cm}L{4.2cm}L{7.3cm}}
 \toprule
-Element & State & Details \\
+State & Element & Details \\
 \midrule
-Contract Manager, two connectors & \textbf{real} & storing the contract, fetching it, evaluating
+\textbf{real} & Contract Manager, two connectors & storing the contract, fetching it, evaluating
 its policy, reading, and handing over the data \\
-time window and access count & \textbf{real} & enforced by the provider connector during the
+\textbf{real} & time window and access count & enforced by the provider connector during the
 exchange \\
-path of the data & \textbf{real} & from the course catalog API through the two connectors to the
+\textbf{real} & path of the data & from the course catalog API through the two connectors to the
 inbox \\
-catalog & \textbf{simulated} & the stub serves the self-descriptions and writes the contract into
+\textbf{simulated} & catalog & the stub serves the self-descriptions and writes the contract into
 the Contract Manager \\
-answer and signature of the provider & \textbf{simulated} & given by the stub, and marked as such
+\textbf{simulated} & answer and signature of the provider & given by the stub, and marked as such
 in the negotiation and in the web UI \\
-signature of the consumer & \textbf{simulated} & a recorded name, not a cryptographic signature;
+\textbf{simulated} & signature of the consumer & a recorded name, not a cryptographic signature;
 the connector does not check signatures \\
-length of the window, access limit & \textbf{simulated} & conditions of the provider set by the
+\textbf{simulated} & length of the window, access limit & conditions of the provider set by the
 stub (30 days, 2 accesses) \\
-prohibitions in the contract & \textbf{not examined} & stored in the contract; I did not examine
+\textbf{not examined} & prohibitions in the contract & stored in the contract; I did not examine
 whether the connector evaluates them \\
-authentication at the data endpoints & \textbf{none} & local network \\
-consent management & \textbf{none} & the course catalog is not personal data \\
+\textbf{none} & authentication at the data endpoints & local network \\
+\textbf{none} & consent management & the course catalog is not personal data \\
 \bottomrule
 \end{tabular}
 \caption{What is real and what is simulated in the data exchange}
@@ -314,7 +323,7 @@ consent management & \textbf{none} & the course catalog is not personal data \\
 \section{Testing}
 \label{sec:impl-testing}
 
-I wrote automated tests for every component during the development: 1180 test cases in 94 files,
+I wrote automated tests for every component during development: 1180 test cases in 94 files,
 which \autoref{tab:app-tests} in the appendix lists by component. These tests need neither a network
 nor a model. The model and the MCP server are replaced by doubles with scripted answers, and the
 catalog by a mock transport. The tests therefore do not measure the judgment of a model. They fix
@@ -323,10 +332,11 @@ of a negotiation, and the verdict of an exchange. Besides them there are three f
 checks, which are not counted in the table.
 
 \begin{itemize}
-  \item \textbf{End-to-end tests.} Eleven tests of the mediator and the validator run against a
-  started stack with a live model. Ten of them run in live mode (read only) or in stub mode (with
-  writes). The eleventh, which walks through approval, signing, and exchange, needs the connector
-  stack, and it has not been run yet. All of them are excluded from the default run.
+  \item \textbf{End-to-end tests.} Eleven tests of the mediator and the validator need a
+  started stack, a live model, or both. Ten of them run in live mode (read only) or in stub mode
+  (with writes). The eleventh, which walks through approval, signing, and exchange, needs the
+  connector stack, and I have not run it yet: I walked through the same path by hand in the run of
+  \autoref{sec:impl-run}. All of them are excluded from the default run.
   \item \textbf{The smoke test of the exchange.} A script without model calls drives the
   connector stack through a contract written by hand, through the whole life cycle of a
   negotiation, and through the same path over the MCP server. It also covers the two denials: the
