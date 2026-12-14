@@ -74,7 +74,7 @@
   \node[rotate=90, font=\scriptsize] at ($(#1,#2)!0.5!(#1,#4)+(0.225,0)$) {#5};}
 % \bpmnblackbox{x left}{y top}{x right}{y bottom}{name}: a participant whose process is not shown
 \newcommand{\bpmnblackbox}[5]{%
-  \draw[line width=0.7pt, fill=blue!10] (#1,#2) rectangle (#3,#4);
+  \draw[line width=0.7pt] (#1,#2) rectangle (#3,#4);
   \node[font=\scriptsize\bfseries] at ($(#1,#2)!0.5!(#3,#4)$) {#5};}
 % \bpmnmsgmark{node}: the envelope of a message event; \bpmnmsgmarkfilled for a sending end event
 \newcommand{\bpmnmsgmark}[1]{%
