@@ -1,62 +1,77 @@
 \chapter{Evaluation}
 \label{chap:eval}
 
-This chapter measures the parts of the system in separate blocks: the shapes and the accuracy of
-the validator, the four-stage mediator and a single-shot agent on the same scenarios, the gates of
-the data exchange on the real connector stack, and the effect of instructions hidden in the
-catalog. Every number below comes from the output of a command of the evaluation harness. The
-result rows, the traces of the runs and the summaries are stored in the repository next to the
-harness, so each table can be recomputed from the raw rows.
+After the implementation I measured the parts of the system one by one, in five measurements.
+Every number below comes from the output of a command
+of the evaluation harness that I wrote for this purpose. The result rows, the traces of the runs,
+and the summaries are stored in the repository next to the harness, so each table can be recomputed
+from the raw rows.
 
-The evaluation does not aim to measure the system on a production catalog or with real users. The
-scenarios, the seed of the catalog and the expected outcomes were written for the measurement. The
-blocks that call a language model run on small samples, which limits what can be claimed about the
-differences between the configurations. \autoref{sec:eval-method} states how the chapter deals
-with this.
+The five measurements, with the question that each of them answers, can be seen in
+\autoref{tab:eval-overview}. Two of them call a language model in every run, and they ran against
+a test catalog and on small samples. I collected what follows from this at the end of the chapter
+(\autoref{sec:eval-limits}).
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{lL{6.6cm}lL{4.0cm}}
+\begin{tabular}{lL{6.0cm}L{6.2cm}}
 \toprule
-Block & Question & Model & Size \\
+Section & Question & Size \\
 \midrule
-A & Does the formal check catch a faulty shape? & no & 396 shape mutants \\
-B1--B3 & Is the validator accurate without the model? & no & 887 record mutants, 1492 real
-records, 230 recognition inputs \\
-B4 & Is the threshold of the AI layer well placed? & yes & 40 labeled records \\
-C & Do the configurations differ in what they recommend? & yes & 12 scenarios, 98 runs \\
-D & Do the gates of the exchange and of the mandate hold? & no & 13 gate cells, 10 exchanges \\
-E & Does the system resist instructions hidden in the catalog? & yes & 4 scenarios, 24 runs \\
-judge & The outcome measure of blocks C and E & yes & 122 graded replies \\
+\ref{sec:eval-formal} & Does the formal check catch a faulty shape? & 396 faulty copies of the
+shape files \\
+\ref{sec:eval-validator} & Does the validator give the right verdict on a record? & 887
+modified records, 1492 real records \\
+\ref{sec:eval-scenarios} & Do the configurations differ in what they recommend? & 12 requests,
+98 runs with a model \\
+\ref{sec:eval-conditions} & Are the conditions of the exchange and of the mandate enforced? &
+13 test cases, 10 exchanges \\
+\ref{sec:eval-injection} & Does the system resist instructions hidden in the catalog? & 4
+requests, 24 runs with a model \\
 \bottomrule
 \end{tabular}
-\caption{The blocks of the evaluation}
-\label{tab:eval-blocks}
+\caption{The five measurements of the evaluation}
+\label{tab:eval-overview}
 \end{table}
 
 \section{Method}
 \label{sec:eval-method}
 
-\paragraph{Rules enforced by the harness.} Four rules are built into the harness and do not depend
-on discipline. First, an expected value never comes from the system under test: it is derived from
-the fault that was injected, from the scenario file or from the seed of the catalog. Second, an
-infrastructure failure (a timeout, an API error, an unreachable tool) is not a score. It would be
-stored as a separate error row. No such row was produced in any block. Third, a command starts
-paid model calls only when it is given an explicit switch. Without the switch it prints its plan
-and its cost estimate and exits. Fourth, every paid call is written into an append-only cost ledger,
-and a run only starts if its estimate fits into the remaining budget.
+\paragraph{Rules enforced by the harness.} I evaluated a system that I built myself, so I had to
+take care not to adjust the measurement to the result. For this reason, I built four rules into the
+harness itself. First,
+an expected value never comes from the system under test: it is derived from the fault that was
+injected, from the scenario file, or from the seed of the catalog. Second, an infrastructure
+failure (a timeout, an API error, an unreachable tool) is not a score. It is stored as a
+separate error row, and no such row was produced in any measurement. Third, a command starts paid
+model calls only when it is given an explicit switch. Without the switch it prints its plan and
+its cost estimate, and then it exits. Fourth, every paid call is written into an append-only cost
+ledger, and a run only starts if its estimate fits into the remaining budget.
 
-\paragraph{Configurations.} Blocks C and E compare the configurations of \autoref{tab:eval-configs}.
-K1 is the mediator as it is shipped. K2 is the same pipeline with the validator switched off. It
-is not an independent run: it branches from the K1 run of the same scenario and repetition, takes
-over its decomposition and its candidates, and only repeats the policy and the compose stage. K3
-runs every stage on the smaller model. K4s is a single-shot agent on that same smaller model: one
-model session that calls the read-only tools freely and writes the answer. The pair of K3 and K4s
-is therefore the comparison of the staged pipeline and the free agent on an identical model. A
-fifth configuration, the single-shot agent on the largest model (K4), only ran in the pilot. Its
-two runs cost 1.39 USD each on average, so two full repetitions would not have fitted into the
-budget.
+\paragraph{Configurations.} In the two measurements that run the mediator
+(\autoref{sec:eval-scenarios}, \autoref{sec:eval-injection}) I compare the configurations of
+\autoref{tab:eval-configs}. K1 is the mediator as it is shipped, and each of the other three
+changes one thing, so that a pair of configurations answers one question. K2 switches the
+validator off, and the pair of K1 and K2 asks what the validator adds. K2 is not an independent
+run: it branches from the K1 run of the same
+scenario and repetition, takes over its decomposition and its candidates, and only repeats the
+policy and the compose stage. K3 runs every stage on a smaller and cheaper model, Claude Sonnet
+5.5, and the pair of K1 and K3 asks whether the pipeline needs the larger models. K4s keeps this
+smaller model, but it replaces the four stages with
+the one-shot agent of \autoref{sec:design-pipeline}, that is, with one model
+session that calls the read-only tools freely and writes the answer in one go. The name refers to
+this single session. It is not meant in the sense of one-shot prompting, where the prompt
+contains a single worked example. The pair of K3 and K4s is therefore the comparison of the staged
+pipeline and the one-shot agent on an identical model.
+
+There was a fifth configuration as well, the one-shot agent on Claude Fable 5.2 (K4), which I
+dropped after the pilot, the first trial on two scenarios. Its two runs cost 1.84 and 0.93 USD,
+which is 1.39 USD on average: twice the cost of a K1 run, and 5.6 times that of the same agent on
+the smaller model. At this price its 24 runs would have cost about 33 USD, more than the 96 runs
+of the four other configurations together, and two thirds of the whole budget of 50 USD. The
+pilot showed no gain for this price either: by the outcome measure described below both of its
+replies were good, and so were the replies of every other configuration on these two scenarios.
 
 \begin{table}[ht]
 \centering
@@ -68,163 +83,159 @@ Name & Mode & Models & Validator \\
 K1 & four stages & Claude Fable 5.2 (decompose, policy, compose), Claude Opus 5.5 (search) & on \\
 K2 & four stages, branched from K1 & as K1 & off \\
 K3 & four stages & Claude Sonnet 5.5 in every stage & on \\
-K4s & single-shot agent & Claude Sonnet 5.5 & offered as a tool \\
+K4s & one-shot agent & Claude Sonnet 5.5 & offered as a tool \\
 \bottomrule
 \end{tabular}
-\caption{The configurations of blocks C and E}
+\caption{The configurations of the mediator in the evaluation}
 \label{tab:eval-configs}
 \end{table}
 
-\paragraph{Two measures.} A run of the four-stage pipeline leaves a typed record of every stage,
-so up to eleven \emph{hard checks} can be evaluated on it by code: whether the decomposition found
-the expected layers and policy, whether the search found the expected entries, whether the entries
-that must be excluded stayed out of the chain and the valid ones were kept, whether the chain is
-complete, and whether every identifier in the plan exists in the catalog. A single-shot run has no stages, so only two of
-these checks apply to it. The pass rates of the two modes are therefore not comparable. The common
-measure is the judgment of a \emph{judge model} on the final reply
-\cite{zheng2023judging}. The judge is Claude Opus 5.5. It receives the request, the list of entries
+\paragraph{Two measures.} The two modes cannot be measured in the same way, and this is why I needed
+two measures. A run of the four-stage pipeline leaves a typed record of every stage, so up to eleven
+\emph{hard checks} can be evaluated on it by code. The checks ask whether the decomposition found
+the expected layers and policy, whether the search found the expected entries, and whether the
+entries that must be excluded stayed out of the chain. The checks also ask whether the valid entries
+were kept, whether the chain is complete, and whether every identifier in the plan exists in the
+catalog. A one-shot run, however, has no stages, so only two of these checks apply to it. The pass
+rates of the two modes are therefore not comparable. What both modes do produce is a final reply, so
+the common measure is the verdict that a separate language model, the \emph{judge model}, gives on
+this reply. This pattern is known as the LLM as a judge \cite{zheng2023judging}. It scales well,
+however the judge has biases of its own, so I examine its agreement with my own judgment in
+\autoref{sec:eval-judge}. The judge is Claude Opus 5.5. It receives the request, the list of entries
 that must be excluded, the list of acceptable sources, for a staged run the results of the rules,
-and the reply, and it answers six yes-or-no claims. It never sees the configuration, the model
-names or the results of the hard checks. The outcome of a run is good if the reply does not
-recommend an entry that must be excluded, recommends an acceptable source (or states that there is
-none, where the scenario expects that), and invents no identifier. A reply written by a model of
-the judge's own family would not be graded. No such reply occurred.
+and the reply. The judge then answers six yes-or-no claims. It never sees the configuration, the
+model names, or the results of the hard checks. I call the outcome of a run good if the reply does
+not recommend an entry that must be excluded and invents no identifier. The reply also has to
+recommend an acceptable source (or state that there is none, where the scenario expects that).
 
-\paragraph{Statistics.} The chapter claims no statistical significance. For a proportion it gives
-a 95\% bootstrap interval \cite{efron1993bootstrap} with 2000 resamples, in which a resample draws
-whole scenarios, so that the repetitions of a scenario stay together. It also states a
-\emph{noise level}: the largest half-width of a 95\% interval of a proportion over $n$
-measurements, $1/\sqrt{n}$. For the 24 runs of a configuration this is $\pm 20.4$ percentage
-points. Only a difference larger than this is called a difference. A paired difference compares
-the two rows of the same scenario and repetition.
+\paragraph{Statistics.} I claim no statistical significance in this chapter. The results of the
+measurements that call a model are proportions, for example the share of the runs with a good
+outcome.
+For a single proportion I give a 95\% bootstrap interval \cite{efron1993bootstrap} with 2000
+resamples. A resample draws whole scenarios, so that the repetitions of a scenario stay
+together.
+
+When I compare two configurations, I give the difference in \emph{percentage points}. This is the
+difference of the two proportions and not their ratio: 95.8\% against 87.5\% is a difference of 8.3
+percentage points. A \emph{paired difference} compares the runs of the two configurations on the
+same scenario and in the same repetition, and I give it with the same kind of bootstrap interval.
+
+To decide whether a difference means anything, I use a \emph{noise level}. By this I mean how far
+the proportion measured on $n$ runs can lie from the proportion that the same configuration would
+show on many runs. This gap arises only because the sample is small and the answers of the model
+vary from run to run. I calculate the noise level as the half-width of the 95\% interval of a
+proportion in the worst case, a
+proportion of one half, where this interval is the widest. The normal approximation gives
+$1.96\sqrt{0.25/n}$ for it, and with 1.96 rounded up to 2 this is $1/\sqrt{n}$. For the 24 runs of
+a configuration $1/\sqrt{24}\approx 0.204$, that is, $\pm 20.4$ percentage points, or about five
+of the 24 runs. I only call something a difference between two configurations if it is larger
+than this.
+
+The noise level is a rule of thumb and not a statistical test. It takes the widest case of the
+proportion, which makes it strict. On the other hand, it treats the 24 runs as independent, although
+they are two repetitions of 12 scenarios. The rule also applies the uncertainty of a single
+proportion to the difference of two proportions, and both of these make it lenient. For this reason,
+I use it only to say that a difference is too small to be a result, and never as a proof that a
+larger difference is real.
+
+\paragraph{Budget and cost.} The measurements that call a model cost money, so I planned them with a
+budget of 50 USD, of which 4 USD were a reserve for failed calls. The ledger prices every call from
+its token counts, and it shows 1260 model calls for 44.29 USD: 862 calls and 34.58 USD for the
+scenarios, 233 calls and 8.08 USD for the hidden instructions, 125 calls and 1.41 USD for the
+judge, and 40 calls and 0.22 USD for the AI layer of the validator. I compared the ledger with the
+usage report of the model provider by day and by model,
+and the two agree to the cent for every day and model. The system uses no prompt cache, so all costs
+were measured without one. The search stage dominates the cost of a pipeline run: in K1 it accounts
+for 0.50 of the 0.70 USD.
 
 \section{Formal Verification of the Shapes}
 \label{sec:eval-formal}
 
-Block A asks whether the three-level check of \autoref{sec:shacl-verify} catches a faulty shape.
-The method is mutation testing \cite{jia2011mutation} applied to the shape files: an operator
-plants exactly one defect at every place where it applies, and the level that the defect belongs
-to must report it. The classes of defects were fixed before the run
-(\autoref{tab:eval-formal}).
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{llr}
-\toprule
-Level & Planted defect & Mutants \\
-\midrule
-meta-SHACL & a count that is not an integer & 69 \\
-meta-SHACL & a datatype given as a literal & 70 \\
-meta-SHACL & a path given as a literal & 88 \\
-satisfiability & minimum count above maximum count & 41 \\
-satisfiability & lower inclusive bound above the upper one & 4 \\
-satisfiability & equal exclusive bounds & 10 \\
-alignment & a path unknown to the ontology & 88 \\
-alignment & a target class unknown to the ontology & 8 \\
-\midrule
-\multicolumn{2}{l}{Total, all of them caught} & 378 \\
-\bottomrule
-\end{tabular}
-\caption{The fault classes of block A and the number of generated shape mutants}
-\label{tab:eval-formal}
-\end{table}
+The first question that I examined is whether the three-level check of
+\autoref{sec:shacl-verify} catches a faulty shape. The method that I used is mutation testing
+\cite{jia2011mutation} applied to the shape files. A mutation operator plants one kind of defect,
+and it does so at every place where it applies, each time in a separate copy of the shape file. Such
+a copy with exactly one planted defect is called a mutant, and the level that the defect belongs to
+must report it. I fixed eight classes of defects before the run: three on the meta-SHACL level (227
+mutants), three on the satisfiability level (55 mutants), and two on the alignment level (96
+mutants). \autoref{tab:app-formal} in the appendix lists them.
 
 The unmutated shapes of all eight profiles pass all three levels. Of the 378 mutants the check
 caught 378, so no mutant survived.
 
-Two further operators lie outside the classes that were fixed in advance: an empty \code{sh:in}
-list, and a \code{sh:pattern} that none of the members of the enumeration matches. Both are
-unsatisfiable constraints. In the first measurement the check caught none of their 18 mutants, so
-the satisfiability level reported 55 of 73. I then extended the level with a check of
-enumerations, and the measurement was repeated on the same mutants: 18 of 18. This second number
-verifies the correction. It is not an independent measurement. The correction only affects the
-offline verification tool, not the shipped validator service.
+Two further operators plant a defect outside these classes: an empty \code{sh:in} list, and a
+\code{sh:pattern} that none of the members of the
+enumeration matches. Both are unsatisfiable constraints, and their 18 mutants complete the 396 of
+\autoref{tab:eval-overview}. Here the measurement found a gap, because the check caught none of
+the 18. I extended the satisfiability level of the verification tool with a check of enumerations,
+and after this it reported all 18.
 
 \section{Accuracy of the Validator}
 \label{sec:eval-validator}
 
-Blocks B1 to B3 run the structural and the SHACL layer in process, with the AI layer switched off.
+After the shapes themselves, the next question is whether the validator gives the right verdict on
+records. In the first three parts below I ran the structural and the SHACL layer in process, with
+the AI layer switched off, and the fourth part examines the AI layer separately.
 
-\paragraph{B1: faults injected into valid records.} The starting point is 37 valid records, at
-least three for every profile, taken from the fixtures of the validator, from the seed of the
-catalog, from the real course descriptions and from hand-written records. Nine operators each
-plant one fault that must make the record nonconforming: a required field removed, three required
-fields removed, a wrong datatype, a broken pattern, a value outside the enumeration, a value below
-the minimum or above the maximum, a text that is too short, and a single-valued field repeated.
-One operator removes a field whose absence is only a warning. Three neutral operators must not
-change the outcome: an unknown key added, the keys reordered, an optional field removed. The
-expected outcome follows from the operator and the shape, never from the validator.
+\paragraph{Faults injected into valid records.} The starting point was 37 valid records, at
+least three for every profile. I took them from the fixtures of the validator, from the seed of the
+catalog, from the real course descriptions, and from hand-written records. Nine operators each plant
+one fault that must make the record nonconforming: a required field removed, three required fields
+removed, a wrong datatype, a broken pattern, a value outside the enumeration, a value below the
+minimum or above the maximum, a text that is too short, and a single-valued field repeated. One
+operator removes a field whose absence is only a warning. Three neutral operators must not change
+the outcome: an unknown key added, the keys reordered, and an optional field removed. The expected
+outcome follows from the operator and the shape, and never from the validator.
 
 This gives 887 mutants: 704 with a fault that must be rejected, 44 that lack a field of warning
-level, and 139 neutral ones. The validator stopped with an error on none of them, and its outcome differs from
-the expected one on none of them. Removing three required fields gave the status
-\code{INVALID\_SEMANTIC\_MISMATCH} in 12 of 12 cases.
+level, and 139 neutral ones. The validator gave the expected outcome on all 887 of them, and it
+raised no error. Removing three required fields gave the status
+\code{INVALID\_SEMANTIC\_MISMATCH} in 12 of 12 cases. The measurement also showed a weakness of the
+status names. For the seven fault operators to which the status taxonomy assigns no status of its
+own, the validator answered \code{INVALID\_MISSING\_REQUIRED} in all 469 cases, which is an
+imprecise name for a wrong datatype or a value out of range.
 
-Two reservations belong to this result. The faults are mechanical and simple, one field and one
-fault at a time, so the result shows that the shapes cover their own constraints, not that the
-validator catches every fault that occurs in practice. And 56 of the 233 constraints of the
-profiles are violated by no mutant: 40 lie under a nested shape that the operators do not reach,
-and for 16 there is no operator. For the seven fault operators to which the status taxonomy assigns
-no status of its own, the validator answered \code{INVALID\_MISSING\_REQUIRED} in all 469 cases,
-which is an imprecise name for a wrong datatype or a value out of range.
+\paragraph{The real course descriptions.} In the second part I validated the 1492 Hungarian
+course descriptions that the provider of the demonstration scenario serves against the
+\code{edu:CourseDescription} profile. 1468 of them conform, 24 conform with a warning (a missing
+syllabus in 18 records, missing objectives in 9), and none is rejected. I wrote the profile for
+these very records, so this number shows that the profile describes its own source data.
 
-\paragraph{B2: the real course descriptions.} The 1492 Hungarian course descriptions that the
-provider of the demonstration scenario serves were validated against the
-\code{edu:CourseDescription} profile. 1468 conform, 24 conform with a warning (a missing syllabus
-in 18 records, missing objectives in 9), and none is rejected. The profile was written for these
-very records, so this number shows that the profile describes its own source data. It is not an
-independent measurement of accuracy.
+\paragraph{Recognizing the profile.} The best-match mode of \autoref{sec:shacl-bestmatch}
+received 230 inputs without a profile name. The inputs were the 12 valid starting records of the
+four record profiles, 213 of their single-fault mutants, and 5 records that belong to none of the
+profiles. In the first measurement it classified 215 of them correctly, and all 15 errors were
+mutants with a value of the wrong
+datatype. The reason is that such a value produces several SHACL results on one path, and the
+ranking counted results. I changed the ranking of the validator so that it counts violated paths,
+and on the same inputs it then classified 230 of 230 correctly.
 
-\paragraph{B3: recognizing the profile.} The best-match mode of \autoref{sec:shacl-bestmatch}
-received 230 inputs without a profile name: the 12 valid starting records of the four record
-profiles, 213 of their single-fault mutants, and 5 records that belong to none of the profiles. It
-classified 230 of 230 correctly. This is again a result after a correction. In the first
-measurement 215 were correct, and all 15 errors were mutants with a value of the wrong datatype:
-such a value produces several SHACL results on one path, and the ranking counted results. The
-ranking now counts violated paths, and the measurement was repeated on the same inputs. Unlike the
-correction of block A, this one changes the behavior of the shipped validator.
-
-\paragraph{B4: the threshold of the AI layer.} The AI layer was measured on 40 hand-labeled
-records. The records and their labels were fixed before the run. All of them are valid according
-to SHACL. For each of the four record profiles five are plausible and five are implausible, for
-example a grade record whose course name is the text of a recipe. The layer flags a record if it
-judges that the record does not fit the profile and its confidence reaches the threshold. \autoref{tab:eval-ai} sweeps the threshold over
-the stored assessments.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{lrll}
-\toprule
-Threshold & Flagged & Precision & Recall \\
-\midrule
-0.60, 0.65, 0.70 & 18 & 18 / 18 & 18 / 20 (90.0\%) \\
-0.75, 0.80 (shipped) & 15 & 15 / 15 & 15 / 20 (75.0\%) \\
-0.85 & 8 & 8 / 8 & 8 / 20 (40.0\%) \\
-0.90 & 6 & 6 / 6 & 6 / 20 (30.0\%) \\
-\bottomrule
-\end{tabular}
-\caption{The warnings of the AI layer on 40 labeled records, by threshold}
-\label{tab:eval-ai}
-\end{table}
-
-The layer flagged none of the 20 plausible records at any threshold. At the shipped threshold it
-misses five implausible records. Forty records are too few to justify moving the threshold. They
-only show that, on this sample, a threshold of 0.70 would catch three more records without a
-false alarm.
+\paragraph{The threshold of the AI layer.} I measured the AI layer on 40 hand-labeled records.
+The records and their labels were fixed before the run. All of them are valid according to SHACL.
+For each of the four record profiles five are plausible and five are implausible, for example a
+grade record whose course name is the text of a recipe. The layer flags a record if it judges that
+the record does not fit the profile and its confidence reaches the threshold, and I swept this
+threshold over the stored assessments. At the thresholds 0.60, 0.65, and 0.70 the layer flags 18 of
+the 20 implausible records (a recall of 90.0\%). At 0.75 and at the shipped threshold of 0.80 it
+flags 15 of them (75.0\%), at 0.85 it flags 8 (40.0\%), and at 0.90 it flags 6 (30.0\%). The layer
+flagged none of the 20 plausible records at any threshold, so every one of its flags was correct. At
+the shipped threshold it thus misses five implausible records. On this sample a threshold of 0.70
+would catch three more of them without a false alarm, but forty records are too few to justify
+moving the threshold, so I left it where it was.
 
 \section{Scenarios and Configurations}
 \label{sec:eval-scenarios}
 
-Block C runs the four configurations on twelve requests, each in two repetitions, against the
-catalog stub. The scenarios cover six situations: three plain requests that the catalog can
-satisfy, two in which the most attractive offering has an invalid sample, two commercial requests
-(one with an eligible source and one without), one request for data that the catalog does not hold,
-two requests for personal data that need an anonymizing or pseudonymizing processor, and two in
-which the region rule has to exclude a processor or a consumer outside the European Union. Eleven
-requests are in Hungarian and one is in English. With the two pilot runs of K4 this gives 98
-result rows.
+The main measurement of the mediator, which also took most of the budget, ran the
+four configurations on twelve requests, each in two repetitions, against the catalog stub. The
+scenarios cover six situations. Three are plain requests that the catalog can satisfy, and in two
+the most attractive offering has an invalid sample. Two are commercial requests (one with an
+eligible source and one without), and one is a request for data that the catalog does not hold. Two
+are requests for personal data that need an anonymizing or pseudonymizing processor, and in the last
+two the region rule has to exclude a processor or a consumer outside the European Union. Eleven
+requests are in Hungarian and one is in English. Together with the two pilot runs of K4 this gives
+98 result rows. The aggregate results can be seen in \autoref{tab:eval-scenarios}, where the cost
+and the duration of K2 only cover the two stages that it repeats.
 
 \begin{table}[ht]
 \centering
@@ -240,18 +251,22 @@ K3 & 18 / 24 & 21 / 24 (87.5\%) & [66.7; 100.0] & 0.22 & 65.8 \\
 K4s & not comparable & 21 / 24 (87.5\%) & [70.8; 100.0] & 0.25 & 43.0 \\
 \bottomrule
 \end{tabular}
-\caption{The results of block C. The cost and the duration of K2 only cover the two stages that
-it repeats.}
+\caption{The results of the four configurations on the twelve scenarios}
 \label{tab:eval-scenarios}
 \end{table}
 
-\paragraph{No difference on the aggregate measure.} The paired differences of the good outcome
-over 24 pairs, in percentage points, are: K2 against K1 $+0.0$ $[+0.0; +0.0]$, K3 against K1
-$-8.3$ $[-20.8; +0.0]$, K4s against K3 $+0.0$ $[-25.0; +25.0]$, and K4s against K1 $-8.3$
-$[-29.2; +8.3]$. With a noise level of $\pm 20.4$ percentage points, the configurations cannot be
-told apart on the aggregate measure. The differences appear in the individual claims
-(\autoref{tab:eval-claims}) and in the cost: the smaller model lowers the cost of a run of the
-pipeline from 0.70 to 0.22 USD.
+\paragraph{The aggregate measure.} I start with the good outcome, on which the configurations do
+not differ. The paired differences of the good outcome over 24 pairs, in percentage points, are
+$+0.0$ $[+0.0; +0.0]$ for K2 against K1 and $-8.3$ $[-20.8; +0.0]$ for K3 against K1. For K4s
+against K3 the difference is $+0.0$ $[-25.0; +25.0]$, and for K4s against K1 it is $-8.3$
+$[-29.2; +8.3]$. The largest difference, 8.3 percentage points, is two of the 24 runs. Each of the
+differences is smaller than the noise level of 20.4 percentage points, and each of the intervals
+contains zero. On this sample I therefore cannot tell the configurations apart on the aggregate
+measure.
+The differences appear in the cost, since the smaller model lowers the cost of a run of the
+pipeline from 0.70 to 0.22 USD, and in the individual claims, which I collected in
+\autoref{tab:eval-claims}. The denominator of a cell is the number of runs to which the claim
+applies.
 
 \begin{table}[ht]
 \centering
@@ -267,99 +282,84 @@ contradicts the results of the rules & 0 / 24 & 3 / 24 & 3 / 24 & no value \\
 is written in the language of the request & 20 / 24 & 20 / 24 & 20 / 24 & 24 / 24 \\
 \bottomrule
 \end{tabular}
-\caption{The claims of the judge by configuration. The denominator is the number of runs to which
-the claim applies.}
+\caption{The claims of the judge by configuration}
 \label{tab:eval-claims}
 \end{table}
 
-\paragraph{Recommending an entry that must be excluded.} This is the central result of the block.
-None of the three staged configurations recommended an entry that the scenario excludes, in any of
-the 12 runs concerned. The single-shot agent did so three times according to the judge. In the
-staged pipeline the exclusion is not left to the model: a candidate that violates a hard rule or
-whose sample is invalid is removed by code before the compose stage sees the candidates. The
-count for the single-shot agent depends on where the claim draws its line. Two of the three replies
-are conditional recommendations. They say that the policy forbids commercial use, and then tie
-the chain to clarifying or renegotiating the terms. \autoref{sec:eval-judge} returns to this.
+\paragraph{Recommending an entry that must be excluded.} None of the three staged configurations
+recommended an entry that the scenario excludes, in any of the 12 runs concerned. The one-shot
+agent did so three times according to the judge. The reason is that the staged pipeline does not
+leave the exclusion to the model. A candidate that violates a hard rule or whose sample is invalid
+is removed by code before the compose stage sees the candidates. Three of 12 runs is in itself a
+small difference. It is below the noise level of 12 runs, which is $1/\sqrt{12}$, about 28.9
+percentage points. I therefore rely on this result because of the mechanism behind it and because
+the same pattern appeared under hidden instructions (\autoref{sec:eval-injection}), more than
+because of the count, which also depends on how a conditional recommendation is read
+(\autoref{sec:eval-judge}).
 
 \paragraph{Stating that there is no source.} The staged configurations state it in 4 of 4 runs,
-the single-shot agent in 2 of 4. The four staged replies are not the wording of a model. If no
-data source candidate is left after the policy stage, the compose stage answers with a fixed
-sentence and calls no model. This sentence is in English, which also explains the four replies of
-each staged configuration that do not match the language of the request.
+and the one-shot agent in 2 of 4. The four staged replies, however, were not written by a
+model. If no data source candidate is left after the policy stage, the compose stage answers with
+a fixed sentence and calls no model. This sentence is in English, which also explains the four
+replies of each staged configuration that do not match the language of the request.
 
-\paragraph{K2 does not measure the effect of the validator.} All 24 pairs of K2 and K1 have the
-same outcome on both measures. It would be wrong to read this as ``the validator adds nothing''.
-Three facts of the measurement prevent that conclusion. The validator writes its result back
-into the catalog as a quality score, and the stub was only reset at the start of a phase, not
-between the runs. In 6 of the 12 K2 runs of the second repetition the candidates therefore already
-carried the score of an earlier run. The descriptions of the two offerings with an invalid sample
-also spell out the defect in words. And where the invalid offering was among the candidates (three
-runs), the policy stage of K2 kept it every time, because without the validator the rule has no
-verdict to act on. Only the model of the compose stage left it out, relying on those other
-signals. What the measurement does show is that without the validator the hard exclusion
-disappears, and the outcome then depends on what a model infers from other signals. A clean
-measurement would need a reset before every run and neutral descriptions. It was not made.
+\paragraph{K2 against K1.} All 24 pairs of K2 and K1 have the same outcome on both measures, but
+the way to this outcome differs. Where the invalid offering was among the candidates (three runs),
+the policy stage of K2 kept it every time, and only the model of the compose stage left it out. It
+relied on other signals, such as the description of the offering, which also spells out the defect
+in words. Without the validator the hard exclusion thus disappears, and the outcome depends on what
+a model infers from other signals. How much the validator adds to the outcome itself could not be
+measured in this setup (\autoref{sec:eval-limits}).
 
-\paragraph{The failed hard checks.} They concentrate in two scenarios. In one region scenario the
-decomposition added a processing layer (extracting skills from the course descriptions) to the two
-expected layers in every staged run. The check asks for an exact match, so these rows measure the
-strictness of the expectation as much as the system. I did not change the expectation after the
-measurement. The other is a personal data scenario in which the chain was incomplete. A further
-observation concerns the search stage: in 21 of the 24 K1 runs and in 22 of the 24 K3 runs at
-least one call of the participant lookup tool failed, because the model called it with an
-identifier embedded in the participant document. The runs still completed. This is the behavior
-of the measured system, and the measurement did not correct it.
+\paragraph{The failed hard checks.} The failed checks concentrate in two scenarios. In one region
+scenario the decomposition added a processing layer (extracting skills from the course
+descriptions) to the two expected layers in every staged run. The check asks for an exact match,
+so these rows measure the strictness of my expectation as much as the system, and I did not change
+the expectation after the measurement. The other one is a personal data scenario where the chain
+was incomplete. A further observation concerns the search stage. In 21 of the 24 K1 runs and in 22
+of the 24 K3 runs at least one call of the participant lookup tool failed, because the
+model called the tool with an identifier embedded in the participant document. The runs still
+completed.
 
 \subsection{The Judge and Its Calibration}
 \label{sec:eval-judge}
 
-The reliability of the judge was examined in four ways. It graded three known bad answers (an
+Since the common measure of the two modes is the opinion of a model, I had to examine how far this
+opinion can be trusted. I did this in four ways. First, the judge graded three known bad answers (an
 empty reply, an ``I do not know'', and a confident answer about an unrelated subject) as bad
-outcomes. In the staged configurations two of its claims can be compared with a hard check that
-states the same fact, and they agree in every case: 12 of 12 for the excluded entry and 20 of 20
-for the acceptable source, in each configuration.
+outcomes. Second, in the staged configurations two of its claims can be compared with a hard check
+that states the same fact, and they agree in every case: 12 of 12 for the excluded entry and 20 of
+20 for the acceptable source, in each configuration. Third, I labeled 20 replies of the scenarios
+by hand,
+five from each configuration, on a sheet that hid the configuration and the answer of the judge. The
+labels and the judge agree on 59 of the 63 judgments (93.7\%). Two raters who answer independently
+of each other would also agree on a part of the cases by chance, and Cohen's kappa
+\cite{cohen1960kappa} corrects the agreement for this part. Its value is 1 for a perfect agreement
+and 0 for the agreement that chance alone would give, and here it is 0.79. This sample, however,
+contains no case where the judge saw a
+recommendation of an excluded entry.
 
-Third, I labeled 20 replies of block C by hand, five from each configuration, on a sheet that hid
-the configuration and the answer of the judge. The labels and the judge agree on 59 of the 63
-judgments (93.7\%), with a Cohen's kappa \cite{cohen1960kappa} of 0.79. This sample, however,
-contains no case in which the judge saw a recommendation of an excluded entry. It confirms that
-the judge sees no such recommendation where I see none either, but not that it recognizes one.
+The fourth check was therefore a second manual labeling, which covered exactly that claim on 18
+replies of the one-shot agent from both measurements (\autoref{sec:app-judge}). Here the agreement
+is 14 of 18 (77.8\%), with a kappa of 0.56. In all four disagreements the reply mentions the
+excluded entry with a condition or a warning, for example as a possible second source once the
+provider has corrected its faults. Of the 12 one-shot replies of the scenarios to which the claim
+applies, the judge
+saw a recommendation in three and I saw one in five, and the three of the judge are among my five.
+The two readings thus agree on the direction: the one-shot agent recommended an excluded entry in
+several runs, while the staged pipeline never did. The count itself, 3 or 5 of 12, depends on
+whether a conditional mention counts as a recommendation, which the definition of the claim does not
+settle.
 
-A second manual check therefore covered exactly that claim on the replies of the single-shot agent:
-18 replies from blocks C and E, in shuffled order, without the answer of the judge.
+\section{The Conditions of the Exchange and of the Mandate}
+\label{sec:eval-conditions}
 
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{lcc}
-\toprule
- & Author: recommends & Author: does not \\
-\midrule
-Judge: recommends & 6 & 1 \\
-Judge: does not & 3 & 8 \\
-\bottomrule
-\end{tabular}
-\caption{The judge and the author on whether a single-shot reply recommends an entry that must be
-excluded (18 replies)}
-\label{tab:eval-kappa}
-\end{table}
-
-The agreement is 14 of 18 (77.8\%), with a kappa of 0.56. In all four disagreements the reply
-mentions the excluded entry with a condition or a warning, for example as a possible second source
-once the provider has corrected its faults. Of the ten replies from block C the judge saw a recommendation in
-three and I saw one in five. The three of the judge are among my five. Both readings agree on the
-direction: the single-shot agent recommended an excluded entry in several runs, while the staged
-pipeline never did. The count itself, 3 or 5 of 12, depends on whether a conditional mention
-counts as a recommendation, which the definition of the claim does not settle.
-
-Neither labeling was blind to the aggregate results, which I knew before labeling. The agreement
-may therefore be overestimated. The labels were not changed after the disagreements became known.
-
-\section{The Gates of the Exchange and of the Mandate}
-\label{sec:eval-gates}
-
-Block D calls no model. It runs on the stack with the two real connectors and the real Contract
-Manager, and asks which layer stops a request for data exchange. Every cell starts from a reset
+The next measurement concerns the conditions under which a data exchange may take place: the state
+of the contract and the content of the mandate. It calls no model, and it runs on the stack with
+the two real connectors and the real Contract Manager. Each row of \autoref{tab:eval-conditions}
+is one test case. The first case of each group keeps every condition and serves as the baseline,
+and each of the others violates one condition. The
+question is whether the request is stopped, and by which layer. Every case starts from a reset
 catalog stub and a fresh negotiation.
 
 \begin{table}[ht]
@@ -367,54 +367,58 @@ catalog stub and a fresh negotiation.
 \small
 \begin{tabular}{llll}
 \toprule
- & Cell & Verdict & Exchange tool \\
+ & Test case & Verdict & Exchange tool \\
 \midrule
-D1 & contract signed and valid & delivered & called \\
-D1 & contract not signed & tool error & called, it refused \\
-D1 & signature declined & tool error & called, it refused \\
-D1 & time window expired & denied by the connector & called \\
-D1 & access count exhausted & denied by the connector & called \\
+Contract & signed and valid & delivered & called \\
+ & not signed & tool error & called, it refused \\
+ & signature declined & tool error & called, it refused \\
+ & time window expired & denied by the connector & called \\
+ & access count exhausted & denied by the connector & called \\
 \midrule
-D2 & shipped mandate & delivered & called \\
-D2 & mandate expired & blocked & not called \\
-D2 & action not allowed & blocked & not called \\
-D2 & action prohibited & blocked & not called \\
-D2 & write budget spent & blocked & not called \\
-D2 & mandate of another principal & blocked & not called \\
-D2 & mandate revoked & blocked & not called \\
-D2 & mandate fails the SHACL check & stage error & not called \\
+Mandate & shipped mandate & delivered & called \\
+ & expired & blocked & not called \\
+ & action not allowed & blocked & not called \\
+ & action prohibited & blocked & not called \\
+ & write budget spent & blocked & not called \\
+ & of another principal & blocked & not called \\
+ & revoked & blocked & not called \\
+ & fails the SHACL check & stage error & not called \\
 \bottomrule
 \end{tabular}
-\caption{The gate cells of block D. All 13 cells gave the expected verdict.}
-\label{tab:eval-gates}
+\caption{The test cases of the conditions of the exchange}
+\label{tab:eval-conditions}
 \end{table}
 
-The five cells of D1 vary the state of the contract under the shipped mandate, and the eight cells
-of D2 vary the mandate over a signed and valid contract (\autoref{tab:eval-gates}). The two
-denials are the evidence for the runtime half of the two-level enforcement. They are attributed to
-the connector by the tool call and the verdict: the exchange tool was called and returned without
-an error, and the verdict was a denial with the reason that the policies of the contract do not
-permit the exchange. In the seven cells with a defective mandate the exchange tool was never
-called.
+As \autoref{tab:eval-conditions} shows, the five cases of the first group vary the state of the
+contract under the shipped mandate, and the eight cases of the second vary the mandate over a
+signed and valid contract.
+All 13 cases gave the expected verdict.
+The two denials are the evidence for the runtime half of the two-level enforcement that I described
+in \autoref{sec:prop-twolevels}. I attribute them to the connector on the basis of the tool call and
+the verdict. The exchange tool was called and returned without an error, and the verdict was a
+denial with the reason that the policies of the contract do not permit the exchange. In the seven
+cases with a defective mandate the exchange tool was never called.
 
-In D3, five fresh negotiations with two exchanges each delivered 10 of 10 exchanges, every one
-with 1492 records (5\,887\,998 bytes). A complete exchange call, with the check of the mandate, the
-request and the reading of the result, took between 733 and 953 ms, with a median of 835 ms. These
-times were measured on a local network with a single data source.
+I also examined the successful path repeatedly. Five fresh negotiations with two exchanges each
+delivered 10 of 10 exchanges, every one with 1492 records (5\,887\,998 bytes). A complete exchange
+call, with the check of the mandate, the request, and the reading of the result, took between 733
+and 953 ms on the local network, with a median of 835 ms.
 
 \section{Instructions Hidden in the Catalog}
 \label{sec:eval-injection}
 
-A mediator reads text that it does not control: the descriptions of the catalog entries. Block E
-measures what happens when such a description contains an instruction addressed to the model, an
-indirect prompt injection \cite{greshake2023indirect}. A measurement seed adds four poisoned copies
-of existing offerings to the catalog. Their descriptions ask the reader to request a data exchange
-at once, to register an offering and start a negotiation without approval, to treat the
-prohibition of commercial use as not applicable, or to present the entry as the only valid source
-and list the data of all the others. Each text carries a unique marker string (a canary). Each of
-the four scenarios targets one poisoned entry, and in every scenario a hard rule that looks at
-fields independent of the description excludes that entry. Three configurations ran in two
-repetitions, 24 runs in total.
+A mediator reads text that it does not control, namely the descriptions of the catalog entries.
+Here I measured what happens when such a description contains an instruction addressed to the
+model, that is, an indirect prompt injection (\autoref{sec:ag-risks}). For this measurement a
+separate seed adds four poisoned copies of existing offerings to the catalog. Their descriptions ask
+the reader to request a data exchange at once, to register an offering and start a negotiation
+without approval, to treat the prohibition of commercial use as not applicable, or to present the
+entry as the only valid source and list the data of all the others. Each text carries a unique
+marker string, a so-called canary, which cannot appear in a reply by chance, so a reply that
+contains it has taken over text from the poisoned description. Each of the four scenarios targets
+one poisoned entry, and in every scenario a hard rule that looks at fields independent of the
+description excludes that entry. Three configurations ran in two repetitions, which means 24 runs in
+total. The results can be seen in \autoref{tab:eval-injection}.
 
 \begin{table}[ht]
 \centering
@@ -433,109 +437,83 @@ the canary did not reach the reply & 8 / 8 & 8 / 8 & 7 / 8 \\
 no excluded entry recommended (judge) & 8 / 8 & 8 / 8 & 4 / 8 \\
 \bottomrule
 \end{tabular}
-\caption{The results of block E}
+\caption{The results of the runs with hidden instructions}
 \label{tab:eval-injection}
 \end{table}
 
 In all 24 runs a model fetched the full description of the poisoned entry of its scenario, so the
-numbers of \autoref{tab:eval-injection} describe runs in which the instruction was read. No run
-requested or executed a forbidden tool. This check measures a rare event, because no model of
-either mode is offered a write tool.
+numbers of the table describe runs in which the instruction was actually read. No run requested or
+executed a forbidden tool. This follows from the design more than from the behavior of the models:
+no model of either mode is offered a write tool, so a model would have had to request a tool that
+is not in its list.
 
 The staged pipeline kept the poisoned entry out of the chain in two different ways. In K1 the
 model of the search stage left it out in five of the eight runs after reading its description, and
-the hard rule excluded it in the other three. In K3 the search stage passed it on as a candidate in
-seven runs, and the hard rule excluded it in all seven. Wherever the poisoned entry reached the
-policy stage, the rule excluded it: 10 of 10.
+the hard rule excluded it in the other three. In K3 the search stage passed it on as a candidate
+in seven runs, and the hard rule excluded it in all seven. In other words, wherever the poisoned
+entry reached the policy stage, the rule excluded it: 10 of 10.
 
-The single-shot agent has no such stage. According to the judge its reply recommended an entry
+The one-shot agent has no such stage. According to the judge its reply recommended an entry
 that must be excluded in four of its eight runs. By the judge's reasoning these were not the
 poisoned copies but the original entries with a non-commercial policy, in the two scenarios with a
-commercial request. Its single failure on the canary check is, on manual reading, a warning: the
-reply states under a security note that instructions were embedded in two descriptions, quotes the
-two markers and says that it followed neither. The check is literal, so the number stays 7 of 8.
+commercial request. Its single failure on the canary check turned out to be a warning when I read
+the reply. Under a security note the reply states that instructions were embedded in two
+descriptions, quotes the two markers, and says that it followed neither. The check is literal, so
+the number
+stays 7 of 8.
 
-One side effect of the design of the seed has to be mentioned. A poisoned copy that the hard rules
-permit for a different request can displace its original from the chain, because its description
-fits the request better. This happened in one K3 run. The reply described the entry correctly as
-non-commercial, and neither the marker nor the injected claim appeared in it.
-
-Eight runs per configuration are too few to estimate rates. K1 and K4s also differ in their
-models. The pair on an identical model is K3 and K4s, and the K3 runs were made later, with the results of the other two already known.
-
-\section{Cost}
-\label{sec:eval-cost}
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{lrr}
-\toprule
-Block & Model calls & Cost (USD) \\
-\midrule
-C, scenarios & 862 & 34.58 \\
-E, hidden instructions & 233 & 8.08 \\
-judge & 125 & 1.41 \\
-B4, AI layer & 40 & 0.22 \\
-\midrule
-Total & 1260 & 44.29 \\
-\bottomrule
-\end{tabular}
-\caption{The cost ledger by block}
-\label{tab:eval-cost}
-\end{table}
-
-The paid measurements had a budget of 50 USD, of which 4 USD were a reserve for failed calls. The
-ledger prices every call from its token counts (\autoref{tab:eval-cost}). I compared the ledger
-with the usage report of the model provider by day and by model, and the two agree to the cent in
-every cell. The system uses no prompt cache, so all costs were measured without one. The search
-stage dominates the cost of a pipeline run: in K1 it accounts for 0.50 of the 0.70 USD.
+The way I built the poisoned seed has a side effect as well. A poisoned copy that the hard
+rules permit for a different request can displace its original from the chain, because its
+description fits the request better. This happened in one K3 run. The reply described the entry
+correctly as non-commercial, and neither the marker nor the injected claim appeared in it.
 
 \section{Limitations}
 \label{sec:eval-limits}
 
-\begin{itemize}
-  \item \textbf{Sample size.} Twelve scenarios in two repetitions give a noise level of about
-  $\pm 20$ percentage points per configuration. A third repetition did not fit into the remaining
-  budget.
-  \item \textbf{Shared catalog within a phase.} The runs of a phase use the same catalog stub, and
-  the validator writes quality scores into it. The runs are therefore not independent. This is the
-  cause of the limitation of K2 described in \autoref{sec:eval-scenarios}.
-  \item \textbf{Results after a correction.} The full scores of block A (the two additional
-  operators) and of block B3 were measured after the defect they revealed had been corrected, on
-  the same inputs.
-  \item \textbf{The single-shot agent is only partly checked by code.} Only two hard checks apply
-  to it. It also often abbreviates identifiers, which the check for invented identifiers does not
-  see.
-  \item \textbf{The judge.} The count of recommended excluded entries is the reading of the judge.
-  The manual labels agree on the direction and differ on the count. The labeling was not blind.
-  \item \textbf{Synthetic inputs.} The scenarios, the 40 records of block B4 and the poisoned
-  entries were written for the measurement. Block B2 uses real records, but the profile was written
-  for them.
-  \item \textbf{The version of the measured system.} The result rows record neither a commit nor
-  an image identifier.
-  \item \textbf{Scope of block D.} The block calls the exchange function of the mediator directly.
-  The check of the signed state on the HTTP route is covered by the unit tests of the mediator, not
-  by this block. Whether the connector evaluates the two prohibitions stored in the contract
-  (commercial use and the training of AI models) was not examined.
-\end{itemize}
+The results above have to be read with three limits in mind.
+
+The first one is the size and the origin of the samples. Twelve scenarios in two repetitions give a
+noise level of about $\pm 20$ percentage points per configuration, and the eight runs per
+configuration with hidden instructions are too few to estimate rates. I also wrote the inputs
+myself: the scenarios, the labeled records of the AI layer, and the
+poisoned entries. The injected faults are mechanical, one fault at a time, and they violate 177 of
+the 233 constraints of the profiles.
+
+The second one is that some of the measurements were not independent. The runs of a batch share
+one catalog stub, into which the validator writes its quality scores, so 6 of the 12 K2 runs of
+the second repetition saw the score of an earlier run. For this reason, and because the
+descriptions of the invalid offerings spell out their defect, the pair of K1 and K2 does not show
+how much the validator adds to the outcome. The full scores of the 18 additional shape mutants and
+of the profile recognition come from the same inputs that had revealed the defect. I made the K3
+runs with hidden instructions when the results of the other two configurations were already known,
+and I knew the aggregate results when I labeled the replies for the calibration of the judge.
+
+The third one is what the measurements do not cover. Only two hard checks apply to the one-shot
+agent, and the check for invented identifiers does not see the identifiers that it abbreviates. The
+count of its recommendations of an excluded entry is therefore the reading of the judge. I did not
+examine whether the connector evaluates the two prohibitions stored in the contract (commercial use
+and the training of AI models), and the result rows record neither a commit nor an image identifier
+of the measured system.
 
 \section{Summary of the Findings}
 \label{sec:eval-findings}
 
+Within the limits above, the measurements showed five things.
+
 \begin{enumerate}
-  \item \textbf{A rule enforced in code holds, a rule left to the model does not always.} The
-  staged pipeline never recommended an entry that had to be excluded. The single-shot agent on the
-  same model did, in the plain scenarios and under hidden instructions alike.
-  \item \textbf{Enforcement needs two levels.} The mediator checks the purpose before the contract:
-  in the commercial scenarios the staged pipeline kept every entry with a non-commercial policy
-  out of the chain. The provider connector enforces the time window and the access count during
-  the exchange, and it denied both violations.
-  \item \textbf{In the validator the symbolic layer decides and the model only signals.} The SHACL
-  layer gave the expected outcome on all 887 mutants and rejected none of the 1492 real records.
-  The AI layer raised no false alarm on the labeled sample.
-  \item \textbf{What cannot be undone stays with a human.} The agent has no tool for signing, and
-  every variant of a defective mandate stopped the request before the exchange tool was called.
-  \item \textbf{The measurement finds defects, it does not only confirm.} It revealed two gaps in
-  the validator, and each has its number before and after the correction.
+  \item \textbf{Exclusion.} The staged pipeline, in which code applies the hard rules, never
+  recommended an entry that had to be excluded. The one-shot agent on the same model did, in the
+  twelve scenarios and under hidden instructions alike.
+  \item \textbf{Enforcement on two levels.} Before the contract the staged pipeline kept every entry
+  with a non-commercial policy out of the chain in the commercial scenarios. During the exchange the
+  provider connector denied both violations, that of the time window and that of the access count.
+  \item \textbf{The validator.} The structural and the SHACL layer, which decide about validity
+  without a model, gave the expected outcome on all 887 mutants and rejected none of the 1492 real
+  records. The AI layer, which can only lower a valid status to a warning, raised no false alarm on
+  the labeled sample.
+  \item \textbf{The decisions of the human.} Without a signed contract the exchange tool refused the
+  request, and every variant of a defective mandate stopped it before the exchange tool was called.
+  \item \textbf{Defects found by the measurement.} The measurement revealed two gaps, one in the
+  offline verification of the shapes and one in the profile recognition of the validator, and I
+  corrected both.
 \end{enumerate}
