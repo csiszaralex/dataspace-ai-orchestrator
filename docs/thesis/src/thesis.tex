@@ -119,6 +119,9 @@
   ulink/.style={line width=0.5pt},
   ulab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
 }
+% \uishot{width}{file}: a screenshot of the web UI in a hairline frame
+\newcommand{\uishot}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}}}
 % \umlcompicon{nodes}: the component icon in the upper right corner of the listed nodes
 \newcommand{\umlcompicon}[1]{%
   \foreach \n in {#1} {
