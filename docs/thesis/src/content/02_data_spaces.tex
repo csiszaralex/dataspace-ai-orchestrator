@@ -10,7 +10,7 @@ actually works with.
 \section{What a Dataspace Is}
 \label{sec:ds-what}
 
-A dataspace is a federated, decentralized infrastructure in which the participants share data while
+A dataspace is a federated, decentralized infrastructure where the participants share data while
 they keep control over it. The data is not copied into a central store. It remains with its owner,
 and access to it is governed by contracts, policies, and standardized, machine-readable
 descriptions. The Data Spaces Support Centre describes it accordingly as a distributed system
@@ -47,7 +47,8 @@ self-descriptions and makes them searchable, and the \textbf{contract service} s
 contracts in which the parties fix the conditions of an exchange. The \textbf{connector} carries
 out the exchange on the side of each party and enforces the conditions of the contract.
 
-The relations of the roles can be seen in \autoref{fig:ds-actors}. As the figure shows, the
+The relations of the roles can be seen in \autoref{fig:ds-actors}, where the numbered messages
+follow a typical transaction. As the figure shows, the
 provider and the consumer do not have to know each other in advance, since they meet through the
 catalog and agree through a contract. After that, the data travels directly between their
 connectors.
@@ -55,22 +56,26 @@ connectors.
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[font=\small]
-  \node[extbox, text width=2.3cm]  (prov) at (0,0)     {provider};
-  \node[extbox, text width=2.3cm]  (cons) at (11,0)    {consumer};
-  \node[toolbox, text width=2.3cm] (cat)  at (5.5,2.1) {catalog};
-  \node[aibox, text width=2.6cm]   (med)  at (5.5,0)   {intermediary\\(orchestrator)};
-  \node[toolbox, text width=2.3cm] (con)  at (5.5,-2.1) {contract service};
-  \node[extbox, text width=2.3cm]  (pc)   at (0,-4.4)  {connector of the provider};
-  \node[extbox, text width=2.3cm]  (cc)   at (11,-4.4) {connector of the consumer};
+  % A UML communication diagram: the links are lines, and a message is a numbered label with an
+  % arrow that shows its direction.
+  \node[extbox, ubox, text width=2.3cm]  (prov) at (0,0)     {provider};
+  \node[extbox, ubox, text width=2.3cm]  (cons) at (11,0)    {consumer};
+  \node[toolbox, ubox, text width=2.3cm] (cat)  at (5.5,2.1) {catalog};
+  \node[aibox, ubox, text width=2.6cm]   (med)  at (5.5,0)   {intermediary\\(orchestrator)};
+  \node[toolbox, ubox, text width=2.3cm] (con)  at (5.5,-2.1) {contract service};
+  \node[extbox, ubox, text width=2.3cm]  (pc)   at (0,-4.4)  {connector of the provider};
+  \node[extbox, ubox, text width=2.3cm]  (cc)   at (11,-4.4) {connector of the consumer};
 
-  \draw[arr] (prov) |- node[pos=0.75, above, font=\scriptsize] {publishes an offering} (cat);
-  \draw[arr] (cons) -- node[above, font=\scriptsize, align=center] {request with\\conditions} (med);
-  \draw[arr] (med) -- node[right, font=\scriptsize] {searches} (cat);
-  \draw[arr] (med) -- node[right, font=\scriptsize] {prepares a contract} (con);
-  \draw[darr] (prov) -- (pc);
-  \draw[darr] (cons) -- (cc);
-  \draw[arr] (pc) -- node[above, font=\scriptsize] {data, under the contract} (cc);
-  \draw[darr] ([xshift=7mm]pc.north) |- node[pos=0.75, below, font=\scriptsize] {reads the contract} (con.west);
+  \draw[ulink] (prov) |- node[ulab, pos=0.75, above] {1: publish an offering $\rightarrow$} (cat);
+  \draw[ulink] (cons) -- node[ulab, above] {$\leftarrow$ 2: request\\with conditions} (med);
+  \draw[ulink] (med) -- node[ulab, right] {3: search $\uparrow$} (cat);
+  \draw[ulink] (med) -- node[ulab, right] {4: prepare a contract $\downarrow$} (con);
+  \draw[ulink] (cons) -- node[ulab, right] {5: start the\\exchange $\downarrow$} (cc);
+  \draw[ulink] (pc) -- node[ulab, above] {$\leftarrow$ 6: request the data}
+    node[ulab, below] {9: hand over the data $\rightarrow$} (cc);
+  \draw[ulink] ([xshift=7mm]pc.north) |- node[ulab, pos=0.75, below] {7: read the contract
+    $\rightarrow$} (con.west);
+  \draw[ulink] (prov) -- node[ulab, left] {8: read the\\data $\uparrow$} (pc);
 \end{tikzpicture}
 \caption{The main roles of a dataspace and a typical transaction}
 \label{fig:ds-actors}
@@ -86,7 +91,7 @@ In the first scenario a company wants to build a \emph{recommender}, which recom
 courses to its employees on the basis of the skills that they lack. For this it needs the course
 descriptions of a university, and it has a service of its own that would use them. This is the
 running scenario of my thesis, which I introduce in detail in \autoref{sec:prop-scenario}. The
-second scenario is the \emph{analysis of study results}, in which an educational institution would
+second scenario is the \emph{analysis of study results}, where an educational institution would
 like to have a model trained from the study history of its students. Since the raw data is personal
 and sensitive, at least three actors have to be assembled into a \emph{chain} here: the institution
 that offers the data source, a service that anonymizes or pseudonymizes the records, and the party
@@ -247,7 +252,7 @@ and the paragraphs below describe what I found.
 organizations use. I connected my system to the live instance in read-only mode: the tools that my
 MCP server (\autoref{sec:design-arch}) offers to the language model call its search and read
 endpoints. Since the live catalog must not be written by an experiment, I built a stub of my own for
-the cases in which the process needs writes (\autoref{sec:design-stub}).
+the cases where the process needs writes (\autoref{sec:design-stub}).
 
 \paragraph{The connector.} The Prometheus-X Dataspace Connector runs at each participant. When it
 starts, it checks whether it is registered in the catalog, since the entry of a participant contains
@@ -276,7 +281,7 @@ the moment when the human signs the negotiation.
 
 I made my first measurements on the sandbox that Prometheus-X publishes for its building blocks,
 where the catalog, the Contract Manager, and the connectors run together. The measurements that I
-report in this thesis, however, were made on my own stack, in which the connectors and the
+report in this thesis, however, were made on my own stack, where the connectors and the
 Contract Manager are built from their upstream sources at fixed versions
 (\autoref{sec:impl-deploy}).
 
@@ -296,25 +301,36 @@ and under what conditions it can be accessed. The standards above give the gener
 descriptions, but my system works with one concrete catalog, the catalog of Prometheus-X. Besides
 its documentation, I read the source of its open-source implementation, and I recorded answers of
 the live instance. From these answers I later derived the data shapes of my own catalog stub. The
-entities of the data model and their relations are shown in \autoref{fig:ds-model}.
+entities of the data model and their relations are shown in \autoref{fig:ds-model}, with the field
+names of the catalog.
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[font=\small]
-  \node[extbox, text width=2.6cm]  (par) at (0,0)      {participant};
-  \node[toolbox, text width=2.6cm] (off) at (5.2,0)    {service offering};
-  \node[iobox, text width=2.6cm]   (dat) at (10.4,1.2) {data resource};
-  \node[iobox, text width=2.6cm]   (sof) at (10.4,-1.2) {software resource};
-  \node[planbox, text width=2.6cm] (eco) at (0,-2.6)   {ecosystem};
-  \node[toolbox, text width=2.6cm] (inf) at (5.2,-2.6) {infrastructure service};
-  \node[iobox, text width=2.6cm]   (pol) at (5.2,2.2)  {usage policy (ODRL)};
+  % A UML class diagram: the role names and the attributes are the field names of the catalog.
+  \umlclass{par}{0,0}{2.7cm}{Participant}{legalName\\dataspaceEndpoint}
+  \umlclass{off}{4.6,0}{2.7cm}{ServiceOffering}{name, description\\keywords, location\\containsPII}
+  \umlclass{pol}{4.6,2.8}{2.7cm}{UsagePolicy}{permission\\prohibition\\obligation}
+  \umlclass{dat}{11.0,1.5}{3.2cm}{DataResource}
+    {license\\country\_or\_region\\representation\\anonymized\_extract}
+  \umlclass{sof}{11.0,-1.7}{3.2cm}{SoftwareResource}{representation\\usePII}
+  \umlclass{eco}{0,-3.3}{2.7cm}{Ecosystem}{name\\serviceChains}
+  \umlclass{inf}{7.2,-3.3}{3.8cm}{InfrastructureService}{name, description}
 
-  \draw[arr] (par) -- node[above, font=\scriptsize] {provides} (off);
-  \draw[arr] (off) -- node[above, sloped, font=\scriptsize] {offers} (dat);
-  \draw[arr] (off) -- node[below, sloped, font=\scriptsize] {offers} (sof);
-  \draw[arr] (off) -- node[right, font=\scriptsize] {carries} (pol);
-  \draw[arr] (eco) -- node[left, font=\scriptsize] {has members} (par);
-  \draw[arr] (eco) -- node[above, font=\scriptsize] {uses} (inf);
+  \draw[uassoc] (off) -- node[ulab, above] {\texttt{providedBy}} node[ulab, below, pos=0.8] {1}
+    (par);
+  \draw[uassoc] (off.east) -- node[ulab, above=1pt, sloped, pos=0.45] {\texttt{dataResources}}
+    node[ulab, below=1pt, sloped, pos=0.9] {$*$} (dat.west);
+  \draw[uassoc] (off.east) -- node[ulab, above=1pt, sloped, pos=0.45] {\texttt{softwareResources}}
+    node[ulab, below=1pt, sloped, pos=0.9] {$*$} (sof.west);
+  \draw[ucompo] (off) -- node[ulab, right] {\texttt{policy}} node[ulab, left, pos=0.75] {$*$}
+    (polA);
+  \draw[uassoc] ([xshift=-10mm]eco.north) -- node[ulab, right] {\texttt{participants}}
+    node[ulab, left, pos=0.82] {$*$} ([xshift=-10mm]parA.south);
+  \draw[uassoc] ([xshift=10mm]eco.north) -- node[ulab, right] {\texttt{orchestrator}}
+    node[ulab, right, pos=0.82] {0..1} ([xshift=10mm]parA.south);
+  \draw[uassoc] (eco) -- node[ulab, above] {\texttt{infrastructureServices}}
+    node[ulab, below, pos=0.88] {$*$} (inf);
 \end{tikzpicture}
 \caption{The entities of the Prometheus-X catalog that my system reads, and their relations}
 \label{fig:ds-model}
@@ -324,9 +340,9 @@ A \textbf{participant} is an organization that has joined the dataspace. Besides
 entry may contain the address of its connector, and only a participant whose entry contains this
 address can take part in an actual exchange. A \textbf{service offering} is the unit that a
 participant publishes and that a consumer finds in the search. It has a name, a description,
-keywords, a location, a flag that tells whether it contains personal data, one or more usage
+keywords, a location, a flag that tells whether it contains personal data, its usage
 policies, and references to the resources that it offers. These resources are of two kinds. A
-\textbf{data resource} describes data: its producer, its license, its region, the way in which it
+\textbf{data resource} describes data: its producer, its license, its region, the way it
 can be accessed, and a field for an anonymized extract, that is, a sample of the data. A
 \textbf{software resource} describes a service that receives or processes data. An
 \textbf{infrastructure service} is a building block that a chain may use, for example a service that
@@ -410,8 +426,8 @@ When the parties
 agree, the rules of the offering are taken over into the contract, and they are extended with the
 conditions of the concrete agreement. In my system these are a time window, given as two
 constraints on the date, and an upper bound on the number of accesses, given as a constraint on a
-counter. The connector of the provider evaluates these constraints at every exchange, as I show in
-\autoref{sec:impl-exchange}.
+counter. The connector of the provider evaluates these constraints at every exchange
+(\autoref{sec:impl-exchange}).
 
 \section{The Conditions of a Dataspace as a Rulebook}
 \label{sec:ds-rulebook}

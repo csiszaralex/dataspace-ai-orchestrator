@@ -90,6 +90,48 @@
   \node[draw, line width=0.3pt, minimum size=2.2mm, inner sep=0pt, font=\tiny]
     at ([yshift=1.7mm]#1.south) {+};}
 
+% ---- UML elements ----
+% Component diagram: `ubox` turns a box into a component, \umlcompicon draws the component icon,
+% the `uifc` pic is an assembly connector (the ball is the provided interface, the socket around it
+% belongs to the component that requires it), and `udep` is a usage dependency.
+% Class diagram: \umlclass, with `uassoc` for a navigable association and `ucompo` for a composition.
+% State machine: `ustate`, `uinit`, `ufinal`, and `utrans`. Communication diagram: `ubox` for a
+% participant and `ulink` for a link. `ulab` is the label of a connection in all of them.
+\tikzset{
+  ubox/.style={sharp corners},
+  uifc/.pic={
+    \draw[semithick] (0,0) circle[radius=1.2mm];
+    \draw[semithick] (0,2mm) arc[start angle=90, end angle=270, radius=2mm];
+    \node[font=\scriptsize, anchor=south] at (0,2.2mm) {#1};},
+  udep/.style={-{Straight Barb[length=1.6mm]}, dashed, line width=0.5pt},
+  ucls/.style={draw, fill=gray!10, align=center, inner sep=3pt, minimum height=6mm,
+    font=\footnotesize\bfseries},
+  uattr/.style={draw, align=left, inner sep=3pt, font=\scriptsize\ttfamily},
+  uassoc/.style={-{Straight Barb[length=1.6mm]}, line width=0.5pt},
+  ucompo/.style={{Diamond[length=2.8mm, width=1.7mm]}-{Straight Barb[length=1.6mm]},
+    line width=0.5pt},
+  ustate/.style={draw, rounded corners=3mm, align=center, minimum height=8mm, inner sep=5pt,
+    font=\small},
+  uinit/.style={circle, fill=black, minimum size=2.8mm, inner sep=0pt},
+  ufinal/.style={circle, draw, minimum size=3.6mm, inner sep=0pt, line width=0.5pt,
+    path picture={\fill (path picture bounding box.center) circle[radius=1.1mm];}},
+  utrans/.style={-{Straight Barb[length=1.6mm]}, line width=0.5pt},
+  ulink/.style={line width=0.5pt},
+  ulab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+}
+% \umlcompicon{nodes}: the component icon in the upper right corner of the listed nodes
+\newcommand{\umlcompicon}[1]{%
+  \foreach \n in {#1} {
+    \draw[line width=0.4pt] ([xshift=-4.2mm, yshift=-1.2mm]\n.north east) rectangle ++(3mm,-2.4mm);
+    \foreach \y in {-1.6mm, -2.6mm}
+      \draw[line width=0.4pt, fill=white] ([xshift=-4.8mm, yshift=\y]\n.north east)
+        rectangle ++(1.2mm,-0.6mm);}}
+% \umlclass{node}{position}{width}{name}{attributes}: a class with its name compartment as <node>
+% and its attribute compartment as <node>A
+\newcommand{\umlclass}[5]{%
+  \node[ucls, text width=#3] (#1) at (#2) {#4};
+  \node[uattr, text width=#3, anchor=north] (#1A) at ([yshift=\pgflinewidth]#1.south) {#5};}
+
 % ---- Listings ----
 % The style is selected after \input{include/preamble}, since the \lstset of the template would
 % otherwise override it.
