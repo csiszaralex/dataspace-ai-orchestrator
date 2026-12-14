@@ -9,7 +9,7 @@ with tools, with code, and with a human.
 \section{From a Language Model to a Component}
 \label{sec:ag-tools}
 
-A language model in itself only produces text, thus two further capabilities are needed before a
+A language model in itself only produces text, so two further capabilities are needed before a
 system can rely on it as a component. My whole system is built on these two.
 
 The first one is \emph{tool use}. Together with the request, the application gives the model the
@@ -84,7 +84,7 @@ a gray box is an input or an output.
 tools, and it works in a loop. The model reasons, calls a tool, observes the result, and repeats
 this until it decides to answer. This interleaving of reasoning and acting is known as the ReAct
 pattern \cite{yao2023react}. Its advantage is flexibility, since nobody has to know in advance how
-many steps the task needs. The same freedom is also its weakness. Seen from the outside the whole
+many steps the task needs. The same freedom is also its weakness. Seen from the outside, the whole
 run is one request and one answer, so there is nothing to check between them, and whatever the agent
 should respect, it respects only as far as the model chooses to.
 
@@ -105,8 +105,7 @@ In a dataspace the choice between these patterns is more than a matter of engine
 a mediation ends in a recommendation about contracts, and the conditions of the providers are
 obligations, which cannot be weighed against each other like preferences. A pattern that leaves
 the conditions to the model is therefore weaker than one that applies them in code between two
-steps, however capable the model is. This is the hypothesis that I test in
-\autoref{sec:eval-scenarios}.
+steps. This is the hypothesis of my evaluation (\autoref{sec:eval-scenarios}).
 
 \section{A Standard Channel for the Tools: the Model Context Protocol}
 \label{sec:ag-mcp}
@@ -145,12 +144,12 @@ different clients.
 In a dataspace this separation is useful for another reason as well, which \autoref{fig:ag-mcp}
 illustrates. The interfaces of a dataspace are REST interfaces that were designed to be called by
 programs, and not by models. A server that wraps them into tools becomes the single place where it
-is decided what an agent can do in the dataspace at all. There reading can be separated from
+is decided what an agent can do in the dataspace at all. There, reading can be separated from
 writing and a write tool can be withheld, and these rules hold for every agent that connects,
 whatever model it runs on. I use this property in two ways. First, the write tools of my server
 only exist under explicit conditions (\autoref{sec:impl-mcp}). Second, in the evaluation the
 staged pipeline and the one-shot agent work with the tools of the same server. In the figure the
-green components are my own, and the blue ones belong to the dataspace.
+violet agent and the green components are my own, and the blue ones belong to the dataspace.
 
 \section{Symbolic and Neural Together}
 \label{sec:ag-neurosymbolic}
@@ -165,11 +164,11 @@ For the validation of data I chose a deliberately asymmetric combination. The sy
 is, the SHACL constraints, gives the verdict, and the language model may only add a doubt to a
 verdict that is otherwise valid. I chose it this way because the two components fail in
 different ways. A constraint cannot notice that the name of a course is in fact the text of a
-recipe, since it has no notion of meaning. A model notices this easily, however it may also object
+recipe, since it has no notion of meaning. A model notices this easily, but it may also object
 to a correct record, or accept a faulty one, and it cannot be held to account for either. Since
 the model can only lower a valid verdict to a warning, a wrong objection of the model costs
-little, and a correct one still appears in the result of the validation. I describe this layer in
-\autoref{sec:shacl-verdict}.
+little, and a correct one still appears in the result of the validation
+(\autoref{sec:shacl-verdict}).
 
 The same asymmetry appears in the mediator, where the hard rules are code and the ranking is the
 task of the model. I consider this the common principle of my system. The model may point out a
@@ -185,12 +184,12 @@ registered offering, a requested negotiation, and above all a signed contract bi
 The question is therefore who answers for what the agent does.
 
 Legislation already gives part of the answer. The Artificial Intelligence Act of the European
-Union \cite{aiact} requires for high-risk AI systems that they can be effectively overseen by
-natural persons. The dataspace community reached a similar conclusion for agents. The position
+Union \cite{aiact} requires in its Article 14 that high-risk AI systems can be effectively overseen
+by natural persons. The dataspace community reached a similar conclusion for agents. The position
 paper of IDSA on the participation of agents in dataspaces \cite{idsa2026agentic} argues that an
 agent should carry a credential that ties it to the organization that is liable for it. The paper
 also argues that, although steps such as negotiating terms can be automated, a person must sign
-off the final agreement. The DS4Skills Rulebook \cite{ds4skills} makes this concrete in its rule
+off on the final agreement. The DS4Skills Rulebook \cite{ds4skills} makes this concrete in its rule
 on dataspace AI agents. According to this rule, an agent may only act within a machine-enforced
 mandate, and the human approval that an action requires has to be recorded.
 
@@ -199,8 +198,8 @@ From these requirements three patterns follow, and I use all three of them. In t
 executed. A \emph{mandate} is a machine-readable document that bounds what the agent may do at
 all, and it is checked before every action. Finally, a \emph{reserved action} is an action that
 the agent cannot perform in any case, because no tool exists for it, and in my system the signing
-of the contract is such an action. The trust model that I build from these patterns is described in
-\autoref{sec:prop-trust}.
+of the contract is such an action. I built my trust model from these patterns
+(\autoref{sec:prop-trust}).
 
 \section{The Risk of the Text That the Model Reads}
 \label{sec:ag-risks}
@@ -215,13 +214,9 @@ has a direct interest in being chosen.
 Some of the patterns of the previous sections also protect against this attack. If the model has no
 write tools, a hidden instruction cannot make it write. If the exclusion of a candidate is decided
 by code on fields that are independent of the description, a persuasive description cannot bring the
-candidate back. I did not want to rely on this reasoning alone, thus I measured it. In
-\autoref{sec:eval-injection} I plant such instructions into the catalog and examine what the staged
-pipeline and the one-shot agent do with them.
-
-The patterns of this chapter thus have one thing in common: the output of the model is checked,
-bounded, or approved by another party wherever it has consequences. I build my proposal in
-\autoref{chap:proposal} on this observation.
+candidate back. I did not want to rely on this reasoning alone, so I measured it: I planted such
+instructions into the catalog and examined what the staged pipeline and the one-shot agent do with
+them (\autoref{sec:eval-injection}).
 
 \section{Related Work}
 \label{sec:ag-related}
@@ -232,7 +227,7 @@ place my work next to them.
 
 The closest one to mine is the work of Alonso Ruiz and his colleagues \cite{alonso2026bridging}.
 They propose a mediation layer based on the Model Context Protocol, which turns the capabilities
-of a dataspace into schema-driven tools that an agent can discover and call. They evaluate a
+of a dataspace into schema-driven tools that an agent can discover and call. They validate a
 prototype end to end on catalog discovery, metadata retrieval, and the invocation of a data
 service, without changing the existing components of the dataspace. This is the same
 architectural idea as the tool layer of my system, which I had introduced in the first semester.
@@ -243,8 +238,9 @@ exchange, with a human at the decisive points.
 
 Grunewald and her colleagues \cite{grunewald2026agentic} go in a different direction. Their
 multi-agent system, built on the Eclipse Dataspace Components, automates the negotiation steps of
-the Dataspace Protocol from a request in natural language. A separate verification agent checks
-the result against the usage policy of the contract. In their benchmark they report a high
+the Dataspace Protocol from a request in natural language. A separate verification agent rechecks
+the intended operation against the usage policy of the contract. In their benchmark they report a
+high
 rate of successful tasks without policy violations. Their goal is thus to automate the negotiation
 itself, while in my proposal the agent prepares the decision and a human signs. The two approaches
 also differ in where the check is placed: there an agent verifies the compliance, while in my
