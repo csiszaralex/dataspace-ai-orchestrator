@@ -36,7 +36,8 @@ kinds of systems. A system is a \emph{workflow} if the model calls and the tools
 through code paths that were defined in advance, and it is an \emph{agent} if the model itself
 directs its own process and its use of the tools. The two kinds can also be combined, which gives
 the three patterns of \autoref{fig:ag-patterns}: the agent that works in a loop, the workflow, and
-the hybrid of the two.
+the hybrid of the two. In the figure a violet box is a step of the model, a green box is code, and
+a gray box is an input or an output.
 
 \begin{figure}[ht]
 \centering
@@ -148,7 +149,8 @@ is decided what an agent can do in the dataspace at all. There reading can be se
 writing and a write tool can be withheld, and these rules hold for every agent that connects,
 whatever model it runs on. I use this property in two ways. First, the write tools of my server
 only exist under explicit conditions (\autoref{sec:impl-mcp}). Second, in the evaluation the
-staged pipeline and the one-shot agent work with the tools of the same server.
+staged pipeline and the one-shot agent work with the tools of the same server. In the figure the
+green components are my own, and the blue ones belong to the dataspace.
 
 \section{Symbolic and Neural Together}
 \label{sec:ag-neurosymbolic}
