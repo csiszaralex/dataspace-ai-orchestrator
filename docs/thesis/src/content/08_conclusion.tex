@@ -1,4 +1,116 @@
 \chapter{Conclusion and Future Work}
 \label{chap:conclusion}
 
-\towrite
+In my thesis I examined how an AI-based component can support the orchestration processes of a
+dataspace in a way that the participants can trust.
+
+\section{Results by Task}
+\label{sec:concl-results}
+
+\paragraph{Scenarios, participants, standards, and conditions.} I explored the dataspace landscape
+from the standards through the architectures and the mature implementations to one concrete
+dataspace, Prometheus-X, whose catalog, connector, and Contract Manager I studied from the source
+and from measurements. On this basis, I identified the two gaps around which I organized my work:
+the composition of service chains under conditions, and the correctness of the catalog entries at
+the level of their domain. I also showed on the draft of the DS4Skills Rulebook how the conditions
+of a whole dataspace can be given in a machine-readable form.
+
+\paragraph{Fitting to AI services and agent patterns.} I compared the patterns in which a language
+model can take part in such a process: the agent that works freely in a loop, the workflow fixed by
+code, and their combination, together with the cooperation with a symbolic checker and with a human.
+I built two of them on the same tools and measured them against each other, the freely working agent
+as the one-shot agent and the combination as the staged pipeline.
+
+\paragraph{Proposal.} My proposal supports three participants. For the consumer I proposed a
+mediator agent that turns a request into a justified proposal of a service chain, and for the
+provider the semantic validation of its published sample, with feedback in the provider's own
+language. The result of this validation also reaches the catalog, as a quality signal that states
+its own limitations. I completed these with a trust model: the agent plans and acts under a
+mandate, while a human approves the steps and signs. The conditions are enforced on two levels, by
+the mediator before the contract and by the connector during the exchange.
+
+\paragraph{Example implementation on Prometheus-X.} I built the proposal as a working system of
+seven services of my own. The mediator reads the live VisionsTrust catalog through the tools of
+an MCP server, and where the process needs writes, a stub of my own stands in for the catalog. Two
+unchanged instances of the Prometheus-X Dataspace Connector and an unchanged Contract Manager
+carry out the exchange. The provider of the demonstration offers real data, the course
+descriptions of my faculty, and in a complete run the 1492 records arrive at the consumer after
+three decisions of a human. The semantic validator checks records and catalog documents against
+eight profiles, and its shapes are themselves verified formally on three levels.
+
+Finally, I evaluated the system with a harness that I built so that every number can be recomputed
+from stored rows and the expected values never come from the system under test. The measurement also
+found two defects that I had not noticed before, one in the offline check of the shapes and one in
+the shipped validator.
+
+\section{The Main Lesson}
+\label{sec:concl-lesson}
+
+The most important conclusion that I draw from my work is that in a dataspace the decisions should
+not be made by the language model. The model was useful in many parts of my system: it understood
+requests written loosely and in Hungarian, and it found the relevant entries of the catalog. The
+model also wrote explanations that a human can read, and in the evaluation of the validator it
+flagged most of the formally valid records whose content did not fit their profile. However,
+wherever a decision excludes, permits, or binds something, I took it away from the model. In my
+system an entry is excluded by a rule written in code and a record is rejected by a SHACL
+constraint. A write needs both the mandate of the agent and the approval of a human, and a contract
+can only be signed by a human.
+
+The measurements support this division. The staged pipeline, in which code excludes, never
+recommended an entry that had to be excluded, neither in the twelve scenarios nor when instructions
+were hidden in the catalog. The one-shot agent on the same model and on the same tools did so in
+several runs. On the aggregate measure of a good outcome, however, the configurations could not be
+told apart on a sample of this size. For this reason, I do not conclude that a
+workflow is better than an agent in general. My conclusion is narrower: if a guarantee has to hold
+in every run, it has to be given by code or by a human, and not by a model whose answers vary from
+run to run.
+
+\section{Limitations and Further Development}
+\label{sec:concl-limits}
+
+I listed the limits of the individual parts in their own chapters (\autoref{sec:shacl-limits},
+\autoref{sec:impl-exchange}, \autoref{sec:eval-limits}). Here I collect the ones that concern the
+thesis as a whole, each with the way I would continue the work.
+
+\paragraph{A real catalog instead of the stub.} Part of the process is simulated: the catalog into
+which the system writes and the answer of the provider in a negotiation come from a stub of my own,
+while the exchange itself runs on the real components of Prometheus-X. The most important step would
+therefore be to replace this stub with the open-source catalog. For this the catalog would have to
+produce a contract that the connector can use, which it did not do in my measurement. The answer of
+the provider could then become real as well, either as the decision of a human or as the proposal of
+a second agent that works for the provider under its own mandate.
+
+\paragraph{Identity and signature.} The services of my system do not authenticate their callers, and
+the signature is a recorded name, not a cryptographic one. In a real deployment the human who
+approves and signs has to be identified, and the signature has to be verifiable. Similarly, the
+mandate, a local document in my system, should be a credential that ties the agent to the
+organization that is liable for it.
+
+\paragraph{The prohibitions of a contract.} I verified that the connector enforces the time window
+and the number of accesses, but I did not examine whether it evaluates the stored prohibitions of
+commercial use and of the training of AI models. Since these conditions concern what happens to the
+data after its delivery, their enforcement is a harder question, which would deserve a separate
+study.
+
+\paragraph{More than one sample.} The verdict of the validator rests on a single sample record. This
+is enough to recognize a data resource that is clearly not what it claims to be, but it says nothing
+about the rest of the data set. The validator could judge several sample records of a data resource,
+and it could state its verdict together with the share of the records that conform. A further step
+would be to connect it to the Data Veracity Assurance building block of Prometheus-X, so that the
+check before the contract and the check of the exchanged data would complement each other.
+
+\paragraph{A larger measurement.} The limits of the evaluation are listed in
+\autoref{sec:eval-limits}. More scenarios and repetitions would narrow the intervals, and scenarios
+written by somebody else would show how far the results depend on my own expectations. A reset of
+the catalog before every run would make the effect of the validator measurable.
+
+\paragraph{More general rules.} The hard rules of the mediator are few and fixed in code. As a next
+step I would derive them from the ODRL policies and from the machine-readable Rulebook, so that a
+new condition would not require a change of this code.
+
+Looking back at the two semesters, I learned the most from the fact that trust could be broken down
+into concrete engineering decisions, for example which component may exclude an entry and who may
+sign a contract, and that the effect of these decisions could be measured. At the beginning I asked
+what an agent can do in a dataspace, and by the end the question became what it should be allowed to
+do and who decides this. In my opinion this second question will stay relevant as the models become
+more capable.
