@@ -17,11 +17,13 @@ of a whole dataspace can be given in a machine-readable form.
 
 \paragraph{Fitting to AI services and agent patterns.} I compared the patterns in which a language
 model can take part in such a process: the agent that works freely in a loop, the workflow fixed by
-code, and their combination, together with the cooperation with a symbolic checker and with a human.
+code, and the hybrid of the two, together with the cooperation with a symbolic checker and with a
+human.
 I built two of them on the same tools and measured them against each other, the freely working agent
-as the one-shot agent and the combination as the staged pipeline.
+as the one-shot agent and the hybrid as the staged pipeline.
 
-\paragraph{Proposal.} My proposal supports three participants. For the consumer I proposed a
+\paragraph{Proposal.} My proposal addresses the consumer, the provider, and the catalog as a whole.
+For the consumer I proposed a
 mediator agent that turns a request into a justified proposal of a service chain, and for the
 provider the semantic validation of its published sample, with feedback in the provider's own
 language. The result of this validation also reaches the catalog, as a quality signal that states
@@ -57,7 +59,7 @@ constraint. A write needs both the mandate of the agent and the approval of a hu
 can only be signed by a human.
 
 The measurements support this division. The staged pipeline, in which code excludes, never
-recommended an entry that had to be excluded, neither in the twelve scenarios nor when instructions
+recommended an entry that had to be excluded, either in the twelve scenarios or when instructions
 were hidden in the catalog. The one-shot agent on the same model and on the same tools did so in
 several runs. On the aggregate measure of a good outcome, however, the configurations could not be
 told apart on a sample of this size. For this reason, I do not conclude that a
@@ -68,9 +70,9 @@ run to run.
 \section{Limitations and Further Development}
 \label{sec:concl-limits}
 
-I listed the limits of the individual parts in their own chapters (\autoref{sec:shacl-limits},
-\autoref{sec:impl-exchange}, \autoref{sec:eval-limits}). Here I collect the ones that concern the
-thesis as a whole, each with the way I would continue the work.
+The limits of the individual parts are in their own chapters (\autoref{sec:shacl-limits},
+\autoref{sec:impl-exchange}, \autoref{sec:eval-limits}). The limits below concern the
+thesis as a whole, and with each I give the way I would continue the work.
 
 \paragraph{A real catalog instead of the stub.} Part of the process is simulated: the catalog into
 which the system writes and the answer of the provider in a negotiation come from a stub of my own,
@@ -99,10 +101,11 @@ and it could state its verdict together with the share of the records that confo
 would be to connect it to the Data Veracity Assurance building block of Prometheus-X, so that the
 check before the contract and the check of the exchanged data would complement each other.
 
-\paragraph{A larger measurement.} The limits of the evaluation are listed in
-\autoref{sec:eval-limits}. More scenarios and repetitions would narrow the intervals, and scenarios
+\paragraph{A larger measurement.} More scenarios and repetitions would narrow the intervals, and
+scenarios
 written by somebody else would show how far the results depend on my own expectations. A reset of
-the catalog before every run would make the effect of the validator measurable.
+the catalog before every run, together with invalid offerings whose descriptions do not reveal
+their defect, would make the effect of the validator measurable.
 
 \paragraph{More general rules.} The hard rules of the mediator are few and fixed in code. As a next
 step I would derive them from the ODRL policies and from the machine-readable Rulebook, so that a
