@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-11-12T00:54:09.069112Z",
+  "scraped_at": "2026-12-15T18:49:38.697842Z",
   "source": "https://portal.vik.bme.hu/kepzes/targyak/?department_id=vik&has_datasheet=all&active=1&program=all",
   "scraper_version": "0.1.0",
   "counts": {
@@ -540,7 +540,7 @@
       "hu",
       "en"
     ],
-    "no_persons": false,
+    "no_persons": true,
     "refresh": false,
     "limit": null,
     "rate": 1.0

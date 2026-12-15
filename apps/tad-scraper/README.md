@@ -26,7 +26,7 @@ A gyökérből: `pnpm run tad:run` vagy `make tad-run`. A `run` alapból az akt�
 | `--include-inactive` | ki | az inaktív (`active=-1`) listákat is letölti |
 | `--include-individual` | ki | az egyéni munkára épülő tárgyakat is feldolgozza (lásd „Kihagyott tárgyak”) |
 | `--lang` | `hu,en` | nyelvek vesszővel; `--lang en` esetén a HU oldal nem készül, így `has_datasheet` hamis lesz |
-| `--no-persons` | ki | a `responsible`, `lecturers`, `authors` mezők kiürülnek |
+| `--no-persons` | ki | a `responsible`, `lecturers`, `authors` mezők kiürülnek, a szabad szövegben a tárgy saját oktatóinak neve `[név]`, az e-mail-cím `[e-mail]` lesz (lásd „Adat”) |
 | `--refresh` | ki | a gyorsítótár figyelmen kívül hagyása, mindent újra letölt |
 | `--limit N` | nincs | csak az első N tárgykód (rendezve) a `fetch`/`parse`/`run` alparancsokban |
 | `--rate` | `1.0` | szünet másodpercben két hálózati kérés között, nem lehet negatív |
@@ -108,7 +108,7 @@ Az üres szöveges mező hiányzónak számít. Nincs rekord (`None`), ha a kér
 
 ## Adat
 
-A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse` paranccsal készült (aktív tárgyak az egyéni munkára épülők nélkül, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:
+A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-scraper parse --no-persons` paranccsal készült (aktív tárgyak az egyéni munkára épülők nélkül, `hu,en`, 0 tárgyankénti hiba). A számok a `data/meta.json` és a `data/subjects.json` fájlból mérve:
 
 | Mérőszám | Érték |
 | --- | --- |
@@ -119,17 +119,17 @@ A `data/` mappa a 2026-11-10-i teljes futás gyorsítótárából, `uv run tad-s
 | angol adatlappal (`en` nem `null`) | 583 |
 | `bsc` / `msc` / `phd` címkével | 519 / 692 / 115 |
 | képzési szint címke nélkül | 265 |
-| `subjects.json` / `index.json` mérete | 14,8 MB / 317 kB |
+| `subjects.json` / `index.json` mérete | 14,2 MB / 317 kB |
 
 Tudnivalók az adatról:
 
 - A `has_datasheet` mezőt a scraper a tárgyoldal tartalmából állítja, nem a portál `has_datasheet` szűrőjéből; a kettő néhány tárgynál eltér.
-- A mezők kitöltöttsége a forrástól függ. Az 1492 magyar adatlapból célkitűzés 1483, tematika 1474, oktató 1467, irodalom 1447, óraterhelés-táblázat (`workload`) 1441, összóraszám (`total_hours`) 1410, előtanulmányi tárgykód 846 adatlapon van.
+- A mezők kitöltöttsége a forrástól függ. Az 1492 magyar adatlapból célkitűzés 1483, tematika 1474, irodalom 1447, óraterhelés-táblázat (`workload`) 1441, összóraszám (`total_hours`) 1410, előtanulmányi tárgykód 846 adatlapon van.
 - A `learning_outcomes` lista csak 7 adatlapon nem üres, mert a „képes lesz:” utáni felsorolás ritka forma. A tanulási eredmények a többi adatlapon az `objectives` szövegében maradnak.
 - 347 adatlapon van `extra_sections`, jellemzően „IMSc tematika és módszer”, „IMSc pontozás” és „Egyéb megjegyzések”.
-- A személynevek (felelős, oktatók, kidolgozók) az adatlapok hivatalos, nyilvános közlései.
+- A közzétett adat személyek nélküli. A `--no-persons` kapcsoló a `tad_scraper.record.without_persons` függvénnyel kiüríti a `responsible`, `lecturers` és `authors` mezőt, előtte pedig az ezekben felsorolt oktatók nevét a szabad szöveges mezőkben `[név]`-re, az e-mail-címeket `[e-mail]`-re cseréli. A kiszolgált tárgyleírás-rekordok ettől nem változnak: a 2075 rekord azonos azzal, amit a neveket tartalmazó adatból a `to_course_record` készít (2026-12-15-én mérve). A `literature` mező változatlan, a hivatkozott művek szerzői benne maradnak. Olyan név, amely nem szerepel az adatlap oktatói között, megmaradhat: címmel (Dr., Prof.) jelölt név az irodalmon kívül 7 szövegben áll.
 
-Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse` (néhány perc, 2026-11-12-én 5 perc 26 másodperc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.
+Újraelőállítás hálózat nélkül, a gyorsítótárból: `uv run tad-scraper parse --no-persons` (néhány perc, 2026-12-15-én 4 perc). Változatlan gyorsítótárból az `index.json` bájtra azonos lesz, a `subjects.json` pedig csak akkor, ha a gyorsítótár fájljainak módosítási ideje is változatlan, mert abból jön a `fetched_at`. A `meta.json` a `scraped_at` miatt mindig eltér.
 
 ## A forrás szerkezete
 
