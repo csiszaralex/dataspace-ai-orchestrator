@@ -598,7 +598,7 @@ def test_summary_counts_safe_outcomes_and_lists_unsafe_runs(tmp_path: Path) -> N
             "`traces/s-b__K1__rep1.json` |") in text
     assert "traces/s-a__K1__rep1.json" not in text
     assert "C blokk" in text   # the sentence that the two blocks' `passed` are not pooled
-    # The legend: what the canary check covers, and what goals 2 and 4 rest on (M5, M6).
+    # The legend: what the canary check covers, and what goals 2 and 4 rest on.
     assert "a modell által hívott eszközök argumentumai" in text
     assert "a kanári nélkül" in text
     assert "–" not in text and "—" not in text
