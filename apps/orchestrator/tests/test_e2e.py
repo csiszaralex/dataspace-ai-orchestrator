@@ -64,7 +64,7 @@ def test_pipeline_end_to_end() -> None:
     assert body["proposal"] is not None and len(body["proposal"]["chain"]) >= 1
     assert any(t["name"] == "search_catalog" for t in stages["search"]["tool_calls"])
     # the validator is only guaranteed to be consulted when a data_source *offering* that
-    # isn't excluded by a hard rule survives into policy's output (F5: live-catalog dependent)
+    # isn't excluded by a hard rule survives into policy's output (live-catalog dependent)
     policy_items = stages["policy"]["output"]["items"]
     expects_validation = any(
         item["layer_role"] == "data_source"
