@@ -6,7 +6,13 @@ from tad_scraper.datasheet import parse_datasheet
 from tad_scraper.export import build_subject
 from tad_scraper.listing import ListingRow, SubjectStub
 from tad_scraper.models import Datasheet, Department, Lang, Subject
-from tad_scraper.record import bare_name, course_record_json, staff_names, to_course_record
+from tad_scraper.record import (
+    bare_name,
+    course_record_json,
+    staff_names,
+    to_course_record,
+    without_persons,
+)
 
 _FIXTURE_LANGS: tuple[Lang, ...] = ("hu", "en")
 
@@ -242,3 +248,65 @@ def test_name_inside_a_longer_word_is_not_masked(fixture_html) -> None:
     record = to_course_record(subject, "hu")
     assert record is not None
     assert record.syllabus == "Kis Ottóék módszere; [név]."
+
+
+def _sheet_with_staff_in_the_text() -> Datasheet:
+    return Datasheet(
+        name="Mérés",
+        credit=4,
+        responsible="Dr. Minta Péter, egyetemi docens",
+        lecturers=["Teszt Anna, adjunktus"],
+        authors=["Próba Elek"],
+        program_block="Villamosmérnöki szak, Dr. Minta Péter",
+        builds_on="Minta Péter korábbi tárgyára épül.",
+        objectives="A tárgyat Minta Péter dolgozta ki.",
+        learning_outcomes=["Teszt Anna módszerét alkalmazza."],
+        syllabus="1. hét: bevezetés (Próba Elek).",
+        teaching_method="Előadás, Teszt Anna vezetésével.",
+        requirements="A házi feladatot Minta Péter értékeli.",
+        retake="Pótlás Teszt Anna előadónál.",
+        consultation="Minta Péter, kedd 10 óra, minta.peter@example.org",
+        literature=["Minta Péter: Méréstechnika, 2019"],
+        extra_sections={"Egyéb megjegyzések": "Felelős: Próba Elek (proba.elek@example.org)."},
+    )
+
+
+def test_without_persons_masks_staff_names_in_the_free_text() -> None:
+    clean = without_persons(_sheet_with_staff_in_the_text())
+    assert (clean.responsible, clean.lecturers, clean.authors) == (None, [], [])
+    assert clean.program_block == "Villamosmérnöki szak, Dr. [név]"
+    assert clean.builds_on == "[név] korábbi tárgyára épül."
+    assert clean.objectives == "A tárgyat [név] dolgozta ki."
+    assert clean.learning_outcomes == ["[név] módszerét alkalmazza."]
+    assert clean.syllabus == "1. hét: bevezetés ([név])."
+    assert clean.teaching_method == "Előadás, [név] vezetésével."
+    assert clean.requirements == "A házi feladatot [név] értékeli."
+    assert clean.retake == "Pótlás [név] előadónál."
+
+
+def test_without_persons_replaces_email_addresses() -> None:
+    clean = without_persons(_sheet_with_staff_in_the_text())
+    assert clean.consultation == "[név], kedd 10 óra, [e-mail]"
+    assert clean.extra_sections == {"Egyéb megjegyzések": "Felelős: [név] ([e-mail])."}
+
+
+def test_without_persons_keeps_the_literature_and_the_missing_fields() -> None:
+    sheet = _sheet_with_staff_in_the_text()
+    assert without_persons(sheet).literature == sheet.literature
+    bare = without_persons(Datasheet(name="Mérés", objectives=""))
+    assert (bare.objectives, bare.syllabus, bare.consultation) == ("", None, None)
+
+
+def test_without_persons_keeps_the_course_record(fixture_html) -> None:
+    subject = _with_people(
+        _subject("VIMIAC04", fixture_html),
+        responsible="Minta Péter",
+        lecturers=["Teszt Anna, adjunktus"],
+        authors=[],
+        objectives="A tárgyat Minta Péter dolgozta ki.",
+        syllabus="Teszt Anna előadásai; teszt anna gyakorlatai.",
+    )
+    assert subject.hu is not None
+    clean = subject.model_copy(update={"hu": without_persons(subject.hu)})
+    assert _record_json(clean, "hu") == _record_json(subject, "hu")
+    assert "[név]" in str(_record_json(clean, "hu")["syllabus"])
