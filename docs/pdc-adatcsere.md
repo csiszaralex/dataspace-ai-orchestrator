@@ -147,7 +147,8 @@ contract-manager 2.4.0, commit `fe4b4a2`; részletek: [`infra/pdc/README.md`](..
 
 ## A sandbox helyi javításai
 
-A korábbi mérések a `ptx-docker` sandboxon futottak, amelynek Dockerfile-jait helyben javítani kellett
+A korábbi mérések a Prometheus-X `ptx-docker` sandboxán futottak
+(<https://github.com/Prometheus-X-association/ptx-docker>), amelynek Dockerfile-jait helyben javítani kellett
 (a sandbox klónjában nem commitolt módosítások). Négy javítás volt:
 
 1. `node:22` a `node:lts` helyett,
