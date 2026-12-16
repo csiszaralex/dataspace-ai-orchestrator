@@ -3,6 +3,11 @@
 MCP szerver (Streamable HTTP, `POST /mcp`) a Prometheus-X Catalog API fölött. Kérésenként új
 `McpServer` példány épül (`buildServer()`), mert az SDK egy példányt csak egy transporthoz enged.
 
+## Indítás
+
+A repó gyökeréből: `pnpm run dev:mcp` (`tsx watch`, alapból a 4000-es porton). A változók az „Env”
+részben állnak.
+
 ## Eszközök
 
 Olvasó (11): `ping`, `search_catalog`, `get_participant`, `list_participant_offerings`,
