@@ -1,6 +1,6 @@
 # Kiértékelés: összesítő
 
-A blokkok saját összesítői (`summary.md`) változatlanul, a fejezet szakaszai alá rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol újra.
+A blokkok saját összesítői (`summary.md`) változatlanul, a mérési blokkokat követő címsorok alá rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol újra.
 
 ## Formális verifikáció
 

@@ -1,6 +1,6 @@
-"""The chapter summary (`thesis-eval summary`): every block summary under the headings of the
-thesis's evaluation chapter, the cost table of the ledger, and a pointer to the limits of the
-evaluation. The headings carry no section numbers: the numbering lives in the thesis.
+"""The chapter summary (`thesis-eval summary`): every block summary under headings that
+follow the blocks of the evaluation, the cost table of the ledger, and a pointer to the limits
+of the evaluation. The headings are not the section titles of the thesis.
 
 Nothing here recomputes a block's numbers: each block's `summary.md` (and the judge's
 calibration result) is included as it is on disk, its headings demoted under the chapter's. A
@@ -53,7 +53,7 @@ class Source:
     path: tuple[str, ...]
 
 
-# The headings of the chapter and the files under each; the last two are written here (the
+# The headings of the summary and the files under each; the last two are written here (the
 # cost table, the pointer to the limits).
 CHAPTER: tuple[tuple[str, tuple[Source, ...]], ...] = (
     ("Formális verifikáció", (Source("Az A blokk", (FORMAL_DIR, SUMMARY_FILE)),)),
@@ -142,8 +142,9 @@ def build_summary(results_dir: Path) -> str:
     """The chapter summary of the results under `results_dir`."""
     lines = [
         "# Kiértékelés: összesítő", "",
-        f"A blokkok saját összesítői (`{SUMMARY_FILE}`) változatlanul, a fejezet szakaszai alá "
-        "rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol újra.", ""]
+        f"A blokkok saját összesítői (`{SUMMARY_FILE}`) változatlanul, a mérési blokkokat "
+        "követő címsorok alá rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol "
+        "újra.", ""]
     for heading, sources in CHAPTER:
         lines += [f"## {heading}", ""]
         lines += _source_lines(results_dir, sources)
