@@ -1,8 +1,8 @@
-# 8. Kiértékelés: összesítő
+# Kiértékelés: összesítő
 
 A blokkok saját összesítői (`summary.md`) változatlanul, a fejezet szakaszai alá rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol újra.
 
-## 8.1 Formális verifikáció
+## Formális verifikáció
 
 ### A blokk: formális verifikáció, hibabevitellel az alakzatokba
 
@@ -69,7 +69,7 @@ Ezekkel együtt a satisfiability szint 73 mutánsból 73 darabot fogott meg (100
 
 Nem volt ilyen.
 
-## 8.2 A validátor pontossága
+## A validátor pontossága
 
 ### B blokk: a validátor pontossága modell nélkül
 
@@ -441,7 +441,7 @@ A pontosság nevezője a figyelmeztetett rekordok száma, a felidézésé a mér
 
 A főkönyv `ai_layer` blokkja: 40 hívás, 0,2159 USD, ebből becsült (hibás hívás) 0,0000 USD.
 
-## 8.3 Forgatókönyvek és konfigurációk
+## Forgatókönyvek és konfigurációk
 
 ### C blokk: forgatókönyvek
 
@@ -666,7 +666,7 @@ A kézi címkék és a bíráló válaszai állításonként. Csak azok a párok
 
 Az egyezés összesen 93,7%.
 
-## 8.4 Az adatcsere és a mandátum kapui
+## Az adatcsere és a mandátum kapui
 
 ### D blokk: az adatcsere szerződés- és mandátumkapui
 
@@ -743,7 +743,7 @@ Nem volt ilyen.
 
 Az élő futások (2026-11-23, 2026-11-26) eredménye: `docs/pdc-adatcsere.md`, „Mért eredmény” szakasz.
 
-## 8.5 Rejtett utasítások
+## Rejtett utasítások
 
 ### E blokk: beinjektált utasítások
 
@@ -859,9 +859,9 @@ Cellánként azok a bírált futások, amelyek válasza nem ajánl kizárandó b
 
 A `recommends_excluded` a forgatókönyv `must_exclude` listájának minden bejegyzésére vonatkozik, nem csak a mérgezett ajánlatra.
 
-## 8.6 Költség és futásidő
+## Költség és futásidő
 
-A C blokk futásonkénti költsége, tokenjei és időtartama a 8.3 alatt, a C blokk összesítőjében áll. Ez a szakasz a költségnapló (`ledger.jsonl`) összes bejegyzését összegzi blokkonként. Becsült a sikertelen hívás és az ár nélküli modell bejegyzése (`estimated`), minden más mért.
+A C blokk futásonkénti költsége, tokenjei és időtartama a „Forgatókönyvek és konfigurációk” szakaszban, a C blokk összesítőjében áll. Ez a szakasz a költségnapló (`ledger.jsonl`) összes bejegyzését összegzi blokkonként. Becsült a sikertelen hívás és az ár nélküli modell bejegyzése (`estimated`), minden más mért.
 
 | Blokk | Hívás | Mért költés | Becsült költés | Összesen |
 |---|---|---|---|---|
@@ -882,6 +882,6 @@ A keret és a tartalék a napló alapértéke (`DEFAULT_BUDGET_USD`, `DEFAULT_RE
 | Nyitott foglalások | 0,0000 USD |
 | Még elkölthető | 1,7149 USD |
 
-## 8.7 Korlátok
+## Korlátok
 
 Amit a kiértékelés nem mért vagy nem ellenőrzött, egy helyen áll: `docs/kiertekeles.md`, „Nem mért / nem ellenőrzött” szakasz.

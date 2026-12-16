@@ -43,7 +43,8 @@ def _section(text: str, heading: str) -> str:
 def test_summary_has_the_seven_headings(tmp_path: Path) -> None:
     text = build_summary(tmp_path)
     assert len(CHAPTER_HEADINGS) == 7
-    assert [h.split(" ")[0] for h in CHAPTER_HEADINGS] == [f"8.{i}" for i in range(1, 8)]
+    # no section numbers: the numbering lives in the thesis
+    assert not any(h[0].isdigit() for h in CHAPTER_HEADINGS)
     second_level = [line[3:] for line in text.splitlines() if line.startswith("## ")]
     assert second_level == list(CHAPTER_HEADINGS)
     assert sum(line.startswith("# ") for line in text.splitlines()) == 1

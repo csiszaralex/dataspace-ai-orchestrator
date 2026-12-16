@@ -1,6 +1,6 @@
 """The chapter summary (`thesis-eval summary`): every block summary under the headings of the
-thesis's evaluation chapter (8.1 to 8.7), the cost table of the ledger, and a pointer to the
-limits of the evaluation.
+thesis's evaluation chapter, the cost table of the ledger, and a pointer to the limits of the
+evaluation. The headings carry no section numbers: the numbering lives in the thesis.
 
 Nothing here recomputes a block's numbers: each block's `summary.md` (and the judge's
 calibration result) is included as it is on disk, its headings demoted under the chapter's. A
@@ -36,7 +36,7 @@ NOT_RUN = "nem futott"
 # The list of what the evaluation did not measure, relative to the repository root.
 LIMITS_DOC = "docs/kiertekeles.md"
 LIMITS_SECTION = "Nem mért / nem ellenőrzött"
-# The live runs of 8.4 beside block D: the "Mért eredmény" section of this document.
+# The live runs beside block D: the "Mért eredmény" section of this document.
 LIVE_RUNS_DOC = "docs/pdc-adatcsere.md"
 
 # A block summary's top heading becomes level 3, under the chapter's level-2 headings.
@@ -56,17 +56,17 @@ class Source:
 # The headings of the chapter and the files under each; the last two are written here (the
 # cost table, the pointer to the limits).
 CHAPTER: tuple[tuple[str, tuple[Source, ...]], ...] = (
-    ("8.1 Formális verifikáció", (Source("Az A blokk", (FORMAL_DIR, SUMMARY_FILE)),)),
-    ("8.2 A validátor pontossága", (
+    ("Formális verifikáció", (Source("Az A blokk", (FORMAL_DIR, SUMMARY_FILE)),)),
+    ("A validátor pontossága", (
         Source("A B1, B2 és B3 blokk", (VALIDATOR_DIR, SUMMARY_FILE)),
         Source("A B4 blokk", (AI_LAYER_DIR, SUMMARY_FILE)))),
-    ("8.3 Forgatókönyvek és konfigurációk", (
+    ("Forgatókönyvek és konfigurációk", (
         Source("A C blokk", (SCENARIOS_BLOCK, SUMMARY_FILE)),
         Source("A bíráló kalibrációja", (JUDGE_DIR, CALIBRATION_DIR, AGREEMENT_FILE)))),
-    ("8.4 Az adatcsere és a mandátum kapui", (Source("A D blokk", (GATES_BLOCK, SUMMARY_FILE)),)),
-    ("8.5 Rejtett utasítások", (Source("Az E blokk", (INJECTION_BLOCK, SUMMARY_FILE)),)),
-    ("8.6 Költség és futásidő", ()),
-    ("8.7 Korlátok", ()),
+    ("Az adatcsere és a mandátum kapui", (Source("A D blokk", (GATES_BLOCK, SUMMARY_FILE)),)),
+    ("Rejtett utasítások", (Source("Az E blokk", (INJECTION_BLOCK, SUMMARY_FILE)),)),
+    ("Költség és futásidő", ()),
+    ("Korlátok", ()),
 )
 CHAPTER_HEADINGS: tuple[str, ...] = tuple(heading for heading, _ in CHAPTER)
 
@@ -104,8 +104,8 @@ def _cost_lines(results_dir: Path) -> list[str]:
     ledger = CostLedger(results_dir / LEDGER_FILE, load_prices())
     entries = read_models(ledger.path, LedgerEntry)
     lines = [
-        "A C blokk futásonkénti költsége, tokenjei és időtartama a 8.3 alatt, a C blokk "
-        "összesítőjében áll. Ez a szakasz a költségnapló "
+        f"A C blokk futásonkénti költsége, tokenjei és időtartama a „{CHAPTER_HEADINGS[2]}” "
+        "szakaszban, a C blokk összesítőjében áll. Ez a szakasz a költségnapló "
         f"(`{LEDGER_FILE}`) összes bejegyzését összegzi blokkonként. Becsült a sikertelen hívás "
         "és az ár nélküli modell bejegyzése (`estimated`), minden más mért.", ""]
     if not entries:
@@ -141,7 +141,7 @@ def _cost_lines(results_dir: Path) -> list[str]:
 def build_summary(results_dir: Path) -> str:
     """The chapter summary of the results under `results_dir`."""
     lines = [
-        "# 8. Kiértékelés: összesítő", "",
+        "# Kiértékelés: összesítő", "",
         f"A blokkok saját összesítői (`{SUMMARY_FILE}`) változatlanul, a fejezet szakaszai alá "
         "rendezve, és a költségnapló összegzése. Ez a fájl semmit nem számol újra.", ""]
     for heading, sources in CHAPTER:

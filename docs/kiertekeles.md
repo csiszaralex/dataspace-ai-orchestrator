@@ -58,7 +58,7 @@ uv run thesis-eval summary
 
 Előbb a C és az E blokk összesítőjét írja újra a tárolt sorokból, nyomokból és bírálatokból
 (`evalkit.cli.refresh_block_summaries`), ha a blokknak van eredménysora. Aztán a `results/summary.md`
-fájlt írja: a blokkok saját `summary.md` fájlját változatlanul, a 8.1 és 8.7 közötti szakaszok alá
+fájlt írja: a blokkok saját `summary.md` fájlját változatlanul, a fejezet szakaszcímei alá
 rendezve (`evalkit.summary.CHAPTER`), a költségnaplóból blokkonként a hívások számát, a mért és a
 becsült költést, végül a keretet. Amelyik blokknak nincs összesítője, az „nem futott” jelölést kap.
 Modellt nem hív, stack nem kell hozzá, `--paid` kapcsolója nincs.
