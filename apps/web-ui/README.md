@@ -4,6 +4,14 @@ Next.js felület a diplomaterv orchestratorához: a kérés indítása után az 
 lépcsőnként követhető a futás (lebontás, keresés, szabályok és validálás, lánc-javaslat),
 látszanak a jelöltek és a javasolt lánc, a jóváhagyó panelen pedig a javasolt író lépések
 kiválaszthatók és végrehajthatók; a végrehajtás eredménye az 5. lépcsőben jelenik meg.
+Ha a végrehajtott lépések között `start_negotiation` van, a szerződéspanelen (`ContractPanel`) a
+szerződés aláírható vagy megtagadható, aláírás után pedig kérhető az adatcsere. A cserék
+eredménye az adatcsere-panelen (`ExchangePanel`) látszik.
+
+## Indítás
+
+A repó gyökeréből: `pnpm run dev:web` (Next.js fejlesztői szerver a 3001-es porton). A felület a
+futó orchestratort hívja, a teljes stack indítása a gyökér `README.md` szerint megy.
 
 ## Proxy
 
