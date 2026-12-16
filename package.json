@@ -1,7 +1,14 @@
 {
-  "name": "thesis",
+  "name": "dataspace-ai-orchestrator",
   "version": "0.0.0",
   "private": true,
+  "description": "AI-based support for orchestration processes in dataspaces: a mediator agent over a Prometheus-X catalogue",
+  "license": "MIT",
+  "author": "Csiszár Alex Gergő",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/csiszaralex/dataspace-ai-orchestrator.git"
+  },
   "packageManager": "pnpm@10.33.2",
   "scripts": {
     "install:ts": "pnpm install",
