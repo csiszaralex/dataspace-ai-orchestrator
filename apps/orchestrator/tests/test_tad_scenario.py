@@ -6,9 +6,9 @@ is NOT tested here. What is tested is the wiring around it: the real seed docume
 (apps/catalog-stub/seed/seed.json, validator verdicts from seed/expected.json) flow through
 the Search stage's RawIndex, the real rules.py, the Policy stage's validator handling and the
 Compose stage's allowed-id check. The assertions are about what that non-LLM code decides:
-rule results, `excluded`, the validation summary, the ids Compose is offered, and that a chain
-naming an excluded id is rejected. The model's own behaviour on this scenario is checked by
-the e2e test `test_pipeline_on_stub_finds_the_tad_offering` in tests/test_e2e.py.
+rule results, `excluded`, the validation summary, the ids Compose is offered, and that Compose
+makes no model call when no data source is eligible. The model's own behaviour on this scenario
+is checked by the e2e test `test_pipeline_on_stub_finds_the_tad_offering` in tests/test_e2e.py.
 """
 
 import json
