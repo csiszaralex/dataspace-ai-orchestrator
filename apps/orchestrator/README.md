@@ -9,7 +9,7 @@ uv sync
 uv run uvicorn orchestrator.main:app --reload
 ```
 
-## Endpoints
+## Végpontok
 
 - `GET  /health` — `{ "status": "ok", "execute_allowed": false, "mandate": { mandateId, version, status, requiresHumanApproval, maxWritesPerRun, humanApprover } }`
 - `POST /chat` — `{ "message": "...", "execute": false }` → `PipelineResponse` (`proposal`, `trace`, `mode`, `executed`, `reply`); lépcső-hibánál HTTP 502 ugyanezzel a sémával (`proposal: null`, részleges `trace`)
