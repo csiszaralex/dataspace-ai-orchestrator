@@ -188,12 +188,6 @@
   morestring=[b]", morecomment=[l]\#, morekeywords={a}, sensitive=true,
 }
 
-% ---- Placeholder for a missing figure ----
-\newcommand{\placeholderbox}[2]{%
-  \setlength{\fboxsep}{6pt}%
-  \fbox{\parbox[c][#1][c]{0.82\textwidth}{\centering\itshape\color{gray!65} #2}}%
-}
-
 \newcommand{\vikszerzoVezeteknev}{Csiszár}
 \newcommand{\vikszerzoKeresztnev}{Alex Gergő}
 
@@ -217,12 +211,8 @@
 \newcommand{\vikdoktipus}{\msc} % document type (\bsc or \msc)
 \newcommand{\vikmunkatipusat}{diplomatervet} % used by the Hungarian student declaration
 
-\input{include/tdk-variables}
-\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev} % egy szerző esetén
-%\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev, \tdkszerzoB} % két szerző esetén
+\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev}
 
-
-%\input{include/thesis-hu}
 \input{include/thesis-en}
 
 \input{include/preamble}
@@ -244,16 +234,10 @@
 
 \selectthesislanguage
 
-%TODO Titlepage -- choose one from below
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
-% \include{include/titlepage-tdk}	% TDK címlap
-%\include{include/titlepage-otdk}   % OTDK címlap
-
-
+\include{include/titlepage}
 
 \tableofcontents\cleardoublepage
-\include{include/declaration} %TODO Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
+\include{include/declaration}
 \include{content/00_abstract}
 
 
