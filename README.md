@@ -192,3 +192,9 @@ Each app has its own README with its endpoints, variables and tests.
   images of the `pdc` profile download them from their upstream repositories at build time.
 - The validator profiles and the labels of the web UI refer to rule identifiers of the DS4Skills
   Rulebook v0.4.
+
+## License
+
+The source code is under the [MIT License](LICENSE). The text and the figures of the thesis under
+`docs/thesis` are under [CC BY 4.0](docs/thesis/LICENSE). The third-party materials listed above keep
+their own terms, which the [NOTICE](NOTICE) file describes.

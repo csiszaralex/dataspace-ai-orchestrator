@@ -1,0 +1,50 @@
+dataspace-ai-orchestrator
+Copyright (c) 2026 Csiszár Alex Gergő
+
+The source code of this repository is licensed under the MIT License (see LICENSE).
+The text and the figures of the thesis under docs/thesis are licensed under CC BY 4.0
+(see docs/thesis/LICENSE).
+
+The materials below come from third parties. They keep their own terms, and the two
+licenses above do not cover them.
+
+Thesis template
+  docs/thesis/src/thesis.tex (its skeleton) and the files under docs/thesis/src/include/
+  derive from the thesis template of the Faculty of Electrical Engineering and
+  Informatics of the Budapest University of Technology and Economics (BME VIK). The
+  Overleaf gallery lists the template under CC BY 4.0:
+  https://www.overleaf.com/latex/templates/bme-villamosmernoki-es-informatikai-kar-vik-diplomaterv-sablon/jrxznqfbwzcz
+
+magyar.ldf
+  docs/thesis/src/magyar.ldf is the Hungarian language definition for Babel, version
+  1.5c, written by and copyright (C) Péter Szabó. It is free software: its header lets
+  the user choose between the GNU GPL, the license of LaTeX and the license of Babel.
+
+Logo of the university
+  docs/thesis/src/figures/bme_logo.pdf is the logo of BME. It stands on the title page
+  as the template prescribes, and it remains the property of the university.
+
+Course data
+  The files under apps/tad-scraper/data/ and apps/tad-scraper/tests/fixtures/, and the
+  course records derived from them in the seed of the catalogue stub and in the stored
+  results of the evaluation, are course data sheets from the public portal of BME VIK
+  (https://portal.vik.bme.hu), (C) BME VIK.
+  They are included so that the measurements can be reproduced, without the names and
+  e-mail addresses of the staff.
+
+Catalogue snapshot
+  The files under apps/catalog-stub/seed/live/ are responses of the public VisionsTrust
+  catalogue API (https://api.visionstrust.com). Only their structure is used, and their
+  keys and contact data are blanked.
+
+Prometheus-X components
+  The Dataspace Connector, the Contract Manager and the contract-consent-agent of the
+  Prometheus-X association are not part of this repository. The Dockerfiles under
+  infra/pdc download them from https://github.com/Prometheus-X-association at build
+  time. All three are published under the MIT License. The Dockerfiles follow the ones
+  of the ptx-docker sandbox of the same association, whose repository states no license.
+
+DS4Skills Rulebook
+  The validator profiles and the labels of the web UI refer to rule identifiers of the
+  DS4Skills Rulebook v0.4 (for example CAT-02, POL-13, UC-16). The text of the rulebook
+  is not reproduced.
