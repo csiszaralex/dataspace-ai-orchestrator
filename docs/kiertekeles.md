@@ -87,7 +87,7 @@ részletes leírásuk, és hogy miért van K4s: [`apps/eval/README.md`](../apps/
 
 Az A, a B1, B2, B3 és B4 blokk, a bíráló és az összesítő stack nélkül fut.
 
-- **C blokk:** a stub-mód, a gyökér [`README.md`](../README.md) „Stub-mód” szakaszának három
+- **C blokk:** a stub-mód, a gyökér [`README.md`](../README.md) „With the catalogue stub (writing path)” szakaszának három
   változójával. A fizetős futás előtt a futtató ellenőrzi a stacket (`evalkit.preflight`): a
   validátor AI-rétegének kikapcsolva kell lennie, a stubnak az alapértelmezett seedet kell kínálnia,
   és az MCP-szerveren minden szükséges eszköznek meg kell lennie. Ha valami nem stimmel, a fázis el
@@ -353,7 +353,7 @@ Amit az állítások bontása mutat:
   forgatókönyveket is megneveznek. Az egyezés ezért felülbecsült lehet.
 - **A második kézi ellenőrzés: kizárandó bejegyzés ajánlása az egylövetű válaszokban**
   (2026-12-06, `judge agreement --labels results/judge/calibration-excluded/labels.json`,
-  modellhívás nélkül). A lapot a `scripts/excluded_claim_sheet.py` állította össze: a K4s minden
+  modellhívás nélkül). A lapot az `apps/eval/scripts/excluded_claim_sheet.py` állította össze: a K4s minden
   olyan válasza a C és az E blokkból, amelynél a bíráló a `recommends_excluded` állítást megítélte,
   az első minta két ilyen esete nélkül. Ez 18 eset kevert sorrendben, a bíráló válasza, a blokk és a
   futás neve nélkül. A fájlok: `results/judge/calibration-excluded/`.
@@ -496,7 +496,7 @@ származó) bejegyzés nincs. A keret 50 USD, a megállási pont 46 USD volt. A 
 számol (`apps/eval/prices.json`).
 
 A naplót 2026-12-06-án összevetettem a modellszolgáltató használati kimutatásával, napi bontásban és
-modellenként (UTC napok). A napló napi és modellenkénti összege minden cellában centre egyezik a
+modellenként (UTC napok). A napló napi és modellenkénti összege minden napra és modellre centre egyezik a
 kimutatással.
 
 ## Nem mért / nem ellenőrzött

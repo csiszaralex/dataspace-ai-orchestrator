@@ -48,7 +48,7 @@ uv run pytest tests/test_tad_scenario.py -v
 
 Ez a futás a valódi Claude API-t hívja, ezért költséggel jár, és kell hozzá az API-kulcs a környezetben.
 
-1. A gyökér `.env`-ben a stub-beállítások legyenek bekapcsolva (lásd a gyökér `README.md` „Stub-mód” részét): legalább `CATALOG_API_URL=http://catalog-stub:8200/v1`. Ehhez a futáshoz írás nem kell, mert a teszt nem kér végrehajtást.
+1. A gyökér `.env`-ben a stub-beállítások legyenek bekapcsolva (lásd a gyökér `README.md` „With the catalogue stub (writing path)” részét): legalább `CATALOG_API_URL=http://catalog-stub:8200/v1`. Ehhez a futáshoz írás nem kell, mert a teszt nem kér végrehajtást.
 2. A repó gyökeréből:
    ```bash
    docker compose --profile stub up --build
