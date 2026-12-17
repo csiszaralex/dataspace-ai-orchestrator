@@ -1,7 +1,7 @@
 """Stage 4: ChainSchema + ScoredCandidates -> ChainProposal (one structured call, no tools).
 
-The negotiation_plan names write tools. This stage never executes it: execute.py does, and only
-the steps that a human approved.
+The negotiation_plan names write tools. This stage never executes it: execute.py does, and when
+the mandate requires human approval, only the steps that a human approved.
 
 When the schema asks for a data source and none is eligible, the stage makes no model call and
 returns an empty chain (the refusal point of a request no catalogue entry can serve)."""
