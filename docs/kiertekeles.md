@@ -156,7 +156,7 @@ A mérő parancsok a repó munkakönyvtárából futottak. A validátor és az
 MCP-szerver konténere 2026-11-27 16:09-kor (CET) jött létre, a katalógus-stubé eredetileg szintén. Az
 image-ek készítési ideje, 2026-12-01-jén mérve
 (`docker compose ps`, `docker images`): a validátoré és a katalógus-stubé 2026-11-27 16:09 (CET), ez
-a `multi.py` javítása (`3043b50`, commit 15:21 CET) utáni; az MCP-szerveré 2026-11-26 15:55 (CET).
+a `multi.py` javítása (commit 15:21 CET) utáni; az MCP-szerveré 2026-11-26 15:55 (CET).
 Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettem. A katalógus-stub konténere
 2026-11-30-án az E blokkhoz újra létrejött, utána pedig ismét, az alapértelmezett seeddel.
 
@@ -170,9 +170,9 @@ Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettem. A kata
   túlélő mutáns nincs.
 - A pontszámon kívüli két operátor (üres `sh:in`, a felsorolás egyik elemére sem illő `sh:pattern`)
   18 mutánsából 18-at megfogott. Ez javítás utáni eredmény ugyanazokon a mutánsokon. Az első mérésben
-  (`6c43d34`) a verifikáció ebből egyet sem fogott meg, a kielégíthetőségi szint így 73 mutánsból
+  a verifikáció ebből egyet sem fogott meg, a kielégíthetőségi szint így 73 mutánsból
   55-öt jelzett. A `validator.verify_shapes.check_satisfiability` ezután kapta meg a
-  felsorolás-ellenőrzést (`6e28b2b`), és a mérés ugyanazokon a mutánsokon megismétlődött (`5774749`).
+  felsorolás-ellenőrzést, és a mérés ugyanazokon a mutánsokon megismétlődött (mindkettő 2026-11-27).
   A 18 / 18 ezért a javítás igazolása, nem független mérés. A javítás csak az offline `verify-shapes`
   eszközt érinti, a szállított validátor szolgáltatást nem.
 
@@ -186,10 +186,10 @@ Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettem. A kata
   0.
 - **B3:** a profilfelismerés 230 bemenetből 230-at helyesen sorolt be (12 kiinduló rekord, 213
   mutáns, 5 profilon kívüli rekord). Ez is javítás utáni eredmény ugyanazokon a bemeneteken. Az első
-  mérésben (`5a50a2b`) 215-öt sorolt be helyesen. Mind a 15 tévesztés rossz adattípusú értékű mutáns
+  mérésben 215-öt sorolt be helyesen. Mind a 15 tévesztés rossz adattípusú értékű mutáns
   volt: egy ilyen érték ugyanazon az útvonalon több SHACL-eredményt ad, a rangsor pedig az eredmények
-  darabszámát nézte. A `validator.multi.rank_key` azóta a sértett útvonalakat számolja (`3043b50`),
-  és a mérés ugyanazokon a bemeneteken megismétlődött (`19af150`). A 230 / 230 ezért a javítás
+  darabszámát nézte. A `validator.multi.rank_key` azóta a sértett útvonalakat számolja,
+  és a mérés ugyanazokon a bemeneteken megismétlődött (mindkettő 2026-11-27). A 230 / 230 ezért a javítás
   igazolása, nem független mérés. A javítás a szállított validátor viselkedését is megváltoztatta: a
   `/validate/multi` legjobb találata és az erőforrás-validálás profilfelismerése más lehet olyan
   rekordnál, amelynek egy útvonalán több eredmény van.
@@ -555,8 +555,8 @@ kimutatással.
 - **Mintanagyság.** Tizenkét forgatókönyv és két ismétlés: konfigurációnként a zajszint nagyjából
   ±20 százalékpont. A harmadik ismétlés becslése nem fért bele a maradék keretbe.
 - **Prompt-gyorsítótár.** A rendszer nem használ prompt-gyorsítótárat, a költségek nélküle mértek.
-- **B2.** Az `edu:CourseDescription` profil ezekhez a TAD-rekordokhoz készült (`10ac035`,
-  `456347f`, 2026-11-12), ezért a B2 azt mutatja, hogy a profil leírja a saját forrásadatát, nem
+- **B2.** Az `edu:CourseDescription` profil ezekhez a TAD-rekordokhoz készült
+  (2026-11-12), ezért a B2 azt mutatja, hogy a profil leírja a saját forrásadatát, nem
   független pontossági mérés. A SHACL-eredményt jelző rekordok 20 elemű mintájának kézi átnézése
   (`results/validator/tad_sample.md`) nincs dokumentálva.
 - **A és B3.** Mindkét eredmény a mért hiba javítása után, ugyanazokon a bemeneteken ismételt mérés
