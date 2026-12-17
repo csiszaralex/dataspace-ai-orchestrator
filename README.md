@@ -184,14 +184,15 @@ Each app has its own README with its endpoints, variables and tests.
 ## Data and third parties
 
 - `apps/tad-scraper/data/` holds the course data sheets collected from the public portal of BME VIK.
-  They are stored without the names and e-mail addresses of the staff
+  The person fields are emptied, and the names of a course's own staff and the e-mail addresses are
+  masked in the texts; a few names that the masking does not recognise remain
   ([`apps/tad-scraper/README.md`](apps/tad-scraper/README.md)).
 - `apps/catalog-stub/seed/live/` is a snapshot of responses of the live VisionsTrust catalogue. Only
   its structure is used, and its keys and contact data are blanked.
 - The Prometheus-X Dataspace Connector and Contract Manager are not part of this repository: the
   images of the `pdc` profile download them from their upstream repositories at build time.
 - The validator profiles and the labels of the web UI refer to rule identifiers of the DS4Skills
-  Rulebook v0.4.
+  Rulebook v0.4, and the policies in the seed of the catalogue stub use the terms of its ODRL profile.
 
 ## License
 

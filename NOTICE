@@ -26,11 +26,12 @@ Logo of the university
 
 Course data
   The files under apps/tad-scraper/data/ and apps/tad-scraper/tests/fixtures/, and the
-  course records derived from them in the seed of the catalogue stub and in the stored
-  results of the evaluation, are course data sheets from the public portal of BME VIK
-  (https://portal.vik.bme.hu), (C) BME VIK.
-  They are included so that the measurements can be reproduced, without the names and
-  e-mail addresses of the staff.
+  course records derived from them elsewhere in the repository (the seeds, the stored
+  results and the run records), are course data sheets from the public portal of BME VIK
+  (https://portal.vik.bme.hu), (C) BME VIK. They are included so that the measurements
+  can be reproduced. In the data the person fields are emptied, and the names of a
+  course's own staff and the e-mail addresses are masked in the texts. Names that the
+  masking does not recognise, and the authors in the literature lists, remain.
 
 Catalogue snapshot
   The files under apps/catalog-stub/seed/live/ are responses of the public VisionsTrust
@@ -46,5 +47,6 @@ Prometheus-X components
 
 DS4Skills Rulebook
   The validator profiles and the labels of the web UI refer to rule identifiers of the
-  DS4Skills Rulebook v0.4 (for example CAT-02, POL-13, UC-16). The text of the rulebook
+  DS4Skills Rulebook v0.4 (for example CAT-02, POL-13, UC-16), and the policies in the
+  seed of the catalogue stub use the terms of its ODRL profile. The text of the rulebook
   is not reproduced.
