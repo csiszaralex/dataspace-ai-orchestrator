@@ -10,7 +10,7 @@ only proposes: a human approves the planned steps and signs the contract, and on
 request the data exchange, which runs between two real Prometheus-X Dataspace Connectors.
 
 The thesis is in English. The technical documents under `docs/` and the READMEs of the apps are in
-Hungarian.
+Hungarian, and so are some code comments, the help of the Makefile and `.env.example`.
 
 ## Architecture
 
@@ -51,9 +51,15 @@ Hungarian.
   the provider (`tad-api`).
 - **consumer-inbox** (Python) is the endpoint where the consumer receives the exchanged data.
 - **eval** (Python) is the evaluation harness of the thesis (`thesis-eval`).
-- **contract-manager**, **provider-pdc** and **consumer-pdc** are the unchanged Prometheus-X Contract
-  Manager and Dataspace Connector, built from the upstream sources at pinned commits
+- **contract-manager**, **provider-pdc** and **consumer-pdc** are the Prometheus-X Contract Manager
+  and Dataspace Connector, built from the unchanged upstream sources at pinned commits. Only one
+  dependency of the Contract Manager comes from another source
   ([`infra/pdc/README.md`](infra/pdc/README.md)).
+
+The diagram shows the main calls. Not drawn: the orchestrator calls the catalogue directly for the
+signature of the human, the validator calls the catalogue and, in its AI layer, the Claude API, the
+mcp-server reads the result from the consumer-inbox, both connectors call the catalogue stub and the
+contract manager, and the three Prometheus-X services share one MongoDB instance.
 
 ## Repository layout
 
@@ -90,7 +96,7 @@ cp .env.example .env        # then set ANTHROPIC_API_KEY
 pnpm run install:all        # or: make install
 ```
 
-Every task has a pnpm script (works on Windows as well) and most have a Makefile target.
+Most tasks exist both as a pnpm script (works on Windows as well) and as a Makefile target.
 
 ## Running
 
@@ -108,12 +114,17 @@ agent proposes a chain, but nothing can be executed.
 
 ### With the catalogue stub (writing path)
 
-Set these in `.env`, then start the stack with the `stub` profile:
+Change these three keys in `.env` (each is already there with its value for the live catalogue):
+
+```
+CATALOG_API_URL=http://catalog-stub:8200/v1
+CATALOG_WRITE_ENABLED=true
+PIPELINE_EXECUTE_ALLOWED=true
+```
+
+Then start the stack with the `stub` profile:
 
 ```bash
-# CATALOG_API_URL=http://catalog-stub:8200/v1
-# CATALOG_WRITE_ENABLED=true
-# PIPELINE_EXECUTE_ALLOWED=true
 docker compose --profile stub up --build
 curl -s localhost:8200/health            # the record counts of the seed
 curl -s -X POST localhost:8200/_reset    # restores the seed
