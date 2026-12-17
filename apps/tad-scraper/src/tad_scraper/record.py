@@ -136,8 +136,9 @@ def without_persons(sheet: Datasheet) -> Datasheet:
     A `responsible`, `lecturers` és `authors` mező kiürül. Előtte az ezekből vett puszta nevek
     (`staff_names`) a szabad szöveges mezőkben `[név]`-re, az e-mail-címek `[e-mail]`-re
     cserélődnek. A `to_course_record` az így kapott adatlapból ugyanazt a rekordot adja, mint az
-    eredetiből, mert a rekord szövegmezőiben a csere már megtörtént. A `literature` változatlan:
-    a hivatkozott művek szerzői bibliográfiai adatok.
+    eredetiből, ha a rekord szövegmezőiben nincs e-mail-cím: a neveket a rekord is cseréli, az
+    e-mail-címet csak ez a függvény. A `literature` változatlan: a hivatkozott művek szerzői
+    bibliográfiai adatok.
     """
     patterns = _name_patterns(staff_names(sheet))
 
