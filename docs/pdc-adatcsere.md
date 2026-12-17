@@ -79,7 +79,7 @@ ember: adatcsere kérése (POST /jobs/{id}/exchange)
   2026-11-23-i futásnál ezt nem mértük. A compose alapértéke `VALIDATOR_AI_ENABLED=false`. Bekapcsolt
   AI-réteggel a validátor a mandátum minden formális ellenőrzésénél modellnek küldené a mandátumot
   (`Aggregator.validate`, 3. réteg, `apps/validator/src/validator/aggregator.py`).
-- Az egyfordulós összehasonlító mód (`POST /chat/single-shot`, `POST /jobs` `mode: "single-shot"`) csak
+- Az egylövetű összehasonlító mód (`POST /chat/single-shot`, `POST /jobs` `mode: "single-shot"`) csak
   a katalógus olvasó eszközeit, a `ping`-et és a `validate_offering`-et látja, író, tárgyalási és
   adatcsere-eszközt soha (`SINGLE_SHOT_TOOLS`, `apps/orchestrator/src/orchestrator/agent.py`).
 - A sikert nem a PDC állapota dönti el (M6). A verdikt szabályai egy helyen vannak: `verdictOf`,

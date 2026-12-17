@@ -8,7 +8,7 @@ A PDC adatcsere demó **consumer** oldali fogadó végpontja, az „UpskillCorp 
 - Ha a provider PDC szabályzati okból megtagadja a cserét, a consumer végpont akkor is kap egy POST-ot, `{"providerDataExchange": "<id>"}` törzzsel. Ezért nem tömb törzs esetén a `recordCount` `null`, a `sample` pedig `[]`.
 
 ## Összegzés és törzs szétválasztása
-Az MCP szerver (`get_exchange_result`) **csak** a `GET /inbox/{id}` összegzést olvassa: darabszám, méret, három redukált mintasor. A 4-lépcsős úton ezt az orchestrator kódja kéri és teszi a futás nézetébe, modell nem olvassa; az egyfordulós ágens ezt az eszközt nem is látja. A cserélt adat maga soha nem mehet át az MCP szerveren, ezért a teljes törzs csak a külön `GET /inbox/{id}/body` útvonalon érhető el. Ezt egyik komponens és egyik smoke szkript sem hívja, kézi ellenőrzésre való.
+Az MCP szerver (`get_exchange_result`) **csak** a `GET /inbox/{id}` összegzést olvassa: darabszám, méret, három redukált mintasor. A 4-lépcsős úton ezt az orchestrator kódja kéri és teszi a futás nézetébe, modell nem olvassa; az egylövetű ágens ezt az eszközt nem is látja. A cserélt adat maga soha nem mehet át az MCP szerveren, ezért a teljes törzs csak a külön `GET /inbox/{id}/body` útvonalon érhető el. Ezt egyik komponens és egyik smoke szkript sem hívja, kézi ellenőrzésre való.
 
 ## Útvonalak
 | Útvonal | Leírás |
