@@ -5,6 +5,7 @@ build/
 *.out
 *.bbl
 *.blg
+*.thm
 *.lof
 *.lot
 *.synctex.gz
