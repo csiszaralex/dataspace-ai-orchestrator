@@ -323,7 +323,7 @@ whether the connector evaluates them \\
 \section{Testing}
 \label{sec:impl-testing}
 
-I wrote automated tests for every component during development: 1180 test cases in 94 files,
+I wrote automated tests for every component during development: 1183 test cases in 94 files,
 which \autoref{tab:app-tests} in the appendix lists by component. These tests need neither a network
 nor a model. The model and the MCP server are replaced by doubles with scripted answers, and the
 catalog by a mock transport. The tests therefore do not measure the judgment of a model. They fix
@@ -345,7 +345,7 @@ checks, which are not counted in the table.
   every registered profile and fails on any finding.
 \end{itemize}
 
-\section{A Run from the Request to the Data}
+\section{An End-to-End Run}
 \label{sec:impl-run}
 
 A single run shows how the parts described above work together. I made this run from the web UI on

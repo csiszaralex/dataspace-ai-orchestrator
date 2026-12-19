@@ -45,7 +45,7 @@ from stored rows and the expected values never come from the system under test. 
 found two defects that I had not noticed before, one in the offline check of the shapes and one in
 the shipped validator.
 
-\section{The Main Lesson}
+\section{Lessons Learned}
 \label{sec:concl-lesson}
 
 The most important conclusion that I draw from my work is that in a dataspace the decisions should
@@ -107,9 +107,12 @@ written by somebody else would show how far the results depend on my own expecta
 the catalog before every run, together with invalid offerings whose descriptions do not reveal
 their defect, would make the effect of the validator measurable.
 
-\paragraph{More general rules.} The hard rules of the mediator are few and fixed in code. As a next
+\paragraph{More general rules.} The hard rules of the mediator are few and fixed in code
+(\autoref{sec:prop-rules}). As a next
 step I would derive them from the ODRL policies and from the machine-readable Rulebook, so that a
-new condition would not require a change of this code.
+new condition would not require a change of this code. Rules that come from documents can
+contradict each other, so this step also needs a conflict strategy and a check of the rules for
+contradictions.
 
 Looking back at the two semesters, I learned the most from the fact that trust could be broken down
 into concrete engineering decisions, for example which component may exclude an entry and who may

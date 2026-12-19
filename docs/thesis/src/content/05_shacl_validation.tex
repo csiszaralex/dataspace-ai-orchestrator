@@ -98,7 +98,7 @@ Component & What it prescribes & Example from the system \\
 \label{tab:shacl-components}
 \end{table}
 
-\section{From a JSON Record to an RDF Graph}
+\section{Mapping JSON Records to RDF}
 \label{sec:shacl-lifting}
 
 The first step of every validation is to turn the record into a graph. I did not want to expect a
@@ -262,7 +262,7 @@ I noticed this, I changed the context so that it lifts this field as a string, a
 checks the format with a pattern. The price is that the pattern does not examine calendar validity
 (for example February 30).
 
-\section{From the Report to the Verdict}
+\section{Deriving the Verdict}
 \label{sec:shacl-verdict}
 
 Once the graph and the shapes are available, the SHACL layer runs the pySHACL
@@ -429,7 +429,7 @@ provider does not have to search for it. The action to take comes from the messa
 The suggestions of the language model are attached in a separate list, and they do not overwrite
 the items produced by the templates.
 
-\section{Validating the Validator}
+\section{Checking the Shapes}
 \label{sec:shacl-verify}
 
 The whole approach rests on the assumption that the shapes are correct. A faulty shape, however,
