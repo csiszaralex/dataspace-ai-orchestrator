@@ -7,7 +7,7 @@ what must remain the decision of code or of a human. I describe the design with 
 proposal into a system in the same chapter, since a design decision can only be judged next to the
 element of the proposal that it serves.
 
-\section{Where the Participants Are Left Alone}
+\section{Gaps in the Support of the Participants}
 \label{sec:prop-gaps}
 
 A dataspace gives its participants a strong infrastructure for the exchange itself. As I showed in
@@ -88,7 +88,7 @@ following sections refer back to them when they justify a decision.
   the outputs of the steps must have a fixed, typed form.
 \end{enumerate}
 
-\section{Support for the Consumer: a Mediator That Proposes}
+\section{Support for the Consumer: the Mediator}
 \label{sec:prop-consumer}
 
 What I propose for the consumer is an agent that turns a request written in free text into a
@@ -375,8 +375,9 @@ recommended entries that had to be excluded, while the staged pipeline never did
 (\autoref{sec:eval-scenarios}). The other alternative was a general ODRL evaluation engine in the
 mediator. I did not build one, because the scenarios of the thesis need few conditions, and the
 enforcement of a contract at run time belongs to the connector in any case
-(\autoref{sec:prop-twolevels}). The cost of my choice is that the rules are few and fixed in code,
-and that the rule on commercial use recognizes the prohibition by the name of the prohibited action.
+(\autoref{sec:prop-twolevels}). The cost of my choice is that the rules are few and fixed in code
+(\autoref{sec:prop-rules}), and that the rule on commercial use recognizes the prohibition by the
+name of the prohibited action.
 
 \section{Support for the Provider: Validation with Feedback}
 \label{sec:prop-provider}
@@ -502,7 +503,7 @@ the profiles, excludes nothing. Finally, the agent may also record its
 own assessment of a data resource, but only under keys of its own, so the score of the validator and
 the opinion of an agent can never be confused.
 
-\section{The Trust Model: Who May Write What}
+\section{The Trust Model}
 \label{sec:prop-trust}
 
 So far the mediator has only read. A proposal, however, is worth more if it can be carried out: the
@@ -513,7 +514,7 @@ should be allowed to do. I answer this with a trust model of four elements that 
 the agent plans and a human approves, the agent acts under a mandate, only a human signs, and each
 exchange is requested separately.
 
-\subsection{Plan, Approval, and Mandate}
+\subsection{Approval and Mandate}
 \label{sec:design-writes}
 
 \paragraph{Plan and approval.} The steps that would change something are part of
@@ -819,6 +820,102 @@ their size, and a sample of three records reduced to two fields. In the running 
 a public course catalog, so this rule may seem excessive. With the study results of students,
 however, which are personal data, a system that passed the exchanged records to a model would not be
 acceptable.
+
+\section{Conflicting Rules}
+\label{sec:prop-rules}
+
+The conditions of the previous sections come from several sources: the request of the consumer, the
+usage policies of the providers, the mandate, and the profiles of the validator. Two of these
+conditions may contradict each other, and a participant may want to change one of them without
+changing my code.
+
+\paragraph{Conflicting rules.} I did not build a separate mechanism that resolves conflicts,
+because the form of the rules makes one unnecessary in most cases: in every check of the system the
+stricter condition prevails. A hard rule can only exclude a candidate, and no rule can bring one
+back. The rules therefore have no order and no priorities, since a candidate stays only if it
+passes all of them. The models cannot change this either: the ranking model only receives the
+candidates that were not excluded, and code rejects a chain of the compose stage that names an
+excluded candidate. If no entry of the catalog satisfies the conditions of a request
+together, no candidate is left, and the mediator states that it found no source and does not relax
+a condition. The scenario with a commercial request for course descriptions is such a case, since
+the only offering of course descriptions prohibits commercial use, and the staged configurations
+stated in each of its runs that no source exists (\autoref{sec:eval-scenarios}).
+
+The same principle holds inside a single source of conditions. An ODRL policy may permit and
+prohibit the same action. For this case ODRL lets a policy name a strategy in its \code{conflict}
+property: the permission overrides, the prohibition overrides, or the whole policy is void, and the
+last one is the default \cite{odrl}. My rule on commercial use reads only the prohibitions of a
+policy, so a prohibition excludes the entry even when a permission of the same action stands next
+to it. This is the strategy where the prohibition overrides. For a commercial request the default
+strategy would lead to the same exclusion, since a void policy grants no permission either, but the
+rule does not read the \code{conflict} property itself. Locations are treated in the same way: an
+entry and its data resources may name different locations, and a single location outside the
+requested region fails the region rule. If several data resources of an entry publish a sample, the
+worst verdict of the validator decides. In the mandate an action may be listed both as allowed and
+as prohibited, and since the check consults the prohibited actions first, such an action is denied.
+Unit tests fix the cases of the policy, of the locations, and of the mandate. Inside the validator
+the precedence is fixed as well, because the language model can only lower a conforming report to a
+warning (\autoref{sec:shacl-verdict}), and the contradictory constraints of a shape are found by
+the formal check before the shape is used (\autoref{sec:shacl-verify}).
+
+Two kinds of contradiction are not recognized by code. The first is a request that contradicts
+itself, for example one that asks for the raw personal data and for anonymized data at once. The
+conditions of a request are stored in fields that hold one value each, so the decompose stage has
+to choose one of the two. Since this stage is a model call, the choice is made by the model, and
+the contradiction is not recorded. The second is a contradiction between two members of a chain.
+Every candidate is checked against the request, but the candidates are not checked against each
+other, so code does not notice if the policy of a source prohibits what the service at the end of
+the chain is described to do. The compose stage sees both entries and may notice it, but this is
+then a judgment of the model. I did not measure these two cases, because no scenario of the
+evaluation was written to test them. For the first one a remedy would be that the decompose stage
+reports the contradiction, and the mediator asks the consumer before it searches.
+
+\paragraph{Rules fixed in code.} The conditions of the system are written down in four kinds of
+places, and the place decides who can change a condition and how (\autoref{tab:design-fixed}).
+
+Not every condition of the first group should leave the code. The missing signing tool and the
+order of the checks of the mandate are guarantees because neither a setting nor a document can
+change them. The conditions of the policy stage are of a different kind. The list of countries, the
+words of the commercial rule, and the set of the rules describe the dataspace and not my system, so
+their place would be in the documents of the dataspace (\autoref{sec:concl-limits}). Moving them
+there connects this question to the previous one. As long as the rules are few, come from one
+author, and can only exclude, they cannot contradict each other. Rules that are read from the
+policies of many providers and from a rulebook can, so a mediator that takes its rules from
+documents needs a stated conflict strategy, for which ODRL offers the property above. It also needs
+a check that looks for contradictions before the rules are used, as the formal check does for the
+shapes.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lL{5.4cm}L{5.8cm}}
+\toprule
+Defined in & Condition & How it can be changed \\
+\midrule
+\textbf{code} & which conditions the policy stage checks, and which of them are hard & only with
+the code; it could be read from a table of rules, and later from the constraints of the ODRL
+policies \\
+\textbf{code} & the member states of the European Union and the names of regions & only with the
+code; it could be a reference data file \\
+\textbf{code} & the words by which a prohibition of commercial use is recognized & only with the
+code; it could be the identifiers of the actions in the vocabulary of the policies \\
+\textbf{code} & the thresholds of the verdict: three missing required fields, and the confidence
+of the language model & only with the code; it could be a setting of each profile \\
+\textbf{code} & the order of the checks of the mandate & only with the code, intentionally \\
+\textbf{code} & the signature: no tool exists for it & only with the code, intentionally \\
+\midrule
+\textbf{document} & what the agent may do: the mandate & by the principal who issues the mandate \\
+\textbf{document} & the constraints on records and on catalog entries: the SHACL shapes, with the
+rules of the Rulebook among them & by editing the shapes, which the formal check then verifies \\
+\textbf{catalog data} & the location, the usage policy, the flag of personal data, and the sample
+of an entry & by the provider \\
+\textbf{setting} & the write switch, the model of each stage, and the mandate in use & by the
+operator of the system \\
+\bottomrule
+\end{tabular}
+\caption{Where the conditions of the system are defined}
+\label{tab:design-fixed}
+\end{table}
 
 \section{Architecture}
 \label{sec:design-arch}
