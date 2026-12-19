@@ -6,7 +6,7 @@ infrastructure. In this chapter I turn to the technology: I examine how a langua
 component that can be built into a system, and in which patterns such a component can work together
 with tools, with code, and with a human.
 
-\section{From a Language Model to a Component}
+\section{Language Models as System Components}
 \label{sec:ag-tools}
 
 A language model in itself only produces text, so two further capabilities are needed before a
@@ -27,7 +27,7 @@ object with typed fields instead of a text that would have to be interpreted aga
 code that follows can process the object directly, and the object can also be stored and compared
 across runs.
 
-\section{Patterns: Agent, Workflow, and What Lies Between}
+\section{Agent and Workflow Patterns}
 \label{sec:ag-patterns}
 
 On the basis of these two capabilities, systems can be built in very different ways. In their
@@ -107,7 +107,7 @@ obligations, which cannot be weighed against each other like preferences. A patt
 the conditions to the model is therefore weaker than one that applies them in code between two
 steps. This is the hypothesis of my evaluation (\autoref{sec:eval-scenarios}).
 
-\section{A Standard Channel for the Tools: the Model Context Protocol}
+\section{The Model Context Protocol}
 \label{sec:ag-mcp}
 
 Since every action of the model goes through the tools, the next question is how the tools reach
@@ -151,7 +151,7 @@ only exist under explicit conditions (\autoref{sec:impl-mcp}). Second, in the ev
 staged pipeline and the one-shot agent work with the tools of the same server. In the figure the
 violet agent and the green components are my own, and the blue ones belong to the dataspace.
 
-\section{Symbolic and Neural Together}
+\section{Neuro-Symbolic Approaches}
 \label{sec:ag-neurosymbolic}
 
 A language model is a statistical component, and its answer to the same question may differ from
@@ -175,7 +175,7 @@ task of the model. I consider this the common principle of my system. The model 
 problem and write the text, but wherever a decision has to be defended later, it is made by a
 deterministic component.
 
-\section{The Human in the Loop, Mandates, and Accountability}
+\section{Human Oversight and Agent Mandates}
 \label{sec:ag-human}
 
 The patterns so far describe how the model cooperates with code. In a dataspace the agent also
@@ -201,7 +201,7 @@ the agent cannot perform in any case, because no tool exists for it, and in my s
 of the contract is such an action. I built my trust model from these patterns
 (\autoref{sec:prop-trust}).
 
-\section{The Risk of the Text That the Model Reads}
+\section{Indirect Prompt Injection}
 \label{sec:ag-risks}
 
 An agent that works in a dataspace reads text that it does not control: the descriptions that the
