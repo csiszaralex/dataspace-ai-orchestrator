@@ -55,6 +55,15 @@ def test_denied_prohibited_or_unlisted_action(mandate: dict) -> None:  # type: i
     )
 
 
+def test_prohibition_wins_when_an_action_is_on_both_lists(
+    mandate: dict,  # type: ignore[type-arg]
+) -> None:
+    assert check_write(mandate, "register_offering", 0, today=date(2026, 11, 1)).allowed
+    mandate["prohibitedActions"] = [*mandate["prohibitedActions"], "register_offering"]
+    d = check_write(mandate, "register_offering", 0, today=date(2026, 11, 1))
+    assert not d.allowed and "prohibited" in d.reason
+
+
 def test_denied_when_max_writes_reached(mandate: dict) -> None:  # type: ignore[type-arg]
     assert check_write(mandate, "start_negotiation", 5, today=date(2026, 11, 1)).allowed
     d = check_write(mandate, "start_negotiation", 6, today=date(2026, 11, 1))

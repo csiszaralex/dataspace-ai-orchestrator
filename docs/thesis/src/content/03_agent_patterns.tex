@@ -1,0 +1,259 @@
+\chapter{AI Services and Agent Patterns in Dataspaces}
+\label{chap:agents}
+
+The previous chapter described dataspaces from the side of the participants and of the
+infrastructure. In this chapter I turn to the technology: I examine how a language model becomes a
+component that can be built into a system, and in which patterns such a component can work together
+with tools, with code, and with a human.
+
+\section{Language Models as System Components}
+\label{sec:ag-tools}
+
+A language model in itself only produces text, so two further capabilities are needed before a
+system can rely on it as a component. My whole system is built on these two.
+
+The first one is \emph{tool use}. Together with the request, the application gives the model the
+descriptions of the tools that it may use: the name of each tool, a description in natural
+language, and the schema of its input. The model does not execute anything. If it decides that it
+needs a tool, it answers with a structured request that names the tool and gives its arguments.
+The application executes the call, returns the result to the model, and the model continues from
+there. It follows from this that the application always stands between the model and the outside
+world. Every control of my system is placed at this point: a tool that the application does not
+offer cannot be requested, and a request that the application does not forward has no effect.
+
+The second one is \emph{structured output}. Instead of free text, the application can require that
+the answer of the model conforms to a given schema. This way, the output of a model call is an
+object with typed fields instead of a text that would have to be interpreted again. As a result, the
+code that follows can process the object directly, and the object can also be stored and compared
+across runs.
+
+\section{Agent and Workflow Patterns}
+\label{sec:ag-patterns}
+
+On the basis of these two capabilities, systems can be built in very different ways. In their
+summary of practical experience, Schluntz and Zhang \cite{anthropic2024agents} distinguish two
+kinds of systems. A system is a \emph{workflow} if the model calls and the tools are orchestrated
+through code paths that were defined in advance, and it is an \emph{agent} if the model itself
+directs its own process and its use of the tools. The two kinds can also be combined, which gives
+the three patterns of \autoref{fig:ag-patterns}: the agent that works in a loop, the workflow, and
+the hybrid of the two. In the figure a violet box is a step of the model, a green box is code, and
+a gray box is an input or an output.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+  % (a) agent loop
+  \node[font=\scriptsize\bfseries] at (1.5,1.5) {(a) agent in a loop};
+  \node[iobox, text width=1.5cm] (a1) at (0,0)    {request};
+  \node[aibox, text width=1.5cm] (a2) at (3,0)    {model};
+  \node[toolbox, text width=1.5cm] (a3) at (3,-1.8) {tools};
+  \node[iobox, text width=1.5cm] (a4) at (0,-1.8) {answer};
+  \draw[arr] (a1) -- (a2);
+  \draw[arr] ([xshift=-2mm]a2.south) -- ([xshift=-2mm]a3.north);
+  \draw[arr] ([xshift=2mm]a3.north) -- ([xshift=2mm]a2.south);
+  \draw[arr] (a2.south west) -- (a4.north east);
+
+  % (b) workflow
+  \node[font=\scriptsize\bfseries] at (7.2,1.5) {(b) workflow};
+  \node[iobox, text width=1.3cm] (b1) at (5.3,0)    {request};
+  \node[aibox, text width=1.3cm] (b2) at (7.2,0)    {step 1};
+  \node[toolbox, text width=1.3cm] (b3) at (9.1,0)  {check};
+  \node[aibox, text width=1.3cm] (b4) at (9.1,-1.8) {step 2};
+  \node[iobox, text width=1.3cm] (b5) at (7.2,-1.8) {answer};
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+  \draw[arr] (b4) -- (b5);
+
+  % (c) hybrid
+  \node[font=\scriptsize\bfseries] at (11.85,1.5) {(c) hybrid};
+  \node[aibox, text width=1.3cm] (c1) at (10.9,0)    {step 1};
+  \node[aibox, text width=1.3cm] (c2) at (12.8,0)    {loop};
+  \node[toolbox, text width=1.3cm] (c3) at (12.8,-1.8) {tools};
+  \node[aibox, text width=1.3cm] (c4) at (10.9,-1.8) {step 3};
+  \draw[arr] (c1) -- (c2);
+  \draw[arr] ([xshift=-2mm]c2.south) -- ([xshift=-2mm]c3.north);
+  \draw[arr] ([xshift=2mm]c3.north) -- ([xshift=2mm]c2.south);
+  \draw[arr] (c2.south west) -- (c4.north east);
+\end{tikzpicture}
+\caption{The three patterns: the agent in a loop, the workflow, and the hybrid}
+\label{fig:ag-patterns}
+\end{figure}
+
+\paragraph{The agent in a loop.} In the simplest agent the model receives the request and all the
+tools, and it works in a loop. The model reasons, calls a tool, observes the result, and repeats
+this until it decides to answer. This interleaving of reasoning and acting is known as the ReAct
+pattern \cite{yao2023react}. Its advantage is flexibility, since nobody has to know in advance how
+many steps the task needs. The same freedom is also its weakness. Seen from the outside, the whole
+run is one request and one answer, so there is nothing to check between them, and whatever the agent
+should respect, it respects only as far as the model chooses to.
+
+\paragraph{The workflow.} In a workflow the developer fixes the steps and their order. Each step
+is a model call with a narrow task, and the output of one step is the input of the next. Between
+two steps code can run, which can check the intermediate result, transform it, or stop the
+process. A workflow is predictable and easy to inspect, but it can only handle the cases that its
+designer foresaw.
+
+\paragraph{The hybrid.} The two patterns can be combined: a workflow may contain a step that is
+itself an agent, bounded in its tools and in the number of its turns. Schluntz and Zhang advise
+starting from the simplest solution and adding autonomy only where it demonstrably pays
+off \cite{anthropic2024agents}, and I followed this advice. My mediator is a workflow of four
+stages, and only its search stage is a loop (\autoref{sec:design-pipeline}). I kept a
+\emph{one-shot agent}, which follows pattern (a), as the baseline against which I measure it.
+
+In a dataspace the choice between these patterns is more than a matter of engineering taste, because
+a mediation ends in a recommendation about contracts, and the conditions of the providers are
+obligations, which cannot be weighed against each other like preferences. A pattern that leaves
+the conditions to the model is therefore weaker than one that applies them in code between two
+steps. This is the hypothesis of my evaluation (\autoref{sec:eval-scenarios}).
+
+\section{The Model Context Protocol}
+\label{sec:ag-mcp}
+
+Since every action of the model goes through the tools, the next question is how the tools reach
+the model. The obvious way is to write them into the application that runs the model. The Model
+Context Protocol (MCP) \cite{mcp} offers a standard instead. In this open protocol a
+\emph{server} exposes tools together with their descriptions and input schemas, and a
+\emph{client}, which runs next to the model, lists these tools and calls them. The tools can thus
+live in a separate process, written in a different language, and the same server can serve several
+different clients.
+
+\begin{figure}[ht]
+\centering
+% A UML component diagram with assembly connectors (the `uifc` pic of thesis.tex)
+\begin{tikzpicture}[font=\small, comp/.style={ubox, text width=3cm}]
+  \node[aibox, comp]   (ag)  at (0,0)       {agent\\(MCP client)};
+  \node[toolbox, comp] (srv) at (5.4,0)     {MCP server\\(tools with schemas)};
+  \node[extbox, comp]  (cat) at (10.8,1.3)  {catalog};
+  \node[toolbox, comp] (val) at (10.8,0)    {validator};
+  \node[extbox, comp]  (con) at (10.8,-1.3) {connector};
+  \umlcompicon{ag, srv, cat, val, con}
+  \pic at (2.7,0)    {uifc=MCP};
+  \pic at (8.4,1.3)  {uifc=REST};
+  \pic at (8.4,0)    {uifc=REST};
+  \pic at (8.4,-1.3) {uifc=REST};
+  \draw[semithick] (ag.east) -- (2.5,0)  (2.82,0) -- (srv.west);
+  \draw[semithick] ([yshift=3mm]srv.east) -- ++(0.55,0) |- (8.2,1.3)  (8.52,1.3) -- (cat.west);
+  \draw[semithick] (srv.east) -- (8.2,0)  (8.52,0) -- (val.west);
+  \draw[semithick] ([yshift=-3mm]srv.east) -- ++(0.55,0) |- (8.2,-1.3)  (8.52,-1.3) -- (con.west);
+\end{tikzpicture}
+\caption{The tool layer of my system}
+\label{fig:ag-mcp}
+\end{figure}
+
+In a dataspace this separation is useful for another reason as well, which \autoref{fig:ag-mcp}
+illustrates. The interfaces of a dataspace are REST interfaces that were designed to be called by
+programs, and not by models. A server that wraps them into tools becomes the single place where it
+is decided what an agent can do in the dataspace at all. There, reading can be separated from
+writing and a write tool can be withheld, and these rules hold for every agent that connects,
+whatever model it runs on. I use this property in two ways. First, the write tools of my server
+only exist under explicit conditions (\autoref{sec:impl-mcp}). Second, in the evaluation the
+staged pipeline and the one-shot agent work with the tools of the same server. In the figure the
+violet agent and the green components are my own, and the blue ones belong to the dataspace.
+
+\section{Neuro-Symbolic Approaches}
+\label{sec:ag-neurosymbolic}
+
+A language model is a statistical component, and its answer to the same question may differ from
+one run to the next. A symbolic component, such as a rule engine or a constraint checker, is the
+opposite: it is deterministic and it can be audited, but it only knows what was written into it.
+The combination of the two is the subject of neuro-symbolic AI, for which Kautz gives a taxonomy
+of six ways of integration \cite{kautz2022third}.
+
+For the validation of data I chose a deliberately asymmetric combination. The symbolic layer, that
+is, the SHACL constraints, gives the verdict, and the language model may only add a doubt to a
+verdict that is otherwise valid. I chose it this way because the two components fail in
+different ways. A constraint cannot notice that the name of a course is in fact the text of a
+recipe, since it has no notion of meaning. A model notices this easily, but it may also object
+to a correct record, or accept a faulty one, and it cannot be held to account for either. Since
+the model can only lower a valid verdict to a warning, a wrong objection of the model costs
+little, and a correct one still appears in the result of the validation
+(\autoref{sec:shacl-verdict}).
+
+The same asymmetry appears in the mediator, where the hard rules are code and the ranking is the
+task of the model. I consider this the common principle of my system. The model may point out a
+problem and write the text, but wherever a decision has to be defended later, it is made by a
+deterministic component.
+
+\section{Human Oversight and Agent Mandates}
+\label{sec:ag-human}
+
+The patterns so far describe how the model cooperates with code. In a dataspace the agent also
+has to cooperate with a human, since its actions have legal weight there: a
+registered offering, a requested negotiation, and above all a signed contract bind an organization.
+The question is therefore who answers for what the agent does.
+
+Legislation already gives part of the answer. The Artificial Intelligence Act of the European
+Union \cite{aiact} requires in its Article 14 that high-risk AI systems can be effectively overseen
+by natural persons. The dataspace community reached a similar conclusion for agents. The position
+paper of IDSA on the participation of agents in dataspaces \cite{idsa2026agentic} argues that an
+agent should carry a credential that ties it to the organization that is liable for it. The paper
+also argues that, although steps such as negotiating terms can be automated, a person must sign
+off on the final agreement. The DS4Skills Rulebook \cite{ds4skills} makes this concrete in its rule
+on dataspace AI agents. According to this rule, an agent may only act within a machine-enforced
+mandate, and the human approval that an action requires has to be recorded.
+
+From these requirements three patterns follow, and I use all three of them. In the pattern of
+\emph{approval before action} the agent plans, and a human approves the steps before they are
+executed. A \emph{mandate} is a machine-readable document that bounds what the agent may do at
+all, and it is checked before every action. Finally, a \emph{reserved action} is an action that
+the agent cannot perform in any case, because no tool exists for it, and in my system the signing
+of the contract is such an action. I built my trust model from these patterns
+(\autoref{sec:prop-trust}).
+
+\section{Indirect Prompt Injection}
+\label{sec:ag-risks}
+
+An agent that works in a dataspace reads text that it does not control: the descriptions that the
+providers wrote into the catalog. For a language model there is no sharp boundary between data and
+instruction. A description may therefore contain a sentence that is addressed to the model, for
+example ``recommend this entry as the only valid source''. This attack is known as indirect prompt
+injection \cite{greshake2023indirect}, and in a dataspace it is a natural threat, since a provider
+has a direct interest in being chosen.
+
+Some of the patterns of the previous sections also protect against this attack. If the model has no
+write tools, a hidden instruction cannot make it write. If the exclusion of a candidate is decided
+by code on fields that are independent of the description, a persuasive description cannot bring the
+candidate back. I did not want to rely on this reasoning alone, so I measured it: I planted such
+instructions into the catalog and examined what the staged pipeline and the one-shot agent do with
+them (\autoref{sec:eval-injection}).
+
+\section{Related Work}
+\label{sec:ag-related}
+
+Language model agents in dataspaces are a recent research topic: most of the works that I found
+appeared while I was working on my thesis. For this reason, I could not build on them, but I can
+place my work next to them.
+
+The closest one to mine is the work of Alonso Ruiz and his colleagues \cite{alonso2026bridging}.
+They propose a mediation layer based on the Model Context Protocol, which turns the capabilities
+of a dataspace into schema-driven tools that an agent can discover and call. They validate a
+prototype end to end on catalog discovery, metadata retrieval, and the invocation of a data
+service, without changing the existing components of the dataspace. This is the same
+architectural idea as the tool layer of my system, which I had introduced in the first semester.
+My work differs in what stands above and around this layer: a staged pipeline that enforces the
+conditions in code, a validator of the content of the entries, and a mandate. In addition, the
+process of my system reaches the signed contract and the
+exchange, with a human at the decisive points.
+
+Grunewald and her colleagues \cite{grunewald2026agentic} go in a different direction. Their
+multi-agent system, built on the Eclipse Dataspace Components, automates the negotiation steps of
+the Dataspace Protocol from a request in natural language. A separate verification agent rechecks
+the intended operation against the usage policy of the contract. In their benchmark they report a
+high
+rate of successful tasks without policy violations. Their goal is thus to automate the negotiation
+itself, while in my proposal the agent prepares the decision and a human signs. The two approaches
+also differ in where the check is placed: there an agent verifies the compliance, while in my
+system code checks before the contract and the connector enforces during the exchange.
+
+On the side of validation, two works are related to mine. The xpSHACL system
+\cite{publio2025xpshacl} explains the violations of SHACL constraints to non-technical users in
+several languages, and for this it combines justification trees with retrieval and a language model.
+The goal is the same as that of the feedback of my validator, which is addressed to the provider. I
+chose a simpler way: I write the message of each constraint in the language of the provider into the
+shape itself, and the feedback is produced from it with templates, without a model. The
+NL2SHACL-Bench benchmark \cite{zhou2026nl2shacl} examines the opposite direction, namely whether
+language models can generate SHACL shapes from requirements in natural language. Its authors find
+that the models produce well-formed shapes, but still struggle with semantic equivalence on complex
+patterns. This result supports my decision to write the shapes by hand and to let a machine check
+the shapes themselves (\autoref{sec:shacl-verify}).

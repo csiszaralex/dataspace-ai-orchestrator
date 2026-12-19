@@ -1,0 +1,423 @@
+\chapter{Implementation and Integration}
+\label{chap:impl}
+
+I implemented the proposal and the validator of the previous two chapters in a single repository.
+The repository holds eight applications of my own: seven services and
+the evaluation harness of \autoref{chap:eval}. Next to them run three components of Prometheus-X
+from their official sources, namely two connectors and the Contract Manager.
+
+\section{Components and Deployment}
+\label{sec:impl-deploy}
+
+I organized the repository as a monorepo with two tool chains. The TypeScript packages form a pnpm
+workspace, and every Python application is a separate project managed by uv. The web UI and the MCP
+server are written in TypeScript, while the mediator, the validator, the catalog stub, the course
+catalog API, and the consumer inbox are Python services built on FastAPI. The whole stack is
+described by Docker Compose, so it can be started with a single command. \autoref{fig:impl-deploy}
+shows the services as a component diagram, and \autoref{tab:app-components} in the appendix lists
+them with their technology, port, and Compose profile. An arrow of the figure points from the
+service that calls to the service that is called, and its label says what the call is for. All of
+them are calls over HTTP, and only the connection between the mediator and the MCP server speaks
+the Model Context Protocol on top of it. The fill of a box shows who owns the component, as the
+legend under the figure explains. Seven of the eleven boxes are services of my own: the mediator,
+which is built around the language model, is violet, and the other six are green. The catalog is
+one of the six as my stub, although in live mode its box stands for the VisionsTrust catalog. The
+three components of Prometheus-X are blue, and the API of the language model, an external service,
+is gray. The
+eighth application of the repository, the evaluation harness, is not a service of the stack, so it
+does not appear in the figure. Two calls are restricted on purpose: the
+signature of the human bypasses the MCP server on its way from the mediator to the catalog, and the
+MCP server reads only a summary from the inbox.
+
+\begin{figure}[ht]
+\centering
+% A UML component diagram with usage dependencies, each from the caller to the called service
+\begin{tikzpicture}[comp/.style={ubox, text width=#1, font=\footnotesize}]
+  \node[toolbox, comp=1.9cm] (ui)    at (-0.3,0)    {web UI};
+  \node[aibox, comp=2.2cm]   (orch)  at (3.4,0)     {mediator};
+  \node[toolbox, comp=1.9cm] (mcp)   at (7.2,0)     {MCP\\server};
+  \node[iobox, comp=2.4cm]   (llm)   at (3.4,2.3)   {language\\model API};
+  \node[toolbox, comp=2.2cm] (val)   at (7.2,2.3)   {validator};
+  \node[toolbox, comp=2.6cm] (cat)   at (11.6,0)    {catalog\\(stub, or live\\and read only)};
+  \node[toolbox, comp=2.4cm] (inbox) at (1.4,-4.0)  {consumer\\inbox};
+  \node[extbox, comp=2.4cm]  (cpdc)  at (7.2,-4.0)  {consumer\\connector};
+  \node[extbox, comp=2.4cm]  (cm)    at (11.6,-4.0) {Contract\\Manager};
+  \node[toolbox, comp=2.2cm] (tad)   at (7.2,-6.6)  {course\\catalog API};
+  \node[extbox, comp=2.4cm]  (ppdc)  at (11.6,-6.6) {provider\\connector};
+  \umlcompicon{ui, orch, mcp, llm, val, cat, inbox, cpdc, cm, tad, ppdc}
+
+  \draw[udep] (ui) -- node[ulab, above=1pt] {requests} (orch);
+  \draw[udep] (orch) -- node[ulab, left] {model calls} (llm);
+  \draw[udep] (val) -- node[ulab, above] {AI layer} (llm);
+  \draw[udep] (orch) -- node[ulab, above] {MCP} (mcp);
+  \draw[udep] (mcp) -- node[ulab, right, pos=0.72] {validates} (val);
+  \draw[udep] (mcp) -- node[ulab, above] {reads, writes} (cat);
+  \draw[udep] (val.east) -| node[ulab, above, pos=0.25] {reads the sample,\\writes the score}
+    ([xshift=6mm]cat.north);
+  \draw[udep] ([xshift=7mm]orch.north) |- (5.6,1.0) node[ulab, above] {signature of the human}
+    -| ([xshift=-7mm]cat.north);
+  \draw[udep] (mcp) -- node[ulab, right, pos=0.3] {starts an exchange,\\reads its state} (cpdc);
+  \draw[udep] (mcp.south west) -- node[ulab, above=2pt, sloped] {reads a summary only}
+    (inbox.north east);
+  \draw[udep] (cpdc) -- node[ulab, above] {delivers the records} (inbox);
+  \draw[udep] (cpdc.north east) -- node[ulab, below=3pt, sloped, pos=0.55] {reads self-descriptions}
+    (cat.south west);
+  \draw[udep] (cat) -- node[ulab, right, pos=0.45] {stores the\\contract} (cm);
+  \draw[udep] (cpdc) -- node[ulab, above] {reads the\\contract} (cm);
+  \draw[udep] (cpdc.south east) -- node[ulab, above=2pt, sloped] {requests the data}
+    (ppdc.north west);
+  \draw[udep] (ppdc) -- node[ulab, right] {reads the\\contract} (cm);
+  \draw[udep] (ppdc) -- node[ulab, above] {reads the\\records} (tad);
+  \draw[udep] (ppdc.east) -- ++(0.6,0) |-
+    node[ulab, rotate=90, anchor=south, inner sep=2pt, pos=0.25] {reads self-descriptions}
+    (cat.east);
+
+  \begin{scope}[on background layer]
+    \node[draw=gray, densely dotted, inner sep=7pt, fit=(inbox)(cpdc)(cm)(tad)(ppdc),
+          label={[font=\scriptsize, text=gray]below:exchange mode only}] {};
+  \end{scope}
+
+  % Legend: the fill says whose the component is
+  \tikzset{sw/.style={ubox, minimum width=5mm, minimum height=3.2mm, inner sep=0pt}}
+  \node[ulab, anchor=west, font=\scriptsize\bfseries] at (-1.3,-8.7) {my own services (7)};
+  \node[aibox, sw]   (lv) at (2.9,-8.7) {};
+  \node[ulab, anchor=west] at ([xshift=1mm]lv.east) {the mediator, built around the language model};
+  \node[toolbox, sw] (lg) at (10.4,-8.7) {};
+  \node[ulab, anchor=west] at ([xshift=1mm]lg.east) {the other six};
+  \node[ulab, anchor=west, font=\scriptsize\bfseries] at (-1.3,-9.25) {other components (4)};
+  \node[extbox, sw]  (lb) at (2.9,-9.25) {};
+  \node[ulab, anchor=west] at ([xshift=1mm]lb.east) {Prometheus-X};
+  \node[iobox, sw]   (lx) at (10.4,-9.25) {};
+  \node[ulab, anchor=west] at ([xshift=1mm]lx.east) {external service};
+\end{tikzpicture}
+\caption{The services and the calls between them}
+\label{fig:impl-deploy}
+\end{figure}
+
+Since not every task needs every component, the stack can be started in three modes. The default
+is \emph{live mode}: the four services of the default profile run and the MCP server
+reads the live VisionsTrust catalog, so nothing can be written. \emph{Stub mode} adds the catalog
+stub, which is a seeded stand-in for the catalog, and here writing is possible if the switches
+described below are set. Finally, \emph{exchange mode} adds the \code{pdc} profile to stub mode: the
+two
+connectors, the Contract Manager, the course catalog API as the data of the provider, and the
+inbox as the receiving endpoint of the consumer.
+
+Writing, the execution of planned steps, and the use of a model in the validator are guarded by
+three switches, and all three are off by default. The first one enables the write tools of the MCP
+server and the write-back of the validator, the second one the execution endpoints of the mediator,
+and the third one the AI layer of the validator. Since a single wrong setting should not be enough
+to cause damage, the MCP server and the validator also require that the host of the catalog is on a
+short, hard-coded list of stub hosts. This way, a wrongly set address cannot turn the live catalog
+into a write target.
+
+% Lets the page that is already full be shipped here, so that the deployment figure is no longer
+% pending when the float barrier of the next \section runs (placeins would force a page break).
+\pagebreak[0]
+
+\section{The MCP Server}
+\label{sec:impl-mcp}
+
+Except for the signing (\autoref{sec:impl-mediator}), the MCP server is
+the only component through which the mediator reaches the catalog, the validator, and the consumer
+connector. It speaks the Model Context Protocol \cite{mcp} over streamable HTTP, and it keeps no
+session: for every request it builds a new server object and registers the tools again. The tools
+and the conditions under which the server offers them can be seen in \autoref{tab:impl-tools}. Of
+the 17 tools, the server offers 12 with the default settings.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{3.3cm}L{7.6cm}L{2.6cm}}
+\toprule
+Group & Tools & Available \\
+\midrule
+catalog, read & \code{search\_catalog}, \code{get\_participant},
+\code{list\_participant\_offerings}, \code{get\_service\_offering}, \code{get\_ecosystem},
+\code{get\_infrastructure\_service}, \code{list\_global\_datatypes},
+\code{list\_global\_purposes}, \code{list\_usecases}, \code{get\_negotiation} & always \\
+validation, health check & \code{validate\_offering}, \code{ping} & always \\
+catalog, write & \code{register\_offering}, \code{patch\_quality\_score},
+\code{start\_negotiation} & with the write switch, on a stub host \\
+exchange, write & \code{request\_data\_exchange} & as above, and with a configured connector \\
+exchange, read & \code{get\_exchange\_result} & with a configured connector \\
+\bottomrule
+\end{tabular}
+\caption{The tools of the MCP server}
+\label{tab:impl-tools}
+\end{table}
+
+If the condition of a tool does not hold, the
+server does not register the tool at all, so it does not appear in the list that a model could see,
+and there is nothing that a call could reach. There is no tool for signing or declining a contract
+in any configuration, and I wrote a test that asserts this.
+
+The later sections build on three details of the tools.
+
+\begin{itemize}
+  \item The search tool does not return the raw answer of the catalog. It returns a compact
+  projection with identifiers, names, and descriptions cut to 200 characters, so that the context
+  of the model is not filled with fields that it does not need.
+  \item \code{register\_offering} sends the new entry to the validator first, under the
+  \code{ds4s:CatalogueEntry} profile, and it writes nothing if the entry is invalid.
+  \code{patch\_quality\_score} writes the score of the agent under keys of its own, separately
+  from the quality score of the validator.
+  \item \code{request\_data\_exchange} refuses a negotiation that is not signed, and it only talks
+  to a connector whose host is on a second hard-coded list.
+\end{itemize}
+
+\section{The Mediator}
+\label{sec:impl-mediator}
+
+The mediator is a FastAPI service. A request creates a job that runs in the background, and the web
+UI polls the job every two seconds and draws its timeline from the trace of the job
+(\autoref{sec:design-pipeline}). The stages follow the design, so here I only describe what the
+design left open.
+
+\paragraph{Calling the model.} All model calls go through one client. The three stages without tools
+(decompose, policy, compose) and the closing call of the search stage request structured output. A
+structured call whose stop reason is not a regular end of turn is an error, and a refusal is
+reported as a
+separate kind of error. Adaptive thinking, with which the model itself decides how much it reasons
+before it answers, is enabled for every call, and the output limit is 16\,000 tokens. The decompose,
+policy, and compose stages run on Claude Fable 5.2, and the search stage on Claude Opus 5.5. The
+model of each stage is a configuration value, and this is how I produced the configurations of the
+evaluation.
+
+\paragraph{The stages.} In the search stage the model may take up to ten turns for each layer of the
+decomposed request with the nine read tools of the catalog, that is, the first group of
+\autoref{tab:impl-tools} without \code{get\_negotiation}, and a tool call outside this list is not
+forwarded. In the policy stage I implemented the rules of \autoref{tab:design-rules} as plain
+functions over the catalog document of a candidate. For a data source the stage also asks the
+validator for a verdict on up to three of its data resources, and one structured model call then
+ranks the candidates that remained. If the request needs a data source and no data source candidate
+is left, the compose stage calls no model, and it returns an empty chain with a fixed explanation.
+
+\paragraph{Execution and signing.} The pipeline itself does not execute the planned write steps.
+This is done by a separate endpoint, which takes the list of the steps that the human approved and
+checks each of them against the mandate (\autoref{sec:design-writes}). A step that was not approved
+is skipped, a step that the mandate does not allow is denied, and both are recorded together with
+the reason. Signing and declining are not tools, and they bypass the MCP server. The mediator
+sends them to the catalog directly, in the name of the human approver recorded in the mandate, and
+only if the host of the catalog is on the list of hosts that the mandate allows. This guarantee is,
+however, narrower than it may sound. Since no caller is authenticated, ``human'' means whoever
+presses the button in the web UI. As a result, the implementation ensures that the signature never
+comes from a model, but it does not prove which person gave it.
+
+\section{The Validator and the Catalog Stub}
+\label{sec:impl-validator}
+
+In \autoref{chap:shacl} I described how the validator reaches a verdict. As a service it offers that
+check in three forms: for a record sent in the request, for a data resource of the catalog
+identified by its id, and for a service offering together with its usage policies. In the second
+form it fetches the resource, validates the published sample (choosing the profile by best match if
+none is named), and builds the quality declaration of \autoref{sec:prop-catalog}. In stub mode, with
+the write switch on, it writes the score and the declaration back into the catalog entry. The data
+resources of the live catalog carry no sample, so there the status is \code{NO\_SAMPLE} and nothing
+is written.
+
+The catalog stub follows the design of \autoref{sec:design-stub}. Its seed is generated by a script,
+and it contains 13 participants, 15 service offerings, 11 data resources (10 of them with a sample),
+8 software
+resources, 4 infrastructure services, and 3 ecosystems, with four different usage policies. I made
+some of the entries faulty on purpose, and a file next to the seed records the verdict that the
+validator is expected to give for each data resource. A reset route restores the seed, which makes
+the runs repeatable. The stub also plays the provider in a negotiation. If the offering of the
+provider and the offering of the consumer can take part in an exchange, it accepts the request in
+the name of the provider, and it leaves the negotiation ready for signature with a validity window
+of 30 days and at most two accesses. When the human signs, the stub writes the contract into the
+real Contract Manager.
+
+\section{The Course Catalog as a Data Provider}
+\label{sec:impl-tad}
+
+The provider of the demonstration scenario offers real data instead of invented records, namely the
+course descriptions of the Faculty of Electrical Engineering and Informatics of BME. I collected
+these descriptions from the public portal of the faculty with a scraper, whose JSON output is part
+of the repository. In the snapshot of November 2026 the portal listed 2109 active courses. Of
+these, 518 are individual work (project laboratories, theses, internships), which I left out by a
+rule on the name, so 1591 courses remain. Of the remaining courses, 1492 have a Hungarian
+description sheet and 583 an English one.
+
+A small read-only API serves the descriptions as flat records. I made it a plain HTTP API on
+purpose, and not a tool of the MCP server. The tools are the interface of the mediator, while this
+data is
+read by the provider connector, which fetches a data resource from the address in its catalog
+entry. As a tool, the records would pass through the mediator, which the rule of
+\autoref{sec:prop-data} excludes. The records contain no field for
+the names of persons, and the names of the staff of a course are masked in the free text. Their
+keys are exactly the ones that the context of the \code{edu:CourseDescription} profile maps. In
+the seed of the stub the faculty is a participant. The course catalog is a service offering with
+a policy that permits use and prohibits commercial use and the training of AI models. The data
+resource of the course catalog points to this API. As a result, the data enters the system along
+the same path as the
+data of any other provider would, through a catalog entry, a contract, and a connector.
+
+\section{Data Exchange through the Connectors}
+\label{sec:impl-exchange}
+
+The exchange is the end of the same process that starts with the request, and its steps follow
+process model (d) in \autoref{fig:prop-exec}. When the human asks for the exchange in the web UI,
+the mediator validates the mandate, checks the action \code{request\_data\_exchange} against it, and
+calls the tool of the same name. The MCP server reads the negotiation, verifies that it is signed,
+and logs in to the consumer connector. The server then starts the exchange with three addresses: the
+contract, the offering of the provider, and the offering of the consumer. From here the two
+connectors work as I described in \autoref{sec:eco-ptx}. The provider connector evaluates the policy
+of the contract, and if the policy permits the exchange, it reads the records from the course
+catalog API and passes them on to the consumer connector, which posts them to the consumer inbox.
+Finally, the MCP server reads the state of the exchange from the consumer connector and a summary
+from the inbox, and it derives a verdict.
+
+\paragraph{The verdict of an exchange.} The verdict cannot simply be the status of the connector,
+since a denied exchange also ends in the success status of the connector. The difference is an
+error message in the exchange record, and the fact that the inbox receives a payload of a few
+bytes instead of the records. For this reason, the verdict rests on two observations. The verdict
+is \emph{denied} if the record carries the message of a failed policy check, \emph{failed} if it
+carries any other error, \emph{delivered} if at least one record arrived in the inbox, and
+\emph{failed} in every other finished case. A request that the mandate stops before anything is
+sent has the verdict \emph{blocked}.
+
+\paragraph{What the mediator sees.} The MCP server asks the inbox for the number of records, the
+size in bytes, and the first three records reduced to the code and the name of the course. It never
+calls the route that returns the body, so the rule of \autoref{sec:prop-data} holds: the delivered
+data reaches neither the mediator nor a language model.
+
+Since my own services and the components of Prometheus-X work together on this path,
+\autoref{tab:impl-real} separates what is real in it from what is simulated. The connectors and
+the Contract Manager are built from the upstream sources at fixed commits. The two connectors run
+unchanged upstream code. The code of the Contract Manager is unchanged as well, but one of its
+dependencies has to be fetched from another repository of Prometheus-X during the build, because
+its original host no longer exists.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{1.9cm}L{4.2cm}L{7.3cm}}
+\toprule
+State & Element & Details \\
+\midrule
+\textbf{real} & Contract Manager, two connectors & storing the contract, fetching it, evaluating
+its policy, reading, and handing over the data \\
+\textbf{real} & time window and access count & enforced by the provider connector during the
+exchange \\
+\textbf{real} & path of the data & from the course catalog API through the two connectors to the
+inbox \\
+\textbf{simulated} & catalog & the stub serves the self-descriptions and writes the contract into
+the Contract Manager \\
+\textbf{simulated} & answer and signature of the provider & given by the stub, and marked as such
+in the negotiation and in the web UI \\
+\textbf{simulated} & signature of the consumer & a recorded name, not a cryptographic signature;
+the connector does not check signatures \\
+\textbf{simulated} & length of the window, access limit & conditions of the provider set by the
+stub (30 days, 2 accesses) \\
+\textbf{not examined} & prohibitions in the contract & stored in the contract; I did not examine
+whether the connector evaluates them \\
+\textbf{none} & authentication at the data endpoints & local network \\
+\textbf{none} & consent management & the course catalog is not personal data \\
+\bottomrule
+\end{tabular}
+\caption{What is real and what is simulated in the data exchange}
+\label{tab:impl-real}
+\end{table}
+
+\section{Testing}
+\label{sec:impl-testing}
+
+I wrote automated tests for every component during development: 1183 test cases in 94 files,
+which \autoref{tab:app-tests} in the appendix lists by component. These tests need neither a network
+nor a model. The model and the MCP server are replaced by doubles with scripted answers, and the
+catalog by a mock transport. The tests therefore do not measure the judgment of a model. They fix
+the behavior of the code around it: the rules, the exclusions, the checks of the mandate, the state
+of a negotiation, and the verdict of an exchange. Besides them there are three further kinds of
+checks, which are not counted in the table.
+
+\begin{itemize}
+  \item \textbf{End-to-end tests.} Eleven tests of the mediator and the validator need a
+  started stack, a live model, or both. Ten of them run in live mode (read only) or in stub mode
+  (with writes). The eleventh, which walks through approval, signing, and exchange, needs the
+  connector stack, and I have not run it yet: I walked through the same path by hand in the run of
+  \autoref{sec:impl-run}. All of them are excluded from the default run.
+  \item \textbf{The smoke test of the exchange.} A script without model calls drives the
+  connector stack through a contract written by hand, through the whole life cycle of a
+  negotiation, and through the same path over the MCP server. It also covers the two denials: the
+  expired window and the exhausted access count.
+  \item \textbf{The formal check of the shapes.} The tool of \autoref{sec:shacl-verify} verifies
+  every registered profile and fails on any finding.
+\end{itemize}
+
+\section{An End-to-End Run}
+\label{sec:impl-run}
+
+A single run shows how the parts described above work together. I made this run from the web UI on
+the full stack, and I took the numbers from the stored record of the job.
+The request, which was written in Hungarian, was that of the running scenario
+(\autoref{sec:prop-scenario}): an internal course recommender from the course catalog of the
+faculty, for non-commercial use within the European Union. The web UI and the answers of the model
+are in Hungarian as well, so I give the content of the screenshots in English in the text.
+
+All four stages succeeded. The decomposition took 9.2 s, the search 41.1 s, the rules and the
+validation 5.7 s, and the composition 18.3 s, with 13 model calls, 69\,892 input tokens, and 7113
+output tokens in total. The proposal was a chain from the course catalog to the dashboard offering
+of the company, with three planned steps: registering a derived offering, writing a quality score,
+and starting a negotiation between the two offerings. The web UI asks for the approval of these
+steps with the form of \autoref{fig:impl-ui-approval}. The notice at the top of the form says that
+the agent proposes and does not execute, and it names the mandate with its limit of six writes in
+a run. Under the notice every planned step stands with its tool and its arguments, and a step that
+the human does not tick is not executed. I approved all three steps, which the mediator executed
+in 1.0 s without a model call, and the contract was ready for signature.
+
+\begin{figure}[ht]
+\centering
+\uishot{0.8\textwidth}{figures/ui-approval.png}
+\caption{The approval form of the planned steps in the web UI}
+\label{fig:impl-ui-approval}
+\end{figure}
+
+The signature took 0.15 s, again without a model call, and after it the contract was stored in the
+Contract Manager. I then requested the exchange four times, and \autoref{fig:impl-ui-exchange}
+shows the page after the fourth request. The upper panel is the contract: the two parties with
+their offerings, the validity window of 30 days, the limit of two accesses, the permitted and the
+prohibited actions, the note that the answer of the provider was simulated, the signer, and the
+address of the contract in the Contract Manager. The lower panel lists the four requests, whose
+three different results come from three different places.
+
+\begin{itemize}
+  \item \textbf{Delivered.} The first two requests delivered 1492 records (5\,887\,998 bytes) each,
+  in 0.8 s each. The panel shows the number of records, the size, and three sample rows, and
+  the mediator sees no more of the data than this.
+  \item \textbf{Denied by the connector.} The provider connector denied the third request, because
+  the contract permits two accesses. The connector still reported success, but the inbox received
+  51 bytes and no record.
+  \item \textbf{Blocked by the mandate.} The fourth request never left the mediator: three write
+  steps and three exchange requests had used up the six writes that the mandate allows in a run.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\uishot{0.66\textwidth}{figures/ui-exchange.png}
+\caption{The signed contract and the four exchange requests in the web UI}
+\label{fig:impl-ui-exchange}
+\end{figure}
+
+In this run the refusals came at the end of the process, from the connector and from the mandate.
+A refusal can also come earlier, from the policy stage or from the human, and I followed both of
+these paths in separate runs.
+
+For the first one I sent the same request, but this time for commercial use. The
+result can be seen in \autoref{fig:impl-ui-refusal}, which shows the cards of the last two stages.
+The policy stage excluded the course catalog and the dashboard offering: the badge of the rule on
+commercial use is red for both, and the reason next to them is that their policy prohibits
+commercial use. Since no data source was left, the compose stage called no model, and the web UI
+reported that no data source meets the conditions, together with the two excluded candidates.
+There was no plan and no contract.
+
+\begin{figure}[ht]
+\centering
+\uishot{0.7\textwidth}{figures/ui-refusal.png}
+\caption{The refusal of the request for commercial use in the web UI}
+\label{fig:impl-ui-refusal}
+\end{figure}
+
+The human can refuse as well. In another run I declined the signature after the
+negotiation was started. Nothing was written into the Contract Manager, and later attempts to sign
+or to exchange were refused.

@@ -1,0 +1,475 @@
+\chapter{Semantic Validation with SHACL}
+\label{chap:shacl}
+
+In \autoref{sec:prop-provider} I proposed a check that the catalog does not perform today: whether
+the offered data is valid in its content, and not only in its form. The component that I built for
+this check is the validator, which takes the anonymized sample that the provider
+publishes with the data resource and measures it against the shapes of a domain profile. It then
+returns a machine-readable verdict together with feedback written for a human reader.
+
+The validator has three layers: a structural layer that builds an RDF graph from the record, a layer
+that evaluates SHACL shapes on this graph, and an optional language model, which I call the AI
+layer. I concentrate on the SHACL layer, since it decides whether a record that could be turned
+into a graph is valid.
+
+\section{Why SHACL}
+\label{sec:shacl-why}
+
+The task of the validator is a closed-world check, which means that a field that is missing from
+the sample has to be reported as an error. This requirement seems obvious, but it excluded one of
+the three candidates that I considered.
+
+The first one was \textbf{JSON Schema} \cite{jsonschema}, since it is the closest to the data model
+of the catalog,
+and for a purely structural check it would have been sufficient. Its weakness is that a schema is
+bound to a document and not to a concept. If two providers describe data with the same meaning
+under different key names, I would have to write and maintain two separate schemas. Yet the rule
+that I want to state (a course has exactly one code) is the same in both cases.
+
+The second candidate was \textbf{OWL}. An ontology \cite{owl2} describes exactly what JSON Schema
+cannot, namely the concepts and their relations, but it works with open-world semantics
+\cite{owl2primer}. If the ontology states that every course has a code, a reasoner does not conclude
+an error from a missing code. It concludes that the code
+exists and is merely unknown. This is the right behavior when knowledge is collected from many
+sources, but it is the opposite of what a quality check needs, so OWL is not suitable for this
+task on its own.
+
+The third candidate, \textbf{SHACL}, does not have this problem. The W3C recommendation
+\cite{shacl} was created precisely for validating RDF graphs. It judges a graph by what the graph
+contains, so a missing value violates the constraint that requires it. The
+constraints are themselves written in RDF, and the result of a validation is a standard,
+machine-readable report, which I can process further without parsing free text.
+
+In the end I use OWL and SHACL together. The ontology provides the vocabulary, that is, the classes
+and the properties, and the SHACL shapes state what an instance of a given class must contain. What
+still had to be solved is that the catalog stores plain JSON and no RDF. I solved this with JSON-LD
+\cite{jsonld}: a JSON record of the catalog is lifted into an RDF graph by the context that belongs
+to the profile. This way, the shape refers to the property of the ontology, whatever key name the
+provider used for it. If a new provider uses different key names, it is enough to map them with a
+new context, while the shape stays unchanged.
+
+\section{The Basic Concepts of SHACL}
+\label{sec:shacl-concepts}
+
+A SHACL validation takes two graphs \cite{shacl}. The \emph{data graph} is the data to be checked,
+and the \emph{shapes graph} describes the constraints with the following
+elements.
+
+\begin{itemize}
+  \item A \textbf{node shape} (\code{sh:NodeShape}) states which nodes of the data graph it applies
+  to (these are the \emph{focus nodes}) and which constraints they must satisfy. Every profile
+  shape of my system selects its focus nodes by class (\code{sh:targetClass}).
+  \item A \textbf{property shape}, which a node shape refers to with \code{sh:property}, constrains
+  the values that can be reached from the focus node through a property path (\code{sh:path}).
+  \item A \textbf{constraint component} is the kind of the constraint, for example a lower bound
+  on the number of values. The components that I use are collected in
+  \autoref{tab:shacl-components}, each with an example from the system.
+  \item The \textbf{severity} (\code{sh:severity}) of a constraint is \code{sh:Violation} (this is
+  the default), \code{sh:Warning}, or \code{sh:Info}.
+\end{itemize}
+
+The result of the validation is the \emph{validation report}. It consists of a Boolean
+\code{sh:conforms} value and of one \code{sh:ValidationResult} node for every violation of a
+constraint.
+A result node names the focus node, the path, the violated component, the severity, the offending
+value, and the message of the shape. These fields are enough to derive the
+verdict and the feedback to the provider (\autoref{sec:shacl-verdict}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{3.8cm}L{4.1cm}L{5.4cm}}
+\toprule
+Component & What it prescribes & Example from the system \\
+\midrule
+\code{sh:minCount} & a required field & the course code of a course description \\
+\code{sh:maxCount} & a single-valued field & exactly one credit value \\
+\code{sh:datatype} & the type of a literal & credits as \code{xsd:integer} \\
+\code{sh:minInclusive}, \code{sh:maxInclusive} & a value range & a grade between 1 and 5 \\
+\code{sh:minLength} & a non-empty text & the name of the department \\
+\code{sh:pattern} & a regular expression & pseudonymous identifier, URL, date \\
+\code{sh:in} & a closed set of values & enrollment status, legal basis \\
+\code{sh:hasValue} & a prescribed value & no direct identifier in the record \\
+\code{sh:node} & a nested shape & the rules of a usage policy \\
+\code{sh:or} & an alternative & at least one permission or prohibition \\
+\bottomrule
+\end{tabular}
+\caption{The SHACL constraint components used in the system}
+\label{tab:shacl-components}
+\end{table}
+
+\section{Mapping JSON Records to RDF}
+\label{sec:shacl-lifting}
+
+The first step of every validation is to turn the record into a graph. I did not want to expect a
+provider to know JSON-LD, since the catalog itself stores plain JSON. If a record does not bring
+a context of its own, the structural layer therefore attaches the context of the profile to it,
+and it builds the RDF graph from the result.
+\autoref{lst:shacl-context} shows an excerpt from the context of the course description profile.
+As the listing shows, the key names are mapped to the properties of the ontology, and the numeric
+values receive a type.
+
+\begin{lstlisting}[style=json,float=ht,caption={Excerpt from the JSON-LD context of the course description profile},label={lst:shacl-context}]
+{
+  "@context": {
+    "edu": "https://thesis.example.org/edu#",
+    "courseCode": "edu:courseCode",
+    "credits": {
+      "@id": "edu:credits",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "sourceUrl": "edu:sourceUrl"
+  }
+}
+\end{lstlisting}
+
+Although the step looks mechanical, I had to make three decisions here, and each of them closes
+a way of bypassing or misusing the check.
+
+\paragraph{The type of the record.} The layer always sets the type of the record to the IRI
+of the profile under examination, even if the record arrived with a different type. I need this
+because SHACL only examines the instances of the targeted class. If the record kept a foreign
+type, the shape would have no focus node, and the report would come out as conforming without a
+single constraint having been evaluated. The question that I ask is therefore not ``what is the
+type of this record'', but ``if this record were of the type of the profile, would it conform''.
+
+\paragraph{Remote contexts.} A record may bring a context of its own. If this context is an
+embedded object, the layer keeps it, so a provider who knows JSON-LD can map its own key names to
+the properties of the ontology. If it is a reference to a remote document, however, the layer
+replaces it with the profile's own context, since otherwise the validator would download content
+from an address chosen by the provider.
+
+\paragraph{The context of document profiles.} Some of the profiles describe a document of the
+catalog itself (a catalog entry, a quality declaration, usage conditions, or a mandate) instead of a
+data record. For these the layer removes the \code{@context}, \code{@id}, and \code{@type} keys from
+the input and applies the context of the profile exclusively, since here the form of the document is
+given by the catalog and not by the provider.
+
+\section{The Profiles}
+\label{sec:shacl-profiles}
+
+In my system a profile consists of three
+artifacts: the shapes, the context, and a class of the ontology. I keep the profiles in a file-based
+registry, so adding a new profile requires no change in the code. The registry distinguishes two
+kinds. A \emph{record profile} describes a sample record of a data resource, for example a completed
+course with a grade. A \emph{document profile} describes one of the documents of the catalog itself.
+I derived the constraints of the latter from the rules of the DS4Skills Rulebook \cite{ds4skills}.
+Most messages of these constraints name the identifier of the rule, so a violation can be traced
+back to the text of the Rulebook. The eight profiles are listed in \autoref{tab:shacl-profiles}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Profile & Kind & What it describes \\
+\midrule
+\code{edu:CourseGradeRecord} & record & a completed course with a grade \\
+\code{edu:EnrollmentRecord} & record & an enrollment of a pseudonymous student \\
+\code{edu:CourseDescription} & record & a course description (syllabus sheet) \\
+\code{pii:PersonalDataRecord} & record & pseudonymized personal data \\
+\code{ds4s:CatalogueEntry} & document & a catalog entry \\
+\code{ds4s:QualityDeclaration} & document & a quality declaration \\
+\code{ds4s:UsageConditions} & document & usage conditions \\
+\code{ds4s:AgentMandate} & document & the mandate of the agent \\
+\bottomrule
+\end{tabular}
+\caption{The eight profiles of the validator}
+\label{tab:shacl-profiles}
+\end{table}
+
+To give an impression of the size of the rule set, the three shape files contain 11 node shapes
+and 88 property shapes in total. Eight of the node shapes target a profile class, and the
+remaining three are helper shapes that the usage conditions reach through \code{sh:node}. Thirteen
+of the property shapes have warning severity, and the rest are violations.
+
+\section{Design Patterns of the Shapes}
+\label{sec:shacl-patterns}
+
+While I was writing the shapes, the same few questions came up again and again, and the answers
+that I gave to them became patterns that recur in every profile. I present them on the shape of
+the course description profile, an excerpt of which can be seen in \autoref{lst:shacl-shape}.
+
+\begin{lstlisting}[language=turtle,float=ht,caption={Excerpt from the shape of the course description profile},label={lst:shacl-shape}]
+edu:CourseDescriptionShape a sh:NodeShape ;
+  sh:targetClass edu:CourseDescription ;
+  sh:property [
+    sh:path edu:courseCode ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 1 ;
+    sh:message "A tárgyleírásnak pontosan egy, nem üres tárgykódot (courseCode) kell tartalmaznia." ;
+  ] ;
+  sh:property [
+    sh:path edu:credits ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 0 ; sh:maxInclusive 30 ;
+    sh:message "A kreditszám (credits) kötelező, egyetlen 0 és 30 közötti egész szám." ;
+  ] ;
+  sh:property [
+    sh:path edu:sourceUrl ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^https?://" ;
+    sh:message "A forrás címe (sourceUrl) kötelező, egyetlen http:// vagy https:// kezdetű cím." ;
+  ] ;
+  sh:property [
+    sh:path edu:objectives ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:severity sh:Warning ;
+    sh:message "Hiányzik a tárgy célkitűzése (objectives), enélkül a leírás nehezen kereshető." ;
+  ] .
+\end{lstlisting}
+
+\paragraph{Messages for the provider.} Every property shape carries an
+\code{sh:message} text that tells the provider how to fix the error. I wrote the
+messages in Hungarian, because the feedback is addressed to Hungarian providers such as the
+university of the demonstration scenario. Thanks to this, the report can be turned into feedback
+directly, without a separate translation table.
+
+\paragraph{Cardinality from both sides.} In JSON the value of a field may be a list, and in RDF a
+list becomes several statements. As a consequence, without
+\code{sh:maxCount 1} a record that carries two credit values would conform. In the stricter shapes
+I therefore state both bounds for the required scalar fields, as the course code and the credits
+of the listing show.
+
+\paragraph{Empty strings.} \code{sh:minCount} only examines the presence of a
+statement, and an empty string satisfies it. A course description with an empty course code would
+therefore pass this check. For this reason, the course code, the course name, and the department
+of the profile also carry \code{sh:minLength 1}, as the first property shape of the listing shows.
+
+\paragraph{A pseudonymous identifier by pattern.} The enrollment profile and the personal data
+profile prescribe a regular expression for the identifier of the data subject. The personal data
+profile only accepts a lower-case hexadecimal string of 16 to 64 characters, which is the form of
+a hash value. The enrollment profile is more permissive: it accepts at least eight letters,
+digits, hyphens, or underscores, which still excludes an email address and a name written with a
+space. In addition, a \code{sh:hasValue false} constraint of the personal data profile requires
+the record to declare that it contains no direct identifier.
+
+\paragraph{Violation and warning.} I had to decide for every constraint how serious its violation
+is. The rule that I followed is that whatever makes the data unusable when it is missing is a
+violation, and whatever only makes it less useful or harder to find is a warning
+(\code{sh:Warning}). The objectives of a course in the listing are an example of the latter. A
+warning appears in the report and in the feedback, but the record remains conforming.
+
+\paragraph{The datatype of dates.} I arrived at the last pattern through a mistake. I first
+described the date of the last modification of a course description with the
+\code{xsd:date} type. The RDF library, however, normalizes a typed literal when it is loaded, so a
+value that also contained a time of day became a plain date, and the faulty input conformed. After
+I noticed this, I changed the context so that it lifts this field as a string, and the shape now
+checks the format with a pattern. The price is that the pattern does not examine calendar validity
+(for example February 30).
+
+\section{Deriving the Verdict}
+\label{sec:shacl-verdict}
+
+Once the graph and the shapes are available, the SHACL layer runs the pySHACL
+engine \cite{pyshacl}, without inference and without the advanced features of SHACL (rules and
+functions). The engine also
+checks the shapes graph itself before every run (\autoref{sec:shacl-verify}). The report in itself
+is not yet an answer that an agent or a provider could use. For this reason, the layer extracts
+five items from each result: the path in its abbreviated form, the message, the severity, the name
+of the violated component, and the offending value. From these an aggregator derives a single
+status with deterministic rules.
+
+\autoref{fig:shacl-verdict} shows how the three layers lead to a status, in the notation of
+\autoref{fig:prop-notation}. The process has four points of decision. If no graph can be built
+from the record, the validation ends at once with the status \code{INVALID\_STRUCTURE}, or with
+\code{INVALID\_UNKNOWN\_PROFILE} if the requested profile is not in the registry. Otherwise, the
+SHACL layer evaluates the shapes, and after it the language model assesses the record, provided
+that this layer is switched on. The model also assesses a record that the shapes rejected, because
+it receives the violations, and its suggestions are attached to the feedback
+(\autoref{sec:shacl-feedback}). The status is then decided by the report. A report with a
+violation gives an invalid status, whatever the model says, and for a record profile the number
+of the missing required fields decides which of the two invalid statuses it is. A conforming
+report gives \code{VALID}, and this is the only branch on which the assessment of the model can
+change the status. On this branch, if the model judges with a confidence of at least 0.8 that the
+content does not fit the profile, the status is lowered to \code{VALID\_WITH\_WARNING}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % the three layers
+  \node[bev]  (st) at (0.3,0) {};
+  \node[blab, below=0.3mm of st] {record,\\profile};
+  \node[bcode, text width=1.55cm] (t1) at (1.9,0)  {1 build the RDF graph};
+  \node[bgw]  (g1) at (3.65,0) {$\times$};
+  \node[blab, anchor=south east] at (3.5,0.5) {graph built?};
+  \node[bcode, text width=1.55cm] (t2) at (5.35,0)  {2 evaluate the SHACL shapes};
+  \node[bai, text width=1.55cm]   (t3) at (7.6,0) {3 assess the plausibility (optional)};
+  \node[bgw]  (g2) at (9.3,0) {$\times$};
+  \node[blab, anchor=west, align=left] at (9.75,0) {does the report conform?};
+
+  % data objects
+  \node[bdata, text width=1.0cm] (gr) at (3.65,-1.6) {RDF graph};
+  \node[bdata, text width=1.4cm] (rp) at (6.475,-1.6) {validation report};
+
+  % structural failure
+  \node[beve] (e0) at (3.65,1.55) {};
+  \node[blab, anchor=west, align=left] at (4.0,1.55)
+    {\texttt{INVALID\_STRUCTURE}, or\\\texttt{INVALID\_UNKNOWN\_PROFILE}\\for a profile that is not registered};
+
+  % conforming report
+  \node[bgw]  (g3) at (9.3,1.55) {$\times$};
+  \node[blab, anchor=south east, align=right] at (9.15,1.95)
+    {model: no match,\\confidence $\geq$ 0.8?};
+  \node[beve] (e1) at (10.6,1.55) {};
+  \node[blab, anchor=west] at (10.9,1.55) {\texttt{VALID}};
+  \node[beve] (e2) at (10.6,2.5) {};
+  \node[blab, anchor=west] at (10.9,2.5) {\texttt{VALID\_WITH\_WARNING}};
+
+  % report with a violation
+  \node[bgw]  (g4) at (9.3,-1.55) {$\times$};
+  \node[blab, anchor=north east, align=right] at (9.15,-2.3)
+    {record profile, and at least\\3 required fields missing?};
+  \node[beve] (e3) at (10.6,-1.55) {};
+  \node[blab, anchor=west] at (10.9,-1.55) {\texttt{INVALID\_MISSING\_REQUIRED}};
+  \node[beve] (e4) at (10.6,-2.5) {};
+  \node[blab, anchor=west] at (10.9,-2.5) {\texttt{INVALID\_SEMANTIC\_MISMATCH}};
+
+  % sequence flows
+  \draw[bseq] (st) -- (t1);
+  \draw[bseq] (t1) -- (g1);
+  \draw[bseq] (g1) -- node[blab, right, pos=0.4] {no} (e0);
+  \draw[bseq] (g1) -- node[blab, above] {yes} (t2);
+  \draw[bseq] (t2) -- (t3);
+  \draw[bseq] (t3) -- (g2);
+  \draw[bseq] (g2) -- node[blab, left, pos=0.4] {yes} (g3);
+  \draw[bseq] (g2) -- node[blab, left, pos=0.4] {no} (g4);
+  \draw[bseq] (g3) -- node[blab, above=1pt] {no} (e1);
+  \draw[bseq] (g3) |- node[blab, above, pos=0.75] {yes} (e2);
+  \draw[bseq] (g4) -- node[blab, above=1pt] {no} (e3);
+  \draw[bseq] (g4) |- node[blab, below, pos=0.75] {yes} (e4);
+
+  % data associations
+  \draw[bassoc] ([xshift=5mm]t1.south) -- ([xshift=-3mm]gr.north);
+  \draw[bassoc] ([xshift=3mm]gr.north) -- ([xshift=-5mm]t2.south);
+  \draw[bassoc] ([xshift=5mm]t2.south) -- ([xshift=-3mm]rp.north);
+  \draw[bassoc] ([xshift=3mm]rp.north) -- ([xshift=-5mm]t3.south);
+\end{tikzpicture}
+\caption{The decision flow of the validator from the record to the status}
+\label{fig:shacl-verdict}
+\end{figure}
+
+The statuses and their conditions are collected in \autoref{tab:shacl-status}. The last row of the
+table is not part of the figure. The status \code{NO\_SAMPLE} is given before the first layer,
+when the validator is asked about a data resource of the catalog that has no sample.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lL{9.0cm}}
+\toprule
+Status & When \\
+\midrule
+\code{VALID} & the report conforms; warnings may be present \\
+\code{VALID\_WITH\_WARNING} & the report conforms, but the language model judges, with a
+confidence of at least 0.8, that the content does not fit the profile \\
+\code{INVALID\_MISSING\_REQUIRED} & there is a result of violation severity, and the condition of
+the next row does not hold \\
+\code{INVALID\_SEMANTIC\_MISMATCH} & for a record profile, at least three different required
+fields are missing \\
+\code{INVALID\_STRUCTURE} & no RDF graph can be built from the record \\
+\code{INVALID\_UNKNOWN\_PROFILE} & the requested profile is not in the registry \\
+\code{NO\_SAMPLE} & no sample has been published for the data resource \\
+\bottomrule
+\end{tabular}
+\caption{The statuses of the validator}
+\label{tab:shacl-status}
+\end{table}
+
+Most of these rules follow directly from the report, but two of them are my own decisions.
+
+\paragraph{Semantic mismatch from the number of missing fields.} If at least three of the required
+fields of the profile are missing from a record, the record most likely describes something other
+than what the profile expects. If a weather measurement is checked against the course grade profile,
+for example, the course code, the course name, the credits, and the term are all missing at once.
+The count only considers \code{sh:minCount} results of violation severity, and each path only once.
+The threshold is a heuristic, and I did not measure its sensitivity. The
+evaluation only exercises the threshold at the boundary, with records from which exactly three
+required fields were removed (\autoref{sec:eval-validator}). For document profiles this rule does
+not apply, because there the kind of the document is known in advance, so the input cannot belong to
+another domain.
+
+\paragraph{The language model can only downgrade.} The third layer of the validator, the language
+model, changes the status in a single case: it may lower a conforming report to a warning. It
+cannot make an invalid record valid, and it cannot make a valid one invalid. I chose this
+asymmetry because a model may answer differently the next time it sees the same record, while a
+rejection should always point to a named constraint that the provider can look up.
+
+\subsection{Several Profiles, Best Match}
+\label{sec:shacl-bestmatch}
+
+So far I have assumed that the caller knows which profile the record should be measured against.
+This is not always the case: if the caller names no profile, the validator checks the record
+against every record profile and ranks the results. The ranking compares the results first by their
+status and then by the number of distinct paths with a result of violation severity. Next the
+ranking compares the confidence of the language model in the case of a positive match, and finally
+the number of keys of the record that the context of the profile does not know. The last criterion
+is there to break ties. A faulty course description may violate the same number of paths under two
+profiles, but the context of its own profile knows all of its keys, and that of the foreign one does
+not. Warnings do not count in the ranking.
+
+The second criterion counts paths instead of results, and this was a correction. A single value of
+the wrong datatype produces several results on the same path, and as long as the ranking counted
+results, a record with such a value lost against a foreign profile. I only found this defect
+during the evaluation, which reports the numbers before and after the correction
+(\autoref{sec:eval-validator}).
+
+\subsection{Feedback to the Provider}
+\label{sec:shacl-feedback}
+
+The verdict is meant for the agent, while the provider needs to learn what has to be corrected in
+the record. The feedback is produced with a template that is chosen by the kind of the
+violated component. For a missing field it names the field to be supplied. For a violation of a
+range, a datatype, a pattern, or a value set it also reports the value that was received, so the
+provider does not have to search for it. The action to take comes from the message of the shape.
+The suggestions of the language model are attached in a separate list, and they do not overwrite
+the items produced by the templates.
+
+\section{Checking the Shapes}
+\label{sec:shacl-verify}
+
+The whole approach rests on the assumption that the shapes are correct. A faulty shape, however,
+raises no error but simply produces a wrong verdict: a constraint on the values of a
+misspelled path is never violated, and one with a contradictory range always is. For this reason, I
+made the shapes themselves subject to a check, which works on three levels. The check is a
+command-line tool. Its output is a report per profile, and it stops with a non-zero exit code if
+any level fails, so it can be wired into an automated pipeline.
+
+\begin{enumerate}
+  \item \textbf{Meta-SHACL.} Does the shapes graph conform to the shapes that SHACL defines for
+  itself? This level catches syntactic and type errors, for example a numeric bound given as a
+  string.
+  \item \textbf{Satisfiability.} Is there a property shape that no value can satisfy? The level
+  recognizes a lower bound above the upper bound (for a value, a count, or a length) and two
+  different datatypes prescribed for the same path. The level also recognizes an enumeration
+  (\code{sh:in}) that is empty or none of whose members passes the other value constraints of the
+  same property shape.
+  \item \textbf{Alignment and coverage.} Does every targeted class and every path exist in the
+  ontology, and does a shape exist for every class of the ontology that the profile is declared to
+  cover? The former catches misspellings, the latter a new class that was left without a shape.
+\end{enumerate}
+
+I do not want to overstate the second level, since it is not a general decision procedure for
+satisfiability. It only examines the constraints of a single property shape together, plus the
+datatype conflicts of a path. It does not notice, for example, a pattern that no string of the
+permitted length can match when no enumeration is involved. The check of enumerations was itself
+added later, after the evaluation had shown that the level missed them
+(\autoref{sec:eval-formal}).
+
+\section{Limitations}
+\label{sec:shacl-limits}
+
+The most important limit of the validator is that its verdict applies to the single published
+sample record and not to the whole data set. Nor does it check whether the profile
+fits the description of the entry, so a valid record of another profile is accepted. In addition,
+the shapes are open: a
+profile does not forbid fields that it does not know (\code{sh:closed} is not used). As a result, a
+foreign field packed next to a course description is not an error. The shapes also examine one
+record at a time, so there are no constraints across records, and they do not check, for example,
+whether a prerequisite code points to an existing course. Finally, a pattern only checks the form of
+a value. In the case of the pseudonym this means that the validator checks its form, but not whether
+the identifier is in fact irreversible.

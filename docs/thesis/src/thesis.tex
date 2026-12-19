@@ -1,18 +1,27 @@
 \documentclass[12pt,a4paper,oneside]{report}             % Single-side
 %\documentclass[11pt,a4paper,twoside,openright]{report}  % Duplex
 
-\input{include/packages}
-
-% ---- Saját kiegészítő csomagok (a sablonon felül) ----
-\usepackage{tabularx}
-\usepackage{enumitem}
+% TikZ is loaded before the packages of the template on purpose. Loaded after them, the
+% arrows.meta library stops with 58 errors ("You can't use \unskip in vertical mode",
+% pdfTeX with pgf 3.1.12). The order was found by bisection, the cause is not identified.
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
+
+\input{include/packages}
+
+% ---- Packages on top of the template ----
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+% Keeps every float inside the section that refers to it.
+\usepackage[section]{placeins}
+% A paragraph column that is not justified: table cells are too narrow for justified text.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
 \renewcommand{\arraystretch}{1.25}
 
-% ---- TikZ stílusok ----
+% ---- TikZ styles ----
 \tikzset{
   box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt, font=\small},
   aibox/.style={box, fill=violet!14},
@@ -25,11 +34,116 @@
   darr/.style={-{Stealth[length=2.4mm]}, semithick, dashed},
 }
 
-% ---- Kódlisták (a sablon lstset-jét felülíró stílus) ----
+% ---- BPMN elements of the process models ----
+% Events are circles, activities rounded boxes, gateways diamonds, data objects sheets with a
+% folded corner. The fill of an activity says who performs it (see the notation figure).
+\tikzset{
+  bev/.style={draw, circle, minimum size=5.4mm, inner sep=0pt, line width=0.5pt},
+  bevi/.style={bev, double, double distance=0.7pt},
+  beve/.style={bev, line width=1.5pt},
+  btask/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=2.5pt,
+    font=\scriptsize, line width=0.5pt},
+  bhum/.style={btask, fill=yellow!22},
+  bai/.style={btask, fill=violet!14},
+  bcode/.style={btask, fill=green!12},
+  bext/.style={btask, fill=blue!10},
+  bgw/.style={draw, diamond, minimum size=7.5mm, inner sep=0pt, line width=0.5pt,
+    font=\footnotesize},
+  bdata/.style={minimum height=10mm, inner sep=2pt, align=center, font=\scriptsize,
+    append after command={\pgfextra{%
+      \draw[line width=0.5pt] (\tikzlastnode.north west)
+        -- ([xshift=-2.2mm]\tikzlastnode.north east) -- ([yshift=-2.2mm]\tikzlastnode.north east)
+        -- (\tikzlastnode.south east) -- (\tikzlastnode.south west) -- cycle;
+      \draw[line width=0.5pt] ([xshift=-2.2mm]\tikzlastnode.north east)
+        |- ([yshift=-2.2mm]\tikzlastnode.north east);}}},
+  bseq/.style={-{Latex[length=1.9mm]}, line width=0.6pt},
+  bmsg/.style={{Circle[open, length=1.3mm]}-{Latex[open, length=1.9mm]}, dashed,
+    line width=0.5pt},
+  bassoc/.style={-{Straight Barb[length=1.1mm]}, densely dotted, line width=0.6pt},
+  blink/.style={densely dotted, line width=0.6pt},
+  blab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+}
+% \bpmnpool{x left}{y top}{x right}{y bottom}{name}: a pool with its name in a column on the left
+\newcommand{\bpmnpool}[5]{%
+  \draw[line width=0.7pt] (#1,#2) rectangle (#3,#4);
+  \draw[line width=0.7pt] ($(#1,#2)+(0.45,0)$) -- ($(#1,#4)+(0.45,0)$);
+  \node[rotate=90, font=\scriptsize\bfseries] at ($(#1,#2)!0.5!(#1,#4)+(0.225,0)$) {#5};}
+% \bpmnlane{x left}{y top}{x right}{y bottom}{name}: a lane inside a pool
+\newcommand{\bpmnlane}[5]{%
+  \draw[line width=0.4pt] (#1,#2) rectangle (#3,#4);
+  \draw[line width=0.4pt] ($(#1,#2)+(0.45,0)$) -- ($(#1,#4)+(0.45,0)$);
+  \node[rotate=90, font=\scriptsize] at ($(#1,#2)!0.5!(#1,#4)+(0.225,0)$) {#5};}
+% \bpmnblackbox{x left}{y top}{x right}{y bottom}{name}: a participant whose process is not shown
+\newcommand{\bpmnblackbox}[5]{%
+  \draw[line width=0.7pt] (#1,#2) rectangle (#3,#4);
+  \node[font=\scriptsize\bfseries] at ($(#1,#2)!0.5!(#3,#4)$) {#5};}
+% \bpmnmsgmark{node}: the envelope of a message event; \bpmnmsgmarkfilled for a sending end event
+\newcommand{\bpmnmsgmark}[1]{%
+  \draw[line width=0.3pt] ($(#1.center)+(-1.35mm,-0.9mm)$) rectangle ($(#1.center)+(1.35mm,0.9mm)$);
+  \draw[line width=0.3pt] ($(#1.center)+(-1.35mm,0.9mm)$) -- ($(#1.center)+(0,-0.1mm)$)
+    -- ($(#1.center)+(1.35mm,0.9mm)$);}
+\newcommand{\bpmnmsgmarkfilled}[1]{%
+  \fill ($(#1.center)+(-1.35mm,-0.9mm)$) rectangle ($(#1.center)+(1.35mm,0.9mm)$);
+  \draw[white, line width=0.35pt] ($(#1.center)+(-1.35mm,0.9mm)$) -- ($(#1.center)+(0,-0.1mm)$)
+    -- ($(#1.center)+(1.35mm,0.9mm)$);}
+% \bpmnsubmark{node}: the marker of a collapsed subprocess
+\newcommand{\bpmnsubmark}[1]{%
+  \node[draw, line width=0.3pt, minimum size=2.2mm, inner sep=0pt, font=\tiny]
+    at ([yshift=1.7mm]#1.south) {+};}
+
+% ---- UML elements ----
+% Component diagram: `ubox` turns a box into a component, \umlcompicon draws the component icon,
+% the `uifc` pic is an assembly connector (the ball is the provided interface, the socket around it
+% belongs to the component that requires it), and `udep` is a usage dependency.
+% Class diagram: \umlclass, with `uassoc` for a navigable association and `ucompo` for a composition.
+% State machine: `ustate`, `uinit`, `ufinal`, and `utrans`. Communication diagram: `ubox` for a
+% participant and `ulink` for a link. `ulab` is the label of a connection in all of them.
+\tikzset{
+  ubox/.style={sharp corners},
+  uifc/.pic={
+    \draw[semithick] (0,0) circle[radius=1.2mm];
+    \draw[semithick] (0,2mm) arc[start angle=90, end angle=270, radius=2mm];
+    \node[font=\scriptsize, anchor=south] at (0,2.2mm) {#1};},
+  udep/.style={-{Straight Barb[length=1.6mm]}, dashed, line width=0.5pt},
+  ucls/.style={draw, fill=gray!10, align=center, inner sep=3pt, minimum height=6mm,
+    font=\footnotesize\bfseries},
+  uattr/.style={draw, align=left, inner sep=3pt, font=\scriptsize\ttfamily},
+  uassoc/.style={-{Straight Barb[length=1.6mm]}, line width=0.5pt},
+  ucompo/.style={{Diamond[length=2.8mm, width=1.7mm]}-{Straight Barb[length=1.6mm]},
+    line width=0.5pt},
+  ustate/.style={draw, rounded corners=3mm, align=center, minimum height=8mm, inner sep=5pt,
+    font=\small},
+  uinit/.style={circle, fill=black, minimum size=2.8mm, inner sep=0pt},
+  ufinal/.style={circle, draw, minimum size=3.6mm, inner sep=0pt, line width=0.5pt,
+    path picture={\fill (path picture bounding box.center) circle[radius=1.1mm];}},
+  utrans/.style={-{Straight Barb[length=1.6mm]}, line width=0.5pt},
+  ulink/.style={line width=0.5pt},
+  ulab/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+}
+% \uishot{width}{file}: a screenshot of the web UI in a hairline frame
+\newcommand{\uishot}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}}}
+% \umlcompicon{nodes}: the component icon in the upper right corner of the listed nodes
+\newcommand{\umlcompicon}[1]{%
+  \foreach \n in {#1} {
+    \draw[line width=0.4pt] ([xshift=-4.2mm, yshift=-1.2mm]\n.north east) rectangle ++(3mm,-2.4mm);
+    \foreach \y in {-1.6mm, -2.6mm}
+      \draw[line width=0.4pt, fill=white] ([xshift=-4.8mm, yshift=\y]\n.north east)
+        rectangle ++(1.2mm,-0.6mm);}}
+% \umlclass{node}{position}{width}{name}{attributes}: a class with its name compartment as <node>
+% and its attribute compartment as <node>A
+\newcommand{\umlclass}[5]{%
+  \node[ucls, text width=#3] (#1) at (#2) {#4};
+  \node[uattr, text width=#3, anchor=north] (#1A) at ([yshift=\pgflinewidth]#1.south) {#5};}
+
+% ---- Listings ----
+% The style is selected after \input{include/preamble}, since the \lstset of the template would
+% otherwise override it.
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codekw}{RGB}{20,70,160}
 \definecolor{codestr}{RGB}{150,0,24}
 \definecolor{codecmt}{RGB}{95,110,95}
+\definecolor{codelit}{RGB}{0,110,70}
 \lstdefinestyle{thesis}{
   backgroundcolor=\color{codebg}, basicstyle=\ttfamily\scriptsize,
   keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr},
@@ -42,15 +156,45 @@
     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ö}{{\"O}}1 {Ő}{{\H O}}1 {Ú}{{\'U}}1 {Ü}{{\"U}}1 {Ű}{{\H U}}1
     {–}{{--}}1 {→}{{$\to$}}1
 }
-\lstset{style=thesis}
+% JSON: keys in blue, string values in red, numbers and literals in green. A string is a value if it
+% follows a colon or stands in an array, so the style keeps track of the open objects and arrays.
+\makeatletter
+\newif\ifjson@value
+\def\json@stack{} % the open containers, innermost first: o = object, a = array
+\def\json@top{\expandafter\json@top@\json@stack o\relax}
+\def\json@top@#1#2\relax{#1}
+\def\json@pop{\ifx\json@stack\@empty\else\expandafter\json@pop@\json@stack\relax\fi}
+\def\json@pop@#1#2\relax{\gdef\json@stack{#2}}
+\def\json@do#1{\ifnum\lst@mode=\lst@Pmode #1\fi} % only outside strings
+\lst@Key{jsonsyntax}{false}[t]{\lstKV@SetIf{#1}\lst@ifjson}
+\lstdefinestyle{json}{
+  jsonsyntax=true, morestring=[b]", alsoletter={0123456789.+-},
+  stringstyle=\ifjson@value\color{codestr}\else\color{codekw}\fi,
+  MoreSelectCharTable=%
+    \lst@DefSaveDef{`:}\json@colon{\json@colon\json@do{\global\json@valuetrue}}%
+    \lst@DefSaveDef{`,}\json@comma{\json@comma
+      \json@do{\if a\json@top\global\json@valuetrue\else\global\json@valuefalse\fi}}%
+    \lst@DefSaveDef{`\{}\json@lbrace{\json@lbrace
+      \json@do{\xdef\json@stack{o\json@stack}\global\json@valuefalse}}%
+    \lst@DefSaveDef{`[}\json@lbrack{\json@lbrack
+      \json@do{\xdef\json@stack{a\json@stack}\global\json@valuetrue}}%
+    \lst@DefSaveDef{`\}}\json@rbrace{\json@rbrace\json@do{\json@pop}}%
+    \lst@DefSaveDef{`]}\json@rbrack{\json@rbrack\json@do{\json@pop}}%
+}
+\lst@AddToHook{Init}{\gdef\json@stack{}\global\json@valuefalse}
+\lst@AddToHook{Output}{%
+  \lst@ifjson\ifnum\lst@mode=\lst@Pmode\def\lst@thestyle{\color{codelit}}\fi\fi}
+\makeatother
+\lstdefinelanguage{turtle}{
+  morestring=[b]", morecomment=[l]\#, morekeywords={a}, sensitive=true,
+}
 
-% ---- Kép-helykitöltő ----
+% ---- Placeholder for a missing figure ----
 \newcommand{\placeholderbox}[2]{%
   \setlength{\fboxsep}{6pt}%
   \fbox{\parbox[c][#1][c]{0.82\textwidth}{\centering\itshape\color{gray!65} #2}}%
 }
 
-%TODO Set the main variables
 \newcommand{\vikszerzoVezeteknev}{Csiszár}
 \newcommand{\vikszerzoKeresztnev}{Alex Gergő}
 
@@ -66,23 +210,31 @@
 \newcommand{\vikkonzulensCVezeteknev}{}
 \newcommand{\vikkonzulensCKeresztnev}{}
 
-\newcommand{\vikcim}{Adatterek orkesztrációs folyamatainak AI alapú támogatása} % Cím
-\newcommand{\vikdatum}{2026. november 10.}
-\newcommand{\viktanszek}{\bmemit} % Tanszék
-%\newcommand{\vikdoktipus}{\msc} % Dokumentum típusa (\bsc vagy \msc)
-\newcommand{\vikdoktipus}{\msc}
-\newcommand{\vikmunkatipusat}{diplomatervet} % a "hallgató nyilatkozat" részhez: szakdolgozatot vagy diplomatervet
+% The official English title, verbatim. The Hungarian title of the topic announcement:
+% Adatterek orkesztrációs folyamatainak AI alapú támogatása
+\newcommand{\vikcim}{AI-based support for orchestration processes in dataspaces}
+\newcommand{\vikdatum}{\today}
+\newcommand{\viktanszek}{\bmemit} % department
+\newcommand{\vikdoktipus}{\msc} % document type (\bsc or \msc)
+\newcommand{\vikmunkatipusat}{diplomatervet} % used by the Hungarian student declaration
 
 \input{include/tdk-variables}
 \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev} % egy szerző esetén
 %\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev, \tdkszerzoB} % két szerző esetén
 
 
-\input{include/thesis-hu}
-%\input{include/thesis-en}
+%\input{include/thesis-hu}
+\input{include/thesis-en}
 
 \input{include/preamble}
 \renewcommand{\code}[1]{\texttt{\small #1}}
+\lstset{style=thesis}
+% include/preamble sets the Hungarian names of listings
+\renewcommand{\lstlistingname}{Listing}
+\renewcommand{\lstlistlistingname}{List of Listings}
+
+% Long addresses in the bibliography may also break at a hyphen.
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-}\makeatother
 
 %--------------------------------------------------------------------------------------
 % Table of contents and the main text
@@ -103,28 +255,26 @@
 
 \tableofcontents\cleardoublepage
 \include{include/declaration} %TODO Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
-\include{content/0_abstract}
+\include{content/00_abstract}
 
 
 % The main part of the thesis
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \pagenumbering{arabic}
 
-%TODO import your own content
-\include{content/1_bevezetes}
-\include{content/2_motivacio}
-\include{content/3_elhelyezes}
-\include{content/4_keretrendszer}
-\include{content/5_komponensek}
-\include{content/5a_shacl_validacio}
-\include{content/6_kitekintes}
-\include{content/7_eredmenyek}
-\include{content/8_osszefoglalas}
+\include{content/01_introduction}
+\include{content/02_data_spaces}
+\include{content/03_agent_patterns}
+\include{content/04_proposal_design}
+\include{content/05_shacl_validation}
+\include{content/06_implementation}
+\include{content/07_evaluation}
+\include{content/08_conclusion}
 
 
 % Acknowledgements
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-%\include{content/Z_koszonet}
+%\include{content/Z_acknowledgements}
 
 
 % List of Figures, Tables
@@ -142,6 +292,6 @@
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{content/Y_fuggelek}
+\include{content/A_appendix}
 
 \end{document}

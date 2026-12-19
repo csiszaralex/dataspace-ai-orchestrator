@@ -1,0 +1,1033 @@
+\chapter{Proposal and Design}
+\label{chap:proposal}
+
+My proposal puts the previous two chapters together: it states where an
+AI-based component can support the participants of a dataspace, what it should be allowed to do, and
+what must remain the decision of code or of a human. I describe the design with which I turned this
+proposal into a system in the same chapter, since a design decision can only be judged next to the
+element of the proposal that it serves.
+
+\section{Gaps in the Support of the Participants}
+\label{sec:prop-gaps}
+
+A dataspace gives its participants a strong infrastructure for the exchange itself. As I showed in
+\autoref{sec:ds-lifecycle}, however, the steps before the exchange are left almost entirely to the
+participants, and I found gaps there at three places. In each of them somebody has to interpret a
+request or a description, which the infrastructure does not do.
+
+The first gap is on the side of the consumer. Somebody who needs data does not think in catalog
+entries but in a goal, for example ``I want to build a course recommender for our employees''. To
+reach this goal the consumer has to find out which kinds of entries are needed at all, find
+candidates for each of them, and read their usage policies. Finally, the consumer has to check
+whether the conditions of the goal are compatible with every one of them. The catalog supports only
+the search for candidates, with a keyword search.
+
+The second gap is on the side of the provider, who registers an entry and receives no feedback on
+whether the description and the data behind it are usable. Since the catalog accepts the entry if
+its schema is correct, a problem of the content only comes to light at the first exchange, when the
+contract is already signed. The third one follows from the second and concerns the catalog as a
+whole. Since the content of the entries is not checked, the catalog cannot tell a careful provider
+from a careless one, and a consumer who sees two entries with similar descriptions has nothing to
+distinguish them by.
+
+My proposal addresses these gaps with two components. A \emph{mediator agent} supports the
+consumer, and a \emph{semantic validator} supports the provider and, through a quality signal
+written into the catalog, every reader of the catalog. The two are connected: the mediator uses
+the verdict of the validator when it decides which candidates may enter a proposal.
+
+\section{A Running Scenario}
+\label{sec:prop-scenario}
+
+To make the proposal concrete, I use one scenario throughout the chapter, and I return to it in
+the later chapters as well. The learning and development team of a company wants to build an
+internal course recommender. For this it needs the course descriptions of a university: the
+codes, the names, the credits, the objectives, and the syllabi of the courses. The use is
+non-commercial, and the data must stay within the European Union.
+
+Three actors appear in this scenario. The university is the provider, and it offers its course
+catalog as a data resource with a usage policy that permits use but prohibits commercial
+exploitation and the training of AI models. The company is the consumer, and it has a service
+offering of its own that would receive the data. Between them stands the mediator, which works for
+the consumer.
+
+I kept the scenario simple on purpose, but it can be made harder in ways that occur in practice. If
+the company asked for commercial use, the policy of the university would prohibit it, and the right
+answer would be that no suitable source exists. If the company needed the study results of students
+instead of the public course descriptions, the data would be personal, and a chain would only be
+acceptable with a pseudonymizing or anonymizing service between the source and the consumer.
+Finally, if the sample published with a data resource turned out to be faulty, the entry should not
+be recommended, however attractive its description is. I use these variants in the evaluation
+(\autoref{sec:eval-scenarios}).
+
+\section{Design Goals}
+\label{sec:design-goals}
+
+Whatever happens inside the system, it must guarantee six things. I number these goals, because the
+following sections refer back to them when they justify a decision.
+
+\begin{enumerate}[label=\textbf{G\arabic*}, ref=G\arabic*]
+  \item\label{goal:explain}
+  \textbf{A proposal can be explained.} In a dataspace the result of a mediation is a
+  recommendation about contracts and possibly about sensitive data. A recommendation that cannot
+  show how it was reached is of little use, so every intermediate result must be kept and shown.
+  \item\label{goal:code}
+  \textbf{Conditions are enforced by code.} A language model interprets a request well, but
+  it does not apply a condition reliably. A condition that must hold (a region, a prohibited use,
+  an invalid sample) is therefore decided by code, and the model is not asked for its opinion.
+  \item\label{goal:human}
+  \textbf{Nothing irreversible happens without a human.} The agent only proposes, a human
+  approves what it may write, and only a human signs.
+  \item\label{goal:live}
+  \textbf{The live catalog is never written to.} The system reads a catalog that other
+  organizations use. No fault of the configuration or of a model may turn it into a write target.
+  \item\label{goal:ptx}
+  \textbf{The components of Prometheus-X are used unchanged.} The system connects to the
+  connector and to the Contract Manager from the outside, through their public interfaces.
+  \item\label{goal:measure}
+  \textbf{The behavior can be measured.} The evaluation needs runs that can be compared, so
+  the outputs of the steps must have a fixed, typed form.
+\end{enumerate}
+
+\section{Support for the Consumer: the Mediator}
+\label{sec:prop-consumer}
+
+What I propose for the consumer is an agent that turns a request written in free text into a
+\emph{service chain}. A service chain is a sequence of catalog entries (a data source, optionally
+a processor, and a consumer service) that together satisfy the request and its conditions. The
+agent does this in
+four steps. It first decomposes the request into the layers of the chain and into the conditions
+that hold for the whole chain. Then it searches the catalog for candidates of each layer. After
+that, it checks the candidates against the conditions and against the verdict of the validator, and
+finally it composes a chain from the candidates that remained.
+
+The most important property of this agent is that it only
+\emph{proposes}. Its result is a document that a human can read and judge, and for this reason I
+require three things from a proposal. It must name the entries of the chain together
+with the reason why each of them was chosen. It must also name the candidates that were rejected
+and the reason for the rejection, since a consumer who expected a well-known offering in the chain
+has to see why it is missing. And it must contain the steps that would carry the proposal out, as
+a plan, without executing any of them.
+
+The second property concerns the conditions, that is, goal~\ref{goal:code}. A language model is very
+good at
+understanding what a request means, even if it is written loosely or in Hungarian, and at
+recognizing which entries of a catalog are relevant to it. It is, however, not reliable at applying
+a condition without exception, since it can be persuaded by a well-written description. In my
+proposal the model therefore interprets, searches, and formulates, while the conditions
+that must hold are evaluated by code on the fields of the catalog, before the model that composes
+the chain ever sees the candidates.
+
+I describe this process, and the three later ones of the chapter, with process models, which I drew
+in the BPMN notation \cite{bpmn}. \autoref{fig:prop-notation} shows the elements that I use: events,
+activities, gateways, data objects, and flows. A pool with its lanes shows who performs an activity.
+Beyond the standard, the fill of an activity shows how it is performed, because for my topic the
+question is whether a step is a decision of a human, a call of the language model, code, or a
+component of Prometheus-X.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \node[blab, anchor=west, font=\scriptsize\bfseries] at (0,0)    {events};
+  \node[blab, anchor=west, font=\scriptsize\bfseries] at (0,-1.1) {gateway, sub-process};
+  \node[blab, anchor=west, font=\scriptsize\bfseries] at (0,-2.25) {activity, performed by};
+  \node[blab, anchor=west, font=\scriptsize\bfseries] at (0,-3.4)  {data and flows};
+
+  \node[bev]  (s) at (4.2,0) {};   \node[blab, anchor=west] at (4.55,0) {start};
+  \node[bevi] (i) at (6.0,0) {};   \bpmnmsgmark{i}
+  \node[blab, anchor=west] at (6.35,0) {a message arrives};
+  \node[beve] (o) at (9.6,0) {};   \bpmnmsgmarkfilled{o}
+  \node[blab, anchor=west] at (9.95,0) {a message is sent};
+  \node[beve] (e) at (13.1,0) {};  \node[blab, anchor=west] at (13.45,0) {end};
+
+  \node[bgw]  (g) at (4.2,-1.1) {$\times$};
+  \node[blab, anchor=west] at (4.65,-1.1) {exclusive decision};
+  \node[btask, anchor=west, text width=1.1cm] (p) at (7.6,-1.1) {};  \bpmnsubmark{p}
+  \node[blab, anchor=west] at ([xshift=1mm]p.east) {sub-process, detailed in another figure};
+
+  \node[bhum, anchor=west]  (h) at (3.9,-2.25) {a human};
+  \node[bai, anchor=west]   (m) at ([xshift=3mm]h.east) {the language model};
+  \node[bcode, anchor=west] (c) at ([xshift=3mm]m.east) {code, no model};
+  \node[bext, anchor=west]  (x) at ([xshift=3mm]c.east) {a Prometheus-X component};
+
+  \node[bdata, text width=1.5cm] (d) at (4.75,-3.4) {data object};
+  \draw[bseq]   (6.4,-3.3) -- (7.8,-3.3);
+  \node[blab] at (7.1,-3.6) {sequence flow};
+  \draw[bmsg]   (9.0,-3.3) -- (10.4,-3.3);
+  \node[blab] at (9.7,-3.6) {message flow};
+  \draw[bassoc] (11.7,-3.3) -- (13.1,-3.3);
+  \node[blab] at (12.4,-3.6) {data association};
+
+  \node[blab, anchor=west, font=\scriptsize\bfseries] at (0,-4.5) {other elements};
+  \draw[line width=0.7pt] (3.9,-4.2) rectangle (5.4,-4.8);
+  \node[font=\scriptsize\bfseries] at (4.65,-4.5) {name};
+  \node[blab, anchor=west] at (5.55,-4.5) {a participant whose process is not shown};
+  \draw[blink] (11.7,-4.4) -- (13.1,-4.4);
+  \node[blab] at (12.4,-4.7) {data on a flow};
+\end{tikzpicture}
+\caption{The elements of the process models}
+\label{fig:prop-notation}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \bpmnpool{0}{1.0}{14.6}{-4.5}{Consumer}
+  \bpmnlane{0.45}{1.0}{14.6}{-1.0}{Human}
+  \bpmnlane{0.45}{-1.0}{14.6}{-4.5}{Mediator}
+  \bpmnblackbox{2.2}{-5.5}{5.9}{-6.5}{Catalog}
+  \bpmnblackbox{7.2}{-5.5}{10.9}{-6.5}{Validator}
+
+  % human lane
+  \node[bev]  (st) at (1.45,0.2) {};
+  \node[blab, below=0.3mm of st] {a need\\for data};
+  \node[bhum, text width=1.65cm] (wr) at (2.85,0.2) {write the request};
+  \node[bhum, text width=1.65cm] (rd) at (12.45,0.2) {read the proposal};
+  \node[beve] (en) at (14.0,0.2) {};
+  \node[blab, below=0.3mm of en, xshift=-1.5mm] {proposal\\read};
+
+  % mediator lane: activities
+  \node[bai, text width=1.75cm]   (dec) at (2.85,-3.65)  {1 decompose};
+  \node[bai, text width=1.65cm]   (sea) at (5.25,-3.65)  {2 search};
+  \node[bcode, text width=1.65cm] (exc) at (7.65,-3.65)  {3a apply the hard rules};
+  \node[bai, text width=1.65cm]   (rnk) at (10.05,-3.65) {3b rank\\the rest};
+  \node[bai, text width=1.65cm]   (com) at (12.45,-3.65) {4 compose};
+
+  % mediator lane: data objects
+  \node[bdata, text width=1.05cm] (req) at (1.65,-2.05)  {request};
+  \node[bdata, text width=1.15cm] (sch) at (4.05,-2.05)  {Chain\\Schema};
+  \node[bdata, text width=1.4cm]  (poo) at (6.45,-2.05)  {Candidate\\Pool};
+  \node[bdata, text width=1.5cm]  (sco) at (11.25,-2.05) {Scored\\Candidates};
+  \node[bdata, text width=1.15cm] (pro) at (13.7,-2.05)  {Chain\\Proposal};
+
+  % sequence flows
+  \draw[bseq] (st) -- (wr);
+  \draw[bseq] (wr) -- (dec);
+  \draw[bseq] (dec) -- (sea);
+  \draw[bseq] (sea) -- (exc);
+  \draw[bseq] (exc) -- (rnk);
+  \draw[bseq] (rnk) -- (com);
+  \draw[bseq] (com) -- (rd);
+  \draw[bseq] (rd) -- (en);
+
+  % data associations
+  \draw[blink]  (req.east) -- (req.east -| wr.south);
+  \draw[blink]  (pro.west) -- (pro.west -| com.north);
+  \draw[bassoc] ([xshift=5mm]dec.north) -- ([xshift=-3mm]sch.south);
+  \draw[bassoc] ([xshift=3mm]sch.south) -- ([xshift=-5mm]sea.north);
+  \draw[bassoc] ([xshift=5mm]sea.north) -- ([xshift=-3mm]poo.south);
+  \draw[bassoc] ([xshift=3mm]poo.south) -- ([xshift=-5mm]exc.north);
+  \draw[bassoc] ([xshift=5mm]rnk.north) -- ([xshift=-3mm]sco.south);
+  \draw[bassoc] ([xshift=3mm]sco.south) -- ([xshift=-5mm]com.north);
+
+  % message flows
+  \draw[bmsg] ([xshift=-2mm]sea.south) -- node[blab, left, pos=0.44] {queries}
+    ([xshift=-2mm]sea.south |- 0,-5.5);
+  \draw[bmsg] ([xshift=2mm]sea.south |- 0,-5.5) -- node[blab, right, pos=0.56] {entries}
+    ([xshift=2mm]sea.south);
+  \draw[bmsg] ([xshift=-2mm]exc.south) -- node[blab, left, pos=0.82] {data resource}
+    ([xshift=-2mm]exc.south |- 0,-5.5);
+  \draw[bmsg] ([xshift=2mm]exc.south |- 0,-5.5) -- node[blab, right, pos=0.56] {verdict}
+    ([xshift=2mm]exc.south);
+  \draw[bmsg] (5.9,-5.85) -- node[blab, above] {sample} (7.2,-5.85);
+  \draw[bmsg] (7.2,-6.2) -- node[blab, below] {score} (5.9,-6.2);
+\end{tikzpicture}
+\caption{Process model (a): composing a service chain}
+\label{fig:prop-chain}
+\end{figure}
+
+The process of composing a chain is shown in \autoref{fig:prop-chain}. As the figure shows, the
+provider does not appear in it as an active participant. Its offering is in the catalog, and the
+mediator only reads it. This is intentional: composing a chain commits nobody to anything, so it
+can be done without the consent of the providers, the same way as a human would browse the catalog.
+The only write of the process is the quality score that the validator records for a data resource
+whose sample it has checked (\autoref{sec:prop-catalog}), and in my implementation this write only
+goes to my own stub of the catalog (\autoref{sec:design-stub}).
+
+In the running scenario the process gives the following result. The mediator recognizes that the
+request needs a data source with course descriptions and a consumer service, and it extracts the
+two conditions of the scenario. It finds the course catalog of the
+university among the candidates, the rules find nothing against it, the validator accepts its
+sample, and the proposal names it as the data source of the chain. In the commercial variant of
+the scenario the rule on the kind of use excludes the same entry. In this case, the proposal states
+that no data source satisfies the conditions, together with the list of the excluded candidates
+and the reason.
+
+\subsection{The Staged Pipeline}
+\label{sec:design-pipeline}
+
+The first version of the mediator, which I built in the first semester, was a \emph{one-shot agent}:
+one model session that received the request and all the tools, called them as it saw fit, and wrote
+an answer in one go. I kept it in the system as the baseline of the evaluation. It has, however, the
+two weaknesses of a free agent that I described in \autoref{chap:agents}. A run has no intermediate
+result that could be inspected between the request and the answer, which contradicts
+goal~\ref{goal:explain}, and
+the conditions are applied by the model itself, which contradicts goal~\ref{goal:code}.
+
+For this reason, I rebuilt the mediator as a pipeline: the four steps of the proposal are
+four stages with a fixed order. Each stage has a typed input and a typed output. These are the
+activities and the data objects of the mediator in \autoref{fig:prop-chain}. The task of the four
+stages is the following.
+
+\begin{itemize}
+  \item \textbf{Decompose} turns the request into a \code{ChainSchema}: the layers that the chain
+  needs (a data source, a processing step, a consumer), each with its required capabilities. The
+  schema also contains the global policy of the request (the region, whether the use is
+  commercial, and how personal data must be handled).
+  \item \textbf{Search} collects candidates for each layer from the catalog into a
+  \code{CandidatePool}.
+  \item \textbf{Policy} evaluates the rules for every candidate, asks the validator about the data
+  sources, excludes what must be excluded (step 3a of the figure), and ranks the rest (step 3b).
+  Its result is the \code{ScoredCandidates}, where every candidate carries the results of its
+  rules, its validation summary, a flag for exclusion, a score, and a rationale.
+  \item \textbf{Compose} selects a chain and writes the \code{ChainProposal}: the links of the
+  chain with a reason for each, and a justification. The proposal also contains the candidates
+  that were rejected with their reasons, and a plan of the write steps that would carry the
+  proposal out.
+\end{itemize}
+
+\paragraph{A hybrid of two patterns.} Finding entries in a catalog needs several attempts with
+different search terms and follow-up reads, and the number of these steps cannot be known in
+advance. I therefore made the search stage a small agent of its own, a loop bounded by a maximum
+number of turns, while the other three stages are single calls with structured output. This way, the
+model chooses its own steps only in the search stage, where this is useful, and the tools of that
+stage can only read.
+
+\paragraph{Data between the stages.} Wherever it is possible, what passes from one stage to the next
+is produced by code and not by the model. The model of the search stage names its candidates by
+identifier. The document of the candidate is taken from the result of the tool call in which the
+identifier appeared, and an identifier that never appeared in a tool result is dropped. In the same
+way the output of the compose stage is rejected if its chain names a candidate that is not among the
+ones that remained. Thanks to this, the rules (\autoref{sec:design-rules}) read the fields of the
+catalog,
+and not a summary that a model wrote of them. The outputs of the model calls themselves are
+instances of typed data classes, so the code that follows can check them, and the evaluation can
+compare them across runs (goal~\ref{goal:measure}).
+
+\paragraph{The trace.} Every stage writes a record: its name and status, its duration, a summary of
+its input, its output, each model call with its tokens and its duration, and each tool call with
+its duration. The
+records of a run form its trace. I use the trace for two goals: for goal~\ref{goal:explain}, because
+the web UI
+draws its timeline from it, and for goal~\ref{goal:measure}, because the checks that the evaluation
+computes by code
+(\autoref{sec:eval-scenarios}) read the same records.
+
+\paragraph{A model for each stage.} The model is a setting of the stage, so it can be chosen
+separately for each of them. In the shipped configuration the three stages that reason over a
+small, prepared input run on the most capable model. The search stage, which consumes by far the
+most tokens, runs on a cheaper one. In the evaluation I also measure what happens if every
+stage runs on a third, still smaller model (\autoref{sec:eval-scenarios}).
+
+\subsection{Hard and Soft Rules}
+\label{sec:design-rules}
+
+Goal~\ref{goal:code} is carried out in the policy stage. I separated two kinds of conditions here,
+which are
+listed in \autoref{tab:design-rules}. A \emph{hard} rule excludes: a candidate that fails it cannot
+enter the chain, whatever a model thinks of it. A \emph{soft} rule only informs: its result is given
+to the ranking model, which may lower the score, but it does not exclude.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lL{1.3cm}L{9.6cm}}
+\toprule
+Rule & Kind & What fails it \\
+\midrule
+region & hard & the request names a region, and the location of the entry or of one of its data
+resources lies outside it \\
+commercial use & hard & the request is for commercial use, and a usage policy of the entry
+prohibits an action of commercial exploitation \\
+invalid sample & hard & the validator rejects the published sample of a data resource of the entry
+under the profile it recognized \\
+personal data & soft & the request requires pseudonymized or anonymized data, and the entry
+declares that it contains personal data \\
+catalog entry & soft & the validator finds the catalog entry or its usage conditions invalid as a
+document \\
+\bottomrule
+\end{tabular}
+\caption{The conditions of the policy stage}
+\label{tab:design-rules}
+\end{table}
+
+\paragraph{The choice of the hard rules.} The region and the permitted use are the conditions
+whose violation has legal consequences. The catalog states both of them in fields that code can
+read: the location of the entry and the prohibitions of its ODRL policy. An invalid sample is hard
+because it is the one piece of evidence about the content of the data. If the data is not what its
+description claims, a chain built on it cannot serve the request. Personal data, on the other
+hand, is soft, because the flag in the catalog says only that personal data is present, and not
+whether a later step of the chain removes it. A chain with an anonymizing processor is exactly the
+case where such a source is acceptable. Accepting such a source is a judgment about the whole
+chain, which a rule on a single candidate cannot make.
+
+\paragraph{Missing fields.} Every rule passes when the field that it needs is
+missing. A location that is not given, or is given as worldwide, does not fail the region rule. I
+applied the same principle to the verdict of the validator. If the validator cannot be reached, if
+the data resource has no sample, or if the sample fits none of the profiles, the candidate is kept
+and the fact is recorded. The live catalog shows why the opposite choice would not work. I found
+no data resource in it that publishes a sample, so a pipeline that excluded whatever it could not
+validate would exclude everything. The price of this principle is that these rules do not penalize
+a provider who publishes nothing, only a provider whose published sample is wrong.
+
+\paragraph{The alternatives.} The first alternative was to let the model apply the policy, as the
+one-shot agent does. The evaluation shows the result: on the same model the one-shot agent
+recommended entries that had to be excluded, while the staged pipeline never did
+(\autoref{sec:eval-scenarios}). The other alternative was a general ODRL evaluation engine in the
+mediator. I did not build one, because the scenarios of the thesis need few conditions, and the
+enforcement of a contract at run time belongs to the connector in any case
+(\autoref{sec:prop-twolevels}). The cost of my choice is that the rules are few and fixed in code
+(\autoref{sec:prop-rules}), and that the rule on commercial use recognizes the prohibition by the
+name of the prohibited action.
+
+\section{Support for the Provider: Validation with Feedback}
+\label{sec:prop-provider}
+
+For the provider I propose a check that the catalog does not perform today: whether the published
+data is valid in its content, and not only in its form. The basis of the check is a sample. Together
+with the data resource the provider publishes an anonymized sample record, and the validator
+measures this record against a \emph{domain profile}. A domain profile states what a record of a
+given kind (for example a course description, or a completed course with a grade) must contain.
+
+I propose three layers for this check, and the most important part of the proposal is their order,
+since it decides which layer may reject a record. The first layer examines the structure and lifts
+the record into a graph, and it rejects a record only if this cannot be done. The second layer
+evaluates the constraints of the profile with SHACL, and it decides whether a record that has become
+a graph is valid. The third layer is a language model that looks at something that constraints
+cannot express, namely whether the content is plausible for the profile. The model, however, may
+only signal a doubt: it can lower a valid verdict to a warning and nothing more. This
+way, every rejection can be traced back to a structural defect or to a named constraint, and a model
+alone can never reject a record.
+
+A verdict alone would help the catalog, but it would not tell the provider what to correct. For
+this reason, the result of the validation also contains feedback written for a human: which field
+is missing or wrong, what value was received, and what has to be done. Since the provider of my
+scenario is a Hungarian institution, the feedback is written in Hungarian. The provider can also
+ask for this check directly, without any agent, by sending a record to the validator even before
+it registers the entry.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \bpmnpool{0}{2.35}{14.6}{-0.85}{Provider}
+  \bpmnpool{3.4}{-1.95}{14.6}{-5.0}{Validator}
+  \bpmnblackbox{0}{-5.75}{14.6}{-6.5}{Catalog}
+
+  % provider
+  \node[bev]  (st) at (1.05,0.2) {};
+  \node[blab, below=0.3mm of st] {data\\ready};
+  \node[bhum, text width=1.6cm] (pub) at (2.6,0.2)  {publish the entry and a sample};
+  \node[bhum, text width=1.6cm] (ask) at (5.2,0.2)  {request a validation};
+  \node[bevi] (fb) at (8.6,0.2) {};  \bpmnmsgmark{fb}
+  \node[blab, above=0.3mm of fb] {feedback\\arrives};
+  \node[bgw]  (ok) at (10.1,0.2) {$\times$};
+  \node[blab, below=0.3mm of ok] {valid?};
+  \node[beve] (en) at (12.0,0.2) {};
+  \node[blab, right=0.5mm of en, align=left] {published with\\a valid sample};
+  \node[bhum, text width=1.6cm] (fix) at (6.2,1.65) {correct the record};
+
+  \draw[bseq] (st) -- (pub);
+  \draw[bseq] (pub) -- (ask);
+  \draw[bseq] (ask) -- (fb);
+  \draw[bseq] (fb) -- (ok);
+  \draw[bseq] (ok) -- node[blab, above] {yes} (en);
+  \draw[bseq] (ok) |- node[blab, right, pos=0.25] {no} (fix);
+  \draw[bseq] (fix) -| (pub);
+
+  % validator
+  \node[bev]  (vs) at (5.2,-2.85) {};  \bpmnmsgmark{vs}
+  \node[bcode, text width=1.4cm] (rs)  at (6.9,-2.85)  {read the sample};
+  \node[bcode, text width=1.7cm, minimum height=11mm] (val) at (9.25,-2.85)
+    {validate in three layers};
+  \bpmnsubmark{val}
+  \node[bcode, text width=2.0cm] (qs)  at (11.85,-2.85) {derive the score and the declaration};
+  \node[beve] (ve) at (13.85,-2.85) {};  \bpmnmsgmarkfilled{ve}
+  \node[bdata, text width=1.0cm] (sam) at (8.0,-4.3)   {sample record};
+  \node[bdata, text width=1.45cm] (ver) at (10.5,-4.3) {status,\\violations};
+
+  \draw[bseq] (vs) -- (rs);
+  \draw[bseq] (rs) -- (val);
+  \draw[bseq] (val) -- (qs);
+  \draw[bseq] (qs) -- (ve);
+  \draw[bassoc] ([xshift=4mm]rs.south) -- ([xshift=-3mm]sam.north);
+  \draw[bassoc] ([xshift=3mm]sam.north) -- ([xshift=-5mm]val.south);
+  \draw[bassoc] ([xshift=5mm]val.south) -- ([xshift=-3mm]ver.north);
+  \draw[bassoc] ([xshift=3mm]ver.north) -- ([xshift=-5mm]qs.south);
+
+  % message flows
+  \draw[bmsg] (pub.south) -- node[blab, right, pos=0.2] {entry,\\sample} (pub.south |- 0,-5.75);
+  \draw[bmsg] (ask.south) -- node[blab, right, pos=0.4] {data resource} (vs.north);
+  \draw[bmsg] (ve.north) -- ++(0,1.25) -| node[blab, above, pos=0.25] {status and feedback}
+    (fb.south);
+  \draw[bmsg] ([xshift=-2mm]rs.south) -- node[blab, left, pos=0.17] {request}
+    ([xshift=-2mm]rs.south |- 0,-5.75);
+  \draw[bmsg] ([xshift=-5.5mm]rs.south |- 0,-5.75) -- node[blab, left, pos=0.17] {sample}
+    ([xshift=-5.5mm]rs.south);
+  \draw[bmsg] ([xshift=7mm]qs.south) -- node[blab, left, pos=0.86] {score, declaration}
+    ([xshift=7mm]qs.south |- 0,-5.75);
+\end{tikzpicture}
+\caption{Process model (b): publishing, validation, feedback, and quality signal}
+\label{fig:prop-publish}
+\end{figure}
+
+\autoref{fig:prop-publish} shows the process from the publishing of an entry to the quality signal.
+The result of
+the validation travels in two directions. It reaches the provider as feedback, and if the sample is
+not valid, the provider can correct the record and publish it again. It also reaches the catalog as
+a quality signal, whatever the verdict is (\autoref{sec:prop-catalog}). The inside of the
+validation, that is, how the three layers arrive at a status, is the subject of
+\autoref{chap:shacl}, where \autoref{fig:shacl-verdict} expands the collapsed activity of the
+validator.
+
+\subsection{Support at the Level of the Catalog: a Quality Signal}
+\label{sec:prop-catalog}
+
+The third part of the proposal follows from the second one. If the sample of a data resource has
+been validated, the result should not be lost, since it is useful for everybody who reads the
+catalog later. I therefore propose that the validator writes two things back into the entry of the
+data resource.
+
+The first one is a \emph{quality score}, a single number between 0 and 1 that is derived from the
+status of the validation (\autoref{sec:app-score}). A data resource without a sample receives no
+score, since nothing is known about it.
+
+The second one is a \emph{quality declaration}, which says how the score was obtained. The
+declaration contains the status, the profile, the method (which layers took part), the size of the
+sample, and the limitations of the verdict. The last field is needed because a score in a catalog is
+easily read as a certificate, although in fact it rests on a single sample record. The declaration
+therefore always states this, and it is marked as advisory.
+
+The mediator does not read the stored score. It asks the validator for a fresh verdict, and it
+applies this verdict as I described in \autoref{sec:design-rules}: a sample that is rejected under
+the profile that it fits excludes the entry, while a missing sample, or a sample that fits none of
+the profiles, excludes nothing. Finally, the agent may also record its
+own assessment of a data resource, but only under keys of its own, so the score of the validator and
+the opinion of an agent can never be confused.
+
+\section{The Trust Model}
+\label{sec:prop-trust}
+
+So far the mediator has only read. A proposal, however, is worth more if it can be carried out: the
+chain can be registered as an offering, a quality score can be written to a data resource, a
+negotiation can be started with the provider, and at the end the data can be requested. With these
+steps the agent would not only advise the consumer but act in its name, so I had to decide what it
+should be allowed to do. I answer this with a trust model of four elements that build on each other:
+the agent plans and a human approves, the agent acts under a mandate, only a human signs, and each
+exchange is requested separately.
+
+\subsection{Approval and Mandate}
+\label{sec:design-writes}
+
+\paragraph{Plan and approval.} The steps that would change something are part of
+the proposal as a plan. The compose stage only writes this plan, and it has no tools. Execution is
+a separate step that starts when a human sends the list of the steps that he or she approves. The
+approval is given once and for named steps: a step that is not on the list is skipped, and an
+execution that has produced results cannot be started again. My mandate requires this approval,
+so a human sees every write before it happens. The alternative
+would have been an agent that executes its own plan when a flag
+permits it. This would have saved one interaction, but it would also have removed the only point
+at which a human sees what will be written.
+
+\paragraph{The mandate.} What the agent may do is written in a mandate. This is a document issued by
+the participant in whose name the agent acts. It names this principal, the actions that are allowed
+and those that are prohibited, and the catalog hosts that the agent may address. The mandate also
+states the maximum number of writes in a run, the human approver, and a validity period. An excerpt
+can be
+seen in \autoref{lst:design-mandate}. The idea is not my own: it follows the use case of the
+DS4Skills Rulebook on the mandate of an AI agent \cite{ds4skills}.
+
+\begin{lstlisting}[style=json,float=ht,caption={Excerpt from the mandate of the agent},label={lst:design-mandate}]
+{
+  "principal": "aaaaaaaaaaaaaaaaaaaa0010",
+  "agent": "thesis-orchestrator",
+  "allowedActions": ["register_offering", "patch_quality_score",
+                     "start_negotiation", "request_data_exchange"],
+  "prohibitedActions": ["delete_offering", "sign_contract", "transfer_data"],
+  "allowedCatalogueHosts": ["catalog-stub", "localhost", "127.0.0.1"],
+  "maxWritesPerRun": 6,
+  "requiresHumanApproval": true,
+  "validFrom": "2026-10-21",
+  "validUntil": "2027-02-28",
+  "status": "active"
+}
+\end{lstlisting}
+
+I check the mandate in two layers, since there are two different questions to answer. The first
+question is whether the document is a mandate at all. To answer it, the document is validated
+against the \code{ds4s:AgentMandate} profile of the validator, and a mandate from which a required
+field is missing stops the execution before any step. The second question is whether this particular
+action is covered now. Here a deterministic function checks, in this order, the status of the
+mandate, its validity period, the list of prohibited actions, the list of allowed actions, and the
+number of writes already sent in the run. I kept the two layers apart because they fail differently:
+the first failure is a defect of the document and concerns every step, while the second is a
+decision about one step, and it is recorded with its reason next to that step.
+
+\paragraph{The write switch.} The MCP server is the tool layer of the system
+(\autoref{sec:design-arch}). Independently of the mandate, the server offers write tools only when a
+switch is set and the catalog is a stub (\autoref{sec:impl-mcp}). The difference between the two is
+that the mandate expresses what the principal permits, while the switch expresses what the operator
+of the system permits. For the writes of the tool layer, goal~\ref{goal:live} rests on the switch
+and not on the mandate, because the switch does not depend on a document being correct. The
+signature of the human, which does not pass through the tool layer, is guarded by the list of
+catalog hosts in the mandate (\autoref{sec:impl-mediator}).
+
+\subsection{Negotiation and Signature}
+\label{sec:design-negotiation}
+
+Of the steps in the plan, starting a negotiation opens the part of the process that ends in a
+contract. \autoref{fig:prop-sign} shows this part from the plan to the signature.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \bpmnpool{0}{1.2}{14.6}{-4.95}{Consumer}
+  \bpmnlane{0.45}{1.2}{14.6}{-1.15}{Human}
+  \bpmnlane{0.45}{-1.15}{14.6}{-4.95}{Mediator}
+  \bpmnblackbox{6.6}{-5.95}{13.6}{-6.7}{Catalog (answer of the provider simulated)}
+  \bpmnblackbox{6.6}{-7.4}{13.6}{-8.15}{Contract Manager}
+
+  % human lane
+  \node[bev]  (st) at (1.5,0) {};
+  \node[blab, below=0.3mm of st] {proposal\\ready};
+  \node[bhum, text width=1.6cm] (dp) at (3.0,0) {decide on the planned steps};
+  \node[bgw]  (g1) at (4.9,0) {$\times$};
+  \node[blab, above=0.2mm of g1] {a step approved?};
+  \node[beve] (e1) at (6.3,0) {};
+  \node[blab, below=0.3mm of e1] {nothing\\is written};
+  \node[bhum, text width=1.6cm] (dc) at (10.1,0) {decide on the contract};
+  \node[bgw]  (g3) at (11.95,0) {$\times$};
+  \node[blab, above=0.2mm of g3] {signs?};
+  \node[beve] (e3) at (13.3,0) {};
+  \node[blab, below=0.3mm of e3] {declined:\\no contract};
+
+  % mediator lane
+  \node[bdata, text width=1.2cm] (pl) at (3.0,-2.15)  {plan of the steps};
+  \node[bdata, text width=1.2cm] (ma) at (2.85,-3.6)  {mandate};
+  \node[bcode, text width=1.6cm] (ck) at (4.9,-3.6)   {check the step against the mandate};
+  \node[bgw]  (g2) at (6.75,-3.6) {$\times$};
+  \node[blab, above=0.2mm of g2] {covered?};
+  \node[beve] (e2) at (6.75,-4.55) {};
+  \node[blab, left=0.5mm of e2] {step blocked};
+  \node[bcode, text width=1.65cm] (sn) at (8.55,-3.6)  {start the negotiation};
+  \node[bevi] (ac) at (10.1,-3.6) {};  \bpmnmsgmark{ac}
+  \node[bdata, text width=1.2cm] (te) at (8.75,-2.15) {terms of the contract};
+  \node[bcode, text width=1.4cm] (fs) at (11.95,-3.6) {forward the signature};
+  \node[beve] (e4) at (13.7,-3.6) {};
+  \node[blab, below=0.3mm of e4] {contract\\signed};
+
+  % sequence flows
+  \draw[bseq] (st) -- (dp);
+  \draw[bseq] (dp) -- (g1);
+  \draw[bseq] (g1) -- node[blab, above] {no} (e1);
+  \draw[bseq] (g1) -- node[blab, right, pos=0.2] {yes} (ck);
+  \draw[bseq] (ck) -- (g2);
+  \draw[bseq] (g2) -- node[blab, right] {no} (e2);
+  \draw[bseq] (g2) -- node[blab, above] {yes} (sn);
+  \draw[bseq] (sn) -- (ac);
+  \draw[bseq] (ac) -- (dc);
+  \draw[bseq] (dc) -- (g3);
+  \draw[bseq] (g3) -- node[blab, above] {no} (e3);
+  \draw[bseq] (g3) -- node[blab, right, pos=0.2] {yes} (fs);
+  \draw[bseq] (fs) -- (e4);
+
+  % data associations
+  \draw[bassoc] (pl) -- (dp);
+  \draw[bassoc] (ma) -- (ck);
+  \draw[blink]  (te.east) -- (te.east -| ac.north);
+
+  % message flows
+  \draw[bmsg] (sn.south) -- node[blab, left, pos=0.75] {request} (sn.south |- 0,-5.95);
+  \draw[bmsg] (ac.south |- 0,-5.95) -- node[blab, right, pos=0.36, align=left] {accepted,\\terms} (ac.south);
+  \draw[bmsg] (fs.south) -- node[blab, right, pos=0.82] {signature} (fs.south |- 0,-5.95);
+  \draw[bmsg] (10.1,-6.7) -- node[blab, right] {contract} (10.1,-7.4);
+\end{tikzpicture}
+\caption{Process model (c): from the plan to the signed contract}
+\label{fig:prop-sign}
+\end{figure}
+
+As the figure shows, a human decides twice in this part: first on the steps of the plan, then on the
+contract. The mediator calls no language model in this part: between the two decisions it only does
+what the first one covers, and each step is checked against the mandate before it is sent. The
+states that the negotiation itself can take are shown in \autoref{fig:design-negotiation}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+  % A UML state machine; the names of the states are the status values of the catalog.
+  \node[uinit]  (ini) at (0,0)       {};
+  \node[ustate] (req) at (2.4,0)     {Requested};
+  \node[ustate] (rdy) at (7.4,0)     {SignatureReady};
+  \node[ustate] (sig) at (11.3,1.2)  {Signed};
+  \node[ustate] (dec) at (11.3,-1.2) {Declined};
+  \node[ufinal] (fin) at (14.4,1.2)  {};
+
+  \draw[utrans] (ini) -- (req);
+  \draw[utrans] (req) -- node[ulab, above=2pt] {provider accepts\\{}[exchangeable]} (rdy);
+  \draw[utrans] (rdy) -- node[ulab, above=2pt, sloped, pos=0.45] {human signs} (sig.west);
+  \draw[utrans] (rdy) -- node[ulab, below=2pt, sloped, pos=0.45] {human declines} (dec.west);
+  \draw[utrans] (sig) -- node[ulab, above=2pt] {window ends} (fin);
+\end{tikzpicture}
+\caption{The states of a negotiation}
+\label{fig:design-negotiation}
+\end{figure}
+
+A negotiation that cannot lead to an exchange (for example because one of the parties has no
+connector) stays in the state \emph{Requested}, together with the reason. Otherwise, the provider
+accepts, which the catalog stub simulates in my system (\autoref{sec:design-stub}), and the
+negotiation becomes ready for signature with its terms. These terms are the validity window, the
+number of permitted accesses, and the permissions and prohibitions taken over from the policy of the
+offering. At this point, the human can sign or decline, and only a signed negotiation whose window
+has not ended permits an exchange. While a negotiation is waiting for a decision, or is signed and
+its window has not ended, a second one for the same parties and offerings is refused.
+
+\paragraph{The signature.} The agent cannot sign a contract. This is the strongest form of
+goal~\ref{goal:human},
+and I built it in three ways that do not depend on each other. There is no signing tool, so no model
+can request the action. The mandate lists the signing of a contract among the prohibited actions.
+Finally, the signature is sent by the mediator directly, outside the tool layer, in the name of the
+human approver named in the mandate. The mediator sends the signature after the human has chosen to
+sign in the web UI. My reasoning was that the steps before the signature bind nobody: a registered
+offering and a requested negotiation create no obligation, and a negotiation can still be declined.
+A signature, however, creates an obligation, so this is the step at which I placed the last decision
+of a human.
+
+I handle declining the same way as signing. It is a decision of the human as well, it is
+recorded as such, it writes nothing into the Contract Manager, and it leaves the way open for a
+new negotiation.
+
+\subsection{The Exchange}
+\label{sec:design-exchange}
+
+In the first complete version of my system the process ended at the proposal and its approved
+writes. Later, I carried it through to an actual data exchange driven by the connectors, which is
+the last part of the process and is shown in \autoref{fig:prop-exec}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \bpmnpool{0}{1.0}{14.6}{-4.4}{Consumer}
+  \bpmnlane{0.45}{1.0}{14.6}{-1.15}{Human}
+  \bpmnlane{0.45}{-1.15}{14.6}{-4.4}{Mediator}
+  \bpmnblackbox{5.4}{-5.15}{14.6}{-5.9}{Consumer connector and inbox}
+  \bpmnpool{5.4}{-6.65}{14.6}{-9.8}{Provider connector}
+
+  % human lane
+  \node[bev]  (st) at (1.5,0) {};
+  \node[blab, below=0.3mm of st] {contract\\signed};
+  \node[bhum, text width=1.6cm] (rq) at (3.6,0) {request an exchange};
+  \node[beve] (en) at (13.7,0) {};
+  \node[blab, left=0.5mm of en] {verdict shown};
+
+  % mediator lane
+  \node[bdata, text width=1.2cm] (ma) at (1.65,-2.7)  {mandate};
+  \node[bcode, text width=1.6cm] (ck) at (3.6,-2.7)   {check the request against the mandate};
+  \node[bgw]  (g1) at (5.4,-2.7) {$\times$};
+  \node[blab, above=0.2mm of g1] {covered?};
+  \node[beve] (e1) at (5.4,-3.7) {};
+  \node[blab, right=0.5mm of e1] {blocked};
+  \node[bcode, text width=1.5cm] (sx) at (7.3,-2.7)   {request the exchange};
+  \node[bcode, text width=1.6cm] (rs) at (10.4,-2.7)  {read the state and the summary};
+  \node[bdata, text width=1.35cm] (su) at (12.45,-1.95) {verdict,\\summary};
+
+  \draw[bseq] (st) -- (rq);
+  \draw[bseq] (rq) -- (ck);
+  \draw[bseq] (ck) -- (g1);
+  \draw[bseq] (g1) -- node[blab, right] {no} (e1);
+  \draw[bseq] (g1) -- node[blab, above] {yes} (sx);
+  \draw[bseq] (sx) -- (rs);
+  \draw[bseq] ([yshift=-2mm]rs.east) -| (en.south);
+  \draw[bassoc] (ma) -- (ck);
+  \draw[bassoc] ([yshift=2mm]rs.east) -- (su.west);
+
+  % provider connector
+  \node[bev]  (ps) at (7.3,-7.75) {};  \bpmnmsgmark{ps}
+  \node[bext, text width=1.6cm] (ev) at (9.0,-7.75)  {evaluate the policy of the contract};
+  \node[bgw]  (g2) at (10.7,-7.75) {$\times$};
+  \node[blab, above=0.2mm of g2] {permitted?};
+  \node[bext, text width=1.5cm] (ho) at (12.4,-7.75) {read the records and hand them over};
+  \node[beve] (pe) at (14.0,-7.75) {};
+  \node[blab, above=0.3mm of pe] {delivered};
+  \node[beve] (pd) at (10.7,-9.0) {};
+  \node[blab, right=0.5mm of pd] {denied};
+  \node[bdata, text width=1.15cm] (co) at (9.0,-9.05)  {contract};
+
+  \draw[bseq] (ps) -- (ev);
+  \draw[bseq] (ev) -- (g2);
+  \draw[bseq] (g2) -- node[blab, above] {yes} (ho);
+  \draw[bseq] (g2) -- node[blab, right] {no} (pd);
+  \draw[bseq] (ho) -- (pe);
+  \draw[bassoc] (co) -- (ev);
+
+  % message flows
+  \draw[bmsg] (sx.south) -- node[blab, right, pos=0.82] {exchange request} (sx.south |- 0,-5.15);
+  \draw[bmsg] (ps.north |- 0,-5.9) -- node[blab, right, pos=0.22] {export request} (ps.north);
+  \draw[bmsg] (ho.north) -- node[blab, left, pos=0.78] {records} (ho.north |- 0,-5.9);
+  \draw[bmsg] (rs.south |- 0,-5.15) -- node[blab, right, pos=0.18] {state, summary} (rs.south);
+\end{tikzpicture}
+\caption{Process model (d): a data exchange under a signed contract}
+\label{fig:prop-exec}
+\end{figure}
+
+A request for data exchange is not part
+of the plan that the model writes, and the model can never plan it. It is started by the human for
+a signed contract, and it is an action of its own in the mandate. The code first checks that the
+principal of the mandate is a party of the contract, and then it checks the action like a
+write, against the same budget. A signed contract thus does not mean that the
+agent
+may fetch data as often as it likes. Each request is a decision of the human, within what the
+mandate still allows. As \autoref{fig:prop-exec} shows, a request that the mandate does not cover
+ends on the side of the consumer, before anything is sent to a connector.
+
+\subsection{Enforcement on Two Levels}
+\label{sec:prop-twolevels}
+
+The four elements above limit the agent. The lower pool of \autoref{fig:prop-exec} shows a
+different kind of protection, which concerns the conditions of the provider. The usage conditions
+of an offering are enforced at two different points of the process, by two different parties, and
+I keep the two apart.
+
+Before the contract the mediator checks whether the purpose of the request is compatible with the
+policy of the offering. Only the mediator can do this, since it is the one that knows the
+request. The connector sees a contract and a request for data, but not the purpose behind them.
+During the exchange, on the other hand, the conditions that concern the exchange itself (the time
+window of the contract, the number of permitted accesses) are enforced by the connector of the
+provider. This is the task of the connector, because the connector hands over the data. The
+mediator could check these conditions, but it could not enforce them, because the provider has no
+reason to trust the check of an agent that works for the consumer.
+
+The two levels therefore do not duplicate each other, and neither of them could replace the other.
+For this reason, the mediator does not repeat the check of the connector. It only reports the
+verdict of the connector, without changing it. I measured both levels
+(\autoref{sec:eval-scenarios}, \autoref{sec:eval-conditions}).
+
+\subsection{Data Minimization}
+\label{sec:prop-data}
+
+An AI-based component sends data to the provider of the language model. Since a dataspace exists to
+keep data under the control of its owner, I have to state precisely what leaves the system. I
+propose the following rule: the model may see descriptions, but it may not see the data that is
+exchanged.
+
+The model of the mediator receives the request of the consumer and the results of the read tools,
+that is, entries of the catalog and the verdicts about them. The entries are descriptions that the
+providers published in order to be found. The third layer of the validator, which is switched off by
+default, receives the one record that the provider itself published as an anonymized extract,
+together with the profile and the results of the SHACL check.
+
+The exchanged data, in contrast, never reaches a model. The data travels from the provider through
+the two connectors to the endpoint of the consumer, and it passes neither through the mediator nor
+through the tool layer. What the tool layer reads back is a summary: the number of records,
+their size, and a sample of three records reduced to two fields. In the running scenario the data is
+a public course catalog, so this rule may seem excessive. With the study results of students,
+however, which are personal data, a system that passed the exchanged records to a model would not be
+acceptable.
+
+\section{Conflicting Rules}
+\label{sec:prop-rules}
+
+The conditions of the previous sections come from several sources: the request of the consumer, the
+usage policies of the providers, the mandate, and the profiles of the validator. Two of these
+conditions may contradict each other, and a participant may want to change one of them without
+changing my code.
+
+\paragraph{Conflicting rules.} I did not build a separate mechanism that resolves conflicts,
+because the form of the rules makes one unnecessary in most cases: in every check of the system the
+stricter condition prevails. A hard rule can only exclude a candidate, and no rule can bring one
+back. The rules therefore have no order and no priorities, since a candidate stays only if it
+passes all of them. The models cannot change this either: the ranking model only receives the
+candidates that were not excluded, and code rejects a chain of the compose stage that names an
+excluded candidate. If no entry of the catalog satisfies the conditions of a request
+together, no candidate is left, and the mediator states that it found no source and does not relax
+a condition. The scenario with a commercial request for course descriptions is such a case, since
+the only offering of course descriptions prohibits commercial use, and the staged configurations
+stated in each of its runs that no source exists (\autoref{sec:eval-scenarios}).
+
+The same principle holds inside a single source of conditions. An ODRL policy may permit and
+prohibit the same action. For this case ODRL lets a policy name a strategy in its \code{conflict}
+property: the permission overrides, the prohibition overrides, or the whole policy is void, and the
+last one is the default \cite{odrl}. My rule on commercial use reads only the prohibitions of a
+policy, so a prohibition excludes the entry even when a permission of the same action stands next
+to it. This is the strategy where the prohibition overrides. For a commercial request the default
+strategy would lead to the same exclusion, since a void policy grants no permission either, but the
+rule does not read the \code{conflict} property itself. Locations are treated in the same way: an
+entry and its data resources may name different locations, and a single location outside the
+requested region fails the region rule. If several data resources of an entry publish a sample, the
+worst verdict of the validator decides. In the mandate an action may be listed both as allowed and
+as prohibited, and since the check consults the prohibited actions first, such an action is denied.
+Unit tests fix the cases of the policy, of the locations, and of the mandate. Inside the validator
+the precedence is fixed as well, because the language model can only lower a conforming report to a
+warning (\autoref{sec:shacl-verdict}), and the contradictory constraints of a shape are found by
+the formal check before the shape is used (\autoref{sec:shacl-verify}).
+
+Two kinds of contradiction are not recognized by code. The first is a request that contradicts
+itself, for example one that asks for the raw personal data and for anonymized data at once. The
+conditions of a request are stored in fields that hold one value each, so the decompose stage has
+to choose one of the two. Since this stage is a model call, the choice is made by the model, and
+the contradiction is not recorded. The second is a contradiction between two members of a chain.
+Every candidate is checked against the request, but the candidates are not checked against each
+other, so code does not notice if the policy of a source prohibits what the service at the end of
+the chain is described to do. The compose stage sees both entries and may notice it, but this is
+then a judgment of the model. I did not measure these two cases, because no scenario of the
+evaluation was written to test them. For the first one a remedy would be that the decompose stage
+reports the contradiction, and the mediator asks the consumer before it searches.
+
+\paragraph{Rules fixed in code.} The conditions of the system are written down in four kinds of
+places, and the place decides who can change a condition and how (\autoref{tab:design-fixed}).
+
+Not every condition of the first group should leave the code. The missing signing tool and the
+order of the checks of the mandate are guarantees because neither a setting nor a document can
+change them. The conditions of the policy stage are of a different kind. The list of countries, the
+words of the commercial rule, and the set of the rules describe the dataspace and not my system, so
+their place would be in the documents of the dataspace (\autoref{sec:concl-limits}). Moving them
+there connects this question to the previous one. As long as the rules are few, come from one
+author, and can only exclude, they cannot contradict each other. Rules that are read from the
+policies of many providers and from a rulebook can, so a mediator that takes its rules from
+documents needs a stated conflict strategy, for which ODRL offers the property above. It also needs
+a check that looks for contradictions before the rules are used, as the formal check does for the
+shapes.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lL{5.4cm}L{5.8cm}}
+\toprule
+Defined in & Condition & How it can be changed \\
+\midrule
+\textbf{code} & which conditions the policy stage checks, and which of them are hard & only with
+the code; it could be read from a table of rules, and later from the constraints of the ODRL
+policies \\
+\textbf{code} & the member states of the European Union and the names of regions & only with the
+code; it could be a reference data file \\
+\textbf{code} & the words by which a prohibition of commercial use is recognized & only with the
+code; it could be the identifiers of the actions in the vocabulary of the policies \\
+\textbf{code} & the thresholds of the verdict: three missing required fields, and the confidence
+of the language model & only with the code; it could be a setting of each profile \\
+\textbf{code} & the order of the checks of the mandate & only with the code, intentionally \\
+\textbf{code} & the signature: no tool exists for it & only with the code, intentionally \\
+\midrule
+\textbf{document} & what the agent may do: the mandate & by the principal who issues the mandate \\
+\textbf{document} & the constraints on records and on catalog entries: the SHACL shapes, with the
+rules of the Rulebook among them & by editing the shapes, which the formal check then verifies \\
+\textbf{catalog data} & the location, the usage policy, the flag of personal data, and the sample
+of an entry & by the provider \\
+\textbf{setting} & the write switch, the model of each stage, and the mandate in use & by the
+operator of the system \\
+\bottomrule
+\end{tabular}
+\caption{Where the conditions of the system are defined}
+\label{tab:design-fixed}
+\end{table}
+
+\section{Architecture}
+\label{sec:design-arch}
+
+The system that carries the process above consists of four layers. The \emph{web UI} takes the
+request and shows the trace, the proposal, and the buttons of the human decisions. The
+\emph{mediator} runs the pipeline, and it is the only component that calls the language model for
+mediation. The \emph{MCP server} is the tool layer: it turns the interfaces of the dataspace into
+tools with described inputs. Behind it stand the validator and the \emph{services of the
+dataspace}, namely the catalog, the Contract Manager, and the connectors. The deployed components
+and the
+calls between them can be seen in \autoref{fig:impl-deploy} in \autoref{chap:impl}. Three
+decisions define this structure.
+
+\paragraph{Tools over a protocol.} The mediator does not contain a client for the catalog. It
+reaches the catalog through tools of the Model Context Protocol \cite{mcp}, while the obvious
+alternative would have been a REST client written into the agent. I chose the protocol for the
+reasons that I gave in \autoref{sec:ag-mcp}. The set of tools that exists decides what an agent can
+do, which gives goal~\ref{goal:live} a place where it can be enforced, and the same tools can be
+offered to a
+different agent, which I use in the evaluation. In addition, the description of a tool is written
+once, and it serves both as the schema that checks its input and as the text that the model reads.
+
+\paragraph{The validator as a separate service.} The check of \autoref{chap:shacl} could have been a
+library inside the mediator. I made it a separate service because it is used in three ways with
+different needs. The mediator asks, through the MCP server, for a verdict on a candidate, and the
+MCP server validates a catalog entry before it registers one. The third use is that of a provider,
+who can send a record and receive feedback without any agent being involved. There is a second,
+technical reason as well. The validator needs the RDF tool chain of Python, while the MCP server,
+which calls it, is written in TypeScript, so the two services meet at an HTTP interface.
+
+\paragraph{A replaceable catalog.} The address of the catalog is a setting. When the system reads
+the live catalog, it is the VisionsTrust catalog, and otherwise it is a stub of my own
+(\autoref{sec:design-stub}). The components do not know which one they talk to, with one
+exception that is intended: the parts that can write check that the host is a stub.
+
+\subsection{The Catalog Stub}
+\label{sec:design-stub}
+
+Goal~\ref{goal:live} forbids writing to the live catalog, while the proposal needs writes, so I
+needed
+a stand-in
+for it, and I had to make sure that its answers stay faithful to the live catalog. A stub that
+returns whatever is convenient would make every result a statement about the stub and not about
+the catalog.
+
+To avoid this, I kept the stub close to the real catalog in three ways. Its read routes return
+documents whose shape is derived from stored answers of the live catalog, and tests compare the
+two shapes. Its write routes follow the contracts of the open-source catalog of Prometheus-X. And
+whatever it does that the real catalog would not do is marked: the acceptance of the provider is
+flagged as simulated in the history of the negotiation. The web UI shows the acceptance as
+simulated as well.
+
+The alternative was to run the open-source catalog itself. I tried this on the sandbox of
+Prometheus-X when I was designing the exchange. On both of its paths the catalog produced a contract
+that the connector could not use: the bilateral negotiation gave a contract without policies, and
+the path through an ecosystem gave one without service offerings. To use the catalog I would have had
+to modify it, with an uncertain outcome and against goal~\ref{goal:ptx}. Instead, the stub writes
+the contract
+into the real Contract Manager directly, in the shape with which I measured the exchange. As a
+consequence, some parts of the process are real and some are simulated
+(\autoref{sec:impl-exchange}).
+
+\section{Summary}
+\label{sec:prop-summary}
+
+In every part of the proposal I applied the same principle. The language model does what it is good
+at, that is, interpreting a request, searching, judging plausibility, and formulating an
+explanation. Everything that excludes, permits, or binds, on the other hand, is decided by code or
+by a human. \autoref{tab:design-decisions} collects the design decisions of the chapter, each with
+the alternative that I rejected and with the main reason, and most of them follow this principle.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{L{3.9cm}L{4.6cm}L{5.2cm}}
+\toprule
+Decision & Rejected alternative & Main reason \\
+\midrule
+tools over a protocol (MCP) between agent and dataspace & a REST client inside the agent &
+the set of tools bounds what any agent can do; the same tools serve two agents \\
+validator as a separate service & a library in the mediator & three uses; a different tool
+chain \\
+four typed stages & a one-shot agent & inspectable intermediate results; conditions outside
+the model \\
+agentic search, single calls elsewhere & a pure workflow, or a one-shot agent & only the search needs
+an open number of steps, and it only reads \\
+hard rules in code & the model applies the policy; a general ODRL engine & an exclusion must not
+depend on a model; few conditions are needed \\
+a missing field or sample does not exclude & exclude what cannot be validated & the live catalog
+publishes no samples \\
+plan, then approval of named steps & execution by the agent behind a flag & a human sees every
+write before it happens \\
+mandate checked in two layers & one combined check & a defective document and a denied step are
+different failures \\
+no signing tool; direct signature by the human & a signing tool guarded by the mandate & a
+signature creates an obligation \\
+exchange as a separate mandated action & exchange as a step of the plan & each access is a
+decision of the human \\
+runtime conditions left to the connector & re-checking them in the mediator & the provider cannot
+rely on the check of the consumer's agent \\
+summary of the delivered data only & the mediator receives the data & the mediator only brokers
+the exchange; no exchanged data reaches a model \\
+a stub modeled on the live catalog & the open-source catalog & its contracts were unusable for the
+connector \\
+\bottomrule
+\end{tabular}
+\caption{The design decisions and the alternatives that were rejected}
+\label{tab:design-decisions}
+\end{table}
+
+Three things are deliberately not part of the proposal. The agent does not negotiate terms: it
+requests a negotiation on the terms of the offering, and it does not bargain. There is no agent on
+the side of the provider, and in my implementation the answer of the provider is simulated
+(\autoref{sec:impl-exchange}). The validator judges a single sample and not the whole data set.

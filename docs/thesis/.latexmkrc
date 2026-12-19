@@ -13,5 +13,13 @@ use Cwd 'getcwd';
 # lives in (docs/thesis), as long as latexmk is invoked from there.
 my $srcdir = getcwd() . '/src';
 
-$ENV{'BIBINPUTS'} = "$srcdir;" . ($ENV{'BIBINPUTS'} // '');
+# Under Git Bash, perl reports a POSIX path (/d/...), which MiKTeX's
+# bibtex cannot open. Turn it into the drive-letter form (D:/...).
+$srcdir =~ s{^/([A-Za-z])/}{$1:/};
+
+# The current directory comes first on purpose. bibtex also resolves the
+# \include-generated content/*.aux files through BIBINPUTS, so with src/
+# alone it would read stale aux files left in src/ by a build that ran
+# without -outdir, and silently drop the citations of the chapters.
+$ENV{'BIBINPUTS'} = ".;$srcdir;" . ($ENV{'BIBINPUTS'} // '');
 $ENV{'BSTINPUTS'} = "$srcdir;" . ($ENV{'BSTINPUTS'} // '');

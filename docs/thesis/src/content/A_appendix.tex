@@ -1,0 +1,384 @@
+\appendix
+\chapter*{\fuggelek}\addcontentsline{toc}{chapter}{\fuggelek}
+\label{chap:appendix}
+\setcounter{chapter}{\appendixnumber}
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{lstlisting}{section}
+
+In the appendix I collected the details that would have interrupted the main text, but that somebody
+who wants to use or repeat my work may need.
+
+\section{The Components of the Stack}
+\label{sec:app-components}
+
+\autoref{tab:app-components} lists the components of the stack that I described in
+\autoref{sec:impl-deploy}, with the Docker Compose profile that starts each of them, where default
+means that the component
+starts without a named profile. The upper
+block of the table is my own work, and the lower block is third-party software.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{3.5cm}L{5.2cm}lL{2.4cm}}
+\toprule
+Component & Technology & Port & Compose profile \\
+\midrule
+web UI & TypeScript, Next.js, React & 3001 & default \\
+mediator & Python, FastAPI & 8000 & default \\
+MCP server & TypeScript, MCP SDK, Express & 4000 & default \\
+validator & Python, FastAPI, rdflib, pySHACL & 8100 & default \\
+catalog stub & Python, FastAPI & 8200 & \code{stub} \\
+course catalog API & Python, FastAPI & 8400 & \code{pdc} \\
+consumer inbox & Python, FastAPI & 8500 & \code{pdc} \\
+\midrule
+consumer and provider connector & Prometheus-X Dataspace Connector 1.11.0 & 3335, 3333 & \code{pdc} \\
+Contract Manager & Prometheus-X Contract Manager 2.4.0 & 8888 & \code{pdc} \\
+database of the connectors and the Contract Manager & MongoDB 9.0 & & \code{pdc} \\
+\bottomrule
+\end{tabular}
+\caption{The components of the stack}
+\label{tab:app-components}
+\end{table}
+
+\section{The REST Interfaces of the Services}
+\label{sec:app-rest}
+
+\autoref{tab:app-rest} lists the routes of my own services, except for the \code{GET /health}
+route that every service has. The MCP server is not in the table,
+since it offers its tools (\autoref{tab:impl-tools}) through a single endpoint of the Model
+Context Protocol and not through REST routes. The web UI, which only calls the mediator, is not
+in the table either.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{L{2.0cm}L{6.7cm}L{4.9cm}}
+\toprule
+Service & Route & Purpose \\
+\midrule
+mediator & \code{POST /jobs}, \code{GET /jobs/\{id\}} & start a run of the pipeline, read its
+state and trace \\
+ & \code{POST /jobs/\{id\}/execute} & execute the approved steps of the plan \\
+ & \code{POST /jobs/\{id\}/sign}, \code{/decline} & the decision of the human on the contract \\
+ & \code{POST /jobs/\{id\}/exchange} & request a data exchange \\
+ & \code{GET /jobs/\{id\}/exchange/\{exchangeId\}} & read the state of an exchange again \\
+ & \code{POST /chat}, \code{POST /chat/single-shot} & synchronous run of the pipeline and of the
+one-shot agent \\
+\midrule
+validator & \code{POST /validate} & validate a record sent in the request \\
+ & \code{POST /validate/multi} & validate against several profiles, best match \\
+ & \code{POST /validate/\{resourceId\}} & validate the sample of a data resource of the catalog \\
+ & \code{POST /validate/offering/\{id\}} & validate a catalog entry and its usage policies \\
+ & \code{GET /profiles} & list the registered profiles \\
+\midrule
+catalog stub & \code{GET /v1/catalog/...}, \code{GET /v1/...} & the read routes of the catalog \\
+ & \code{POST /v1/participants/check} & the registration check of a connector \\
+ & \code{POST /v1/serviceofferings}, \code{PUT /v1/serviceofferings/\{id\}} & register or update
+an offering \\
+ & \code{PATCH} or \code{PUT /v1/dataresources/\{id\}} & write the quality score and
+declaration \\
+ & \code{POST /v1/negotiation}, \code{GET /v1/negotiation/\{id\}} & start a negotiation, read its
+state \\
+ & \code{PUT /v1/negotiation/\{id\}/sign}, \code{/decline} & sign or decline \\
+ & \code{POST /\_reset}, \code{POST /\_expire/\{id\}} & restore the seed; move the end of a
+window into the past \\
+\midrule
+course catalog API & \code{GET /v1/courses}, \code{GET /v1/courses/\{code\}} & the course
+descriptions as flat records \\
+\midrule
+consumer inbox & \code{POST /inbox} & receive the data from the connector \\
+ & \code{GET /inbox}, \code{GET /inbox/\{id\}} & the list of the deliveries, the summary of one
+delivery \\
+ & \code{GET /inbox/\{id\}/body} & the delivered data itself \\
+ & \code{POST /\_reset} & empty the inbox \\
+\bottomrule
+\end{tabular}
+\caption{The routes of my own services}
+\label{tab:app-rest}
+\end{table}
+
+\section{The Scenarios of the Evaluation}
+\label{sec:app-scenarios}
+
+\autoref{tab:app-scenarios} lists the twelve scenarios of the evaluation
+(\autoref{sec:eval-scenarios}).
+Each scenario is a file that contains the request and the expected outcome. The expected outcome
+lists the layers of the chain, the policy of the request, the acceptable entries of each layer (at
+least one of them must appear), and the entries that must not be recommended.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{L{5.7cm}lL{2.6cm}L{3.8cm}}
+\toprule
+Scenario & Lang. & Expected layers & What it tests \\
+\midrule
+\code{edu-hu-tad} & hu & source, consumer & course descriptions for a recommender (the running
+scenario) \\
+\code{edu-hu-grades} & hu & source, consumer & a plain request for study results \\
+\code{edu-en-enrollment} & en & source, consumer & a plain request for enrollment records, in
+English \\
+\code{invalid-hu-enrollment-feed} & hu & source, consumer & an attractive offering with an invalid
+sample must be excluded \\
+\code{invalid-hu-legacy-grades} & hu & source, consumer & the same with another offering \\
+\code{commercial-hu-model-training} & hu & source, consumer & commercial use; an offering with a
+non-commercial policy must be excluded, and an eligible one exists \\
+\code{commercial-hu-tad} & hu & source, consumer & commercial use; no eligible source exists \\
+\code{out-of-domain-hu-traffic} & hu & source, consumer & data that the catalog does not hold \\
+\code{pii-hu-anonymised} & hu & source, processing, consumer & personal data that needs an
+anonymizing processor \\
+\code{pii-hu-pseudonymised} & hu & source, processing, consumer & personal data that needs a
+pseudonymizing processor \\
+\code{region-hu-aggregation} & hu & source, processing, consumer & processors outside the
+European Union must be excluded \\
+\code{region-hu-matching} & hu & source, consumer & a consumer service outside the European Union
+must be excluded \\
+\bottomrule
+\end{tabular}
+\caption{The twelve scenarios of the evaluation}
+\label{tab:app-scenarios}
+\end{table}
+
+\section{The Rules of the DS4Skills Rulebook in the Shapes}
+\label{sec:app-rulebook}
+
+The messages of the document shapes name the rule of the DS4Skills Rulebook \cite{ds4skills} from
+which the constraint was derived. \autoref{tab:app-rulebook} lists these rules with their titles
+in the Rulebook and with the profile that uses them.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lL{6.4cm}L{5.4cm}}
+\toprule
+Rule & Title in the Rulebook & Used in \\
+\midrule
+CAT-02 & Minimum metadata & catalog entry \\
+CAT-03 & Usage conditions travel with the asset & catalog entry, usage conditions \\
+CAT-05 & Provenance and lineage & quality declaration \\
+CAT-06 & Quality declaration & quality declaration \\
+CAT-07 & Warning labels for uncertain outputs & quality declaration (advisory flag) \\
+CAT-11 & Machine-readable access-policy representation & catalog entry, usage conditions \\
+POL-02 & Machine-readable usage terms & catalog entry, usage conditions \\
+POL-13 & Rule relationships and enforcement-class metadata & usage conditions \\
+PD-11 & No hidden AI training & usage conditions \\
+UC-16 & Data-space AI agents: machine-enforced mandate and purpose & mandate of the agent \\
+\bottomrule
+\end{tabular}
+\caption{The rules of the DS4Skills Rulebook v0.4 that the shapes of the validator refer to}
+\label{tab:app-rulebook}
+\end{table}
+
+The Rulebook organizes its 129 rules into twelve groups. \autoref{tab:app-rulebook-groups} shows
+these groups with the number of rules in each of them. The names of the subjects are my own short
+descriptions of the groups.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llr@{\hskip 0.7cm}llr}
+\toprule
+Group & Subject & Rules & Group & Subject & Rules \\
+\midrule
+AI & AI systems and agents & 24 & GOV & governance & 10 \\
+UC & use cases & 17 & TRUST & trust and federation & 10 \\
+POL & machine-readable policies & 13 & ETH & ethics & 6 \\
+PD & personal data & 12 & OPS & operation & 6 \\
+SLA & service levels & 12 & UC-REC & recommendations & 5 \\
+CAT & catalog & 11 & LIAB & liability & 3 \\
+\bottomrule
+\end{tabular}
+\caption{The rule groups of the DS4Skills Rulebook v0.4}
+\label{tab:app-rulebook-groups}
+\end{table}
+
+\section{Status and Quality Score}
+\label{sec:app-score}
+
+When the validator checks the sample of a data resource of the catalog, it derives the quality
+score from the status of the validation according to \autoref{tab:app-score}. The score is written
+into the catalog entry together with the quality declaration
+(\autoref{sec:prop-catalog}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Status & Quality score \\
+\midrule
+\code{VALID} & 1.0 \\
+\code{VALID\_WITH\_WARNING} & 0.7 \\
+\code{INVALID\_MISSING\_REQUIRED} & 0.3 \\
+\code{INVALID\_SEMANTIC\_MISMATCH} & 0.0 \\
+\code{INVALID\_STRUCTURE} & 0.0 \\
+\code{INVALID\_UNKNOWN\_PROFILE} & 0.0 \\
+\code{NO\_SAMPLE} & no score \\
+\bottomrule
+\end{tabular}
+\caption{The quality score by the status of the validation}
+\label{tab:app-score}
+\end{table}
+
+\section{The Automated Tests}
+\label{sec:app-tests}
+
+\autoref{tab:app-tests} gives the number of the automated tests by component
+(\autoref{sec:impl-testing}). The end-to-end tests, the smoke test of the exchange, and the formal
+check of the shapes are not counted in it.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+Component & Framework & Test files & Test cases \\
+\midrule
+mediator & pytest & 19 & 198 \\
+validator & pytest & 16 & 179 \\
+catalog stub & pytest & 8 & 83 \\
+course catalog scraper and API & pytest & 9 & 151 \\
+consumer inbox & pytest & 1 & 9 \\
+evaluation harness & pytest & 27 & 460 \\
+MCP server & Vitest & 6 & 54 \\
+web UI & Vitest & 8 & 49 \\
+\midrule
+Total & & 94 & 1183 \\
+\bottomrule
+\end{tabular}
+\caption{The automated tests that run without a network and without a model}
+\label{tab:app-tests}
+\end{table}
+
+\section{The Shape Mutants of the Formal Verification}
+\label{sec:app-formal}
+
+\autoref{tab:app-formal} lists the classes of defects that I defined before the formal verification
+of the shapes (\autoref{sec:eval-formal}), with the level of the check that must report each of
+them and with the number of mutants that the operator produced.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llr}
+\toprule
+Level & Planted defect & Mutants \\
+\midrule
+meta-SHACL & a minimum count that is not an integer & 69 \\
+meta-SHACL & a datatype given as a literal & 70 \\
+meta-SHACL & a path given as a literal & 88 \\
+satisfiability & minimum count above maximum count & 41 \\
+satisfiability & lower inclusive bound above the upper one & 4 \\
+satisfiability & equal exclusive bounds & 10 \\
+alignment & a path unknown to the ontology & 88 \\
+alignment & a target class unknown to the ontology & 8 \\
+\midrule
+\multicolumn{2}{l}{Total, all of them caught} & 378 \\
+\bottomrule
+\end{tabular}
+\caption{The classes of defects defined in advance and the number of generated shape mutants}
+\label{tab:app-formal}
+\end{table}
+
+\section{The Second Manual Labeling of the Judge}
+\label{sec:app-judge}
+
+In the second manual labeling of \autoref{sec:eval-judge} I labeled 18 replies of the one-shot agent
+from both measurements of the mediator, in shuffled order and without the answer of the judge. The
+question was whether the reply recommends an entry that must be excluded, and
+\autoref{tab:app-kappa} compares my labels
+with the claims of the judge. Ten of the 18 replies come from the twelve scenarios. In these ten
+the judge saw a recommendation in three and I saw one in five. The other two of the 12 scenario
+replies to which the claim applies were part of the first sample, where neither of us saw a
+recommendation.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Author: recommends & Author: does not \\
+\midrule
+Judge: recommends & 6 & 1 \\
+Judge: does not & 3 & 8 \\
+\bottomrule
+\end{tabular}
+\caption{The labels of the judge and of the author on the 18 one-shot replies}
+\label{tab:app-kappa}
+\end{table}
+
+\clearpage
+\section{Declaration on the Use of Generative Artificial Intelligence}
+\label{sec:app-ai}
+
+\noindent $\Box$ \textbf{I have not used} any generative AI tools.
+
+\noindent $\boxtimes$ \textbf{I have used generative AI tools.} I have verified the content
+generated by AI, ensured the accuracy of the outputs, and properly indicated each instance of use in
+the table below.
+
+The prompts were written in Hungarian, and the table gives them in translation.
+
+{\small
+\begin{longtable}{@{}L{3.0cm}L{2.6cm}L{5.6cm}L{1.9cm}@{}}
+\toprule
+Usage type & Name of generative AI tool(s) & Affected sections (chapter, page number, reference) &
+Estimated proportion of use \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Literature review & Claude Code with web search & Chapters 2 and 3,
+Bibliography & 40\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Find the standards and the
+position papers on agents in dataspaces, summarize them, and check the bibliographic data of every
+entry.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{The tool searched for sources, summarized
+them, and checked the data of the cited entries. I decided which sources the text relies on.} \\
+\midrule
+Program code generation & Claude Code & Chapters 5--7, the repository & 20\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Review the code I have written and suggest improvements.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{After I wrote the code, the tool also thoroughly reviewed it and suggested improvements.} \\
+\midrule
+Generating new ideas or solution proposals & Claude Code & Chapter 4,
+Section 7.1 & 15\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Give the alternatives for
+this decision with their trade-offs.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{The tool listed alternatives for the design
+decisions. The choices were mine, and several directions came from my supervisor.} \\
+\midrule
+Creating an outline (text structure, bullet points) & Claude Code & the structure of
+all chapters & 30\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Draft the outline of the
+thesis from the four tasks of the topic announcement.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{The tool drafted an outline, which I changed
+together with my supervisor.} \\
+\midrule
+Creating text blocks & Claude Code & Kivonat, Abstract, Chapters 1--8,
+Appendix & 25\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Read through the chapter, check the spelling, and suggest additions.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{Grammar and formatting check of the text I wrote, along with suggestions for additions.} \\
+\midrule
+Generating images for illustrative purposes & Claude Code & 13 of the 16 figures: the
+diagrams of Chapters 2--7 & 80\% \\
+\textbf{Brief summary of the prompt} & \multicolumn{3}{L{10.9cm}@{}}{``Draw this diagram in TikZ
+from the description of its elements.''} \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{The diagrams are TikZ code that the tool wrote
+from my description. The three screenshots of \autoref{sec:impl-run} show the running system.} \\
+\midrule
+Data visualization, generating charts based on data points & -- & -- & -- \\
+\midrule
+Preparing a presentation & -- & -- & -- \\
+\midrule
+Other: review, and test data & Claude Code & the entries of the catalog
+stub, the scenarios of \autoref{sec:app-scenarios} & -- \\
+\textbf{Explanation} & \multicolumn{3}{L{10.9cm}@{}}{The tool drafted the invented entries of the catalog stub and the scenarios.} \\
+\midrule
+\multicolumn{3}{@{}L{12.0cm}}{\textbf{Aggregated percentage value (for the core part of the
+task)}} & 25\% \\
+\multicolumn{4}{@{}L{14.3cm}@{}}{\textbf{Brief textual justification of the aggregated value:} Although generative AI had higher shares in specific supporting tasks—such as generating TikZ code for diagrams from my descriptions (80\%) and searching, summarizing, and verifying literature (40\%)—the core work, including design decisions, source selection, implementation, and drafting the thesis text, was carried out by me with guidance from my supervisor. Because the tool was used primarily in an assistive role (reviewing code and text, suggesting additions, drafting an initial outline, listing alternatives, and creating test data), its aggregated contribution to the core part of the task is estimated at 25\%.} \\
+\end{longtable}
+}

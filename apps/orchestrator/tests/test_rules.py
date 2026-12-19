@@ -30,6 +30,8 @@ def _by_rule(results: list[Any]) -> dict[str, Any]:
         # WORLD is not a violation
         ({"dataResources": [{"country_or_region": "WORLD"}]}, "EU", True),
         ({"dataResources": [{"country_or_region": "US"}]}, "EU", False),
+        # one location outside the region fails the entry, even when the entry itself is inside
+        ({"location": "HU", "dataResources": [{"country_or_region": "US"}]}, "EU", False),
     ],
 )
 def test_region_rule(raw: dict[str, Any], region: str | None, expected: bool) -> None:
@@ -51,6 +53,8 @@ def _odrl(prohibitions: tuple[str, ...] = (), permissions: tuple[str, ...] = ())
         (_odrl(prohibitions=["commercial-use"]), True, False),
         (_odrl(prohibitions=["commercialize"]), False, True),
         (_odrl(permissions=["use"]), True, True),
+        # a permission of the same action does not cancel the prohibition
+        (_odrl(prohibitions=["commercialize"], permissions=["commercialize"]), True, False),
         ({}, True, True),
         ({"policy": "not-a-list"}, True, True),      # malformed -> no data
         (_odrl(prohibitions=["commercialize"]), None, True),
