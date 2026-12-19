@@ -7,7 +7,7 @@ the field. I proceed from the general to the concrete: from the concept of the d
 European landscape to Prometheus-X, and there to the catalog and to the conditions that my system
 actually works with.
 
-\section{What a Dataspace Is}
+\section{The Concept of a Dataspace}
 \label{sec:ds-what}
 
 A dataspace is a federated, decentralized infrastructure where the participants share data while
@@ -209,7 +209,7 @@ party requests the catalog of another, how the two negotiate a contract, and how
 data takes place. Since the whole ecosystem is close to RDF, the semantic validation that I propose
 can build on the existing standards, and it does not need a separate data format next to them.
 
-\section{Prometheus-X and the Components My System Connects To}
+\section{Prometheus-X and Its Components}
 \label{sec:eco-ptx}
 
 Prometheus-X is a European
@@ -299,7 +299,7 @@ namely DCAT, Gaia-X, Simpl, and EDC. My analysis of this library in the first se
 that the entries of the Prometheus-X catalog are close to the RDF model, even if they travel as
 plain JSON, and this finding later supported my decision to build the validator on RDF and SHACL.
 
-\section{The Catalog Data Model and the Question of Content Quality}
+\section{The Catalog Data Model and Content Quality}
 \label{sec:ds-model}
 
 In a dataspace the resources, that is, the data sets and the services, are described by
@@ -437,7 +437,7 @@ constraints on the date, and an upper bound on the number of accesses, given as 
 counter. The connector of the provider evaluates these constraints at every exchange
 (\autoref{sec:impl-exchange}).
 
-\section{The Conditions of a Dataspace as a Rulebook}
+\section{The Rulebook of a Dataspace}
 \label{sec:ds-rulebook}
 
 A usage policy states the conditions of one offering. A dataspace, however, also has conditions that
@@ -470,7 +470,7 @@ that concern the catalog entry, the usage conditions, the quality declaration, a
 an agent. For these rules I wrote my own SHACL shapes in a namespace of my own
 (\autoref{sec:shacl-profiles}).
 
-\section{From the Offering to the Exchange, and the Place of My Work}
+\section{The Process from Offering to Exchange}
 \label{sec:ds-lifecycle}
 
 The concepts of this chapter are connected by one life cycle, and the process of my system follows
