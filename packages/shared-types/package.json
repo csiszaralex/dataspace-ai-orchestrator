@@ -2,6 +2,8 @@
   "name": "@thesis/shared-types",
   "version": "0.0.0",
   "private": true,
+  "description": "TypeScript types of the web interface, mirroring the models of the orchestrator",
+  "license": "MIT",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts"

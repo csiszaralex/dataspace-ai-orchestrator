@@ -12,7 +12,7 @@ szimulált”).
 
 A stack a `stub` és a `pdc` profillal indul: `make dev-pdc`, vagy PowerShellből a hat változóval. A
 parancsok helye: [`infra/pdc/README.md`](../infra/pdc/README.md), „Indítás, füstteszt, leállítás”. Előtte
-a `ptx-docker` sandbox álljon le (azonos portok).
+a `ptx-docker` sandbox álljon le, ha fut (azonos portok).
 
 Ellenőrzés indulás után, PowerShellből:
 
@@ -29,8 +29,9 @@ Ha van idő a demó előtt, a `python scripts/pdc_smoke.py full` modell nélkül
 
 ## 2. A kérés és a jóváhagyás
 
-A kérés a tárgykatalógus fő bemutatójáé ([`docs/demo-2026-11-12.md`](demo-2026-11-12.md), 3.1), bejelölt
-„végrehajtás engedélyezése” mellett:
+A kérés a tárgykatalógus referencia-forgatókönyvének 1. kérése
+([`docs/tad-provider-forgatokonyv.md`](tad-provider-forgatokonyv.md)), bejelölt „végrehajtás engedélyezése”
+mellett:
 
 > Az UpskillCorp L&D csapata a BME VIK tárgykínálata alapján szeretne belső képzési ajánlót építeni: mely tárgyak fedik a hiányzó készségeket, és mi az előtanulmányi sorrendjük. Nem kereskedelmi, EU-n belüli felhasználás. Javasolj szolgáltatási láncot az adatforrástól a felhasználóig.
 

@@ -30,7 +30,8 @@ Nevesített kötet nincs. A `stop` és a `start` megtartja az adatbázist, a `do
 | `contract-agent` függőség | `Prometheus-X-association/contract-consent-agent` | címke `v1.0.0` |
 | MongoDB | Docker Hub `mongo` | `9.0` (a sandbox mérései a 9.0.8-cal futottak) |
 
-A két commit a `ptx-docker` sandbox megépített képeinek HEAD commitja, a korábbi mérések ezeken futottak.
+A két commit a `ptx-docker` sandbox (<https://github.com/Prometheus-X-association/ptx-docker>) megépített
+képeinek HEAD commitja, a korábbi mérések ezeken futottak.
 A build mindhárom repót a GitHubról tölti le, és npm-csomagokat telepít, ezért az első build hosszú
 (mérve 2026-11-23-án: 168 s).
 

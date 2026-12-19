@@ -2,7 +2,7 @@
 
 help:
 	@echo "Targets:"
-	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator + catalog-stub + tad-scraper + consumer-inbox)"
+	@echo "  install     - Telepíti a TS és Python függőségeket (orchestrator + validator + catalog-stub + tad-scraper + consumer-inbox + eval)"
 	@echo "  install-val - Csak a validator Python függőségeit telepíti"
 	@echo "  dev         - Indítja az egész stack-et docker-compose-zal"
 	@echo "  dev-pdc     - Stack a catalog-stubbal és a valódi PDC-kkel (stub + pdc profil, infra/pdc/README.md)"
@@ -25,6 +25,7 @@ install:
 	cd apps/catalog-stub && uv sync
 	cd apps/tad-scraper && uv sync
 	cd apps/consumer-inbox && uv sync
+	cd apps/eval && uv sync
 
 dev:
 	docker compose up --build

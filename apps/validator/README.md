@@ -1,6 +1,6 @@
 # validator — szemantikus domain-validátor
 
-A `thesis/` monorepo része. Három réteg: strukturális (JSON-LD → RDF), SHACL (pySHACL), AI (Claude Sonnet 5.5, opcionális). Profilok az `ontology/profiles.json` regiszterből: `edu:CourseGradeRecord`, `edu:EnrollmentRecord`, `pii:PersonalDataRecord`. Dokumentum-profilok (`kind: document`, a DS4Skills Rulebook v0.4 szabályaiból; mind a `ds4s:RulebookDocument` alá tartozik):
+A monorepo része. Három réteg: strukturális (JSON-LD → RDF), SHACL (pySHACL), AI (Claude Sonnet 5.5, opcionális). Profilok az `ontology/profiles.json` regiszterből: `edu:CourseGradeRecord`, `edu:EnrollmentRecord`, `edu:CourseDescription`, `pii:PersonalDataRecord`. Dokumentum-profilok (`kind: document`, a DS4Skills Rulebook v0.4 szabályaiból; mind a `ds4s:RulebookDocument` alá tartozik):
   - `ds4s:CatalogueEntry` — katalógus-bejegyzés (PTX ServiceOffering): tulajdonos, leírás, földrajz, kategória, személyesadat-jelző, csatolt policy (CAT-02, CAT-04, CAT-11);
   - `ds4s:UsageConditions` — egy ajánlathoz csatolt policy-boríték: `uid`, `version`, ODRL-szabályok (`policy.permission/prohibition/obligation[].action`), a CAT-03 minimum `usageTerms` (cél, szerepek, megőrzés, továbbadás, AI-tanítás, kereskedelmi használat, földrajz, attribúció, visszavonás, törlés, auditálhatóság) és `ruleRefs` (CAT-03, CAT-11, POL-02, POL-13);
   - `ds4s:QualityDeclaration` — a validátor minőség-deklarációja: pontszám, státusz, módszer, mintaméret, korlátok, advisory-jelző (CAT-05, CAT-06, CAT-07);

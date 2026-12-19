@@ -4,10 +4,15 @@ version = "0.0.0"
 description = "In-memory receiving endpoint of the consumer participant's software resource in the PDC data exchange demo"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Csiszár Alex Gergő" }]
 dependencies = [
     "fastapi>=0.165.0",
     "uvicorn[standard]>=0.54.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/csiszaralex/dataspace-ai-orchestrator"
 
 [build-system]
 requires = ["hatchling"]

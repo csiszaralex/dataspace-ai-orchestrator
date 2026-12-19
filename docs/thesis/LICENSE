@@ -1,0 +1,10 @@
+The text and the figures of the thesis in this directory
+Copyright (c) 2026 Csiszár Alex Gergő
+
+are licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). To view a copy of this license, visit
+https://creativecommons.org/licenses/by/4.0/
+
+Not covered by this license: the files of the thesis template, `src/magyar.ldf`
+and the logo of the university (`src/figures/bme_logo.pdf`). Their terms are
+listed in the NOTICE file in the root of the repository.

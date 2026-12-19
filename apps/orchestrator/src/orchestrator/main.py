@@ -2,7 +2,7 @@
 
 POST /chat              4-stage pipeline -> PipelineResponse
                         (502 with partial trace on error)
-POST /chat/single-shot  the original agentic loop (agent.py) -> {reply}
+POST /chat/single-shot  the single-shot agentic loop (agent.py) -> {reply}
 POST /jobs              asynchronous pipeline run (202 {job_id, status}); mode 4stage|single-shot
 GET  /jobs/{id}         JobView with the live StageTrace (404 if unknown)
 POST /jobs/{id}/execute human-approved steps ({approved_steps}) -> JobView

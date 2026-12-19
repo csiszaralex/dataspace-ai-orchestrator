@@ -1,141 +1,212 @@
-# thesis — PTX AI Orchestrator monorepo
+# AI-based support for orchestration processes in dataspaces
 
-Diplomaterv scaffold: AI alapú adattér-orkesztrátor a Prometheus-X Catalog API fölé.
+The source code, the measurements and the text of an MSc thesis written at the Faculty of Electrical
+Engineering and Informatics of the Budapest University of Technology and Economics (BME VIK).
 
-## Architektúra
+The system is a mediator agent for a Prometheus-X data space. It turns a request written in natural
+language into a proposed service chain from the offerings of a catalogue, checks every candidate
+against hard policy rules and a semantic validator, and explains what it rejected and why. The agent
+only proposes: a human approves the planned steps and signs the contract, and only then does the agent
+request the data exchange, which runs between two real Prometheus-X Dataspace Connectors.
 
-```
-┌──────────┐    ┌────────────────┐    ┌─────────────┐    ┌─────────────┐
-│  web-ui  │───▶│  orchestrator  │───▶│  mcp-server │───▶│ Catalog API │
-│ (Next.js)│    │ (Python+Claude)│    │   (TS+MCP)  │    │ VisionsTrust│
-└──────────┘    └────────────────┘    └──────┬──────┘    │ (élő, RO)   │
-   :3001              :8000                  │ :4000     └─────────────┘
-                                             │           ┌─────────────┐
-validator (:8100) <── validate_offering ─────┤           │ catalog-stub│
-                                             └──(flag)──▶│   :8200     │
-                                                         │ (--profile  │
-                                                         │  stub, R/W) │
-                                                         └─────────────┘
-```
+The thesis is in English. The technical documents under `docs/` and the READMEs of the apps are in
+Hungarian, and so are some code comments, the help of the Makefile and `.env.example`.
 
-A `web-ui` Next.js API route-okon át hívja az `orchestrator`t: a hosszú futású pipeline
-a `POST /jobs` + `GET /jobs/{id}` pollingon fut (nincs proxy-időkorlát), a jóváhagyott
-lépések végrehajtása `POST /jobs/{id}/execute`. Az orchestrator Claude API + MCP klienst
-használ; az MCP szerver Streamable HTTP-n fut, és a Catalog API-t eszközökként kínálja. Az író
-eszközök (`register_offering`, `patch_quality_score`, `start_negotiation`, `request_data_exchange`)
-csak `CATALOG_WRITE_ENABLED=true` és stub-host mellett jelennek meg, a `request_data_exchange`
-ezen felül csak a fogyasztói PDC beállításaival. Az eszközök listája: `apps/mcp-server/README.md`.
-A validátor visszaírása ugyanezt a kaput használja.
-
-## Mappák
+## Architecture
 
 ```
-thesis/
-├── apps/
-│   ├── mcp-server/     ← TypeScript, MCP SDK, Streamable HTTP
-│   ├── catalog-stub/   ← seedelt Catalog API (írás-út, kiértékelés, tárgyalás, PDC felé néző önleírások)
-│   ├── validator/      ← Python, szemantikus domain-validátor
-│   ├── orchestrator/   ← Python, FastAPI, Claude + MCP client (uv)
-│   ├── tad-scraper/    ← BME VIK tárgykatalógus: scraper és csak olvasó adat-API (tad-api)
-│   ├── consumer-inbox/ ← a fogyasztó fogadó végpontja a PDC-cseréhez
-│   ├── eval/           ← Python, a dolgozat kiértékelő harnessa (`thesis-eval`, uv)
-│   └── web-ui/         ← Next.js (App Router) chat felület
-├── infra/pdc/          ← a valódi Prometheus-X képek (PDC, szerződéskezelő) a pdc profilhoz
-├── scripts/            ← pdc_smoke.py: füstteszt a stub és a pdc profil ellen
-├── packages/
-│   └── shared-types/   ← a web-ui típusai, az orchestrator models.py kézi tükre (TS)
-├── docker-compose.yml  ← a teljes stack futtatásához
-├── Makefile            ← cross-language task runner
-├── pnpm-workspace.yaml ← TS workspace-ek
-└── .env.example        ← konfiguráció minta
+ browser
+    │
+    ▼
+┌─────────┐    ┌──────────────┐    ┌────────────┐    ┌───────────────────────────────┐
+│ web-ui  │───▶│ orchestrator │───▶│ mcp-server │───▶│ catalogue                     │
+│ :3001   │    │ :8000        │    │ :4000      │    │  live VisionsTrust, read-only │
+└─────────┘    └──────┬───────┘    └──┬──────┬──┘    │  or catalog-stub :8200        │
+                      │               │      │       └───────────────┬───────────────┘
+                      ▼               ▼      │                       │ writes the contract
+                  Claude API     validator   │                       ▼
+                                  :8100      │               ┌──────────────────┐
+                                             ▼               │ contract-manager │
+┌─────────┐    ┌──────────────┐    ┌──────────────┐          │ :8888            │
+│ tad-api │◀───│ provider-pdc │◀──▶│ consumer-pdc │          └──────────────────┘
+│ :8400   │    │ :3333        │    │ :3335        │
+└─────────┘    └──────────────┘    └──────┬───────┘
+                                          ▼
+                                   consumer-inbox :8500
 ```
 
-## Indítás
+- **web-ui** (Next.js) shows the run stage by stage, the proposed chain, the approval form, the
+  contract and the results of the exchanges.
+- **orchestrator** (Python, FastAPI) runs the four-stage pipeline (decompose, search, policy, compose)
+  with the Claude API, executes the approved steps under the mandate of the agent, and signs the
+  contract only on the request of the human. A single-shot agent is kept as the baseline.
+- **mcp-server** (TypeScript, MCP over Streamable HTTP) offers the catalogue, the validator and the
+  data exchange as tools. The writing tools exist only when writing is enabled and the catalogue is the
+  stub, so the live catalogue is never written.
+- **validator** (Python) validates data samples, catalogue entries, usage policies and the mandate of
+  the agent: structure, SHACL shapes for eight profiles, and an optional AI layer.
+- **catalog-stub** (Python) is a seeded in-memory catalogue with the writing endpoints and the
+  negotiation life cycle. It writes the signed contract into the contract manager.
+- **tad-scraper** (Python) holds the course data sheets of BME VIK and serves them as the data API of
+  the provider (`tad-api`).
+- **consumer-inbox** (Python) is the endpoint where the consumer receives the exchanged data.
+- **eval** (Python) is the evaluation harness of the thesis (`thesis-eval`).
+- **contract-manager**, **provider-pdc** and **consumer-pdc** are the Prometheus-X Contract Manager
+  and Dataspace Connector, built from the unchanged upstream sources at pinned commits. Only one
+  dependency of the Contract Manager comes from another source
+  ([`infra/pdc/README.md`](infra/pdc/README.md)).
 
-### Előkészítés
+The diagram shows the main calls. Not drawn: the orchestrator calls the catalogue directly for the
+signature of the human, the validator calls the catalogue and, in its AI layer, the Claude API, the
+mcp-server reads the result from the consumer-inbox, both connectors call the catalogue stub and the
+contract manager, and the three Prometheus-X services share one MongoDB instance.
+
+## Repository layout
+
+```
+apps/
+  orchestrator/     the mediator pipeline and its HTTP API
+  mcp-server/       MCP tools over the catalogue, the validator and the consumer connector
+  validator/        the semantic validator, its ontology and SHACL shapes
+  catalog-stub/     the seeded catalogue for the writing path and the evaluation
+  tad-scraper/      the course data of BME VIK: scraper, data and read-only data API
+  consumer-inbox/   the receiving endpoint of the consumer
+  web-ui/           the web interface
+  eval/             the evaluation harness, its inputs and the stored results
+packages/
+  shared-types/     the TypeScript types of the web-ui, mirroring the models of the orchestrator
+infra/pdc/          Dockerfiles of the Prometheus-X components for the `pdc` profile
+scripts/            pdc_smoke.py (smoke test of the exchange), ui_shots.mjs (screenshots of the thesis)
+docs/               the thesis and the technical documents
+docker-compose.yml  the whole stack; docker-compose.eval.yml adds the seed of one evaluation block
+```
+
+## Prerequisites
+
+- Docker with Compose v2
+- Node.js 20 or newer and pnpm 10.33.2 (`corepack enable` picks the version from `package.json`)
+- [uv](https://docs.astral.sh/uv/), which installs Python 3.12 or newer for the Python apps
+- an Anthropic API key for everything that calls a model (these calls cost money)
+- optional: `make`, and a LaTeX distribution with `latexmk` for the thesis
+
+## Setup
 
 ```bash
-cp .env.example .env
-# töltsd ki: ANTHROPIC_API_KEY (és később CATALOG_API_URL)
+cp .env.example .env        # then set ANTHROPIC_API_KEY
+pnpm run install:all        # or: make install
 ```
 
-A parancsok kétféleképp futtathatók:
-- **pnpm script** (cross-platform, Windows is OK): `pnpm run <task>`
-- **Makefile** (Unix / WSL / git-bash, vagy ha telepítve van `make` Windowsra)
+Most tasks exist both as a pnpm script (works on Windows as well) and as a Makefile target.
 
-### Függőségek telepítése
+## Running
+
+The web UI is at <http://localhost:3001>, the health endpoints are at
+<http://localhost:8000/health> (orchestrator) and <http://localhost:4000/health> (mcp-server).
+
+### Against the live catalogue (read-only)
 
 ```bash
-pnpm run install:all      # vagy: make install
+pnpm run dev                # or: make dev; stop with: pnpm run down
 ```
 
-### Helyi fejlesztés (külön-külön)
+This is the default: the catalogue is the public VisionsTrust API, and the system only reads it. The
+agent proposes a chain, but nothing can be executed.
 
-```bash
-pnpm run dev:mcp          # mcp-server (4000)
-pnpm run dev:orch         # orchestrator (8000)
-pnpm run dev:web          # web-ui (3001)
+### With the catalogue stub (writing path)
+
+Change these three keys in `.env` (each is already there with its value for the live catalogue):
+
+```
+CATALOG_API_URL=http://catalog-stub:8200/v1
+CATALOG_WRITE_ENABLED=true
+PIPELINE_EXECUTE_ALLOWED=true
 ```
 
-### Teljes stack docker-compose-zal
+Then start the stack with the `stub` profile:
 
 ```bash
-pnpm run dev              # vagy: make dev
-pnpm run down             # vagy: make down
-```
-
-Ezután:
-- web UI: http://localhost:3001
-- orchestrator: http://localhost:8000/health
-- mcp-server: http://localhost:4000/health
-
-### Stub-mód (írás-út és kiértékelés)
-
-```bash
-# .env: CATALOG_API_URL=http://catalog-stub:8200/v1, CATALOG_WRITE_ENABLED=true, PIPELINE_EXECUTE_ALLOWED=true
 docker compose --profile stub up --build
-curl -s localhost:8200/health          # seed-számlálók
-curl -s -X POST localhost:8200/_reset  # seed visszaállítása
+curl -s localhost:8200/health            # the record counts of the seed
+curl -s -X POST localhost:8200/_reset    # restores the seed
 ```
-Az élő VisionsTrust-katalógus ellen a rendszer mindig csak olvas; az író eszközök csak stub-host mellett jelennek meg.
 
-### PDC-mód (adatcsere valódi Prometheus-X komponensekkel)
+In this mode the approved steps of a proposal are executed against the stub.
 
-A `pdc` compose-profil a `stub` profil mellé a valódi Prometheus-X szerződéskezelőt és két Dataspace
-Connectort (PDC) indítja, a szolgáltató adat-API-jával (`tad-api`) és a fogyasztó fogadó végpontjával
-(`consumer-inbox`) együtt. Ezzel a folyamat a jóváhagyás után továbbmegy: tárgyalás, emberi aláírás,
-az ágens a mandátuma alatt kéri az adatcserét, a csere a két PDC között fut, az eredmény a weboldalon
-látszik. Indítás a repó gyökeréből:
+### With the data exchange (real Prometheus-X components)
 
 ```bash
 make dev-pdc
 ```
 
-- a folyamat, mi valódi és mi szimulált, a mért tények és eredmények: [`docs/pdc-adatcsere.md`](docs/pdc-adatcsere.md)
-- a demó lépései a weboldalon: [`docs/demo-pdc-adatcsere.md`](docs/demo-pdc-adatcsere.md)
-- szolgáltatások, portok, változók, PowerShell-indítás, füstteszt, leállítás: [`infra/pdc/README.md`](infra/pdc/README.md)
+The `pdc` profile adds the contract manager, the two connectors, the data API of the provider and the
+inbox of the consumer to the stub stack. After the approval the process continues with the
+negotiation, the signature of the human, and the exchange between the two connectors. The services,
+ports, variables and the start from PowerShell are described in
+[`infra/pdc/README.md`](infra/pdc/README.md), the steps of the demo in
+[`docs/demo-pdc-adatcsere.md`](docs/demo-pdc-adatcsere.md).
 
-### Kiértékelés (`apps/eval`)
+### One service at a time
 
-A dolgozat 8. fejezetének mérései: blokkonként egy `uv run thesis-eval <parancs>` az `apps/eval`
-könyvtárból, a modellt hívó blokkok közös költségnaplóval és kerettel, a kimenet az
-`apps/eval/results/` alatt, a fejezet összesítője a `thesis-eval summary` parancs. Mit mér a blokk,
-milyen stack kell hozzá, a mért eredmények és a korlátok: [`docs/kiertekeles.md`](docs/kiertekeles.md);
-a parancsok részletei: [`apps/eval/README.md`](apps/eval/README.md).
+```bash
+pnpm run dev:mcp            # mcp-server, port 4000
+pnpm run dev:orch           # orchestrator, port 8000
+pnpm run dev:web            # web-ui, port 3001
+pnpm run dev:val            # validator, port 8100
+pnpm run dev:stub           # catalog-stub, port 8200
+```
 
-## Mit tud most
+## Tests
 
-- `POST /chat` (szinkron) és `POST /jobs` + `GET /jobs/{id}` (háttérfutás, polling): 4-lépcsős mediátor pipeline (Decompose → Search → Policy → Compose), típusos `ChainProposal` + lépcsőnkénti `StageTrace`. A Policy lépcső az offering `dataResources` erőforrásait és magát a katalógus-bejegyzést is validáltatja (`validate_offering`, `catalogue_entry` szabály); `NO_SAMPLE`/`UNAVAILABLE` sosem zár ki. Régi egyfordulós ágens: `POST /chat/single-shot`.
-- Mandátum + jóváhagyás: az ágens mandátuma (`ds4s:AgentMandate`, `AGENT_MANDATE_FILE`, alap `apps/orchestrator/mandate.json`) emberi jóváhagyást ír elő; a Compose `negotiation_plan` lépéseit a felhasználó hagyja jóvá (`POST /jobs/{id}/execute {approved_steps}`), a nem jóváhagyott lépés `skipped`, végrehajtás előtt a `validate_offering` újra lefut. Végrehajtás csak `PIPELINE_EXECUTE_ALLOWED=true` mellett. A `start_negotiation` után a szerződést ember írja alá (`POST /jobs/{id}/sign`, közvetlen katalógushívás, nem MCP-eszköz), az adatcserét az ágens kéri a mandátum alatt (`POST /jobs/{id}/exchange`); a mandátum a `sign_contract` és a `transfer_data` műveletet tiltja (részletek: `docs/pdc-adatcsere.md`).
-- catalog-stub (`:8200`, `--profile stub`) seedelt katalógussal és `seed/expected.json` elvárt verdiktekkel; `POST /_reset` visszaállítja a seedet, `GET /health` rekordszámlálókat ad.
-- Validátor: struktúra + SHACL + AI-réteg (Sonnet 5.5, `VALIDATOR_AI_ENABLED`), 7 profil (köztük `ds4s:CatalogueEntry`, `ds4s:UsageConditions`), `POST /validate/multi`, `POST /validate/{resourceId}` (`anonymized_extract` minta; minta nélkül `NO_SAMPLE`; stubon `qualityScore` + `qualityDeclaration` visszaírás), `POST /validate/offering/{id}` (bejegyzés + policyk), providernek szóló `feedback`; `uv run verify-shapes` formális önellenőrzés
-- mcp-server: olvasó eszközök, `validate_offering` (inline rekord / `resourceId` / `offeringId`), író eszközök a kapu mögött, és az adatcsere két eszköze (`request_data_exchange`, `get_exchange_result`) a PDC beállításai mellett (részletek: `apps/mcp-server/README.md`)
-- web-ui: lépcső-idővonal, jóváhagyó panel az execute-hoz, szerződéspanel (aláírás, adatcsere kérése), adatcsere-panel a verdiktekkel, hibaszöveg megőrzése
-- Modellek lépcsőnként: `ANTHROPIC_MODEL_DECOMPOSE|_SEARCH|_POLICY|_COMPOSE` (alap Fable 5.2 / Opus 5.5), refusal-fallback `LLM_SERVER_FALLBACK`; `MAX_TURNS`, `MAX_TOKENS`; időkorlátok: `MCP_TOOL_TIMEOUT` (s), `VALIDATOR_TIMEOUT_MS`, `CATALOG_TIMEOUT_MS`
-- Tesztek: `pnpm test` (mcp-server + web-ui vitest, orchestrator + validator pytest, catalog-stub, tad-scraper, consumer-inbox), `pnpm run verify:shapes`, `pnpm run lint`; a valódi PDC-ket a `scripts/pdc_smoke.py` kézi futása fedi (`docs/pdc-adatcsere.md`)
-- E2E két módban (`E2E_CATALOG_MODE=live|stub`, alap `live`):
-  - `live`: `docker compose up --build`, majd `E2E=1 uv run pytest -m e2e -v` az `apps/validator`-ban és az `apps/orchestrator`-ban — élő VisionsTrust, csak olvasás
-  - `stub`: `docker compose --profile stub up --build` és a stub-beállítások a `.env`-ben, majd `E2E=1 E2E_CATALOG_MODE=stub uv run pytest -m e2e -v` mindkét appban — seed-verdiktek, visszaírt `qualityDeclaration`, teljes pipeline kizárásokkal, jóváhagyott végrehajtás `/jobs`-on át
-  - az orchestrator `test_exchange_endpoints_on_the_pdc_stack` tesztje stub módban a `pdc` profilt is igényli (`make dev-pdc`), és élő modellt hív; a jóváhagyás, az aláírás és a csere végpontjait járja végig. Még egyszer sem futott (`docs/pdc-adatcsere.md`, „Nem mért / nem ellenőrzött”)
-  - cél URL-ek: `E2E_VALIDATOR_URL`, `E2E_ORCHESTRATOR_URL`, `E2E_STUB_URL`; PowerShellben `$env:E2E='1'; uv run pytest -m e2e -v`
-- Ismert korlát: az élő katalógus `DataResource`-ai nem hordoznak `anonymized_extract` mintát, ezért az élő adat-verdikt `NO_SAMPLE` marad (az érdemi verdiktek a stubon láthatók); az élő VisionsTrust ellen a rendszer sosem ír. A web-ui proxy-időkorlátja a pollinggal megoldott.
+```bash
+pnpm test                   # every unit test; no network and no model call
+pnpm run lint
+pnpm run verify:shapes      # formal self-check of the SHACL shapes of the validator
+```
+
+The end-to-end tests need the running stack and call a model. Their modes and commands are in
+[`apps/orchestrator/README.md`](apps/orchestrator/README.md) and
+[`apps/validator/README.md`](apps/validator/README.md). The real connectors are covered by
+`scripts/pdc_smoke.py` ([`docs/pdc-adatcsere.md`](docs/pdc-adatcsere.md)).
+
+## Evaluation
+
+The measurements of the evaluation chapter are run block by block with `uv run thesis-eval <command>`
+from `apps/eval`. The blocks that call a model need the `--paid` switch and share one cost ledger
+with a budget. The stored results are under `apps/eval/results/`, and `thesis-eval summary` rebuilds
+the summary from them without a model call. What each block measures, the measured results and the
+limits are in [`docs/kiertekeles.md`](docs/kiertekeles.md), the commands in
+[`apps/eval/README.md`](apps/eval/README.md).
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [`docs/thesis/`](docs/thesis/) | the LaTeX source of the thesis; `docs/thesis/build.ps1` builds it with `latexmk` |
+| [`docs/kiertekeles.md`](docs/kiertekeles.md) | the evaluation: blocks, commands, measured results, what was not measured |
+| [`docs/kiertekeles-biralo-minta.md`](docs/kiertekeles-biralo-minta.md) | five sample cases graded by the LLM judge of the evaluation |
+| [`docs/pdc-adatcsere.md`](docs/pdc-adatcsere.md) | the data exchange: the process, what is real and what is simulated, measured facts |
+| [`docs/demo-pdc-adatcsere.md`](docs/demo-pdc-adatcsere.md) | the demo of the data exchange in the web UI, step by step |
+| [`docs/tad-provider-forgatokonyv.md`](docs/tad-provider-forgatokonyv.md) | the reference scenario with the course catalogue of BME VIK |
+| [`docs/runs/`](docs/runs/) | the stored job records of the two runs that the reference scenario and the thesis describe |
+| [`infra/pdc/README.md`](infra/pdc/README.md) | the Prometheus-X components: pinned versions, settings, start and smoke test |
+
+Each app has its own README with its endpoints, variables and tests.
+
+## Data and third parties
+
+- `apps/tad-scraper/data/` holds the course data sheets collected from the public portal of BME VIK.
+  The person fields are emptied, and the names of a course's own staff and the e-mail addresses are
+  masked in the texts; a few names that the masking does not recognise remain
+  ([`apps/tad-scraper/README.md`](apps/tad-scraper/README.md)).
+- `apps/catalog-stub/seed/live/` is a snapshot of responses of the live VisionsTrust catalogue. Only
+  its structure is used, and its keys and contact data are blanked.
+- The Prometheus-X Dataspace Connector and Contract Manager are not part of this repository: the
+  images of the `pdc` profile download them from their upstream repositories at build time.
+- The validator profiles and the labels of the web UI refer to rule identifiers of the DS4Skills
+  Rulebook v0.4, and the policies in the seed of the catalogue stub use the terms of its ODRL profile.
+
+## License
+
+The source code is under the [MIT License](LICENSE). The text and the figures of the thesis under
+`docs/thesis` are under [CC BY 4.0](docs/thesis/LICENSE). The third-party materials listed above keep
+their own terms, which the [NOTICE](NOTICE) file describes.

@@ -8,14 +8,9 @@ from pydantic import BaseModel
 from tad_scraper.datasheet import subject_url
 from tad_scraper.listing import SubjectStub
 from tad_scraper.models import Datasheet, IndexEntry, Meta, Subject
+from tad_scraper.record import without_persons
 
 logger = logging.getLogger(__name__)
-
-
-def _without_persons(sheet: Datasheet | None) -> Datasheet | None:
-    if sheet is None:
-        return None
-    return sheet.model_copy(update={"responsible": None, "lecturers": [], "authors": []})
 
 
 def build_subject(
@@ -28,7 +23,8 @@ def build_subject(
     no_persons: bool,
 ) -> Subject:
     if no_persons:
-        hu, en = _without_persons(hu), _without_persons(en)
+        hu = without_persons(hu) if hu is not None else None
+        en = without_persons(en) if en is not None else None
     row = stub.row
     # Az adatlap kreditje a pontosabb, a listáé csak tartalék.
     credit = hu.credit if hu is not None and hu.credit is not None else row.credit

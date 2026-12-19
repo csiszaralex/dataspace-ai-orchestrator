@@ -313,7 +313,7 @@ def show_markdown(store: RunStore, grades: Sequence[Grade], scenarios: Sequence[
     """The first `n` judged grades (in the order of the grades file) that are current for a row
     of `store` (`current_grade`) and not in `skip`: for each the judge's user message as the
     judge saw it (`evalkit.judge.build_request`), its six answers with the inapplicable ones
-    marked, the evidence and `outcome_ok`; for the user's sign-off of the grading. A case is
+    marked, the evidence and `outcome_ok`; for a manual sign-off of the grading. A case is
     named by its scenario id and a running number only: neither the custom_id nor anything
     else names the configuration. No model call."""
     rows = {row.key: row for row in store.rows()}

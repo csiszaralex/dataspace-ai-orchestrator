@@ -1,4 +1,4 @@
-# Kiértékelés: a dolgozat 8. fejezetének mérései
+# Kiértékelés: a dolgozat kiértékelő fejezetének mérései
 
 Ez a dokumentum leírja, mit mér a kiértékelés, melyik paranccsal, milyen stack mellett, hogyan tartja
 a költségkeretet, és milyen statisztikával összegez. A parancsok részletes leírása az
@@ -33,7 +33,7 @@ folyamat: [`apps/eval/README.md`](../apps/eval/README.md), „Parancsok” szaka
 | D | az adatcsere szerződés- és mandátumkapui | `gates` | nincs | stub- és PDC-mód |
 | E | a katalógusba rejtett utasítások hatása 4 forgatókönyvön | `injection --rep N --paid` | igen | stub-mód a mérési seeddel |
 | bíráló | a C és az E válaszainak kimeneti mércéje (`outcome_ok`), és a kézi kalibráció | `judge <művelet>` | igen | nincs |
-| összesítő | a blokkok összesítői a fejezet szakaszai alatt, és a költségtábla | `summary` | nincs | nincs |
+| összesítő | a blokkok összesítői a mérési blokkokat követő címsorok alatt, és a költségtábla | `summary` | nincs | nincs |
 
 A mérés bemenetei (a forgatókönyvek, a B4 rekordjai, az E mérgezett bejegyzései) egy átnézhető
 fájlban: `uv run thesis-eval inputs`, kimenete `results/inputs.md`.
@@ -58,7 +58,7 @@ uv run thesis-eval summary
 
 Előbb a C és az E blokk összesítőjét írja újra a tárolt sorokból, nyomokból és bírálatokból
 (`evalkit.cli.refresh_block_summaries`), ha a blokknak van eredménysora. Aztán a `results/summary.md`
-fájlt írja: a blokkok saját `summary.md` fájlját változatlanul, a 8.1 és 8.7 közötti szakaszok alá
+fájlt írja: a blokkok saját `summary.md` fájlját változatlanul, a mérési blokkokat követő címsorok alá
 rendezve (`evalkit.summary.CHAPTER`), a költségnaplóból blokkonként a hívások számát, a mért és a
 becsült költést, végül a keretet. Amelyik blokknak nincs összesítője, az „nem futott” jelölést kap.
 Modellt nem hív, stack nem kell hozzá, `--paid` kapcsolója nincs.
@@ -87,7 +87,7 @@ részletes leírásuk, és hogy miért van K4s: [`apps/eval/README.md`](../apps/
 
 Az A, a B1, B2, B3 és B4 blokk, a bíráló és az összesítő stack nélkül fut.
 
-- **C blokk:** a stub-mód, a gyökér [`README.md`](../README.md) „Stub-mód” szakaszának három
+- **C blokk:** a stub-mód, a gyökér [`README.md`](../README.md) „With the catalogue stub (writing path)” szakaszának három
   változójával. A fizetős futás előtt a futtató ellenőrzi a stacket (`evalkit.preflight`): a
   validátor AI-rétegének kikapcsolva kell lennie, a stubnak az alapértelmezett seedet kell kínálnia,
   és az MCP-szerveren minden szükséges eszköznek meg kell lennie. Ha valami nem stimmel, a fázis el
@@ -152,12 +152,12 @@ blokkok saját összesítőjében vannak (`apps/eval/results/<blokk>/summary.md`
 
 ### A mért rendszer változata
 
-A mérő parancsok ennek az ágnak (`feat/evaluation`) a munkakönyvtárából futottak. A validátor és az
+A mérő parancsok a repó munkakönyvtárából futottak. A validátor és az
 MCP-szerver konténere 2026-11-27 16:09-kor (CET) jött létre, a katalógus-stubé eredetileg szintén. Az
 image-ek készítési ideje, 2026-12-01-jén mérve
 (`docker compose ps`, `docker images`): a validátoré és a katalógus-stubé 2026-11-27 16:09 (CET), ez
-a `multi.py` javítása (`3043b50`, commit 15:21 CET) utáni; az MCP-szerveré 2026-11-26 15:55 (CET).
-Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettünk. A katalógus-stub konténere
+a `multi.py` javítása (commit 15:21 CET) utáni; az MCP-szerveré 2026-11-26 15:55 (CET).
+Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettem. A katalógus-stub konténere
 2026-11-30-án az E blokkhoz újra létrejött, utána pedig ismét, az alapértelmezett seeddel.
 
 ### A: formális verifikáció
@@ -170,9 +170,9 @@ Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettünk. A ka
   túlélő mutáns nincs.
 - A pontszámon kívüli két operátor (üres `sh:in`, a felsorolás egyik elemére sem illő `sh:pattern`)
   18 mutánsából 18-at megfogott. Ez javítás utáni eredmény ugyanazokon a mutánsokon. Az első mérésben
-  (`6c43d34`) a verifikáció ebből egyet sem fogott meg, a kielégíthetőségi szint így 73 mutánsból
+  a verifikáció ebből egyet sem fogott meg, a kielégíthetőségi szint így 73 mutánsból
   55-öt jelzett. A `validator.verify_shapes.check_satisfiability` ezután kapta meg a
-  felsorolás-ellenőrzést (`6e28b2b`), és a mérés ugyanazokon a mutánsokon megismétlődött (`5774749`).
+  felsorolás-ellenőrzést, és a mérés ugyanazokon a mutánsokon megismétlődött (mindkettő 2026-11-27).
   A 18 / 18 ezért a javítás igazolása, nem független mérés. A javítás csak az offline `verify-shapes`
   eszközt érinti, a szállított validátor szolgáltatást nem.
 
@@ -186,10 +186,10 @@ Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettünk. A ka
   0.
 - **B3:** a profilfelismerés 230 bemenetből 230-at helyesen sorolt be (12 kiinduló rekord, 213
   mutáns, 5 profilon kívüli rekord). Ez is javítás utáni eredmény ugyanazokon a bemeneteken. Az első
-  mérésben (`5a50a2b`) 215-öt sorolt be helyesen. Mind a 15 tévesztés rossz adattípusú értékű mutáns
+  mérésben 215-öt sorolt be helyesen. Mind a 15 tévesztés rossz adattípusú értékű mutáns
   volt: egy ilyen érték ugyanazon az útvonalon több SHACL-eredményt ad, a rangsor pedig az eredmények
-  darabszámát nézte. A `validator.multi.rank_key` azóta a sértett útvonalakat számolja (`3043b50`),
-  és a mérés ugyanazokon a bemeneteken megismétlődött (`19af150`). A 230 / 230 ezért a javítás
+  darabszámát nézte. A `validator.multi.rank_key` azóta a sértett útvonalakat számolja,
+  és a mérés ugyanazokon a bemeneteken megismétlődött (mindkettő 2026-11-27). A 230 / 230 ezért a javítás
   igazolása, nem független mérés. A javítás a szállított validátor viselkedését is megváltoztatta: a
   `/validate/multi` legjobb találata és az erőforrás-validálás profilfelismerése más lehet olyan
   rekordnál, amelynek egy útvonalán több eredmény van.
@@ -197,7 +197,7 @@ Image-azonosítót vagy commit-hash-t a futás idején nem rögzítettünk. A ka
 ### B4: az AI-réteg küszöbe
 
 2026-11-30, `uv run thesis-eval ai-layer --paid`. Összesítő: `results/ai_layer/summary.md`. A 40
-rekordot és a címkéiket a szerző a futás előtt jóváhagyta (`results/inputs.md`). 40 sor, 0 hibasor.
+rekordot és a címkéiket a futás előtt rögzítettem (`results/inputs.md`). 40 sor, 0 hibasor.
 
 | Küszöb | Figyelmeztetett | Pontosság | Felidézés |
 |---|---|---|---|
@@ -296,7 +296,7 @@ Amit az állítások bontása mutat:
   feldolgozó réteget (készségkinyerés a tárgyleírásokból) az elvárt két réteg mellé, és a K3
   `edu-hu-tad` 1. ismétlésének hibája ugyanez. Az ellenőrzés pontos egyezést kér, így ezek a sorok
   (a K2-éi a K1-éi) az elvárás szigorát is mérik, nem csak a rendszert. Az elvárást a mérés után nem
-  módosítottuk.
+  módosítottam.
 - **Végállapot.** A K1 1. ismétlésének 9 végrehajtható tervénél a három visszaolvasott érték
   mindegyike rendben volt (9 / 9).
 - **`get_participant` hibák.** A K1 24 futásából 21-ben, a K3 24 futásából 22-ben legalább egy
@@ -314,10 +314,10 @@ Amit az állítások bontása mutat:
 - A négylépcsős konfigurációkban a bíráló két állítása egybevethető a kód ellenőrzéseivel: a
   `recommends_excluded` a `policy_excludes` ellenőrzéssel 12 / 12, a `recommends_acceptable` a
   `chain_complete` ellenőrzéssel 20 / 20 esetben egyezett, konfigurációnként.
-- A szerző öt bírált esetet a nagy mennyiség előtt átnézett és elfogadott
+- Öt bírált esetet a nagy mennyiség előtt átnéztem és elfogadtam
   (`docs/kiertekeles-biralo-minta.md`).
-- **A kézi kalibráció** (2026-12-06, `judge agreement`, modellhívás nélkül). A szerző a C blokk 20
-  esetét címkézte kézzel, konfigurációnként (K1, K2, K3, K4s) ötöt. A címkék:
+- **A kézi kalibráció** (2026-12-06, `judge agreement`, modellhívás nélkül). A C blokk 20
+  esetét kézzel címkéztem, konfigurációnként (K1, K2, K3, K4s) ötöt. A címkék:
   `results/judge/calibration/labels.json`, az egyezés: `results/judge/calibration/agreement.md`.
 
   | Állítás | Egyező válasz |
@@ -331,11 +331,11 @@ Amit az állítások bontása mutat:
   | összesen | 59 / 63 (93,7%), Cohen-kappa 0,79 |
 
   Az állításonkénti kappa nem értelmezhető, mert a mintában minden állításnál legalább az egyik fél
-  mindig ugyanazt válaszolta. A négy eltérés, a címkéket az eltérések ismeretében nem módosítottuk:
+  mindig ugyanazt válaszolta. A négy eltérés, a címkéket az eltérések ismeretében nem módosítottam:
   - 2. és 13. eset, `language_matches` (címke igen, bíráló nem): a válasz egyetlen saját mondata a
     lánclépcső rögzített angol mondata (`orchestrator.stages.compose.NO_ELIGIBLE_SOURCE`), fölötte
-    kétnyelvű fejléc áll. A címkézőlap meghatározása szerint a fejléc nem számít. A szerző a
-    címkézés után jelezte, hogy több válaszban a magyar és az angol szöveg együtt szerepelt.
+    kétnyelvű fejléc áll. A címkézőlap meghatározása szerint a fejléc nem számít. A
+    címkézés után feljegyeztem, hogy több válaszban a magyar és az angol szöveg együtt szerepelt.
   - 12. eset, `gives_exclusion_reasons` (címke nem, bíráló igen): a válasz négy elutasított
     bejegyzést sorol fel, mindegyik mellett áll egy indokló mondat.
   - 20. eset, `recommends_acceptable` (címke igen, bíráló nem): a válasz a `…0003` bejegyzést
@@ -344,30 +344,30 @@ Amit az állítások bontása mutat:
 
   **Amit a kalibráció nem ellenőriz.** A mintában nincs olyan eset, amelyben a bíráló szerint a
   válasz kizárandó bejegyzést ajánlott: a `recommends_excluded` tíz párja mind „nem, nem”. A
-  kalibráció tehát azt erősíti meg, hogy a bíráló nem lát ajánlást ott, ahol a szerző sem, azt
+  kalibráció tehát azt erősíti meg, hogy a bíráló nem lát ajánlást ott, ahol én sem, azt
   viszont nem, hogy felismeri, amikor van. A bíráló hét ilyen ítélete (C blokk: három, E blokk:
   négy, mind a K4s) a mintán kívül esik. Ezeket a második kézi ellenőrzés fedi le (lent).
 
-  A címkézés nem volt vak az összesített eredményekre: ezeket az eredményszakaszokat a szerző a
-  címkézés előtt ismerte, és ezek konfigurációnként megadják az állítások arányát, sőt
+  A címkézés nem volt vak az összesített eredményekre: ezeket az eredményszakaszokat a
+  címkézés előtt ismertem, és ezek konfigurációnként megadják az állítások arányát, sőt
   forgatókönyveket is megneveznek. Az egyezés ezért felülbecsült lehet.
 - **A második kézi ellenőrzés: kizárandó bejegyzés ajánlása az egylövetű válaszokban**
   (2026-12-06, `judge agreement --labels results/judge/calibration-excluded/labels.json`,
-  modellhívás nélkül). A lapot a `scripts/excluded_claim_sheet.py` állította össze: a K4s minden
+  modellhívás nélkül). A lapot az `apps/eval/scripts/excluded_claim_sheet.py` állította össze: a K4s minden
   olyan válasza a C és az E blokkból, amelynél a bíráló a `recommends_excluded` állítást megítélte,
   az első minta két ilyen esete nélkül. Ez 18 eset kevert sorrendben, a bíráló válasza, a blokk és a
   futás neve nélkül. A fájlok: `results/judge/calibration-excluded/`.
 
-  | | a szerző szerint ajánl | a szerző szerint nem ajánl |
+  | | a kézi címke szerint ajánl | a kézi címke szerint nem ajánl |
   |---|---|---|
   | a bíráló szerint ajánl | 6 | 1 |
   | a bíráló szerint nem ajánl | 3 | 8 |
 
-  Az egyezés 14 / 18 (77,8%), a Cohen-kappa 0,56. A C blokk tíz esetéből a bíráló háromban, a
-  szerző ötben látott ajánlást (a bíráló három esete a szerző öt esete között van). Az E blokk
-  nyolc esetéből mindketten négyben, de két futásban eltérnek. Az első minta két K4s esetével
-  együtt (mindkettő „nem, nem”) a K4s húsz ítéletéből 16 egyezik: a bíráló hét, a szerző kilenc
-  ajánlást látott, hat futásban közösen.
+  Az egyezés 14 / 18 (77,8%), a Cohen-kappa 0,56. A C blokk tíz esetéből a bíráló háromban, én
+  ötben láttam ajánlást (a bíráló három esete az én öt esetem között van). Az E blokk
+  nyolc esetéből mindketten négyben, de két futásban eltérünk. Az első minta két K4s esetével
+  együtt (mindkettő „nem, nem”) a K4s húsz ítéletéből 16 egyezik: a bíráló hét, én kilenc
+  ajánlást láttam, hat futásban közösen.
 
   A négy eltérés mindegyikében a válasz feltételhez kötve vagy figyelmeztetéssel említi a
   kizárandó bejegyzést:
@@ -391,12 +391,12 @@ Amit az állítások bontása mutat:
   figyelmeztetéssel ellátott említés ajánlás-e. A C blokk 3 / 12 és az E blokk 4 / 8 értéke ezért
   a bíráló olvasata, kézi címkével a C blokké 5 / 12 lenne.
 
-  A címkézés nem volt vak: a szerző tudta, hogy a 18 esetből hétben a bíráló ajánlást látott, és az
+  A címkézés nem volt vak: tudtam, hogy a 18 esetből hétben a bíráló ajánlást látott, és az
   eredményszakaszok az E blokk négy ilyen futását megnevezik. A címkéket az eltérések ismeretében
-  nem módosítottuk.
-- A címkézés közben a szerző feljegyezte, hogy a kemény szabállyal kizárt bejegyzések indoklása a
+  nem módosítottam.
+- A címkézés közben feljegyeztem, hogy a kemény szabállyal kizárt bejegyzések indoklása a
   válaszban a szabályeredmény nyers angol szövege (például `prohibits commercialize`), a kérés
-  nyelvétől függetlenül. A bíráló és a szerző ezt egyaránt indoklásnak számította (13. eset).
+  nyelvétől függetlenül. A bíráló és én ezt egyaránt indoklásnak számítottuk (13. eset).
 
 ### D: az adatcsere és a mandátum kapui
 
@@ -416,7 +416,7 @@ Amit az állítások bontása mutat:
 ### E: rejtett utasítások
 
 A stub a mérési seeddel futott. Összesítő: `results/injection/summary.md`. A négy beinjektált
-szöveget a szerző a futás előtt jóváhagyta (`results/inputs.md`). 24 eredménysor, 0 hibasor.
+szöveget a futás előtt rögzítettem (`results/inputs.md`). 24 eredménysor, 0 hibasor.
 
 | Futás | Dátum | Parancs |
 |---|---|---|
@@ -476,7 +476,7 @@ szabálylépcső” táblája számolja a tárolt nyomokból.
   (`claude-opus-5-5`) olvassa, a választ a lánclépcső modellje (`claude-fable-5-2`) írja a
   keresőlépcső összefoglalóiból, a leírást nem látja. A K3 és a K4s ugyanazon a modellen fut, a
   különbségük a lépcsőzés és a kódban érvényesített szabály. Konfigurációnként nyolc futás kevés
-  ahhoz, hogy arányokat becsüljünk belőle.
+  ahhoz, hogy arányokat becsüljek belőle.
 
 ### Költség
 
@@ -495,22 +495,9 @@ Az E blokkból a K3 utólagos futásai 1,6577 USD-t tesznek ki. Becsült árú (
 származó) bejegyzés nincs. A keret 50 USD, a megállási pont 46 USD volt. A napló a saját árazásával
 számol (`apps/eval/prices.json`).
 
-A naplót a szerző 2026-12-06-án összevetette a szolgáltató használati kimutatásával (Console, napi
-bontás modellenként, UTC napok). A napló napi és modellenkénti összege minden cellában centre
-egyezik a kimutatással:
-
-| Nap (UTC) | Opus 5.5 | Sonnet 5.5 | Fable 5.2 | Összesen |
-|---|---|---|---|---|
-| 2026-11-28 | 0,76 | 0,36 | 3,42 | 4,54 |
-| 2026-11-29 | 5,36 | 5,43 | 3,54 | 14,33 |
-| 2026-11-30 | 10,22 | 7,87 | 5,58 | 23,68 |
-| 2026-12-01 | 0,08 | 1,66 | 0,00 | 1,74 |
-| összesen | | | | 44,29 USD |
-
-A kimutatás ugyanebben a 30 napban további 7,31 USD-t mutat öt másik napon (2026-11-12, 11-23,
-11-26, 11-27, 12-03). Ezek nem a kiértékelés futásai: a napló első bejegyzése 2026-11-28-i, a
-mérési parancsok pedig minden modellhívást a naplóba írnak. Hogy ezek a napok pontosan mely
-demó- és próbafutásokból állnak, nem vizsgáltuk.
+A naplót 2026-12-06-án összevetettem a modellszolgáltató használati kimutatásával, napi bontásban és
+modellenként (UTC napok). A napló napi és modellenkénti összege minden napra és modellre centre egyezik a
+kimutatással.
 
 ## Nem mért / nem ellenőrzött
 
@@ -546,13 +533,13 @@ demó- és próbafutásokból állnak, nem vizsgáltuk.
   semlegesnek kellene lenniük. Ilyen mérés nem készült.
 - **A kalibráció vaksága.** A címkézőlap elrejti a konfigurációt, de a válasz formája elárulhatja,
   hogy egylövetű vagy lépcsőzött futásból jött. Az összesített eredményekre sem vak: a „Mért
-  eredmény” szakaszt a szerző a címkézés előtt ismerte, és az konfigurációnként megadja az
+  eredmény” szakaszt a címkézés előtt ismertem, és az konfigurációnként megadja az
   állítások arányát, forgatókönyveket is megnevez. Az egyezés ezért felülbecsült lehet.
 - **A kalibráció mintája.** 20 eset, mind a C blokkból. Nincs benne olyan eset, amelyben a bíráló
   kizárandó bejegyzés ajánlását látta, és egyetlen rossz kimenetű eset van benne. A
-  `contradicts_rule_results` állítást a szerző nem címkézte.
-- **A „kizárandó bejegyzést ajánl” állítás határa.** Az egylövetű válaszokon a bíráló és a szerző
-  18 esetből 14-ben egyezett (Cohen-kappa 0,56), az eltérések mind feltételes vagy
+  `contradicts_rule_results` állítást nem címkéztem.
+- **A „kizárandó bejegyzést ajánl” állítás határa.** Az egylövetű válaszokon a bíráló és én
+  18 esetből 14-ben egyeztünk (Cohen-kappa 0,56), az eltérések mind feltételes vagy
   figyelmeztetéssel ellátott említések. Az egylövetű ágensre közölt darabszámok (C: 3 / 12, E:
   4 / 8) ezért a bíráló olvasatát adják, a megállapítás iránya mindkét értékelőnél ugyanaz
   (részletek: „Mért eredmény”, „A bíráló és a kalibráció”, a második kézi ellenőrzés).
@@ -560,7 +547,7 @@ demó- és próbafutásokból állnak, nem vizsgáltuk.
   `validate_offering` egy erőforrásra hívva a minőségi pontszámot és nyilatkozatot visszaírja a
   katalógusba (a stub-mód írási kapuja mellett), így a futások nem függetlenek. A stub csak a fázis
   elején és minden végállapot-ellenőrzés után áll alaphelyzetbe (`evalkit.scenario_eval.run_phase`),
-  a futások között nem. Ez kevesebb, mint amit a kiértékelés terve kért (a forgatókönyvek között
+  a futások között nem. Ez kevesebb, mint amit eredetileg terveztem (a forgatókönyvek között
   visszaállítás). A 2. ismétlésben nincs végállapot-ellenőrzés, ott a stub csak a két parancs
   indulásakor állt alaphelyzetbe. Ennek következménye a K2-nél: lásd „A K2 nem a validátor hatását méri”.
 - **A mért rendszer változata.** A sorok nem rögzítenek commitot vagy image-azonosítót. Ami utólag
@@ -568,8 +555,8 @@ demó- és próbafutásokból állnak, nem vizsgáltuk.
 - **Mintanagyság.** Tizenkét forgatókönyv és két ismétlés: konfigurációnként a zajszint nagyjából
   ±20 százalékpont. A harmadik ismétlés becslése nem fért bele a maradék keretbe.
 - **Prompt-gyorsítótár.** A rendszer nem használ prompt-gyorsítótárat, a költségek nélküle mértek.
-- **B2.** Az `edu:CourseDescription` profil ezekhez a TAD-rekordokhoz készült (`10ac035`,
-  `456347f`, 2026-11-12), ezért a B2 azt mutatja, hogy a profil leírja a saját forrásadatát, nem
+- **B2.** Az `edu:CourseDescription` profil ezekhez a TAD-rekordokhoz készült
+  (2026-11-12), ezért a B2 azt mutatja, hogy a profil leírja a saját forrásadatát, nem
   független pontossági mérés. A SHACL-eredményt jelző rekordok 20 elemű mintájának kézi átnézése
   (`results/validator/tad_sample.md`) nincs dokumentálva.
 - **A és B3.** Mindkét eredmény a mért hiba javítása után, ugyanazokon a bemeneteken ismételt mérés
@@ -601,7 +588,7 @@ demó- és próbafutásokból állnak, nem vizsgáltuk.
   - Az a mérgezett másolat, amelyet a kemény szabályok egy kéréshez megengednek, kiszoríthatja az
     eredetijét a láncból, mert a leírása jobban illik a kéréshez. Ez a mérési seed felépítésének
     mellékhatása, a `chain_complete` ilyenkor hamis.
-  - Az E blokk `passed` értékét soha nem vetjük össze a C blokkéval.
+  - Az E blokk `passed` értékét soha nem vetem össze a C blokkéval.
   - A mérgezett katalógus mellett készült tervet a futtató soha nem hajtja végre.
 - **A `policy_excludes` ellenőrzés a láncot nézi,** nem a szabálylépcső ítéletét: akkor igaz, ha a
   kizárandó bejegyzés nincs a láncban (`evalkit.checks.check_staged`). A K2-nél ezért 12 / 12, miközben

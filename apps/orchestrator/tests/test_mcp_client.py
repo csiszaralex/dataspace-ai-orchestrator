@@ -1,4 +1,4 @@
-"""Regression test for F1: a ToolError raised inside call_tool must reach the caller as a
+"""Regression test: a ToolError raised inside call_tool must reach the caller as a
 bare ToolError, not wrapped in an ExceptionGroup by the nested anyio task groups that
 mcp_session (streamable_http_client + ClientSession) opens.
 

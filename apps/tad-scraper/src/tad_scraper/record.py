@@ -4,6 +4,21 @@ from tad_scraper.datasheet import subject_url
 from tad_scraper.models import CourseRecord, Datasheet, Lang, Subject
 
 NAME_MASK = "[név]"
+EMAIL_MASK = "[e-mail]"
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# A `Datasheet` személymezői és azok a szabad szöveges mezői, amelyekben név vagy cím állhat.
+_PERSONS = ("responsible", "lecturers", "authors")
+_FREE_TEXT = (
+    "program_block",
+    "builds_on",
+    "objectives",
+    "syllabus",
+    "teaching_method",
+    "requirements",
+    "retake",
+    "consultation",
+)
 
 # Tudományos fokozat és cím: a névből kimarad, akárhol áll (pl. "Dr. habil.", "PhD").
 _TITLE_RE = re.compile(r"(?:dr|prof|phd|ph\.d|dsc|csc|habil|med|univ|c)\.?", re.IGNORECASE)
@@ -113,6 +128,30 @@ def _mask(text: str, patterns: list[re.Pattern[str]]) -> str:
 def _masked_text(value: str | None, patterns: list[re.Pattern[str]]) -> str | None:
     """Az üres szöveg hiányzónak számít."""
     return _mask(value, patterns) if value else None
+
+
+def without_persons(sheet: Datasheet) -> Datasheet:
+    """Az adatlap a saját oktatói és az e-mail-címek nélkül.
+
+    A `responsible`, `lecturers` és `authors` mező kiürül. Előtte az ezekből vett puszta nevek
+    (`staff_names`) a szabad szöveges mezőkben `[név]`-re, az e-mail-címek `[e-mail]`-re
+    cserélődnek. A `to_course_record` az így kapott adatlapból ugyanazt a rekordot adja, mint az
+    eredetiből, ha a rekord szövegmezőiben nincs e-mail-cím: a neveket a rekord is cseréli, az
+    e-mail-címet csak ez a függvény. A `literature` változatlan: a hivatkozott művek szerzői
+    bibliográfiai adatok.
+    """
+    patterns = _name_patterns(staff_names(sheet))
+
+    def clean(text: str) -> str:
+        return _EMAIL_RE.sub(EMAIL_MASK, _mask(text, patterns))
+
+    update: dict[str, object] = {name: None if name == "responsible" else [] for name in _PERSONS}
+    for name in _FREE_TEXT:
+        value = getattr(sheet, name)
+        update[name] = clean(value) if value else value
+    update["learning_outcomes"] = [clean(item) for item in sheet.learning_outcomes]
+    update["extra_sections"] = {key: clean(text) for key, text in sheet.extra_sections.items()}
+    return sheet.model_copy(update=update)
 
 
 def to_course_record(subject: Subject, lang: Lang) -> CourseRecord | None:

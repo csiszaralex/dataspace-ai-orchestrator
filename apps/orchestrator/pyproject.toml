@@ -4,6 +4,8 @@ version = "0.0.0"
 description = "AI orchestrator: Claude + MCP client + FastAPI"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Csiszár Alex Gergő" }]
 dependencies = [
     "anthropic>=1,<2",
     "fastapi>=0.115.0",
@@ -24,6 +26,9 @@ dev = [
     "ruff>=0.7.0",
     "vulture>=2.13",
 ]
+
+[project.urls]
+Repository = "https://github.com/csiszaralex/dataspace-ai-orchestrator"
 
 [build-system]
 requires = ["hatchling"]

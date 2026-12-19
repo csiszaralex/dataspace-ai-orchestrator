@@ -1,10 +1,12 @@
 build/
+src/thesis.pdf
 *.aux
 *.log
 *.toc
 *.out
 *.bbl
 *.blg
+*.thm
 *.lof
 *.lot
 *.synctex.gz

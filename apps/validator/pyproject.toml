@@ -4,6 +4,8 @@ version = "0.0.0"
 description = "Semantic domain validator: structural + SHACL + AI assessment"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Csiszár Alex Gergő" }]
 dependencies = [
     "fastapi>=0.115.0",
     "pydantic>=2.0.0",
@@ -29,6 +31,9 @@ dev = [
 
 [project.scripts]
 verify-shapes = "validator.verify_shapes:main"
+
+[project.urls]
+Repository = "https://github.com/csiszaralex/dataspace-ai-orchestrator"
 
 [build-system]
 requires = ["hatchling"]

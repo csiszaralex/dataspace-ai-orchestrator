@@ -4,6 +4,8 @@ version = "0.0.0"
 description = "In-memory VisionsTrust/PTX catalogue stub for write-path tests and evaluation"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Csiszár Alex Gergő" }]
 dependencies = [
     "fastapi>=0.115.0",
     "httpx>=0.28.1",
@@ -17,6 +19,9 @@ dev = [
     "pytest>=8.3.0",
     "ruff>=0.7.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/csiszaralex/dataspace-ai-orchestrator"
 
 [build-system]
 requires = ["hatchling"]

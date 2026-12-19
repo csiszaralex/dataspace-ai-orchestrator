@@ -32,11 +32,11 @@ A felhasználó oldalon a seed már korábban is tartalmazta az UpskillCorp cég
 
 **1. kérés.** A Search lépcső megtalálja a `dddddddddddddddddddd0011` ajánlatot. A Policy lépcsőben a szabályok átengedik: a hely HU, tehát EU-n belüli, és kereskedelmi felhasználás nincs kérve. A validátor az adaterőforrást `VALID`-nak minősíti. A javasolt láncban az adatforrás (`data_source`) ez az ajánlat. A felhasználó várhatóan az UpskillCorp dashboard, de ezt a modell dönti el, ezt a teszt nem írja elő.
 
-**2. kérés.** A Policy lépcső a `commercial_use` kemény szabály alapján kizárja az ajánlatot, indoklása `prohibits commercialize`. Mivel ugyanez a policy van a dashboard ajánlaton is, azt is kizárja. Ilyenkor a Compose lépcső nem kap választható jelöltet. Ha a modell mégis kizárt azonosítót írna a láncba, vagy üres láncot adna, a lépcső hibával megáll, és a job `error` státuszú lesz. Az offline teszt (`test_commercial_request_hard_excludes_the_tad_offering_and_compose_rejects_it`) az előbbi esetet játssza le. Ezt az élő futás során kell megnézni, hogy a valóságban melyik történik.
+**2. kérés.** A Policy lépcső a `commercial_use` kemény szabály alapján kizárja az ajánlatot, indoklása `prohibits commercialize`. Mivel ugyanez a policy van a dashboard ajánlaton is, azt is kizárja. Így az adatforrás rétegnek nincs választható jelöltje: a Compose lépcső modellhívás nélkül, üres lánccal zár, a válasz pedig a kizárt ajánlatokat sorolja fel az okukkal. A lépcső `ok`, tervezett lépés nincs, ezért végrehajtás akkor sem történik, ha a kérés engedélyezte. Ezt az offline teszt (`test_commercial_request_excludes_the_tad_offering_and_ends_without_a_source`) játssza le.
 
 ## Mit bizonyítanak a tesztek
 
-Az `apps/orchestrator/tests/test_tad_scenario.py` tesztjei hálózat és valódi modell nélkül futnak, a valódi seed dokumentumokkal. A modell minden válaszát előre megírjuk (FakeLlm), tehát ezek a tesztek nem a modell ítéletét mérik, hanem azt, hogy a nem-AI kód jól dönt: a szabályok eredményét, a kizárást, a validátor-összegzést, és azt, hogy a Compose lépcső elutasít egy kizárt azonosítót. A modell valódi viselkedését az élő futás méri.
+Az `apps/orchestrator/tests/test_tad_scenario.py` tesztjei hálózat és valódi modell nélkül futnak, a valódi seed dokumentumokkal. A modell minden válaszát előre megírjuk (FakeLlm), tehát ezek a tesztek nem a modell ítéletét mérik, hanem azt, hogy a nem-AI kód jól dönt: a szabályok eredményét, a kizárást, a validátor-összegzést, és azt, hogy választható adatforrás nélkül a Compose lépcső nem hív modellt, és üres lánccal zár. A modell valódi viselkedését az élő futás méri.
 
 Gyors futtatás az `apps/orchestrator` mappából:
 
@@ -48,7 +48,7 @@ uv run pytest tests/test_tad_scenario.py -v
 
 Ez a futás a valódi Claude API-t hívja, ezért költséggel jár, és kell hozzá az API-kulcs a környezetben.
 
-1. A gyökér `.env`-ben a stub-beállítások legyenek bekapcsolva (lásd a gyökér `README.md` „Stub-mód” részét): legalább `CATALOG_API_URL=http://catalog-stub:8200/v1`. Ehhez a futáshoz írás nem kell, mert a teszt nem kér végrehajtást.
+1. A gyökér `.env`-ben a stub-beállítások legyenek bekapcsolva (lásd a gyökér `README.md` „With the catalogue stub (writing path)” részét): legalább `CATALOG_API_URL=http://catalog-stub:8200/v1`. Ehhez a futáshoz írás nem kell, mert a teszt nem kér végrehajtást.
 2. A repó gyökeréből:
    ```bash
    docker compose --profile stub up --build
@@ -65,4 +65,16 @@ A 2. kérésre nincs automata e2e teszt. Kézzel a web UI-ban (`http://localhost
 
 ## Mért eredmény
 
-> **Még üres.** Az élő stub-futás után kell kitölteni: dátum, modellek, a teszt eredménye, a javasolt lánc, és a 2. kérés kézi futásának kimenete.
+Mindkét kérés 2026-12-14-én futott a web UI-ról, négylépcsős módban, engedélyezett végrehajtással. A futások teljes rekordja (`GET /jobs/{id}`): `docs/runs/2026-12-14-scenario.json` (1. kérés) és `docs/runs/2026-12-14-commercial.json` (2. kérés). A modell a Decompose, a Policy és a Compose lépcsőben `claude-fable-5-2`, a Search lépcsőben `claude-opus-5-5`.
+
+| | 1. kérés | 2. kérés |
+|---|---|---|
+| A job státusza | `done` | `done` |
+| Policy | a `…0011` és a `…0023` ajánlat nincs kizárva | mindkettő kizárva, indoklásuk `prohibits commercialize` |
+| Compose | `ok`, egy modellhívás | `ok`, modellhívás nélkül (`short-circuited, no eligible data_source candidate`) |
+| Javasolt lánc | adatforrás: `…0011` BME VIK tárgykatalógus, felhasználó: `…0023` UpskillCorp L&D dashboard | üres, a válasz a két kizárt ajánlatot sorolja fel |
+| Tervezett lépések | `register_offering`, `patch_quality_score`, `start_negotiation` | nincs, végrehajtás nem történt |
+
+Az 1. kérés futása a PDC-stacken a szerződés aláírásával és az adatcserével folytatódott. Ennek menete és korábbi mérései: [`docs/pdc-adatcsere.md`](pdc-adatcsere.md), „Mért eredmény”.
+
+Az e2e teszt (`test_pipeline_on_stub_finds_the_tad_offering`) élő futásának eredménye nincs rögzítve.

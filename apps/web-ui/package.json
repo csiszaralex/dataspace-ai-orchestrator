@@ -2,6 +2,8 @@
   "name": "@thesis/web-ui",
   "version": "0.0.0",
   "private": true,
+  "description": "Web interface of the mediator: stages, proposal, approval, contract and exchange",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
